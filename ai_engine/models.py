@@ -16,6 +16,46 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
 CACHE_DIR = os.path.join(os.path.dirname(__file__), 'models_cache')
 os.makedirs(CACHE_DIR, exist_ok=True)
 
+class LightBengaliEmbedder:
+    """Ultra-lightweight Bengali character/word n-gram embedder (< 50MB RAM, instant start)"""
+    def __init__(self, dim=384):
+        self.dim = dim
+        self.vectorizer = TfidfVectorizer(
+            analyzer='char_wb',
+            ngram_range=(2, 4),
+            max_features=dim
+        )
+        seed_texts = [
+            "চশমা কোথায় চশমা টেবিলের উপরে আছে ড্রয়ারে আলমারিতে",
+            "ওষুধ কখন খেতে হবে সকাল দুপুর রাত প্রেসার ডায়াবেটিস নাপা",
+            "মেয়ের নাম নাতির নাম পরিবার চাবি পাসপোর্ট ফোন মোবাইল রুম ঘর",
+            "বাঁচাও সাহায্য করো ডাক্তার হাসপাতাল ব্যথা অসুস্থ খারাপ লাগছে",
+            "কখন ঘুমাতে হবে পানি খাওয়া খাবারের সময় নাস্তা ভাত",
+            "টাকা ঘড়ি কাগজপত্র খাতা কলম ব্যাগ বই বালিশ বিছানা বাথরুম রান্নাঘর"
+        ]
+        self.vectorizer.fit(seed_texts)
+
+    def encode(self, texts, normalize_embeddings=True):
+        single = isinstance(texts, str)
+        input_list = [texts] if single else texts
+        try:
+            mat = self.vectorizer.transform(input_list).toarray()
+        except Exception:
+            mat = np.zeros((len(input_list), self.dim), dtype=float)
+
+        if mat.shape[1] < self.dim:
+            pad = np.zeros((mat.shape[0], self.dim - mat.shape[1]), dtype=float)
+            mat = np.hstack([mat, pad])
+        elif mat.shape[1] > self.dim:
+            mat = mat[:, :self.dim]
+
+        if normalize_embeddings:
+            norms = np.linalg.norm(mat, axis=1, keepdims=True)
+            norms[norms == 0] = 1.0
+            mat = mat / norms
+
+        return mat[0].tolist() if single else mat
+
 class AIModelManager:
     def __init__(self):
         self.intent_pipeline = None
@@ -96,17 +136,26 @@ class AIModelManager:
                 print("[AI Engine] Category Classifier trained successfully.")
 
     def load_embedder(self):
-        """Lazy load or initialize sentence transformers"""
+        """Lazy load or initialize sentence transformers or lightweight embedder"""
         if self.embedder is None:
-            try:
-                from sentence_transformers import SentenceTransformer
-                print("[AI Engine] Loading paraphrase-multilingual-MiniLM-L12-v2...")
-                self.embedder = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
-                self.model_loaded = True
-                print("[AI Engine] Embedding model loaded successfully.")
-            except Exception as e:
-                print(f"[AI Engine Embedder Load Error]: {e}")
-                self.model_loaded = False
+            use_light = os.environ.get("LIGHT_AI", "0") == "1"
+            if not use_light:
+                try:
+                    from sentence_transformers import SentenceTransformer
+                    print("[AI Engine] Loading paraphrase-multilingual-MiniLM-L12-v2...")
+                    self.embedder = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
+                    self.model_loaded = True
+                    print("[AI Engine] Embedding model loaded successfully.")
+                    return self.embedder
+                except Exception as e:
+                    print(f"[AI Engine Notice] SentenceTransformer unavailable ({e}). Falling back to LightBengaliEmbedder.")
+
+            # Ultra-lightweight fallback (< 50MB RAM, sub-second boot for Render Free Tier)
+            print("[AI Engine] Loading LightBengaliEmbedder (Ultra-lightweight cloud mode)...")
+            self.embedder = LightBengaliEmbedder(dim=384)
+            self.model_loaded = True
+            print("[AI Engine] LightBengaliEmbedder ready.")
+
         return self.embedder
 
     def predict_intent(self, text):
@@ -166,7 +215,10 @@ class AIModelManager:
         embedder = self.load_embedder()
         if embedder:
             emb = embedder.encode(text, normalize_embeddings=True)
-            return emb.tolist()
+            if hasattr(emb, 'tolist'):
+                return emb.tolist()
+            elif isinstance(emb, list):
+                return emb
         # Fallback 384-dim dummy vector if model unavailable
         return [0.0] * 384
 

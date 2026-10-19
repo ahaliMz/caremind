@@ -42,3 +42,5 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.8
+      - key: LIGHT_AI
+        value: "1"
