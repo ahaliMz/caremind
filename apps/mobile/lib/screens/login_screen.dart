@@ -18,66 +18,49 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _error;
 
   // Login controllers
-  final _emailCtrl = TextEditingController(text: 'rahim@caremind.app');
-  final _passCtrl = TextEditingController(text: 'password123');
+  final _emailCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
   bool _obscurePass = true;
-  String _selectedRole = 'Elderly';
 
-  // Sign up controllers
+  // Sign up common controllers
   final _regFirstNameCtrl = TextEditingController();
   final _regLastNameCtrl = TextEditingController();
   final _regEmailCtrl = TextEditingController();
   final _regPassCtrl = TextEditingController();
-  final _regCareSpaceCtrl = TextEditingController();
-  String _regRole = 'Caregiver';
   bool _obscureRegPass = true;
+  String _regRole = 'Caregiver'; // Only 'Caregiver' or 'Elderly'
 
-  List<Map<String, String>> _getDemoAccounts(BuildContext context) => [
-    {
-      'role': 'Elderly',
-      'label': context.t('👴 রহীম (বয়োজ্যেষ্ঠ)', '👴 Rahim (Elderly)'),
-      'email': 'rahim@caremind.app',
-      'pass': 'password123',
-    },
-    {
-      'role': 'Caregiver',
-      'label': context.t('👩‍⚕️ নিরা (সেবাকারী)', '👩‍⚕️ Nira (Caregiver)'),
-      'email': 'nira@caremind.app',
-      'pass': 'password123',
-    },
-    {
-      'role': 'Doctor',
-      'label': context.t('🩺 ডাঃ কামাল (ডাক্তার)', '🩺 Dr. Kamal (Doctor)'),
-      'email': 'dr.kamal@caremind.app',
-      'pass': 'password123',
-    },
-    {
-      'role': 'Admin',
-      'label': context.t('⚙️ অ্যাডমিন (Admin)', '⚙️ Admin'),
-      'email': 'admin@caremind.app',
-      'pass': 'password123',
-    },
-  ];
+  // Caregiver-specific controllers
+  final _regPhoneCtrl = TextEditingController();
+  final _regRelationshipCtrl = TextEditingController();
+  final _regCareSpaceCtrl = TextEditingController();
+
+  // Elderly-specific controllers
+  final _regAgeCtrl = TextEditingController();
+  final _regEmergencyContactCtrl = TextEditingController();
+  final _regMedicalConditionCtrl = TextEditingController();
+  final _regFamilyCodeCtrl = TextEditingController();
 
   @override
   void dispose() {
     _emailCtrl.dispose();
     _passCtrl.dispose();
+
     _regFirstNameCtrl.dispose();
     _regLastNameCtrl.dispose();
     _regEmailCtrl.dispose();
     _regPassCtrl.dispose();
-    _regCareSpaceCtrl.dispose();
-    super.dispose();
-  }
 
-  void _selectDemoAccount(Map<String, String> acc) {
-    setState(() {
-      _selectedRole = acc['role']!;
-      _emailCtrl.text = acc['email']!;
-      _passCtrl.text = acc['pass']!;
-      _error = null;
-    });
+    _regPhoneCtrl.dispose();
+    _regRelationshipCtrl.dispose();
+    _regCareSpaceCtrl.dispose();
+
+    _regAgeCtrl.dispose();
+    _regEmergencyContactCtrl.dispose();
+    _regMedicalConditionCtrl.dispose();
+    _regFamilyCodeCtrl.dispose();
+
+    super.dispose();
   }
 
   void _login() async {
@@ -93,6 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _loading = true;
       _error = null;
     });
+
     final auth = context.read<AuthState>();
     final err = await auth.login(email, pass);
 
@@ -109,7 +93,12 @@ class _LoginScreenState extends State<LoginScreen> {
     final pass = _regPassCtrl.text;
     final firstName = _regFirstNameCtrl.text.trim();
     final lastName = _regLastNameCtrl.text.trim();
-    final careSpace = _regCareSpaceCtrl.text.trim();
+
+    // 1. Common Validation
+    if (firstName.isEmpty) {
+      setState(() => _error = context.t('অনুগ্রহ করে আপনার নাম প্রদান করুন', 'Please provide your first name'));
+      return;
+    }
 
     if (email.isEmpty || pass.isEmpty) {
       setState(() => _error = context.t('ইমেইল এবং পাসওয়ার্ড উভয়ই পূরণ করুন', 'Please provide both email and password'));
@@ -126,19 +115,41 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
+    // 2. Role-specific validation
+    if (_regRole == 'Caregiver') {
+      final phone = _regPhoneCtrl.text.trim();
+      if (phone.isEmpty) {
+        setState(() => _error = context.t('জরুরি সতর্কবার্তা পাওয়ার জন্য সেবাকারীর ফোন নম্বর আবশ্যক', 'Caregiver phone number is required for emergency alerts'));
+        return;
+      }
+    } else if (_regRole == 'Elderly') {
+      final emergencyPhone = _regEmergencyContactCtrl.text.trim();
+      if (emergencyPhone.isEmpty) {
+        setState(() => _error = context.t('জরুরি যোগাযোগ বা সেবাকারীর নম্বর প্রদান করা আবশ্যক', 'Emergency contact phone number is required'));
+        return;
+      }
+    }
+
     setState(() {
       _loading = true;
       _error = null;
     });
 
     final auth = context.read<AuthState>();
+    final careSpace = _regCareSpaceCtrl.text.trim();
+
     final err = await auth.register(
       email: email,
       password: pass,
-      firstName: firstName.isNotEmpty ? firstName : 'নতুন ব্যবহারকারী',
+      firstName: firstName,
       lastName: lastName,
-      careSpaceName: careSpace.isNotEmpty ? careSpace : '${firstName.isNotEmpty ? firstName : "কেয়ার"} পরিবার',
+      careSpaceName: careSpace.isNotEmpty ? careSpace : '$firstName পরিবার',
       role: _regRole,
+      phone: _regRole == 'Caregiver' ? _regPhoneCtrl.text.trim() : null,
+      age: _regRole == 'Elderly' ? _regAgeCtrl.text.trim() : null,
+      medicalCondition: _regRole == 'Elderly' ? _regMedicalConditionCtrl.text.trim() : null,
+      emergencyContact: _regRole == 'Elderly' ? _regEmergencyContactCtrl.text.trim() : null,
+      relationship: _regRole == 'Caregiver' ? _regRelationshipCtrl.text.trim() : null,
     );
 
     if (err != null && mounted) {
@@ -351,70 +362,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 16),
                 ],
 
-                // Demo Quick Selector Bar (Shown only in Login mode)
-                if (!_isSignUp) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.bolt_rounded, size: 18, color: AppTheme.amber),
-                            const SizedBox(width: 6),
-                            Text(
-                              context.t('এক ক্লিকে ডেমো টেস্ট (Quick Demo Login):', 'Quick Demo Account Login:'),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF334155),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: _getDemoAccounts(context).map((acc) {
-                            final isSelected = _selectedRole == acc['role'];
-                            return InkWell(
-                              onTap: () => _selectDemoAccount(acc),
-                              borderRadius: BorderRadius.circular(10),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? AppTheme.primaryLight : const Color(0xFFF8FAFC),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: isSelected ? AppTheme.primary : const Color(0xFFCBD5E1),
-                                    width: isSelected ? 1.5 : 1,
-                                  ),
-                                ),
-                                child: Text(
-                                  acc['label']!,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                    color: isSelected ? AppTheme.primaryDark : const Color(0xFF475569),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-
                 // Main Form Card (Login or Sign Up)
                 Container(
                   padding: const EdgeInsets.all(22),
@@ -437,7 +384,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Center(
                   child: Text(
                     'CareMind v1.0 • BUBT Capstone Project',
-                    style: TextStyle(fontSize: 12, color: const Color(0xFF94A3B8)),
+                    style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
                   ),
                 ),
               ],
@@ -454,7 +401,7 @@ class _LoginScreenState extends State<LoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          context.t('লগইন করুন', 'Sign In'),
+          context.t('স্বাগতম', 'Welcome Back'),
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -463,7 +410,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          context.t('আপনার অ্যাকাউন্টে প্রবেশ করতে তথ্য দিন', 'Enter your credentials to access your account'),
+          context.t('আপনার অ্যাকাউন্টে প্রবেশ করতে তথ্য দিন', 'Enter your email and password to log in'),
           style: const TextStyle(
             fontSize: 13.5,
             color: Color(0xFF64748B),
@@ -477,7 +424,7 @@ class _LoginScreenState extends State<LoginScreen> {
           keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
             labelText: context.t('ইমেইল অ্যাড্রেস', 'Email Address'),
-            hintText: 'user@caremind.app',
+            hintText: 'name@caremind.app',
             prefixIcon: const Icon(Icons.mail_outline_rounded, size: 20),
             filled: true,
             fillColor: const Color(0xFFF8FAFC),
@@ -570,8 +517,10 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // SIGN UP FORM WIDGET
+  // SIGN UP FORM WIDGET WITH ROLE-SPECIFIC INPUTS
   Widget _buildSignUpForm() {
+    final isCaregiver = _regRole == 'Caregiver';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -585,7 +534,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          context.t('কেয়ারমাইন্ডে যোগ দিতে নিচের তথ্যগুলো দিন', 'Fill in your details to join CareMind'),
+          context.t('আপনার ভূমিকার প্রয়োজনীয় তথ্য প্রদান করুন', 'Provide the required information for your role'),
           style: const TextStyle(
             fontSize: 13.5,
             color: Color(0xFF64748B),
@@ -593,32 +542,65 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 18),
 
-        // Role Picker
+        // 1. Role Selection (Caregiver or Elderly only)
         Text(
-          context.t('আপনার ভূমিকা (Role):', 'Select Your Role:'),
+          context.t('আপনার ভূমিকা নির্বাচন করুন (Select Role):', 'Select Your Account Role:'),
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
         ),
         const SizedBox(height: 8),
         Row(
           children: [
-            _buildRoleOption('Caregiver', context.t('👩‍⚕️ সেবাকারী', '👩‍⚕️ Caregiver')),
+            _buildRoleOption('Caregiver', context.t('👩‍⚕️ সেবাকারী / পরিচর্যাকারী', '👩‍⚕️ Caregiver'), Icons.support_agent_rounded),
             const SizedBox(width: 8),
-            _buildRoleOption('Elderly', context.t('👴 বয়োজ্যেষ্ঠ', '👴 Elderly')),
-            const SizedBox(width: 8),
-            _buildRoleOption('Doctor', context.t('🩺 ডাক্তার', '🩺 Doctor')),
+            _buildRoleOption('Elderly', context.t('👴 বয়োজ্যেষ্ঠ / রোগী', '👴 Elderly'), Icons.elderly_rounded),
           ],
+        ),
+        const SizedBox(height: 18),
+
+        // Role Info Banner
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: isCaregiver ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isCaregiver ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                isCaregiver ? Icons.info_outline_rounded : Icons.health_and_safety_outlined,
+                size: 18,
+                color: isCaregiver ? const Color(0xFF059669) : const Color(0xFFD97706),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isCaregiver
+                      ? context.t('পরিচর্যাকারী হিসেবে পরিবারের সদস্যদের ওষুধ ও বিভ্রান্তি ট্র্যাক করতে পারবেন।', 'As a Caregiver, you can monitor medications, memory confusion, and receive alerts.')
+                      : context.t('বয়োজ্যেষ্ঠ হিসেবে আপনি ভয়েসে কথা বলতে, ওষুধ চেক করতে এবং জরুরি সাহায্য চাইতে পারবেন।', 'As an Elderly user, you get easy voice memory retrieval, medicine checks, and SOS.'),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: isCaregiver ? const Color(0xFF065F46) : const Color(0xFF92400E),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
 
-        // First & Last Name
+        // 2. Common Fields: First & Last Name
         Row(
           children: [
             Expanded(
               child: TextField(
                 controller: _regFirstNameCtrl,
                 decoration: InputDecoration(
-                  labelText: context.t('প্রথম নাম', 'First Name'),
-                  hintText: context.t('যেমন: ফারহানা', 'e.g. Farhana'),
+                  labelText: context.t('প্রথম নাম *', 'First Name *'),
+                  hintText: context.t('যেমন: নিরা', 'e.g. Nira'),
                   filled: true,
                   fillColor: const Color(0xFFF8FAFC),
                 ),
@@ -630,7 +612,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _regLastNameCtrl,
                 decoration: InputDecoration(
                   labelText: context.t('শেষ নাম', 'Last Name'),
-                  hintText: context.t('যেমন: ইসলাম', 'e.g. Islam'),
+                  hintText: context.t('যেমন: রহমান', 'e.g. Rahman'),
                   filled: true,
                   fillColor: const Color(0xFFF8FAFC),
                 ),
@@ -640,20 +622,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 14),
 
-        // Care Space / Family Name
-        TextField(
-          controller: _regCareSpaceCtrl,
-          decoration: InputDecoration(
-            labelText: context.t('পরিবার / কেয়ার স্পেস নাম', 'Care Space / Family Name'),
-            hintText: context.t('যেমন: খান পরিবার বা নিরাময় কেয়ার', 'e.g. Khan Family Care'),
-            prefixIcon: const Icon(Icons.home_work_outlined, size: 20),
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-          ),
-        ),
-        const SizedBox(height: 14),
-
-        // Email Field
+        // 3. Common Fields: Email
         TextField(
           controller: _regEmailCtrl,
           keyboardType: TextInputType.emailAddress,
@@ -667,7 +636,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 14),
 
-        // Password Field
+        // 4. Common Fields: Password
         TextField(
           controller: _regPassCtrl,
           obscureText: _obscureRegPass,
@@ -687,6 +656,114 @@ class _LoginScreenState extends State<LoginScreen> {
             fillColor: const Color(0xFFF8FAFC),
           ),
         ),
+        const SizedBox(height: 14),
+
+        // 5. CAREGIVER-SPECIFIC REQUIRED INPUTS
+        if (isCaregiver) ...[
+          // Caregiver Phone
+          TextField(
+            controller: _regPhoneCtrl,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(
+              labelText: context.t('জরুরি ফোন নম্বর (অ্যালার্টের জন্য) *', 'Caregiver Phone Number (For Alerts) *'),
+              hintText: '017XXXXXXXX',
+              prefixIcon: const Icon(Icons.phone_rounded, size: 20),
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Caregiver Relationship to Elderly
+          TextField(
+            controller: _regRelationshipCtrl,
+            decoration: InputDecoration(
+              labelText: context.t('বয়োজ্যেষ্ঠের সাথে সম্পর্ক *', 'Relationship to Elderly *'),
+              hintText: context.t('যেমন: সন্তান, মেয়ে, নাতি, সেবিকা', 'e.g. Son, Daughter, Grandchild, Nurse'),
+              prefixIcon: const Icon(Icons.family_restroom_rounded, size: 20),
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Care Space / Family Name
+          TextField(
+            controller: _regCareSpaceCtrl,
+            decoration: InputDecoration(
+              labelText: context.t('পরিবার / কেয়ার স্পেস নাম', 'Care Space / Family Name'),
+              hintText: context.t('যেমন: রহমান পরিবার', 'e.g. Rahman Family Care'),
+              prefixIcon: const Icon(Icons.home_work_outlined, size: 20),
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+            ),
+          ),
+        ],
+
+        // 6. ELDERLY-SPECIFIC REQUIRED INPUTS
+        if (!isCaregiver) ...[
+          // Age / Year of birth
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  controller: _regAgeCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: context.t('বয়স (বছর) *', 'Age (Years) *'),
+                    hintText: context.t('যেমন: ৭২', 'e.g. 72'),
+                    prefixIcon: const Icon(Icons.calendar_today_rounded, size: 19),
+                    filled: true,
+                    fillColor: const Color(0xFFF8FAFC),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 3,
+                child: TextField(
+                  controller: _regEmergencyContactCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    labelText: context.t('জরুরি সেবাকারীর নম্বর *', 'Caregiver Phone *'),
+                    hintText: '017XXXXXXXX',
+                    prefixIcon: const Icon(Icons.contact_phone_rounded, size: 19),
+                    filled: true,
+                    fillColor: const Color(0xFFF8FAFC),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Health Condition / Cognitive Status
+          TextField(
+            controller: _regMedicalConditionCtrl,
+            decoration: InputDecoration(
+              labelText: context.t('স্মৃতি বা শারীরিক অবস্থা', 'Memory or Health Condition'),
+              hintText: context.t('যেমন: মৃদু স্মৃতিভ্রম, প্রাথমিক ডিমেনশিয়া', 'e.g. Mild Memory Loss, Early Dementia'),
+              prefixIcon: const Icon(Icons.medical_information_rounded, size: 20),
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Family Connect Code (Optional)
+          TextField(
+            controller: _regFamilyCodeCtrl,
+            decoration: InputDecoration(
+              labelText: context.t('পরিবারের কোড (ঐচ্ছিক)', 'Family Connect Code (Optional)'),
+              hintText: context.t('সেবাকারীর শেয়ার করা কোড (যদি থাকে)', 'Invite code from Caregiver (if any)'),
+              prefixIcon: const Icon(Icons.vpn_key_rounded, size: 20),
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+            ),
+          ),
+        ],
+
         const SizedBox(height: 22),
 
         // Submit Button
@@ -752,32 +829,56 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildRoleOption(String roleKey, String label) {
+  Widget _buildRoleOption(String roleKey, String label, IconData icon) {
     final isSelected = _regRole == roleKey;
     return Expanded(
       child: InkWell(
-        onTap: () => setState(() => _regRole = roleKey),
-        borderRadius: BorderRadius.circular(10),
+        onTap: () => setState(() {
+          _regRole = roleKey;
+          _error = null;
+        }),
+        borderRadius: BorderRadius.circular(12),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           decoration: BoxDecoration(
             color: isSelected ? AppTheme.primaryLight : const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected ? AppTheme.primary : const Color(0xFFCBD5E1),
-              width: isSelected ? 1.5 : 1,
+              width: isSelected ? 2 : 1,
             ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: AppTheme.primary.withOpacity(0.18),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    )
+                  ]
+                : null,
           ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? AppTheme.primaryDark : const Color(0xFF475569),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: isSelected ? AppTheme.primaryDark : const Color(0xFF64748B),
               ),
-            ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    color: isSelected ? AppTheme.primaryDark : const Color(0xFF475569),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

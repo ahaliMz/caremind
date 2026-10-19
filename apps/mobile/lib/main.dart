@@ -5,7 +5,6 @@ import 'auth_state.dart';
 import 'screens/login_screen.dart';
 import 'screens/elderly_home_screen.dart';
 import 'screens/caregiver_home_screen.dart';
-import 'screens/doctor_home_screen.dart';
 import 'screens/admin_home_screen.dart';
 
 import 'locale_state.dart';
@@ -55,8 +54,6 @@ class AuthRouter extends StatelessWidget {
             return ElderlyHomeScreen();
           case 'Caregiver':
             return CaregiverHomeScreen();
-          case 'Doctor':
-            return const DoctorHomeScreen();
           case 'Admin':
             return const AdminHomeScreen();
           default:

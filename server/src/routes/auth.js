@@ -78,16 +78,31 @@ router.post('/login', async (req, res) => {
 });
 
 router.post('/register', async (req, res) => {
-  const { email, password, first_name, last_name, care_space_name, role } = req.body;
+  const { 
+    email, 
+    password, 
+    first_name, 
+    last_name, 
+    phone, 
+    care_space_name, 
+    role,
+    age,
+    medical_condition,
+    emergency_contact,
+    relationship
+  } = req.body;
+
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password required' });
   }
 
-  const validRoles = ['Elderly', 'Caregiver', 'Doctor'];
+  const validRoles = ['Elderly', 'Caregiver'];
   const assignedRole = validRoles.includes(role) ? role : 'Caregiver';
   const spaceName = (care_space_name && care_space_name.trim()) 
     ? care_space_name.trim() 
     : `${first_name ? first_name.trim() : 'Care'} Family`;
+
+  const contactPhone = phone || emergency_contact || null;
 
   const [existing] = await pool.execute('SELECT id FROM users WHERE email = ?', [email.trim().toLowerCase()]);
   if (existing.length > 0) {
@@ -100,8 +115,15 @@ router.post('/register', async (req, res) => {
 
     const hash = await bcrypt.hash(password, 10);
     const [userRes] = await connection.execute(
-      'INSERT INTO users (email, password_hash, role, first_name, last_name, is_active) VALUES (?, ?, ?, ?, ?, 1)',
-      [email.trim().toLowerCase(), hash, assignedRole, first_name ? first_name.trim() : '', last_name ? last_name.trim() : '']
+      'INSERT INTO users (email, password_hash, role, first_name, last_name, phone, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)',
+      [
+        email.trim().toLowerCase(), 
+        hash, 
+        assignedRole, 
+        first_name ? first_name.trim() : '', 
+        last_name ? last_name.trim() : '',
+        contactPhone
+      ]
     );
     const userId = userRes.insertId;
 
@@ -115,6 +137,24 @@ router.post('/register', async (req, res) => {
       'INSERT INTO care_space_members (care_space_id, user_id) VALUES (?, ?)',
       [spaceId, userId]
     );
+
+    // If registering as Elderly, create an elderly_profile
+    if (assignedRole === 'Elderly') {
+      let dob = null;
+      if (age && !isNaN(parseInt(age, 10))) {
+        const birthYear = new Date().getFullYear() - parseInt(age, 10);
+        dob = `${birthYear}-01-01`;
+      }
+      const notes = [
+        medical_condition ? `স্বাস্থ্যাবস্থা: ${medical_condition}` : '',
+        emergency_contact ? `জরুরি নম্বর: ${emergency_contact}` : ''
+      ].filter(Boolean).join(' | ');
+
+      await connection.execute(
+        'INSERT INTO elderly_profiles (user_id, care_space_id, date_of_birth, care_level, medical_notes) VALUES (?, ?, ?, ?, ?)',
+        [userId, spaceId, dob, 'Needs Reminder', notes || null]
+      );
+    }
 
     const accessToken = jwt.sign({ id: userId }, config.jwtSecret, { expiresIn: '15m' });
     const refreshToken = jwt.sign({ id: userId }, config.jwtSecret, { expiresIn: '7d' });

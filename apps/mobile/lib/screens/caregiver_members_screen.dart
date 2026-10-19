@@ -42,8 +42,6 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
         return const Color(0xFFD97706);
       case 'Caregiver':
         return AppTheme.primary;
-      case 'Doctor':
-        return const Color(0xFF0284C7);
       case 'Admin':
         return const Color(0xFF7C3AED);
       default:
@@ -143,7 +141,6 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                         if (context.isBn) {
                           if (role == 'Elderly') displayRole = 'বয়োজ্যেষ্ঠ';
                           if (role == 'Caregiver') displayRole = 'সেবাকারী';
-                          if (role == 'Doctor') displayRole = 'ডাক্তার';
                           if (role == 'Admin') displayRole = 'অ্যাডমিন';
                         }
 

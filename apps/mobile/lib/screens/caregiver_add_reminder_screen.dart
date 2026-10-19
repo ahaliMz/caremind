@@ -51,7 +51,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
       {'bn': 'ইনসুলিন ও ব্লাড সুগার টেস্ট', 'en': 'Insulin & blood sugar test'},
       {'bn': 'বিকেলের হালকা হাঁটাহাঁটি', 'en': 'Afternoon light walk'},
       {'bn': 'পর্যাপ্ত পানি পান করা', 'en': 'Drink enough water'},
-      {'bn': 'ডাক্তারের কাছে ফলোআপ ভিজিট', 'en': 'Doctor follow-up visit'},
+      {'bn': 'নিয়মিত স্বাস্থ্য পরীক্ষা', 'en': 'Regular health checkup'},
     ];
 
     return Scaffold(

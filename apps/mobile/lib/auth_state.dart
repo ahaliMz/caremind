@@ -71,6 +71,11 @@ class AuthState extends ChangeNotifier {
     required String lastName,
     required String careSpaceName,
     String role = 'Caregiver',
+    String? phone,
+    String? age,
+    String? medicalCondition,
+    String? emergencyContact,
+    String? relationship,
   }) async {
     try {
       final response = await ApiClient.post('/auth/register', {
@@ -80,6 +85,11 @@ class AuthState extends ChangeNotifier {
         'last_name': lastName.trim(),
         'care_space_name': careSpaceName.trim(),
         'role': role,
+        if (phone != null && phone.isNotEmpty) 'phone': phone.trim(),
+        if (age != null && age.isNotEmpty) 'age': age.trim(),
+        if (medicalCondition != null && medicalCondition.isNotEmpty) 'medical_condition': medicalCondition.trim(),
+        if (emergencyContact != null && emergencyContact.isNotEmpty) 'emergency_contact': emergencyContact.trim(),
+        if (relationship != null && relationship.isNotEmpty) 'relationship': relationship.trim(),
       });
 
       if (response.statusCode == 200) {

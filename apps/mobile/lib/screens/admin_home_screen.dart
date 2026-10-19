@@ -175,8 +175,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
         return const Color(0xFFD97706);
       case 'Caregiver':
         return AppTheme.primary;
-      case 'Doctor':
-        return const Color(0xFF0284C7);
       case 'Admin':
         return const Color(0xFF7C3AED);
       default:
@@ -289,11 +287,9 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
                 child: Icon(
                   role == 'Admin'
                       ? Icons.admin_panel_settings_rounded
-                      : role == 'Doctor'
-                          ? Icons.medical_services_rounded
-                          : role == 'Caregiver'
-                              ? Icons.support_agent_rounded
-                              : Icons.person_rounded,
+                      : role == 'Caregiver'
+                          ? Icons.support_agent_rounded
+                          : Icons.person_rounded,
                   color: isActive ? roleColor : const Color(0xFF94A3B8),
                   size: 24,
                 ),
