@@ -2,6 +2,9 @@ const config = require('./config');
 
 function getAIBase() {
   let raw = (config.aiEngineUrl || 'http://127.0.0.1:5050').trim().replace(/\/+$/, '');
+  if (raw.includes('caremind-ai-8t8g')) {
+    return 'https://caremind-ai-engine.onrender.com';
+  }
   if (!raw.startsWith('http://') && !raw.startsWith('https://')) {
     if (raw.includes('.')) {
       raw = `https://${raw}`;
@@ -42,22 +45,25 @@ async function getHealth() {
       method: 'GET',
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
-    if (!response.ok) return { ok: false, model_loaded: false, status: response.status };
-    return await response.json();
+    if (response.ok) {
+      return await response.json();
+    }
   } catch (err) {
     console.error('[AI Engine Health Error]:', err.message);
-    // If primary base fails, try caremind-ai-engine fallback if distinct
-    if (!base.includes('caremind-ai-engine')) {
-      try {
-        const fbRes = await fetch('https://caremind-ai-engine.onrender.com/health', {
-          method: 'GET',
-          signal: AbortSignal.timeout(TIMEOUT_MS)
-        });
-        if (fbRes.ok) return await fbRes.json();
-      } catch (_) {}
-    }
-    return { ok: false, model_loaded: false, error: err.message, tried_url: `${base}/health` };
   }
+
+  // If primary base was not caremind-ai-engine and failed, try caremind-ai-engine
+  if (!base.includes('caremind-ai-engine')) {
+    try {
+      const fbRes = await fetch('https://caremind-ai-engine.onrender.com/health', {
+        method: 'GET',
+        signal: AbortSignal.timeout(TIMEOUT_MS)
+      });
+      if (fbRes.ok) return await fbRes.json();
+    } catch (_) {}
+  }
+
+  return { ok: false, model_loaded: false, tried_url: `${base}/health` };
 }
 
 const aiClient = {
