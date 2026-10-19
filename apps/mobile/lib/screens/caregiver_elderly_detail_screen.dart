@@ -1,12 +1,54 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../locale_state.dart';
 
-class CaregiverElderlyDetailScreen extends StatelessWidget {
+class CaregiverElderlyDetailScreen extends StatefulWidget {
   const CaregiverElderlyDetailScreen({super.key});
+
+  @override
+  State<CaregiverElderlyDetailScreen> createState() => _CaregiverElderlyDetailScreenState();
+}
+
+class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScreen> {
+  bool _loading = true;
+  bool _hasElderly = false;
+  Map<String, dynamic>? _elderlyData;
+  String? _familyCode;
+  String? _careSpaceName;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchElderlyProfile();
+  }
+
+  Future<void> _fetchElderlyProfile() async {
+    setState(() => _loading = true);
+    try {
+      final res = await ApiClient.get('/care-spaces/current/elderly');
+      if (res.statusCode == 200 && mounted) {
+        final data = jsonDecode(res.body);
+        setState(() {
+          _hasElderly = data['has_elderly'] == true;
+          _familyCode = data['family_code'];
+          _careSpaceName = data['care_space_name'];
+          if (_hasElderly) {
+            _elderlyData = data['elderly'];
+          }
+        });
+      }
+    } catch (_) {
+      // Keep state as is on error
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   Future<void> _makePhoneCall(BuildContext context, String phoneNumber) async {
     final cleanNumber = phoneNumber.replaceAll(RegExp(r'[\s\-]'), '');
@@ -48,174 +90,321 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
       body: SafeArea(
         child: AppShell(
           maxWidth: 600,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Profile Header Card
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.03),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF0F766E), Color(0xFF0D9488)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF0D9488).withOpacity(0.3),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(Iconsax.user, size: 44, color: Colors.white),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        context.t('রহিম উদ্দিন (Rahim Uddin)', 'Rahim Uddin'),
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        context.t('বয়স: ৭২ বছর • রক্তের গ্রুপ: O+', 'Age: 72 years • Blood Group: O+'),
-                        style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
-                      ),
-                      const SizedBox(height: 14),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFEF3C7),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFFDE68A)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Iconsax.shield_tick, size: 16, color: Color(0xFFD97706)),
-                            const SizedBox(width: 6),
-                            Text(
-                              context.t(
-                                'কেয়ার লেভেল: নিয়মিত রিমাইন্ডার প্রয়োজন',
-                                'Care Level: Regular Reminders Needed',
-                              ),
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: _fetchElderlyProfile,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(20.0),
+                    child: _hasElderly ? _buildElderlyProfileView(context) : _buildEmptyStateView(context),
                   ),
                 ),
-
-                const SizedBox(height: 20),
-
-                // Medical Summary Card
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Iconsax.health, color: AppTheme.primary, size: 22),
-                          const SizedBox(width: 8),
-                          Text(
-                            context.t('চিকিৎসা ও স্বাস্থ্য পরিস্থিতি', 'Medical & Health Condition'),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      _buildInfoRow(
-                        context.t('প্রধান সমস্যা:', 'Primary Condition:'),
-                        context.t('হালকা স্মৃতিভ্রম (Mild Cognitive Impairment)', 'Mild Cognitive Impairment'),
-                      ),
-                      const Divider(height: 20),
-                      _buildInfoRow(
-                        context.t('অন্যান্য অবস্থা:', 'Other Conditions:'),
-                        context.t('উচ্চ রক্তচাপ (Hypertension)', 'Hypertension'),
-                      ),
-                      const Divider(height: 20),
-                      _buildInfoRow(
-                        context.t('রক্তের গ্রুপ:', 'Blood Group:'),
-                        'B+ (Positive)',
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Emergency Contacts Card
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Iconsax.call, color: AppTheme.dangerSOS, size: 22),
-                          const SizedBox(width: 8),
-                          Text(
-                            context.t('জরুরি যোগাযোগ (Emergency Contacts)', 'Emergency Contacts'),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      _buildContactTile(
-                        context,
-                        name: context.t('নিরা হক (সেবাকারী / Caregiver)', 'Nira Haque (Caregiver)'),
-                        phone: '+880 1712-345678',
-                        icon: Iconsax.user,
-                        color: AppTheme.primary,
-                      ),
-                      const SizedBox(height: 10),
-                      _buildContactTile(
-                        context,
-                        name: context.t('জাতীয় জরুরি সেবা (National Emergency)', 'National Emergency Line'),
-                        phone: '999',
-                        icon: Iconsax.hospital,
-                        color: AppTheme.dangerSOS,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildEmptyStateView(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFFDE68A), width: 2),
+                ),
+                child: const Icon(Iconsax.user_search, size: 36, color: Color(0xFFD97706)),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                context.t('কোনো বয়োজ্যেষ্ঠ সদস্য যুক্ত হননি', 'No Elderly Member Connected Yet'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                context.t(
+                  'আপনার কেয়ার স্পেসে কোনো প্রবীণ সদস্য এখনো যুক্ত হননি। নিচে দেওয়া ফ্যামিলি কোড ব্যবহার করে যেকোনো বয়োজ্যেষ্ঠ সদস্য সরাসরি আপনার সাথে যুক্ত হতে পারবেন।',
+                  'No elderly member has joined this Care Space yet. Use the Family Connect Code below so an elderly member can link directly to your care space upon sign-up.',
+                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13.5, color: Color(0xFF64748B), height: 1.5),
+              ),
+              const SizedBox(height: 24),
+              if (_familyCode != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0FDFA),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppTheme.primary.withValues(alpha: 0.4)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Iconsax.key, color: AppTheme.primary, size: 22),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.t('ফ্যামিলি কানেক্ট কোড', 'Family Connect Code'),
+                              style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                            ),
+                            Text(
+                              _familyCode!,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.primaryDark,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: _familyCode!));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(context.t('কোড কপি করা হয়েছে!', 'Code copied to clipboard!')),
+                              backgroundColor: AppTheme.primary,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Iconsax.copy, size: 16),
+                        label: Text(context.t('কপি', 'Copy')),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppTheme.primary,
+                          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildElderlyProfileView(BuildContext context) {
+    final fullName = _elderlyData?['full_name'] ?? context.t('বয়োজ্যেষ্ঠ সদস্য', 'Elderly Member');
+    final age = _elderlyData?['age'] ?? 72;
+    final careLevel = _elderlyData?['care_level'] ?? 'Needs Reminder';
+    final medicalNotes = _elderlyData?['medical_notes'] ?? 'স্মৃতিভ্রম (Memory Loss)';
+    final elderlyPhone = _elderlyData?['phone'] as String?;
+    final caregivers = (_elderlyData?['caregivers'] as List?) ?? [];
+
+    String careLevelText = context.t('নিয়মিত রিমাইন্ডার প্রয়োজন', 'Regular Reminders Needed');
+    if (careLevel == 'Independent') {
+      careLevelText = context.t('স্বাভাবিক ও স্বাধীন', 'Independent');
+    } else if (careLevel == 'Full Monitor') {
+      careLevelText = context.t('সার্বক্ষণিক নজরদারি প্রয়োজন', 'Full Monitor Needed');
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Profile Header Card
+        Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0F766E), Color(0xFF0D9488)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0D9488).withValues(alpha: 0.3),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: const Icon(Iconsax.user, size: 44, color: Colors.white),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                fullName,
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                context.t('বয়স: $age বছর • কেয়ার স্পেস: ${_careSpaceName ?? "পরিবার"}', 'Age: $age years • Space: ${_careSpaceName ?? "Family"}'),
+                style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFFDE68A)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Iconsax.shield_tick, size: 16, color: Color(0xFFD97706)),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${context.t("কেয়ার লেভেল:", "Care Level:")} $careLevelText',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 20),
+
+        // Medical Summary Card
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Iconsax.health, color: AppTheme.primary, size: 22),
+                  const SizedBox(width: 8),
+                  Text(
+                    context.t('চিকিৎসা ও স্বাস্থ্য পরিস্থিতি', 'Medical & Health Condition'),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _buildInfoRow(
+                context.t('প্রধান অবস্থা:', 'Condition:'),
+                medicalNotes,
+              ),
+              const Divider(height: 20),
+              _buildInfoRow(
+                context.t('ইমেইল ঠিকানা:', 'Email:'),
+                _elderlyData?['email'] ?? 'N/A',
+              ),
+              if (elderlyPhone != null && elderlyPhone.isNotEmpty) ...[
+                const Divider(height: 20),
+                _buildInfoRow(
+                  context.t('ফোন নম্বর:', 'Phone:'),
+                  elderlyPhone,
+                ),
+              ],
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 20),
+
+        // Emergency Contacts Card
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Iconsax.call, color: AppTheme.dangerSOS, size: 22),
+                  const SizedBox(width: 8),
+                  Text(
+                    context.t('জরুরি যোগাযোগ (Emergency Contacts)', 'Emergency Contacts'),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              // If elderly has phone, show elderly call tile
+              if (elderlyPhone != null && elderlyPhone.isNotEmpty) ...[
+                _buildContactTile(
+                  context,
+                  name: '$fullName (${context.t("বয়োজ্যেষ্ঠ", "Elderly")})',
+                  phone: elderlyPhone,
+                  icon: Iconsax.user,
+                  color: const Color(0xFF0284C7),
+                ),
+                const SizedBox(height: 10),
+              ],
+              // Caregiver emergency tiles
+              ...caregivers.map((cg) {
+                final cgName = cg['name'] ?? 'সেবাকারী (Caregiver)';
+                final cgPhone = cg['phone'] ?? '01700000000';
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _buildContactTile(
+                    context,
+                    name: '$cgName (${context.t("সেবাকারী", "Caregiver")})',
+                    phone: cgPhone,
+                    icon: Iconsax.heart,
+                    color: AppTheme.primary,
+                  ),
+                );
+              }),
+              _buildContactTile(
+                context,
+                name: context.t('জাতীয় জরুরি সেবা (National Emergency)', 'National Emergency Line'),
+                phone: '999',
+                icon: Iconsax.hospital,
+                color: AppTheme.dangerSOS,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

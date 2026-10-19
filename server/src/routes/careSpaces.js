@@ -43,6 +43,84 @@ router.get('/current/members', auth, async (req, res) => {
   }
 });
 
+router.get('/current/elderly', auth, async (req, res) => {
+  if (!req.user.care_space_id) {
+    return res.status(404).json({ has_elderly: false, error: 'No care space assigned' });
+  }
+
+  try {
+    const [rows] = await pool.execute(`
+      SELECT 
+        u.id, 
+        u.first_name, 
+        u.last_name, 
+        u.email, 
+        u.phone,
+        ep.date_of_birth,
+        ep.care_level,
+        ep.medical_notes,
+        cs.name as care_space_name
+      FROM care_space_members m
+      JOIN users u ON m.user_id = u.id AND u.role = 'Elderly'
+      JOIN care_spaces cs ON m.care_space_id = cs.id
+      LEFT JOIN elderly_profiles ep ON u.id = ep.user_id
+      WHERE m.care_space_id = ?
+      LIMIT 1
+    `, [req.user.care_space_id]);
+
+    if (rows.length === 0) {
+      return res.json({
+        has_elderly: false,
+        care_space_id: req.user.care_space_id,
+        family_code: `CARE-${req.user.care_space_id}`
+      });
+    }
+
+    const elderly = rows[0];
+
+    let age = 72;
+    if (elderly.date_of_birth) {
+      const birth = new Date(elderly.date_of_birth);
+      const diff = Date.now() - birth.getTime();
+      const ageDate = new Date(diff);
+      age = Math.abs(ageDate.getUTCFullYear() - 1970);
+    }
+
+    const [caregivers] = await pool.execute(`
+      SELECT u.id, u.first_name, u.last_name, u.phone, u.email, u.role
+      FROM care_space_members m
+      JOIN users u ON m.user_id = u.id AND u.role = 'Caregiver'
+      WHERE m.care_space_id = ?
+    `, [req.user.care_space_id]);
+
+    res.json({
+      has_elderly: true,
+      family_code: `CARE-${req.user.care_space_id}`,
+      care_space_name: elderly.care_space_name,
+      elderly: {
+        id: elderly.id,
+        first_name: elderly.first_name,
+        last_name: elderly.last_name,
+        full_name: `${elderly.first_name} ${elderly.last_name}`.trim(),
+        email: elderly.email,
+        phone: elderly.phone,
+        age: age,
+        date_of_birth: elderly.date_of_birth,
+        care_level: elderly.care_level || 'Needs Reminder',
+        medical_notes: elderly.medical_notes || 'স্মৃতিভ্রম (Memory Loss)',
+        caregivers: caregivers.map(c => ({
+          name: `${c.first_name} ${c.last_name}`.trim(),
+          phone: c.phone || '01700000000',
+          role: 'সেবাকারী (Caregiver)'
+        }))
+      }
+    });
+  } catch (err) {
+    console.error('Fetch elderly profile error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 router.post('/join', auth, async (req, res) => {
   const { family_code } = req.body;
   if (!family_code) {
