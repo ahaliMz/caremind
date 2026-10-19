@@ -69,7 +69,7 @@ app.get('/', (req, res) => {
 </html>`);
 });
 
-app.get('/health', async (req, res) => {
+app.get(['/health', '/api/health'], async (req, res) => {
   const aiHealth = await aiClient.health();
   res.json({ ok: true, ai: aiHealth.ok ? (aiHealth.model_loaded ? "ready" : "starting") : "offline" });
 });
