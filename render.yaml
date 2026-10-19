@@ -1,0 +1,44 @@
+services:
+  # 1. CareMind Express & Node.js API Gateway
+  - type: web
+    name: caremind-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AI_ENGINE_URL
+        fromService:
+          type: web
+          name: caremind-ai
+          property: host
+      # Fill these from your free Cloud MySQL database (e.g. Aiven.io or TiDB)
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        sync: false
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_DATABASE
+        sync: false
+      - key: MYSQL_SSL
+        value: "true"
+
+  # 2. CareMind Python AI Engine
+  - type: web
+    name: caremind-ai
+    runtime: python
+    plan: free
+    rootDir: ai_engine
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.8

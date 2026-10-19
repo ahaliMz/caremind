@@ -7,18 +7,35 @@ async function setupDB() {
   console.log('               CareMind Complete Database Initializer                         ');
   console.log('==============================================================================\n');
 
-  const connection = await mysql.createConnection({
-    host: '127.0.0.1',
-    user: 'root',
-    password: '',
+  const host = process.env.MYSQL_HOST || '127.0.0.1';
+  const port = parseInt(process.env.MYSQL_PORT, 10) || 3306;
+  const user = process.env.MYSQL_USER || 'root';
+  const password = process.env.MYSQL_PASSWORD || '';
+  const database = process.env.MYSQL_DATABASE || 'caremind';
+  const ssl = process.env.MYSQL_SSL === 'true' ? { rejectUnauthorized: false } : undefined;
+
+  const connConfig = {
+    host,
+    port,
+    user,
+    password,
     multipleStatements: true
-  });
+  };
+  if (ssl) connConfig.ssl = ssl;
+
+  const connection = await mysql.createConnection(connConfig);
 
   try {
-    console.log('[1/6] Recreating `caremind` database with utf8mb4 encoding...');
-    await connection.query('DROP DATABASE IF EXISTS caremind');
-    await connection.query('CREATE DATABASE caremind CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-    await connection.query('USE caremind');
+    const isLocal = host === '127.0.0.1' || host === 'localhost';
+    if (isLocal) {
+      console.log(`[1/6] Recreating \`${database}\` database with utf8mb4 encoding...`);
+      await connection.query(`DROP DATABASE IF EXISTS \`${database}\``);
+      await connection.query(`CREATE DATABASE \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+    } else {
+      console.log(`[1/6] Preparing cloud database \`${database}\` with utf8mb4 encoding...`);
+      await connection.query(`CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+    }
+    await connection.query(`USE \`${database}\``);
 
     const dbDir = path.join(__dirname, '../db');
 
