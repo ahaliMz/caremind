@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
 import '../api_client.dart';
@@ -150,7 +151,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
           if (_answer.isNotEmpty)
             IconButton(
               icon: Icon(
-                _isSpeaking ? Icons.volume_up_rounded : Icons.volume_mute_rounded,
+                _isSpeaking ? Iconsax.volume_high : Iconsax.volume_cross,
                 color: _isSpeaking ? AppTheme.primary : const Color(0xFF64748B),
               ),
               tooltip: context.t('উত্তর শুনুন', 'Listen to answer'),
@@ -192,10 +193,10 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                           hintStyle: const TextStyle(fontSize: 16, color: Color(0xFF94A3B8)),
                           filled: true,
                           fillColor: const Color(0xFFF8FAFC),
-                          prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.primary),
+                          prefixIcon: const Icon(Iconsax.search_normal, color: AppTheme.primary),
                           suffixIcon: IconButton(
                             icon: Icon(
-                              _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                              _isListening ? Iconsax.microphone : Iconsax.microphone_slash,
                               size: 28,
                               color: _isListening ? AppTheme.dangerSOS : AppTheme.primary,
                             ),
@@ -223,7 +224,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                               : Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.auto_awesome_rounded, size: 18, color: Colors.white),
+                                    const Icon(Iconsax.magicpen, size: 18, color: Colors.white),
                                     const SizedBox(width: 8),
                                     Text(
                                       context.t('খুঁজুন (Search)', 'Search AI'),
@@ -262,7 +263,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.help_outline_rounded, size: 15, color: AppTheme.primary),
+                            const Icon(Iconsax.message_question, size: 15, color: AppTheme.primary),
                             const SizedBox(width: 6),
                             Text(
                               q,
@@ -306,7 +307,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.psychology_alt_rounded, size: 16, color: AppTheme.primaryDark),
+                                  const Icon(Iconsax.lamp_on, size: 16, color: AppTheme.primaryDark),
                                   const SizedBox(width: 6),
                                   Text(
                                     context.t('CareMind AI উত্তর', 'CareMind AI Answer'),
@@ -318,7 +319,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                             const Spacer(),
                             IconButton(
                               icon: Icon(
-                                _isSpeaking ? Icons.volume_up_rounded : Icons.volume_down_rounded,
+                                _isSpeaking ? Iconsax.volume_high : Iconsax.volume_low,
                                 color: AppTheme.primary,
                                 size: 26,
                               ),

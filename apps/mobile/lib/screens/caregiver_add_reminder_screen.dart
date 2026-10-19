@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../locale_state.dart';
@@ -100,7 +101,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                         controller: _titleCtrl,
                         decoration: InputDecoration(
                           hintText: context.t('কী বিষয়ে মনে করিয়ে দিতে হবে?', 'What needs to be reminded?'),
-                          prefixIcon: const Icon(Icons.notifications_active_outlined, size: 20),
+                          prefixIcon: const Icon(Iconsax.notification, size: 20),
                         ),
                       ),
                       const SizedBox(height: 18),
@@ -128,7 +129,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                                   color: const Color(0xFFFEF3C7),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Icon(Icons.access_time_filled_rounded, color: Color(0xFFD97706), size: 20),
+                                child: const Icon(Iconsax.clock, color: Color(0xFFD97706), size: 20),
                               ),
                               const SizedBox(width: 12),
                               Text(
@@ -141,7 +142,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                                 style: const TextStyle(fontSize: 13, color: AppTheme.primary, fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppTheme.primary),
+                              const Icon(Iconsax.arrow_right_3, size: 14, color: AppTheme.primary),
                             ],
                           ),
                         ),
@@ -173,7 +174,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                           if (val != null) setState(() => _repeat = val);
                         },
                         decoration: const InputDecoration(
-                          prefixIcon: Icon(Icons.repeat_rounded, size: 20),
+                          prefixIcon: Icon(Iconsax.repeat, size: 20),
                         ),
                       ),
                     ],
@@ -206,7 +207,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.add_task_rounded, size: 15, color: Color(0xFFD97706)),
+                            const Icon(Iconsax.tick_circle, size: 15, color: Color(0xFFD97706)),
                             const SizedBox(width: 6),
                             Text(
                               label,
@@ -230,7 +231,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                       backgroundColor: const Color(0xFFD97706),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
-                    icon: const Icon(Icons.check_rounded, color: Colors.white),
+                    icon: const Icon(Iconsax.tick_circle, color: Colors.white),
                     label: Text(
                       context.t('রিমাইন্ডার সংরক্ষণ করুন', 'Save Reminder'),
                       style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Colors.white),

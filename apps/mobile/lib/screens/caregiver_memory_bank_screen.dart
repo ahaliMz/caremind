@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
@@ -114,7 +115,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
           },
           decoration: InputDecoration(
             labelText: context.t('ক্যাটাগরি (Category)', 'Category'),
-            prefixIcon: const Icon(Icons.category_rounded, size: 20),
+            prefixIcon: const Icon(Iconsax.category, size: 20),
           ),
         ),
         actions: [
@@ -176,7 +177,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
         actions: [
           const LanguageToggle(),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             tooltip: context.t('রিফ্রেশ', 'Refresh'),
             onPressed: _loadMemories,
           ),
@@ -223,7 +224,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                           color: Color(0xFFEEF2FF),
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(Icons.storage_rounded, size: 54, color: Color(0xFF6366F1)),
+                                        child: const Icon(Iconsax.archive_book, size: 54, color: Color(0xFF6366F1)),
                                       ),
                                       const SizedBox(height: 18),
                                       Text(
@@ -285,7 +286,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                             ),
                                             const Spacer(),
                                             IconButton(
-                                              icon: const Icon(Icons.edit_outlined, size: 19, color: Color(0xFF64748B)),
+                                              icon: const Icon(Iconsax.edit, size: 19, color: Color(0xFF64748B)),
                                               tooltip: context.t('ক্যাটাগরি সম্পাদনা', 'Edit category'),
                                               onPressed: () => _editCategory(m),
                                               padding: EdgeInsets.zero,
@@ -293,7 +294,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                             ),
                                             const SizedBox(width: 12),
                                             IconButton(
-                                              icon: const Icon(Icons.delete_outline_rounded, size: 20, color: AppTheme.dangerSOS),
+                                              icon: const Icon(Iconsax.trash, size: 20, color: AppTheme.dangerSOS),
                                               tooltip: context.t('মুছে ফেলুন', 'Delete'),
                                               onPressed: () => _confirmDelete(m['id']),
                                               padding: EdgeInsets.zero,

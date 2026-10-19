@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
@@ -50,7 +51,7 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
         actions: [
           const LanguageToggle(),
           IconButton(
-            icon: const Icon(Icons.add_rounded, color: AppTheme.primary, size: 28),
+            icon: const Icon(Iconsax.add, color: AppTheme.primary, size: 28),
             tooltip: context.t('নতুন স্মৃতি যোগ করুন', 'Add New Memory'),
             onPressed: () async {
               await Navigator.push(
@@ -83,7 +84,7 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
                                     color: const Color(0xFFEEF2FF),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.psychology_rounded, size: 54, color: Color(0xFF6366F1)),
+                                  child: const Icon(Iconsax.archive_book, size: 54, color: Color(0xFF6366F1)),
                                 ),
                                 const SizedBox(height: 18),
                                 Text(
@@ -109,7 +110,7 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
                                     _loadMemories();
                                   },
                                   style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF4F46E5)),
-                                  icon: const Icon(Icons.add_rounded),
+                                  icon: const Icon(Iconsax.add),
                                   label: Text(context.t('নতুন স্মৃতি লিখুন', 'Write New Memory')),
                                 ),
                               ],
@@ -151,7 +152,7 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
                                           color: const Color(0xFFEEF2FF),
                                           borderRadius: BorderRadius.circular(8),
                                         ),
-                                        child: const Icon(Icons.bookmark_rounded, color: Color(0xFF4F46E5), size: 16),
+                                        child: const Icon(Iconsax.book_saved, color: Color(0xFF4F46E5), size: 16),
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(

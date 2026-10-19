@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import '../auth_state.dart';
 import '../api_client.dart';
@@ -120,7 +121,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
         actions: [
           const LanguageToggle(),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             tooltip: context.t('রিফ্রেশ', 'Refresh'),
             onPressed: () {
               setState(() => _loading = true);
@@ -128,7 +129,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.logout_rounded, color: Color(0xFF64748B)),
+            icon: const Icon(Iconsax.logout, color: Color(0xFF64748B)),
             tooltip: context.t('লগআউট', 'Logout'),
             onPressed: () => auth.logout(),
           )
@@ -154,22 +155,22 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.health_and_safety_rounded, color: Colors.white, size: 32),
+                    child: const Icon(Iconsax.health, color: Colors.white, size: 30),
                   ),
                   const SizedBox(height: 12),
                   const Text('CareMind', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
                   Text(
                     '$caregiverName (${context.t("সেবাকারী", "Caregiver")})',
-                    style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 13.5),
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13.5),
                   ),
                 ],
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.person_rounded, color: AppTheme.primary),
+              leading: const Icon(Iconsax.user, color: AppTheme.primary),
               title: Text(context.t('বয়োজ্যেষ্ঠ প্রোফাইল', 'Elderly Profile')),
               onTap: () {
                 Navigator.pop(context);
@@ -177,7 +178,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.medication_rounded, color: Color(0xFF0284C7)),
+              leading: const Icon(Iconsax.health, color: Color(0xFF0284C7)),
               title: Text(context.t('ওষুধ ব্যবস্থাপনা', 'Medicine Manager')),
               onTap: () {
                 Navigator.pop(context);
@@ -185,7 +186,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.psychology_rounded, color: Color(0xFF4F46E5)),
+              leading: const Icon(Iconsax.gallery, color: Color(0xFF4F46E5)),
               title: Text(context.t('স্মৃতি ব্যাংক (Memory Bank)', 'Memory Bank')),
               onTap: () {
                 Navigator.pop(context);
@@ -193,7 +194,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.warning_amber_rounded, color: AppTheme.dangerSOS),
+              leading: const Icon(Iconsax.warning_2, color: AppTheme.dangerSOS),
               title: Text(context.t('জরুরি অ্যালার্ট কেন্দ্র', 'Alerts Center')),
               trailing: _activeAlerts > 0
                   ? Container(
@@ -211,7 +212,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.alarm_add_rounded, color: Color(0xFFD97706)),
+              leading: const Icon(Iconsax.clock, color: Color(0xFFD97706)),
               title: Text(context.t('রিমাইন্ডার যোগ করুন', 'Add Reminder')),
               onTap: () {
                 Navigator.pop(context);
@@ -219,7 +220,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.group_rounded, color: Color(0xFF059669)),
+              leading: const Icon(Iconsax.people, color: Color(0xFF059669)),
               title: Text(context.t('কেয়ার স্পেস সদস্যবৃন্দ', 'Care Space Members')),
               onTap: () {
                 Navigator.pop(context);
@@ -251,7 +252,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.cloud_off_rounded, color: Color(0xFFEA580C), size: 22),
+                              const Icon(Iconsax.cloud_cross, color: Color(0xFFEA580C), size: 22),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
@@ -287,7 +288,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                     color: AppTheme.dangerSOS,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 24),
+                                  child: const Icon(Iconsax.warning_2, color: Colors.white, size: 22),
                                 ),
                                 const SizedBox(width: 14),
                                 Expanded(
@@ -316,7 +317,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                     ],
                                   ),
                                 ),
-                                const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Color(0xFF991B1B)),
+                                const Icon(Iconsax.arrow_right_3, size: 16, color: Color(0xFF991B1B)),
                               ],
                             ),
                           ),
@@ -343,10 +344,10 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0D9488).withOpacity(0.12),
+                                color: const Color(0xFF0D9488).withValues(alpha: 0.12),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.vpn_key_rounded, color: Color(0xFF0D9488), size: 18),
+                              child: const Icon(Iconsax.key, color: Color(0xFF0D9488), size: 18),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -375,7 +376,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                   ),
                                 );
                               },
-                              icon: const Icon(Icons.copy_rounded, size: 15),
+                              icon: const Icon(Iconsax.copy, size: 15),
                               label: Text(context.t('কপি', 'Copy')),
                               style: TextButton.styleFrom(
                                 visualDensity: VisualDensity.compact,
@@ -396,7 +397,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                               value: '$_dosesTaken',
                               subtitle: context.t('আজকের ডোজ', "Today's doses"),
                               color: const Color(0xFF059669),
-                              icon: Icons.check_circle_rounded,
+                              icon: Iconsax.tick_circle,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -406,7 +407,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                               value: '$_dosesPending',
                               subtitle: context.t('আজকের ডোজ', "Today's doses"),
                               color: const Color(0xFFD97706),
-                              icon: Icons.pending_actions_rounded,
+                              icon: Iconsax.clock,
                             ),
                           ),
                         ],
@@ -420,7 +421,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                               value: '${_latestMemories.length}',
                               subtitle: context.t('সংরক্ষিত স্মৃতি', 'Saved memories'),
                               color: const Color(0xFF4F46E5),
-                              icon: Icons.psychology_rounded,
+                              icon: Iconsax.gallery,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -430,7 +431,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                               value: '${_members.length}',
                               subtitle: context.t('কেয়ার স্পেস', 'Care Space'),
                               color: const Color(0xFF0D9488),
-                              icon: Icons.people_alt_rounded,
+                              icon: Iconsax.people,
                             ),
                           ),
                         ],
@@ -449,7 +450,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                           Expanded(
                             child: _buildShortcutButton(
                               label: context.t('ওষুধ যোগ', 'Add Meds'),
-                              icon: Icons.add_circle_outline_rounded,
+                              icon: Iconsax.add_circle,
                               color: const Color(0xFF0284C7),
                               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverMedicineManagerScreen())),
                             ),
@@ -458,7 +459,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                           Expanded(
                             child: _buildShortcutButton(
                               label: context.t('রিমাইন্ডার', 'Reminder'),
-                              icon: Icons.alarm_add_rounded,
+                              icon: Iconsax.clock,
                               color: const Color(0xFFD97706),
                               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverAddReminderScreen())),
                             ),
@@ -467,7 +468,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                           Expanded(
                             child: _buildShortcutButton(
                               label: context.t('মেমরি ব্যাংক', 'Memories'),
-                              icon: Icons.storage_rounded,
+                              icon: Iconsax.gallery,
                               color: const Color(0xFF4F46E5),
                               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverMemoryBankScreen())),
                             ),
@@ -505,7 +506,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                       color: AppTheme.primaryLight,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: const Icon(Icons.auto_awesome_rounded, color: AppTheme.primaryDark, size: 20),
+                                    child: const Icon(Iconsax.magicpen, color: AppTheme.primaryDark, size: 20),
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
@@ -572,7 +573,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                     ),
                                     child: Row(
                                       children: [
-                                        const Icon(Icons.bookmark_rounded, size: 18, color: Color(0xFF6366F1)),
+                                        const Icon(Iconsax.book, size: 18, color: Color(0xFF6366F1)),
                                         const SizedBox(width: 10),
                                         Expanded(
                                           child: Text(

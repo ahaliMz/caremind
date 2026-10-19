@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
@@ -51,7 +52,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Row(
             children: [
-              const Icon(Icons.medication_rounded, color: AppTheme.primary),
+              const Icon(Iconsax.health, color: AppTheme.primary),
               const SizedBox(width: 8),
               Text(
                 context.t('নতুন ওষুধ যোগ করুন', 'Add New Medicine'),
@@ -74,7 +75,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
                     hintText: '1',
-                    prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                    prefixIcon: Icon(Iconsax.user, size: 20),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -87,7 +88,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                   controller: nameCtrl,
                   decoration: InputDecoration(
                     hintText: context.t('যেমন: Napa Extra, Seclo 20mg', 'e.g. Napa Extra, Seclo 20mg'),
-                    prefixIcon: const Icon(Icons.healing_rounded, size: 20),
+                    prefixIcon: const Icon(Iconsax.health, size: 20),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -100,7 +101,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                   controller: dosageCtrl,
                   decoration: InputDecoration(
                     hintText: context.t('যেমন: ১টি সকালে, ১টি রাতে', 'e.g. 1 in morning, 1 at night'),
-                    prefixIcon: const Icon(Icons.schedule_rounded, size: 20),
+                    prefixIcon: const Icon(Iconsax.clock, size: 20),
                   ),
                 ),
               ],
@@ -166,7 +167,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
         actions: [
           const LanguageToggle(),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             tooltip: context.t('রিফ্রেশ', 'Refresh'),
             onPressed: _loadMedicines,
           ),
@@ -189,11 +190,11 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                               children: [
                                 Container(
                                   padding: const EdgeInsets.all(20),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFE0F2FE),
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFE0F2FE),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.medication_rounded, size: 54, color: Color(0xFF0284C7)),
+                                  child: const Icon(Iconsax.health, size: 48, color: Color(0xFF0284C7)),
                                 ),
                                 const SizedBox(height: 18),
                                 Text(
@@ -241,7 +242,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                                       color: const Color(0xFFE0F2FE),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: const Icon(Icons.medication_rounded, color: Color(0xFF0284C7), size: 24),
+                                    child: const Icon(Iconsax.health, color: Color(0xFF0284C7), size: 24),
                                   ),
                                   const SizedBox(width: 14),
                                   Expanded(
@@ -282,7 +283,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddMedicineDialog,
         backgroundColor: const Color(0xFF0284C7),
-        icon: const Icon(Icons.add_rounded, color: Colors.white),
+        icon: const Icon(Iconsax.add, color: Colors.white),
         label: Text(
           context.t('নতুন ওষুধ', 'New Medicine'),
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),

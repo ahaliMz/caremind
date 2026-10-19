@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_state.dart';
@@ -196,12 +197,12 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
         actions: [
           const LanguageToggle(),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             tooltip: context.t('রিফ্রেশ', 'Refresh'),
             onPressed: _fetchAllData,
           ),
           IconButton(
-            icon: const Icon(Icons.logout_rounded, color: Color(0xFF64748B)),
+            icon: const Icon(Iconsax.logout, color: Color(0xFF64748B)),
             tooltip: context.t('লগআউট', 'Logout'),
             onPressed: () => auth.logout(),
           ),
@@ -213,9 +214,9 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
           indicatorColor: AppTheme.primary,
           indicatorWeight: 3,
           tabs: [
-            Tab(icon: const Icon(Icons.people_alt_rounded), text: context.t('ইউজার্স', 'Users')),
-            Tab(icon: const Icon(Icons.security_rounded), text: context.t('অডিট লগ', 'Audit Logs')),
-            Tab(icon: const Icon(Icons.auto_stories_rounded), text: context.t('প্রম্পট টেম্পলেট', 'Prompt Templates')),
+            Tab(icon: const Icon(Iconsax.people), text: context.t('ইউজার্স', 'Users')),
+            Tab(icon: const Icon(Iconsax.security_safe), text: context.t('অডিট লগ', 'Audit Logs')),
+            Tab(icon: const Icon(Iconsax.book), text: context.t('প্রম্পট টেম্পলেট', 'Prompt Templates')),
           ],
         ),
       ),
@@ -226,7 +227,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.error_outline_rounded, size: 48, color: Colors.red),
+                      const Icon(Iconsax.warning_2, size: 48, color: Colors.red),
                       const SizedBox(height: 12),
                       Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 16),
@@ -286,10 +287,10 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
                 backgroundColor: isActive ? roleColor.withOpacity(0.12) : const Color(0xFFF1F5F9),
                 child: Icon(
                   role == 'Admin'
-                      ? Icons.admin_panel_settings_rounded
+                      ? Iconsax.security_user
                       : role == 'Caregiver'
-                          ? Icons.support_agent_rounded
-                          : Icons.person_rounded,
+                          ? Iconsax.profile_2user
+                          : Iconsax.user,
                   color: isActive ? roleColor : const Color(0xFF94A3B8),
                   size: 24,
                 ),
@@ -456,7 +457,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.auto_stories_rounded, color: AppTheme.primary, size: 20),
+                      const Icon(Iconsax.book, color: AppTheme.primary, size: 20),
                       const SizedBox(width: 8),
                       Text(
                         t['template_key'] ?? '',
@@ -465,7 +466,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.edit_outlined, size: 20, color: AppTheme.primary),
+                    icon: const Icon(Iconsax.edit, size: 20, color: AppTheme.primary),
                     tooltip: context.t('টেম্পলেট এডিট করুন', 'Edit Template'),
                     onPressed: () => _editTemplateDialog(t),
                   ),

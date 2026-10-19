@@ -42,6 +42,7 @@ dependencies:
   speech_to_text: ^7.4.0
   flutter_tts: ^4.2.5
   url_launcher: ^6.3.2
+  iconsax: ^0.0.8
 
 dependency_overrides:
   path_provider_android: 2.2.15

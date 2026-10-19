@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
@@ -59,7 +60,7 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.check_circle_outline_rounded, size: 64, color: Colors.green.shade400),
+                          Icon(Iconsax.tick_circle, size: 64, color: Colors.green.shade400),
                           const SizedBox(height: 16),
                           Text(
                             context.t('আজকের কোনো ওষুধ নেই', 'No medicines scheduled for today'),
@@ -116,7 +117,7 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                       color: statusColor.withOpacity(0.12),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: Icon(Icons.medication_rounded, color: statusColor, size: 26),
+                                    child: Icon(Iconsax.health, color: statusColor, size: 26),
                                   ),
                                   const SizedBox(width: 14),
                                   Expanded(
@@ -169,7 +170,7 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                           padding: const EdgeInsets.symmetric(vertical: 12),
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                         ),
-                                        icon: const Icon(Icons.check_rounded, size: 18),
+                                        icon: const Icon(Iconsax.tick_circle, size: 18),
                                         label: Text(context.t('খেয়েছি', 'Taken'), style: const TextStyle(fontWeight: FontWeight.w700)),
                                       ),
                                     ),
@@ -183,7 +184,7 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                           padding: const EdgeInsets.symmetric(vertical: 12),
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                         ),
-                                        icon: const Icon(Icons.close_rounded, size: 18),
+                                        icon: const Icon(Iconsax.close_circle, size: 18),
                                         label: Text(context.t('বাদ দিন', 'Skip')),
                                       ),
                                     ),

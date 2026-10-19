@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
@@ -64,7 +65,7 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
         actions: [
           const LanguageToggle(),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             tooltip: context.t('রিফ্রেশ', 'Refresh'),
             onPressed: _loadAlerts,
           ),
@@ -87,11 +88,11 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                               children: [
                                 Container(
                                   padding: const EdgeInsets.all(22),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFECFDF5),
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFECFDF5),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.verified_user_rounded, size: 58, color: Color(0xFF059669)),
+                                  child: const Icon(Iconsax.shield_tick, size: 58, color: Color(0xFF059669)),
                                 ),
                                 const SizedBox(height: 18),
                                 Text(
@@ -159,8 +160,8 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                         ),
                                         child: Icon(
                                           isActive
-                                              ? (isConfusion ? Icons.help_outline_rounded : Icons.warning_amber_rounded)
-                                              : Icons.check_circle_outline_rounded,
+                                              ? (isConfusion ? Iconsax.info_circle : Iconsax.warning_2)
+                                              : Iconsax.tick_circle,
                                           color: themeColor,
                                           size: 24,
                                         ),
@@ -227,7 +228,7 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                       ),
                                       child: Row(
                                         children: [
-                                          const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFD97706)),
+                                          const Icon(Iconsax.info_circle, size: 18, color: Color(0xFFD97706)),
                                           const SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
@@ -254,7 +255,7 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                           padding: const EdgeInsets.symmetric(vertical: 11),
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                         ),
-                                        icon: const Icon(Icons.done_all_rounded, size: 18),
+                                        icon: const Icon(Iconsax.tick_circle, size: 18),
                                         label: Text(
                                           context.t('স্বীকার করুন ও ব্যবস্থা নিন (Acknowledge)', 'Acknowledge & Take Action'),
                                           style: const TextStyle(fontWeight: FontWeight.w700),

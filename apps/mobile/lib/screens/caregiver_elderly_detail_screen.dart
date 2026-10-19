@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
@@ -87,7 +88,7 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Icon(Icons.person_rounded, size: 48, color: Colors.white),
+                        child: const Icon(Iconsax.user, size: 44, color: Colors.white),
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -110,7 +111,7 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.shield_outlined, size: 16, color: Color(0xFFD97706)),
+                            const Icon(Iconsax.shield_tick, size: 16, color: Color(0xFFD97706)),
                             const SizedBox(width: 6),
                             Text(
                               context.t(
@@ -141,7 +142,7 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.health_and_safety_rounded, color: AppTheme.primary, size: 22),
+                          const Icon(Iconsax.health, color: AppTheme.primary, size: 22),
                           const SizedBox(width: 8),
                           Text(
                             context.t('চিকিৎসা ও স্বাস্থ্য পরিস্থিতি', 'Medical & Health Condition'),
@@ -183,7 +184,7 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.phone_in_talk_rounded, color: AppTheme.dangerSOS, size: 22),
+                          const Icon(Iconsax.call, color: AppTheme.dangerSOS, size: 22),
                           const SizedBox(width: 8),
                           Text(
                             context.t('জরুরি যোগাযোগ (Emergency Contacts)', 'Emergency Contacts'),
@@ -196,7 +197,7 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
                         context,
                         name: context.t('নিরা হক (সেবাকারী / Caregiver)', 'Nira Haque (Caregiver)'),
                         phone: '+880 1712-345678',
-                        icon: Icons.person_rounded,
+                        icon: Iconsax.user,
                         color: AppTheme.primary,
                       ),
                       const SizedBox(height: 10),
@@ -204,7 +205,7 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
                         context,
                         name: context.t('জাতীয় জরুরি সেবা (National Emergency)', 'National Emergency Line'),
                         phone: '999',
-                        icon: Icons.emergency_rounded,
+                        icon: Iconsax.hospital,
                         color: AppTheme.dangerSOS,
                       ),
                     ],
@@ -281,7 +282,7 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
                   color: color.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.call_rounded, color: color, size: 20),
+                child: Icon(Iconsax.call, color: color, size: 18),
               ),
             ),
           ),

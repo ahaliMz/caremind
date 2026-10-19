@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import '../auth_state.dart';
 import '../theme.dart';
@@ -203,8 +204,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                         ),
                         child: const Icon(
-                          Icons.health_and_safety_rounded,
-                          size: 40,
+                          Iconsax.health,
+                          size: 38,
                           color: Colors.white,
                         ),
                       ),
@@ -268,7 +269,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
-                                  Icons.login_rounded,
+                                  Iconsax.login,
                                   size: 18,
                                   color: !_isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
                                 ),
@@ -314,7 +315,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
-                                  Icons.person_add_alt_1_rounded,
+                                  Iconsax.user_add,
                                   size: 18,
                                   color: _isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
                                 ),
@@ -349,7 +350,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.error_outline_rounded, color: Color(0xFFDC2626), size: 20),
+                        const Icon(Iconsax.warning_2, color: Color(0xFFDC2626), size: 20),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -426,7 +427,7 @@ class _LoginScreenState extends State<LoginScreen> {
           decoration: InputDecoration(
             labelText: context.t('ইমেইল অ্যাড্রেস', 'Email Address'),
             hintText: 'name@caremind.app',
-            prefixIcon: const Icon(Icons.mail_outline_rounded, size: 20),
+            prefixIcon: const Icon(Iconsax.sms, size: 20),
             filled: true,
             fillColor: const Color(0xFFF8FAFC),
           ),
@@ -440,10 +441,10 @@ class _LoginScreenState extends State<LoginScreen> {
           decoration: InputDecoration(
             labelText: context.t('পাসওয়ার্ড', 'Password'),
             hintText: '••••••••',
-            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+            prefixIcon: const Icon(Iconsax.lock, size: 20),
             suffixIcon: IconButton(
               icon: Icon(
-                _obscurePass ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                _obscurePass ? Iconsax.eye_slash : Iconsax.eye,
                 size: 20,
                 color: const Color(0xFF64748B),
               ),
@@ -476,7 +477,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Icon(Icons.login_rounded, size: 21, color: Colors.white),
+                    const Icon(Iconsax.login, size: 20, color: Colors.white),
                     const SizedBox(width: 10),
                     Flexible(
                       child: Text(
@@ -555,9 +556,9 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 8),
         Row(
           children: [
-            _buildRoleOption('Caregiver', context.t('👩‍⚕️ সেবাকারী / পরিচর্যাকারী', '👩‍⚕️ Caregiver'), Icons.support_agent_rounded),
+            _buildRoleOption('Caregiver', context.t('👩‍⚕️ সেবাকারী / পরিচর্যাকারী', '👩‍⚕️ Caregiver'), Iconsax.profile_2user),
             const SizedBox(width: 8),
-            _buildRoleOption('Elderly', context.t('👴 বয়োজ্যেষ্ঠ / রোগী', '👴 Elderly'), Icons.elderly_rounded),
+            _buildRoleOption('Elderly', context.t('👴 বয়োজ্যেষ্ঠ / রোগী', '👴 Elderly'), Iconsax.user),
           ],
         ),
         const SizedBox(height: 18),
@@ -575,7 +576,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Row(
             children: [
               Icon(
-                isCaregiver ? Icons.info_outline_rounded : Icons.health_and_safety_outlined,
+                isCaregiver ? Iconsax.info_circle : Iconsax.health,
                 size: 18,
                 color: isCaregiver ? const Color(0xFF059669) : const Color(0xFFD97706),
               ),
@@ -634,7 +635,7 @@ class _LoginScreenState extends State<LoginScreen> {
           decoration: InputDecoration(
             labelText: context.t('ইমেইল অ্যাড্রেস *', 'Email Address *'),
             hintText: 'example@caremind.app',
-            prefixIcon: const Icon(Icons.mail_outline_rounded, size: 20),
+            prefixIcon: const Icon(Iconsax.sms, size: 20),
             filled: true,
             fillColor: const Color(0xFFF8FAFC),
           ),
@@ -648,10 +649,10 @@ class _LoginScreenState extends State<LoginScreen> {
           decoration: InputDecoration(
             labelText: context.t('পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *', 'Password (min 6 characters) *'),
             hintText: '••••••••',
-            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+            prefixIcon: const Icon(Iconsax.lock, size: 20),
             suffixIcon: IconButton(
               icon: Icon(
-                _obscureRegPass ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                _obscureRegPass ? Iconsax.eye_slash : Iconsax.eye,
                 size: 20,
                 color: const Color(0xFF64748B),
               ),
@@ -672,7 +673,7 @@ class _LoginScreenState extends State<LoginScreen> {
             decoration: InputDecoration(
               labelText: context.t('জরুরি ফোন নম্বর (অ্যালার্টের জন্য) *', 'Caregiver Phone Number (For Alerts) *'),
               hintText: '017XXXXXXXX',
-              prefixIcon: const Icon(Icons.phone_rounded, size: 20),
+              prefixIcon: const Icon(Iconsax.call, size: 20),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
             ),
@@ -685,7 +686,7 @@ class _LoginScreenState extends State<LoginScreen> {
             decoration: InputDecoration(
               labelText: context.t('বয়োজ্যেষ্ঠের সাথে সম্পর্ক *', 'Relationship to Elderly *'),
               hintText: context.t('যেমন: সন্তান, মেয়ে, নাতি, সেবিকা', 'e.g. Son, Daughter, Grandchild, Nurse'),
-              prefixIcon: const Icon(Icons.family_restroom_rounded, size: 20),
+              prefixIcon: const Icon(Iconsax.people, size: 20),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
             ),
@@ -698,7 +699,7 @@ class _LoginScreenState extends State<LoginScreen> {
             decoration: InputDecoration(
               labelText: context.t('পরিবার / কেয়ার স্পেস নাম', 'Care Space / Family Name'),
               hintText: context.t('যেমন: রহমান পরিবার', 'e.g. Rahman Family Care'),
-              prefixIcon: const Icon(Icons.home_work_outlined, size: 20),
+              prefixIcon: const Icon(Iconsax.home_2, size: 20),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
             ),
@@ -718,7 +719,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: InputDecoration(
                     labelText: context.t('বয়স (বছর) *', 'Age (Years) *'),
                     hintText: context.t('যেমন: ৭২', 'e.g. 72'),
-                    prefixIcon: const Icon(Icons.calendar_today_rounded, size: 19),
+                    prefixIcon: const Icon(Iconsax.calendar, size: 19),
                     filled: true,
                     fillColor: const Color(0xFFF8FAFC),
                   ),
@@ -733,7 +734,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: InputDecoration(
                     labelText: context.t('জরুরি সেবাকারীর নম্বর *', 'Caregiver Phone *'),
                     hintText: '017XXXXXXXX',
-                    prefixIcon: const Icon(Icons.contact_phone_rounded, size: 19),
+                    prefixIcon: const Icon(Iconsax.call_calling, size: 19),
                     filled: true,
                     fillColor: const Color(0xFFF8FAFC),
                   ),
@@ -749,7 +750,7 @@ class _LoginScreenState extends State<LoginScreen> {
             decoration: InputDecoration(
               labelText: context.t('স্মৃতি বা শারীরিক অবস্থা', 'Memory or Health Condition'),
               hintText: context.t('যেমন: মৃদু স্মৃতিভ্রম, প্রাথমিক ডিমেনশিয়া', 'e.g. Mild Memory Loss, Early Dementia'),
-              prefixIcon: const Icon(Icons.medical_information_rounded, size: 20),
+              prefixIcon: const Icon(Iconsax.heart, size: 20),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
             ),
@@ -762,7 +763,7 @@ class _LoginScreenState extends State<LoginScreen> {
             decoration: InputDecoration(
               labelText: context.t('পরিবারের কোড (ঐচ্ছিক)', 'Family Connect Code (Optional)'),
               hintText: context.t('সেবাকারীর শেয়ার করা কোড (যদি থাকে)', 'Invite code from Caregiver (if any)'),
-              prefixIcon: const Icon(Icons.vpn_key_rounded, size: 20),
+              prefixIcon: const Icon(Iconsax.key, size: 20),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
             ),
@@ -792,7 +793,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Icon(Icons.person_add_alt_1_rounded, size: 21, color: Colors.white),
+                    const Icon(Iconsax.user_add, size: 20, color: Colors.white),
                     const SizedBox(width: 10),
                     Flexible(
                       child: Text(

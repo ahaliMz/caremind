@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import '../auth_state.dart';
 import '../api_client.dart';
@@ -80,7 +81,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                 color: const Color(0xFFFEE2E2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.warning_amber_rounded, size: 38, color: AppTheme.dangerSOS),
+              child: const Icon(Iconsax.warning_2, size: 38, color: AppTheme.dangerSOS),
             ),
             const SizedBox(height: 16),
             Text(
@@ -156,7 +157,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                 color: AppTheme.primaryLight,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.health_and_safety_rounded, color: AppTheme.primaryDark, size: 22),
+              child: const Icon(Iconsax.health, color: AppTheme.primaryDark, size: 22),
             ),
             const SizedBox(width: 10),
             const Text('CareMind', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
@@ -166,7 +167,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
           const LanguageToggle(),
           IconButton(
             icon: Icon(
-              _speakAnswers ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+              _speakAnswers ? Iconsax.volume_high : Iconsax.volume_cross,
               color: _speakAnswers ? AppTheme.primary : const Color(0xFF94A3B8),
             ),
             tooltip: _speakAnswers
@@ -185,7 +186,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.logout_rounded, color: Color(0xFF64748B)),
+            icon: const Icon(Iconsax.logout, color: Color(0xFF64748B)),
             tooltip: context.t('লগআউট', 'Logout'),
             onPressed: () => auth.logout(),
           )
@@ -226,7 +227,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                           color: Colors.white.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.person_outline_rounded, color: Colors.white, size: 32),
+                        child: const Icon(Iconsax.user, color: Colors.white, size: 32),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -284,7 +285,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                                 color: const Color(0xFFFEF3C7),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(Icons.alarm_on_rounded, color: Color(0xFFD97706), size: 28),
+                              child: const Icon(Iconsax.clock, color: Color(0xFFD97706), size: 28),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
@@ -317,7 +318,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               elevation: 0,
                             ),
-                            icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                            icon: const Icon(Iconsax.tick_circle, size: 18),
                             label: Text(
                               context.t('ওষুধ খেয়েছি (Mark as Taken)', 'Mark as Taken'),
                               style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
@@ -338,7 +339,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 22),
+                        const Icon(Iconsax.tick_circle, color: Color(0xFF059669), size: 22),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -359,7 +360,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                   subtitle: context.t('আমার চশমা কোথায়? চাবি কোথায় রেখেছি? ইত্যাদি', 'Where are my glasses? Where did I keep keys?'),
                   badge: context.t('ভয়েস ও টেক্সট AI', 'Voice & Text AI'),
                   gradient: const [Color(0xFF0D9488), Color(0xFF14B8A6)],
-                  icon: Icons.record_voice_over_rounded,
+                  icon: Iconsax.microphone,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => ElderlyAskScreen(speakAnswer: _speakAnswers)),
@@ -373,7 +374,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                   subtitle: context.t('নতুন কথা বা কোনো জিনিস রাখার স্থান সংরক্ষণ করুন', 'Store where items are kept or personal reminders'),
                   badge: context.t('স্মৃতি ভান্ডার', 'Memory Bank'),
                   gradient: const [Color(0xFF4F46E5), Color(0xFF6366F1)],
-                  icon: Icons.bookmark_added_rounded,
+                  icon: Iconsax.book_saved,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const ElderlyRecordMemoryScreen()),
@@ -387,7 +388,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                   subtitle: context.t('সকাল, দুপুর ও রাতের ওষুধের শিডিউল দেখুন', 'View morning, noon & night medication schedule'),
                   badge: context.t('ওষুধ ট্র্যাকার', 'Medicine Tracker'),
                   gradient: const [Color(0xFF0284C7), Color(0xFF38BDF8)],
-                  icon: Icons.medication_rounded,
+                  icon: Iconsax.health,
                   onTap: () async {
                     await Navigator.push(
                       context,
@@ -425,7 +426,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                             color: Color(0xFFE11D48),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.sos_rounded, color: Colors.white, size: 28),
+                          child: const Icon(Iconsax.warning_2, color: Colors.white, size: 28),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
@@ -448,7 +449,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                             ],
                           ),
                         ),
-                        const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Color(0xFF9F1239)),
+                        const Icon(Iconsax.arrow_right_3, size: 16, color: Color(0xFF9F1239)),
                       ],
                     ),
                   ),
@@ -554,7 +555,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Color(0xFF94A3B8)),
+            const Icon(Iconsax.arrow_right_3, size: 16, color: Color(0xFF94A3B8)),
           ],
         ),
       ),

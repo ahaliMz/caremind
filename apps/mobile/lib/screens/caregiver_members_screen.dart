@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
@@ -68,7 +69,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
         actions: [
           const LanguageToggle(),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             tooltip: context.t('রিফ্রেশ', 'Refresh'),
             onPressed: _loadMembers,
           ),
@@ -108,10 +109,10 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.groups_rounded, color: Colors.white, size: 30),
+                              child: const Icon(Iconsax.people, color: Colors.white, size: 28),
                             ),
                             const SizedBox(width: 16),
                             Expanded(
@@ -158,7 +159,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.vpn_key_rounded, color: AppTheme.primary, size: 22),
+                                const Icon(Iconsax.key, color: AppTheme.primary, size: 22),
                                 const SizedBox(width: 8),
                                 Text(
                                   context.t('পারিবারিক কানেক্ট কোড (Family Code)', 'Family Connect Code'),
@@ -197,7 +198,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                                         ),
                                       );
                                     },
-                                    icon: const Icon(Icons.copy_rounded, size: 16),
+                                    icon: const Icon(Iconsax.copy, size: 16),
                                     label: Text(context.t('কপি করুন', 'Copy Code')),
                                     style: TextButton.styleFrom(
                                       foregroundColor: AppTheme.primary,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../api_client.dart';
 import '../theme.dart';
@@ -108,7 +109,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                               color: const Color(0xFFEEF2FF),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.mic_rounded, color: Color(0xFF4F46E5), size: 22),
+                            child: const Icon(Iconsax.microphone, color: Color(0xFF4F46E5), size: 22),
                           ),
                           const SizedBox(width: 10),
                           Text(
@@ -129,7 +130,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                           fillColor: const Color(0xFFF8FAFC),
                           suffixIcon: IconButton(
                             icon: Icon(
-                              _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                              _isListening ? Iconsax.microphone : Iconsax.microphone_slash,
                               size: 30,
                               color: _isListening ? AppTheme.dangerSOS : const Color(0xFF4F46E5),
                             ),
@@ -155,7 +156,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                               : Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.bookmark_added_rounded, size: 20, color: Colors.white),
+                                    const Icon(Iconsax.book_saved, size: 20, color: Colors.white),
                                     const SizedBox(width: 8),
                                     Text(
                                       context.t('সংরক্ষণ করুন (Save)', 'Save Memory'),
@@ -188,7 +189,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.lightbulb_outline_rounded, size: 18, color: Color(0xFFD97706)),
+                              const Icon(Iconsax.lamp_on, size: 18, color: Color(0xFFD97706)),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
