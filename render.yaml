@@ -17,17 +17,17 @@ services:
           type: web
           name: caremind-ai
           property: host
-      # Fill these from your free Cloud MySQL database (e.g. Aiven.io or TiDB)
+      # Pre-configured with your TiDB Cloud Serverless database
       - key: MYSQL_HOST
-        sync: false
+        value: "gateway01.ap-northeast-1.prod.aws.tidbcloud.com"
       - key: MYSQL_PORT
-        sync: false
+        value: "4000"
       - key: MYSQL_USER
-        sync: false
+        value: "kHywCaqY5s1gZS6.root"
       - key: MYSQL_PASSWORD
-        sync: false
+        value: "9rjjEA7QhisfeOL8"
       - key: MYSQL_DATABASE
-        sync: false
+        value: "caremind"
       - key: MYSQL_SSL
         value: "true"
 
