@@ -1,7 +1,7 @@
 const config = require('./config');
 
-const AI_BASE = config.aiEngineUrl || 'http://127.0.0.1:5050';
-const TIMEOUT_MS = 8000;
+const AI_BASE = (config.aiEngineUrl || 'http://127.0.0.1:5050').trim().replace(/\/+$/, '');
+const TIMEOUT_MS = 15000;
 
 async function postAI(path, body) {
   try {

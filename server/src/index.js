@@ -71,7 +71,15 @@ app.get('/', (req, res) => {
 
 app.get(['/health', '/api/health'], async (req, res) => {
   const aiHealth = await aiClient.health();
-  res.json({ ok: true, ai: aiHealth.ok ? (aiHealth.model_loaded ? "ready" : "starting") : "offline" });
+  res.json({
+    ok: true,
+    ai: aiHealth.ok ? (aiHealth.model_loaded ? "ready" : "starting") : "offline",
+    debug: {
+      ai_url: config.aiEngineUrl ? config.aiEngineUrl.replace(/\/+$/, '') : 'default_localhost',
+      ai_ok: aiHealth.ok,
+      ai_err: aiHealth.error || null
+    }
+  });
 });
 
 app.listen(config.port, () => {
