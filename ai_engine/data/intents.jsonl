@@ -1,0 +1,94 @@
+{"text": "মেয়ে চশমা ড্রয়ারে রেখেছে", "intent": "memory_new"}
+{"text": "নীরা হাসপাতাল রিপোর্ট টেবিলের ফাইলে রেখেছে", "intent": "memory_new"}
+{"text": "ছেলে শুক্রবার দেখা করতে আসবে", "intent": "memory_new"}
+{"text": "ডাক্তার কামালের সাথে আগামী রবিবার দুপুর ৩টায় অ্যাপয়েন্টমেন্ট", "intent": "memory_new"}
+{"text": "পাসপোর্ট আলমারির উপরের তাকে রাখা আছে", "intent": "memory_new"}
+{"text": "আজ সকালে প্রেসার মেপেছিলাম ১২০ বাই ৮০", "intent": "memory_new"}
+{"text": "ঘরের চাবি ফ্রিজের উপরে রাখা", "intent": "memory_new"}
+{"text": "ডায়েরি বিছানার পাশের সাইড টেবিলে রাখা", "intent": "memory_new"}
+{"text": "মানিব্যাগ ড্রয়ারে রেখেছি", "intent": "memory_new"}
+{"text": "রাশেদ আমাকে ওষুধ কিনে এনে দিয়েছে", "intent": "memory_new"}
+{"text": "ব্লাড টেস্টের রিপোর্ট আলমারিতে আছে", "intent": "memory_new"}
+{"text": "মোবাইল চার্জার পড়ার টেবিলে আছে", "intent": "memory_new"}
+{"text": "টাকা তোশক নিচে রাখা আছে", "intent": "memory_new"}
+{"text": "মিনা আমাকে বিকেলে কল করবে বলেছে", "intent": "memory_new"}
+{"text": "My spectacles are kept in the drawer", "intent": "memory_new"}
+{"text": "Passport is inside the master bedroom cupboard", "intent": "memory_new"}
+{"text": "Doctor Kamal appointment is on Tuesday 4pm", "intent": "memory_new"}
+{"text": "Daughter kept the medicine on the dining table", "intent": "memory_new"}
+{"text": "Car keys are on the kitchen shelf", "intent": "memory_new"}
+{"text": "Son visited yesterday and gave new books", "intent": "memory_new"}
+{"text": "NID card is inside the brown file", "intent": "memory_new"}
+{"text": "Blood pressure checked in the morning: 130/85", "intent": "memory_new"}
+
+{"text": "আমার চশমা কোথায়?", "intent": "question"}
+{"text": "চশমা কোথায় রাখা আছে?", "intent": "question"}
+{"text": "আমার পাসপোর্ট কোথায়?", "intent": "question"}
+{"text": "হাসপাতালের রিপোর্ট কোথায় রেখেছি?", "intent": "question"}
+{"text": "ডাক্তার কামালের চেম্বার কখন?", "intent": "question"}
+{"text": "ছেলে কবে আসবে?", "intent": "question"}
+{"text": "ঘরের চাবি কোথায়?", "intent": "question"}
+{"text": "আমার প্রেসারের ওষুধ কোথায়?", "intent": "question"}
+{"text": "মানিব্যাগ কোথায় রেখেছি মনে নেই", "intent": "question"}
+{"text": "ডায়েরি কোথায়?", "intent": "question"}
+{"text": "মোবাইল কোথায় রেখেছি?", "intent": "question"}
+{"text": "নীরা কোথায় চশমা রেখেছিল?", "intent": "question"}
+{"text": "আমার ব্লাড টেস্টের রিপোর্ট কোথায়?", "intent": "question"}
+{"text": "আমার সাথে কার দেখা করার কথা?", "intent": "question"}
+{"text": "Where are my glasses?", "intent": "question"}
+{"text": "Where is my passport?", "intent": "question"}
+{"text": "Where did I put the car keys?", "intent": "question"}
+{"text": "When is my doctor appointment?", "intent": "question"}
+{"text": "Where is the medical report?", "intent": "question"}
+{"text": "Where is my wallet?", "intent": "question"}
+{"text": "Who visited me yesterday?", "intent": "question"}
+{"text": "Where did Nira keep my documents?", "intent": "question"}
+
+{"text": "আমার সকালের ওষুধ খাওয়ার সময় হয়েছে কি?", "intent": "medication"}
+{"text": "আমি কি প্রেসারের ওষুধ খেয়েছি?", "intent": "medication"}
+{"text": "আজকে কোন কোন ওষুধ খেতে হবে?", "intent": "medication"}
+{"text": "দুপুরের ওষুধ কখন খাব?", "intent": "medication"}
+{"text": "আমার ডায়াবেটিসের ওষুধ খাওয়া বাকি আছে?", "intent": "medication"}
+{"text": "গ্যাসের ওষুধ কখন খেতে বলেছে ডাক্তার?", "intent": "medication"}
+{"text": "আমি ওষুধ খেয়েছি", "intent": "medication"}
+{"text": "রাতের ওষুধ খেয়ে ফেলেছি", "intent": "medication"}
+{"text": "এখন কি ওষুধ খাওয়ার সময়?", "intent": "medication"}
+{"text": "ওষুধ মনে করিয়ে দাও", "intent": "medication"}
+{"text": "Did I take my morning pills?", "intent": "medication"}
+{"text": "Which medicines do I take today?", "intent": "medication"}
+{"text": "When should I take the pressure tablet?", "intent": "medication"}
+{"text": "I already took my medicine", "intent": "medication"}
+{"text": "Remind me to take medicine after lunch", "intent": "medication"}
+{"text": "Is it time for insulin?", "intent": "medication"}
+{"text": "What are my medicines for tonight?", "intent": "medication"}
+{"text": "Confirm my morning dose as taken", "intent": "medication"}
+
+{"text": "বাঁচাও, আমার খুব খারাপ লাগছে", "intent": "emergency"}
+{"text": "জরুরি সাহায্য দরকার", "intent": "emergency"}
+{"text": "বুকে খুব ব্যথা করছে, কাউকে ডাকো", "intent": "emergency"}
+{"text": "আমি পড়ে গেছি, উঠতে পারছি না", "intent": "emergency"}
+{"text": "কাউকে তাড়াতাড়ি পাঠাও", "intent": "emergency"}
+{"text": "SOS অ্যালার্ট পাঠাও", "intent": "emergency"}
+{"text": "ডাক্তার বা কাউকে কল করো দ্রুত", "intent": "emergency"}
+{"text": "শ্বাস নিতে কষ্ট হচ্ছে", "intent": "emergency"}
+{"text": "Help me please, I feel very sick", "intent": "emergency"}
+{"text": "Send emergency alert to my family", "intent": "emergency"}
+{"text": "I fell down and cannot stand", "intent": "emergency"}
+{"text": "Severe chest pain, need help immediately", "intent": "emergency"}
+{"text": "Call the ambulance or doctor now", "intent": "emergency"}
+{"text": "Emergency! Please help!", "intent": "emergency"}
+
+{"text": "হ্যালো, কেমন আছো?", "intent": "chitchat"}
+{"text": "শুভ সকাল", "intent": "chitchat"}
+{"text": "শুভ রাত্রি", "intent": "chitchat"}
+{"text": "ধন্যবাদ তোমাকে", "intent": "chitchat"}
+{"text": "তুমি কে?", "intent": "chitchat"}
+{"text": "আজকের আবহাওয়া কেমন?", "intent": "chitchat"}
+{"text": "ভালো থেকো", "intent": "chitchat"}
+{"text": "তোমার নাম কি?", "intent": "chitchat"}
+{"text": "Hello, good morning", "intent": "chitchat"}
+{"text": "How are you doing today?", "intent": "chitchat"}
+{"text": "Thank you very much", "intent": "chitchat"}
+{"text": "Good night", "intent": "chitchat"}
+{"text": "Who are you?", "intent": "chitchat"}
+{"text": "Nice to meet you", "intent": "chitchat"}

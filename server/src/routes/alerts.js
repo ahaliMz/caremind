@@ -1,0 +1,98 @@
+const express = require('express');
+const pool = require('../db');
+const auth = require('../middleware/auth');
+const requireOwned = require('../middleware/requireOwned');
+
+const router = express.Router();
+
+router.post('/sos', auth, async (req, res) => {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    const [alertRes] = await connection.execute(
+      'INSERT INTO emergency_alerts (care_space_id, triggered_by, status) VALUES (?, ?, ?)',
+      [req.user.care_space_id, req.user.id, 'Active']
+    );
+    const alertId = alertRes.insertId;
+
+    const [recipients] = await connection.execute(
+      `SELECT m.user_id FROM care_space_members m
+       JOIN users u ON m.user_id = u.id
+       WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
+      [req.user.care_space_id]
+    );
+
+    for (const r of recipients) {
+      await connection.execute(
+        'INSERT INTO alert_recipients (alert_id, user_id) VALUES (?, ?)',
+        [alertId, r.user_id]
+      );
+      await connection.execute(
+        'INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)',
+        [r.user_id, 'জরুরী অবস্থা (Emergency)', 'Someone triggered an SOS.']
+      );
+    }
+
+    await connection.commit();
+    res.json({ success: true, id: alertId });
+  } catch (err) {
+    await connection.rollback();
+    res.status(500).json({ error: 'Internal error' });
+  } finally {
+    connection.release();
+  }
+});
+
+router.get('/', auth, async (req, res) => {
+  try {
+    const [sosAlerts] = await pool.execute(
+      `SELECT ea.id, ea.care_space_id, ea.status, ea.created_at, 'SOS' as alert_type, 
+              u.first_name, u.last_name, NULL as topic_name, NULL as question_count
+       FROM emergency_alerts ea
+       JOIN users u ON ea.triggered_by = u.id
+       WHERE ea.care_space_id = ?
+       ORDER BY ea.id DESC`,
+      [req.user.care_space_id]
+    );
+
+    const [confusionAlerts] = await pool.execute(
+      `SELECT ce.id, ce.care_space_id, ce.status, ce.created_at, 'Confusion' as alert_type,
+              u.first_name, u.last_name, ce.topic_name, ce.question_count
+       FROM confusion_events ce
+       JOIN users u ON ce.elderly_id = u.id
+       WHERE ce.care_space_id = ?
+       ORDER BY ce.id DESC`,
+      [req.user.care_space_id]
+    );
+
+    const combined = [...sosAlerts, ...confusionAlerts].sort(
+      (a, b) => new Date(b.created_at) - new Date(a.created_at)
+    );
+
+    res.json(combined);
+  } catch (err) {
+    res.status(500).json({ error: 'Internal error' });
+  }
+});
+
+router.post('/:id/ack', auth, requireOwned('emergency_alerts'), async (req, res) => {
+  try {
+    await pool.execute('UPDATE emergency_alerts SET status = ? WHERE id = ?', ['Acknowledged', req.row.id]);
+    await pool.execute('UPDATE alert_recipients SET acknowledged_at = NOW() WHERE alert_id = ? AND user_id = ?', [req.row.id, req.user.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal error' });
+  }
+});
+
+router.post('/confusion/:id/ack', auth, requireOwned('confusion_events'), async (req, res) => {
+  try {
+    await pool.execute('UPDATE confusion_events SET status = ? WHERE id = ?', ['Acknowledged', req.row.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal error' });
+  }
+});
+
+module.exports = router;

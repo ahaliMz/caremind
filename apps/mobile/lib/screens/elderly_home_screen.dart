@@ -1,0 +1,563 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../auth_state.dart';
+import '../api_client.dart';
+import '../theme.dart';
+import '../widgets/app_shell.dart';
+import 'dart:convert';
+import 'elderly_ask_screen.dart';
+import 'elderly_record_memory_screen.dart';
+import 'elderly_medicines_today_screen.dart';
+import '../locale_state.dart';
+
+class ElderlyHomeScreen extends StatefulWidget {
+  const ElderlyHomeScreen({super.key});
+
+  @override
+  State<ElderlyHomeScreen> createState() => _ElderlyHomeScreenState();
+}
+
+class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
+  Map<String, dynamic>? _nextMedicine;
+  bool _speakAnswers = true;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNextMedicine();
+  }
+
+  Future<void> _loadNextMedicine() async {
+    try {
+      final response = await ApiClient.get('/medicines/today');
+      if (response.statusCode == 200) {
+        final List logs = jsonDecode(response.body);
+        final pending = logs.where((l) => l['status'] == 'Pending').toList();
+        if (mounted) {
+          setState(() {
+            _nextMedicine = pending.isNotEmpty ? pending.first : null;
+            _loading = false;
+          });
+        }
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  void _markNextMedicineTaken() async {
+    if (_nextMedicine == null) return;
+    final logId = _nextMedicine!['log_id'] ?? _nextMedicine!['id'];
+    final res = await ApiClient.post('/medicines/$logId/taken', {});
+    if (res.statusCode == 200 && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.t('ওষুধ খাওয়া সম্পন্ন হয়েছে! ভালো থাকুন।', 'Medication marked as taken! Stay well.')),
+          backgroundColor: AppTheme.success,
+        ),
+      );
+      _loadNextMedicine();
+    }
+  }
+
+  void _triggerSos() async {
+    final confirm = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEE2E2),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.warning_amber_rounded, size: 38, color: AppTheme.dangerSOS),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              context.t('জরুরি সাহায্য চাইবেন?', 'Need Emergency Assistance?'),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              context.t('হ্যাঁ চাপলে আপনার সেবাকারী ও পরিবারের কাছে তাৎক্ষণিক অ্যালার্ট চলে যাবে।', 'Tapping yes will notify your family and caregivers immediately.'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 15, color: AppTheme.textMuted),
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.dangerSOS,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(
+                  context.t('হ্যাঁ, সাহায্য পাঠান (Send SOS)', 'Yes, Send Emergency Alert'),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(
+                  context.t('না, ভুল হয়েছে (Cancel)', 'No, Cancel'),
+                  style: const TextStyle(fontSize: 16, color: AppTheme.textMuted),
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+
+    if (confirm == true) {
+      final response = await ApiClient.post('/alerts/sos', {});
+      if (response.statusCode == 200 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.t('আপনার পরিবার ও সেবাকারীকে জরুরি অ্যালার্ট পাঠানো হয়েছে!', 'Emergency alert sent to your family & caregivers!')),
+            backgroundColor: AppTheme.dangerSOS,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.read<AuthState>();
+    final firstName = auth.user?['first_name'] ?? 'রহীম সাহেব';
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryLight,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.health_and_safety_rounded, color: AppTheme.primaryDark, size: 22),
+            ),
+            const SizedBox(width: 10),
+            const Text('CareMind', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+          ],
+        ),
+        actions: [
+          const LanguageToggle(),
+          IconButton(
+            icon: Icon(
+              _speakAnswers ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+              color: _speakAnswers ? AppTheme.primary : const Color(0xFF94A3B8),
+            ),
+            tooltip: _speakAnswers
+                ? context.t('ভয়েস চালু আছে', 'Voice enabled')
+                : context.t('ভয়েস বন্ধ', 'Voice disabled'),
+            onPressed: () {
+              setState(() => _speakAnswers = !_speakAnswers);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(_speakAnswers
+                      ? context.t('ভয়েস উত্তর চালু করা হয়েছে', 'Voice answer enabled')
+                      : context.t('ভয়েস উত্তর বন্ধ করা হয়েছে', 'Voice answer disabled')),
+                  duration: const Duration(seconds: 1),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout_rounded, color: Color(0xFF64748B)),
+            tooltip: context.t('লগআউট', 'Logout'),
+            onPressed: () => auth.logout(),
+          )
+        ],
+      ),
+      body: SafeArea(
+        child: AppShell(
+          maxWidth: 520,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Personalized Greeting Banner
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF0F766E), Color(0xFF0D9488)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF0D9488).withOpacity(0.25),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.person_outline_rounded, color: Colors.white, size: 32),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.t('শুভ দিন, $firstName 👋', 'Good Day, $firstName 👋'),
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              context.t('আজ আপনাকে কীভাবে সাহায্য করতে পারি?', 'How can I help you today?'),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.white.withOpacity(0.9),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                // Next Medicine Card
+                if (_nextMedicine != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFFBEB), // Warm amber background
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFFDE68A)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFF59E0B).withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        )
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFEF3C7),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(Icons.alarm_on_rounded, color: Color(0xFFD97706), size: 28),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.t('পরবর্তী ওষুধের সময় হয়েছে:', 'Upcoming Medication:'),
+                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFB45309)),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${_nextMedicine!['medicine_name']} (${_nextMedicine!['time_of_day']})',
+                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF78350F)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: _markNextMedicineTaken,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFD97706),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              elevation: 0,
+                            ),
+                            icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                            label: Text(
+                              context.t('ওষুধ খেয়েছি (Mark as Taken)', 'Mark as Taken'),
+                              style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                ] else if (!_loading) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 22),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            context.t('আজকের কোনো ওষুধ বাকি নেই! আপনি সুস্থ আছেন।', 'No pending medicines for today! Stay healthy.'),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF065F46)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                ],
+
+                // Action Hero Cards
+                _buildActionCard(
+                  context,
+                  title: context.t('জিজ্ঞাসা করুন', 'Ask CareMind'),
+                  subtitle: context.t('আমার চশমা কোথায়? চাবি কোথায় রেখেছি? ইত্যাদি', 'Where are my glasses? Where did I keep keys?'),
+                  badge: context.t('ভয়েস ও টেক্সট AI', 'Voice & Text AI'),
+                  gradient: const [Color(0xFF0D9488), Color(0xFF14B8A6)],
+                  icon: Icons.record_voice_over_rounded,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => ElderlyAskScreen(speakAnswer: _speakAnswers)),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                _buildActionCard(
+                  context,
+                  title: context.t('মনে রাখুন', 'Save Memory'),
+                  subtitle: context.t('নতুন কথা বা কোনো জিনিস রাখার স্থান সংরক্ষণ করুন', 'Store where items are kept or personal reminders'),
+                  badge: context.t('স্মৃতি ভান্ডার', 'Memory Bank'),
+                  gradient: const [Color(0xFF4F46E5), Color(0xFF6366F1)],
+                  icon: Icons.bookmark_added_rounded,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ElderlyRecordMemoryScreen()),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                _buildActionCard(
+                  context,
+                  title: context.t('আজকের ওষুধ', "Today's Medicine"),
+                  subtitle: context.t('সকাল, দুপুর ও রাতের ওষুধের শিডিউল দেখুন', 'View morning, noon & night medication schedule'),
+                  badge: context.t('ওষুধ ট্র্যাকার', 'Medicine Tracker'),
+                  gradient: const [Color(0xFF0284C7), Color(0xFF38BDF8)],
+                  icon: Icons.medication_rounded,
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()),
+                    );
+                    _loadNextMedicine();
+                  },
+                ),
+
+                const SizedBox(height: 24),
+
+                // Emergency SOS Banner Button
+                InkWell(
+                  onTap: _triggerSos,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF1F2),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFFECDD3), width: 1.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFE11D48).withOpacity(0.08),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE11D48),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(Icons.sos_rounded, color: Colors.white, size: 28),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.t('জরুরি সাহায্য (SOS Alert)', 'Emergency Help (SOS Alert)'),
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF9F1239),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                context.t('বিপদ হলে এক চাপে পরিবারের কাছে বার্তা পাঠান', 'One-touch emergency alert to family & caregivers'),
+                                style: const TextStyle(fontSize: 13, color: Color(0xFFBE123C)),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Color(0xFF9F1239)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionCard(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required String badge,
+    required List<Color> gradient,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: gradient,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: gradient.first.withOpacity(0.3),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Icon(icon, color: Colors.white, size: 30),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 18.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: gradient.first.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          badge,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: gradient.first,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Color(0xFF94A3B8)),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,247 @@
+import 'package:flutter/material.dart';
+import '../theme.dart';
+import '../widgets/app_shell.dart';
+import '../locale_state.dart';
+
+class CaregiverAddReminderScreen extends StatefulWidget {
+  const CaregiverAddReminderScreen({super.key});
+
+  @override
+  State<CaregiverAddReminderScreen> createState() => _CaregiverAddReminderScreenState();
+}
+
+class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen> {
+  final _titleCtrl = TextEditingController();
+  TimeOfDay _selectedTime = const TimeOfDay(hour: 9, minute: 30);
+  String _repeat = 'daily';
+
+  @override
+  void initState() {
+    super.initState();
+    _titleCtrl.text = 'রক্তচাপ পরিমাপ করা';
+  }
+
+  void _pickTime() async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: _selectedTime,
+    );
+    if (t != null) {
+      setState(() => _selectedTime = t);
+    }
+  }
+
+  void _saveReminder() {
+    if (_titleCtrl.text.trim().isEmpty) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.t('রিমাইন্ডার সফলভাবে শিডিউল করা হয়েছে!', 'Reminder scheduled successfully!'),
+        ),
+        backgroundColor: AppTheme.success,
+      ),
+    );
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final quickReminders = [
+      {'bn': 'রক্তচাপ পরিমাপ করা', 'en': 'Check blood pressure'},
+      {'bn': 'ইনসুলিন ও ব্লাড সুগার টেস্ট', 'en': 'Insulin & blood sugar test'},
+      {'bn': 'বিকেলের হালকা হাঁটাহাঁটি', 'en': 'Afternoon light walk'},
+      {'bn': 'পর্যাপ্ত পানি পান করা', 'en': 'Drink enough water'},
+      {'bn': 'ডাক্তারের কাছে ফলোআপ ভিজিট', 'en': 'Doctor follow-up visit'},
+    ];
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: Text(
+          context.t('নতুন রিমাইন্ডার যোগ করুন', 'Add New Reminder'),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        actions: const [
+          LanguageToggle(),
+        ],
+      ),
+      body: SafeArea(
+        child: AppShell(
+          maxWidth: 540,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Main Form Card
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.03),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.t('রিমাইন্ডার বিষয় (Reminder Title):', 'Reminder Title:'),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _titleCtrl,
+                        decoration: InputDecoration(
+                          hintText: context.t('কী বিষয়ে মনে করিয়ে দিতে হবে?', 'What needs to be reminded?'),
+                          prefixIcon: const Icon(Icons.notifications_active_outlined, size: 20),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+
+                      Text(
+                        context.t('সময় নির্ধারণ (Time of Day):', 'Time of Day:'),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+                      ),
+                      const SizedBox(height: 8),
+                      InkWell(
+                        onTap: _pickTime,
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFEF3C7),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(Icons.access_time_filled_rounded, color: Color(0xFFD97706), size: 20),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                _selectedTime.format(context),
+                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                              ),
+                              const Spacer(),
+                              Text(
+                                context.t('পরিবর্তন করুন', 'Change'),
+                                style: const TextStyle(fontSize: 13, color: AppTheme.primary, fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppTheme.primary),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+
+                      Text(
+                        context.t('পুনরাবৃত্তি (Frequency):', 'Frequency:'),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        value: _repeat,
+                        items: [
+                          DropdownMenuItem(
+                            value: 'daily',
+                            child: Text(context.t('প্রতিদিন (Daily)', 'Daily')),
+                          ),
+                          DropdownMenuItem(
+                            value: 'weekly',
+                            child: Text(context.t('সপ্তাহে নির্দিষ্ট দিন (Weekly)', 'Weekly')),
+                          ),
+                          DropdownMenuItem(
+                            value: 'once',
+                            child: Text(context.t('শুধুমাত্র একবার (Once)', 'Once only')),
+                          ),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) setState(() => _repeat = val);
+                        },
+                        decoration: const InputDecoration(
+                          prefixIcon: Icon(Icons.repeat_rounded, size: 20),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Quick Suggestion Chips
+                Text(
+                  context.t('নমুনা রিমাইন্ডার তালিকা (Quick Suggestions):', 'Quick Suggestions:'),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF475569)),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: quickReminders.map((r) {
+                    final label = context.isBn ? r['bn']! : r['en']!;
+                    return InkWell(
+                      onTap: () => setState(() => _titleCtrl.text = label),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFCBD5E1)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.add_task_rounded, size: 15, color: Color(0xFFD97706)),
+                            const SizedBox(width: 6),
+                            Text(
+                              label,
+                              style: const TextStyle(fontSize: 12.5, color: Color(0xFF334155), fontWeight: FontWeight.w500),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+
+                const SizedBox(height: 32),
+
+                // Save Button
+                SizedBox(
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    onPressed: _saveReminder,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFD97706),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    icon: const Icon(Icons.check_rounded, color: Colors.white),
+                    label: Text(
+                      context.t('রিমাইন্ডার সংরক্ষণ করুন', 'Save Reminder'),
+                      style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

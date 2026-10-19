@@ -1,0 +1,184 @@
+const express = require('express');
+const pool = require('../db');
+const auth = require('../middleware/auth');
+
+const router = express.Router();
+
+async function generateSummaryForElderly(careSpaceId, elderlyId) {
+  // 1. Fetch elderly user details
+  const [userRows] = await pool.execute(
+    'SELECT first_name FROM users WHERE id = ?',
+    [elderlyId]
+  );
+  const elderlyName = (userRows[0] && userRows[0].first_name) || 'প্রবীণ সদস্য';
+
+  // 2. Fetch today's medicine logs
+  const [logs] = await pool.execute(`
+    SELECT ml.status, ml.scheduled_for, ml.action_time, m.name as medicine_name
+    FROM medicine_logs ml
+    JOIN medicine_schedules ms ON ml.schedule_id = ms.id
+    JOIN medicines m ON ms.medicine_id = m.id
+    WHERE ml.care_space_id = ? AND m.elderly_id = ? AND DATE(ml.scheduled_for) = CURDATE()
+  `, [careSpaceId, elderlyId]);
+
+  const totalDoses = logs.length;
+  const takenDoses = logs.filter(l => l.status === 'Taken' || l.status === 'Taken Late').length;
+  const lateDoses = logs.filter(l => l.status === 'Taken Late').length;
+  const missedDoses = logs.filter(l => l.status === 'Missed').length;
+
+  // 3. Fetch today's confusion events
+  const [confusions] = await pool.execute(`
+    SELECT topic_name, question_count
+    FROM confusion_events
+    WHERE care_space_id = ? AND elderly_id = ? AND DATE(created_at) = CURDATE()
+  `, [careSpaceId, elderlyId]);
+  const confusionCount = confusions.length;
+
+  // 4. Fetch today's SOS alerts
+  const [alerts] = await pool.execute(`
+    SELECT COUNT(*) as count
+    FROM emergency_alerts
+    WHERE care_space_id = ? AND DATE(created_at) = CURDATE()
+  `, [careSpaceId]);
+  const sosCount = alerts[0].count;
+
+  // 5. Fetch today's new memories
+  const [memories] = await pool.execute(`
+    SELECT COUNT(*) as count
+    FROM memories
+    WHERE care_space_id = ? AND created_by = ? AND DATE(created_at) = CURDATE()
+  `, [careSpaceId, elderlyId]);
+  const memoryCount = memories[0].count;
+
+  // 6. Template NLG (Bangla) - Zero Hallucination, completely grounded in DB records
+  const sentences = [];
+
+  // Medicine sentence
+  if (totalDoses > 0) {
+    if (takenDoses === totalDoses && lateDoses === 0) {
+      sentences.push(`আজকে ${elderlyName}-এর নির্ধারিত ${totalDoses}টি ওষুধের সবকটি সময়মতো সম্পন্ন হয়েছে।`);
+    } else {
+      sentences.push(`আজকে ${totalDoses}টি ওষুধের মধ্যে ${takenDoses}টি সম্পন্ন হয়েছে।`);
+      if (lateDoses > 0) {
+        sentences.push(`এর মধ্যে ${lateDoses}টি ওষুধ নির্ধারিত সময়ের দেরিতে গ্রহণ করা হয়েছে।`);
+      }
+      if (missedDoses > 0) {
+        sentences.push(`${missedDoses}টি ওষুধ মিস হয়েছে।`);
+      }
+    }
+  } else {
+    sentences.push(`আজকের জন্য কোনো ওষুধের শিডিউল নির্ধারিত ছিল না।`);
+  }
+
+  // Confusion sentence
+  if (confusionCount > 0) {
+    const topics = confusions.map(c => `"${c.topic_name}"`).join(', ');
+    sentences.push(`আজ ${topics} নিয়ে বারবার প্রশ্ন করায় বিভ্রান্তির অ্যালার্ট রেকর্ড করা হয়েছে।`);
+  }
+
+  // SOS sentence
+  if (sosCount > 0) {
+    sentences.push(`আজকে ${sosCount}টি জরুরি SOS অ্যালার্ট ট্রিগার হয়েছিল।`);
+  }
+
+  // Memories sentence
+  if (memoryCount > 0) {
+    sentences.push(`আজ নতুন ${memoryCount}টি স্মৃতি মেমোরি ব্যাংকে সংরক্ষিত হয়েছে।`);
+  }
+
+  const summaryText = sentences.join(' ');
+
+  // 7. Store / Update in daily_summaries table
+  await pool.execute(`
+    INSERT INTO daily_summaries (care_space_id, elderly_id, summary_date, summary_text, doses_taken, doses_total, doses_late, confusion_count, sos_count)
+    VALUES (?, ?, CURDATE(), ?, ?, ?, ?, ?, ?)
+    ON DUPLICATE KEY UPDATE 
+      summary_text = VALUES(summary_text),
+      doses_taken = VALUES(doses_taken),
+      doses_total = VALUES(doses_total),
+      doses_late = VALUES(doses_late),
+      confusion_count = VALUES(confusion_count),
+      sos_count = VALUES(sos_count),
+      updated_at = NOW()
+  `, [careSpaceId, elderlyId, summaryText, takenDoses, totalDoses, lateDoses, confusionCount, sosCount]);
+
+  return {
+    care_space_id: careSpaceId,
+    elderly_id: elderlyId,
+    summary_date: new Date().toISOString().split('T')[0],
+    summary_text: summaryText,
+    doses_taken: takenDoses,
+    doses_total: totalDoses,
+    doses_late: lateDoses,
+    confusion_count: confusionCount,
+    sos_count: sosCount
+  };
+}
+
+// GET /api/summaries/today
+router.get('/today', auth, async (req, res) => {
+  const careSpaceId = req.user.care_space_id;
+  try {
+    // Find target elderly in this care space
+    let targetElderlyId = req.user.id;
+    if (req.user.role !== 'Elderly') {
+      const [members] = await pool.execute(`
+        SELECT u.id FROM care_space_members m
+        JOIN users u ON m.user_id = u.id
+        WHERE m.care_space_id = ? AND u.role = 'Elderly' LIMIT 1
+      `, [careSpaceId]);
+      if (members.length > 0) {
+        targetElderlyId = members[0].id;
+      }
+    }
+
+    // Check if summary already exists for today
+    const [rows] = await pool.execute(`
+      SELECT * FROM daily_summaries 
+      WHERE care_space_id = ? AND elderly_id = ? AND summary_date = CURDATE()
+    `, [careSpaceId, targetElderlyId]);
+
+    if (rows.length > 0) {
+      return res.json({ success: true, summary: rows[0] });
+    }
+
+    // Generate fresh summary
+    const freshSummary = await generateSummaryForElderly(careSpaceId, targetElderlyId);
+    res.json({ success: true, summary: freshSummary });
+  } catch (err) {
+    console.error('[Summary Route Error]:', err);
+    res.status(500).json({ error: 'Internal error generating summary' });
+  }
+});
+
+// POST /api/cron/daily-summary
+router.post('/cron/daily-summary', async (req, res) => {
+  const cronSecret = req.headers['x-cron-secret'] || req.query.secret;
+  const expectedSecret = process.env.CRON_SECRET || 'caremind_cron_secret';
+  if (cronSecret !== expectedSecret && !req.headers.authorization) {
+    return res.status(401).json({ error: 'Unauthorized cron request' });
+  }
+
+  try {
+    // Generate for all care space elderly members
+    const [elderlyMembers] = await pool.execute(`
+      SELECT m.care_space_id, u.id as elderly_id
+      FROM care_space_members m
+      JOIN users u ON m.user_id = u.id
+      WHERE u.role = 'Elderly'
+    `);
+
+    const results = [];
+    for (const mem of elderlyMembers) {
+      const s = await generateSummaryForElderly(mem.care_space_id, mem.elderly_id);
+      results.push(s);
+    }
+
+    res.json({ success: true, count: results.length, summaries: results });
+  } catch (err) {
+    console.error('[Cron Summary Error]:', err);
+    res.status(500).json({ error: 'Failed executing daily summary cron' });
+  }
+});
+
+module.exports = router;

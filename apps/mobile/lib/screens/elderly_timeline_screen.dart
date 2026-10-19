@@ -1,0 +1,189 @@
+import 'package:flutter/material.dart';
+import '../api_client.dart';
+import '../theme.dart';
+import '../widgets/app_shell.dart';
+import '../locale_state.dart';
+import 'dart:convert';
+import 'package:intl/intl.dart';
+import 'elderly_record_memory_screen.dart';
+
+class ElderlyTimelineScreen extends StatefulWidget {
+  const ElderlyTimelineScreen({super.key});
+
+  @override
+  State<ElderlyTimelineScreen> createState() => _ElderlyTimelineScreenState();
+}
+
+class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
+  List _memories = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMemories();
+  }
+
+  Future<void> _loadMemories() async {
+    try {
+      final response = await ApiClient.get('/memories');
+      if (response.statusCode == 200 && mounted) {
+        setState(() {
+          _memories = jsonDecode(response.body);
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: Text(
+          context.t('সংরক্ষিত স্মৃতিকথা (Timeline)', 'Saved Memories (Timeline)'),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        actions: [
+          const LanguageToggle(),
+          IconButton(
+            icon: const Icon(Icons.add_rounded, color: AppTheme.primary, size: 28),
+            tooltip: context.t('নতুন স্মৃতি যোগ করুন', 'Add New Memory'),
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ElderlyRecordMemoryScreen()),
+              );
+              _loadMemories();
+            },
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: AppShell(
+          maxWidth: 540,
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: _loadMemories,
+                  child: _memories.isEmpty
+                      ? Center(
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.all(32),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(20),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEEF2FF),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.psychology_rounded, size: 54, color: Color(0xFF6366F1)),
+                                ),
+                                const SizedBox(height: 18),
+                                Text(
+                                  context.t('কোনো স্মৃতি এখনও সংরক্ষিত নেই', 'No memories saved yet'),
+                                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  context.t(
+                                    'কথা বলে বা লিখে আপনার প্রথম স্মৃতি সংরক্ষণ করুন।',
+                                    'Save your first memory by speaking or typing.',
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
+                                ),
+                                const SizedBox(height: 24),
+                                ElevatedButton.icon(
+                                  onPressed: () async {
+                                    await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => const ElderlyRecordMemoryScreen()),
+                                    );
+                                    _loadMemories();
+                                  },
+                                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF4F46E5)),
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: Text(context.t('নতুন স্মৃতি লিখুন', 'Write New Memory')),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(20),
+                          itemCount: _memories.length,
+                          itemBuilder: (context, index) {
+                            final mem = _memories[index];
+                            final dateStr = mem['created_at'];
+                            final date = dateStr != null ? DateTime.tryParse(dateStr) ?? DateTime.now() : DateTime.now();
+                            final formattedDate = DateFormat('dd MMMM yyyy, hh:mm a').format(date);
+
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              padding: const EdgeInsets.all(18),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.02),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(6),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFEEF2FF),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: const Icon(Icons.bookmark_rounded, color: Color(0xFF4F46E5), size: 16),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          formattedDate,
+                                          style: const TextStyle(
+                                            color: Color(0xFF64748B),
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    mem['raw_text'] ?? '',
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF0F172A),
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
+        ),
+      ),
+    );
+  }
+}

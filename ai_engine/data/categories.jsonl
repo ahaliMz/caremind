@@ -1,0 +1,91 @@
+{"text": "প্রেসারের ওষুধ সকালে খাওয়ার পর খেতে হবে", "category": "Medicine"}
+{"text": "ডায়াবেটিসের ইনসুলিন রাতের খাবারের ১০ মিনিট আগে দিতে হবে", "category": "Medicine"}
+{"text": "নতুন গ্যাসের বড়ি কিনে এনে ড্রয়ারে রাখা হয়েছে", "category": "Medicine"}
+{"text": "প্যারাসিটামল ট্যাবলেট এক পাতা কেনা হয়েছে", "category": "Medicine"}
+{"text": "Take the blood pressure pill every morning with water", "category": "Medicine"}
+{"text": "Insulin pen is kept inside the refrigerator lower shelf", "category": "Medicine"}
+{"text": "Vitamin D capsules need to be taken once weekly", "category": "Medicine"}
+{"text": "Doctor prescribed eye drops twice a day", "category": "Medicine"}
+
+{"text": "চশমা পড়ার টেবিলের উপরের ড্রয়ারে রাখা আছে", "category": "Object Location"}
+{"text": "ঘরের চাবি ফ্রিজের উপরে বাটিতে রাখা আছে", "category": "Object Location"}
+{"text": "মানিব্যাগ ড্রেসিং টেবিলের ড্রয়ারে রেখেছি", "category": "Object Location"}
+{"text": "ঘড়ি বিছানার পাশের টেবিলে রেখেছি", "category": "Object Location"}
+{"text": "লাঠি দরজার পাশে রাখা আছে", "category": "Object Location"}
+{"text": "Spectacles are kept in the study room drawer", "category": "Object Location"}
+{"text": "Car keys are on the dining table key bowl", "category": "Object Location"}
+{"text": "Wallet is kept inside the brown jacket pocket", "category": "Object Location"}
+{"text": "Wrist watch is on the bedside table", "category": "Object Location"}
+
+{"text": "পাসপোর্ট শোবার ঘরের স্টিলের আলমারির লকারে রাখা", "category": "Document Location"}
+{"text": "হাসপাতালের সব রিপোর্ট ড্রয়ারের সবুজ ফাইলে আছে", "category": "Document Location"}
+{"text": "ভোটার আইডি কার্ড ও এনআইডি ফাইলে সংরক্ষিত আছে", "category": "Document Location"}
+{"text": "জমির দলিল ব্যাংক লকারে রাখা আছে", "category": "Document Location"}
+{"text": "বাড়ির ট্যাক্সের কাগজ ড্রয়ারের ফাইলে আছে", "category": "Document Location"}
+{"text": "Passport is kept inside the bedroom almirah top locker", "category": "Document Location"}
+{"text": "Hospital release documents and reports are in the green folder", "category": "Document Location"}
+{"text": "NID card photocopy is in the study table drawer", "category": "Document Location"}
+{"text": "Insurance policy papers are placed inside the file shelf", "category": "Document Location"}
+
+{"text": "ডাক্তার কামালের সাথে আগামী রবিবার বিকাল ৪টায় সিরিয়াল", "category": "Appointment"}
+{"text": "চোখের ডাক্তারের অ্যাপয়েন্টমেন্ট আগামী বুধবারে", "category": "Appointment"}
+{"text": "আগামী সপ্তাহে ডেন্টিস্টের কাছে যেতে হবে", "category": "Appointment"}
+{"text": "ব্লাড টেস্ট করানোর জন্য মঙ্গলবার সকালে ল্যাবে যেতে হবে", "category": "Appointment"}
+{"text": "Appointment with Dr. Kamal on Sunday at 4 PM", "category": "Appointment"}
+{"text": "Eye specialist visit scheduled for next Wednesday", "category": "Appointment"}
+{"text": "Dental clinic checkup next Monday morning 10 AM", "category": "Appointment"}
+{"text": "Follow-up visit with cardiologist next month", "category": "Appointment"}
+
+{"text": "ডাক্তার কামাল আমাদের পারিবারিক হৃদরোগ বিশেষজ্ঞ", "category": "Person"}
+{"text": "রাশেদ হলো পাশের বাড়ির নির্ভরযোগ্য ড্রাইভার", "category": "Person"}
+{"text": "মিনা আপা আমাদের কেয়ারটেকার হিসেবে কাজ করেন", "category": "Person"}
+{"text": "শফিক সাহেব আমার পুরাতন কলেজ বন্ধু", "category": "Person"}
+{"text": "Dr. Kamal is our trusted family cardiologist", "category": "Person"}
+{"text": "Rashed is the driver who helps during hospital trips", "category": "Person"}
+{"text": "Mina is the home nurse assisting with daily health", "category": "Person"}
+{"text": "Shafiq is my longtime childhood friend", "category": "Person"}
+
+{"text": "গেজার চালু করার আগে লাল সুইচ অন করতে হবে", "category": "Instruction"}
+{"text": "রাউটার বন্ধ হয়ে গেলে পেছনের বাটন ৫ সেকেন্ড চেপে ধরতে হয়", "category": "Instruction"}
+{"text": "ফ্রিজের দরজা আস্তে চাপ দিয়ে লাগাতে হয়", "category": "Instruction"}
+{"text": "টিভি দেখতে হলে আগে কালো রিমোটের পাওয়ার চাপতে হবে", "category": "Instruction"}
+{"text": "To turn on the water heater push the red switch first", "category": "Instruction"}
+{"text": "Press the black remote button to switch HDMI input", "category": "Instruction"}
+{"text": "Keep bedroom windows closed when AC is running", "category": "Instruction"}
+{"text": "Lock the main door twice before sleeping at night", "category": "Instruction"}
+
+{"text": "আজ সকালে রক্তচাপ ছিল ১২০ বাই ৮০", "category": "Health"}
+{"text": "ফাস্টিং সুগার পরিমাপ করা হয়েছে ৬.৫", "category": "Health"}
+{"text": "আজ হাঁটুতে কিছুটা ব্যথা অনুভব হচ্ছে", "category": "Health"}
+{"text": "গত রাতে ঘুম ভালো হয়নি, কিছুটা ক্লান্তি লাগছে", "category": "Health"}
+{"text": "Blood pressure reading today morning was 120/80", "category": "Health"}
+{"text": "Fasting blood sugar was measured at 6.8 mmol/L", "category": "Health"}
+{"text": "Feeling slight knee pain after the morning walk", "category": "Health"}
+{"text": "Weight measured this week is 68 kg", "category": "Health"}
+
+{"text": "মেয়ে নীরা প্রতিদিন সন্ধ্যায় ফোন করে খোঁজ নেয়", "category": "Family"}
+{"text": "ছেলে রাশেদ কানাডা থেকে শুক্রবার আসবে", "category": "Family"}
+{"text": "ছোট নাতি আরিয়ান এবার প্রথম শ্রেণীতে উঠেছে", "category": "Family"}
+{"text": "নাতনি সারা গত সপ্তাহে আমাদের দেখতে এসেছিল", "category": "Family"}
+{"text": "Daughter Nira calls every evening to check on me", "category": "Family"}
+{"text": "Son Rashed is visiting from Canada this Friday", "category": "Family"}
+{"text": "Grandson Aaryan started primary school this year", "category": "Family"}
+{"text": "Granddaughter Sara brought sweets last weekend", "category": "Family"}
+
+{"text": "আগামী মাসে আমাদের ৫০তম বিবাহবার্ষিকী", "category": "Personal Event"}
+{"text": "আমার জন্মদিন ১৫ই নভেম্বর", "category": "Personal Event"}
+{"text": "পেনশনের টাকা প্রতি মাসের ১ তারিখে ব্যাংকে জমা হয়", "category": "Personal Event"}
+{"text": "আমাদের স্কুলের পুনর্মিলনী অনুষ্ঠান আগামী শুক্রবার", "category": "Personal Event"}
+{"text": "50th wedding anniversary is coming up next month", "category": "Personal Event"}
+{"text": "My birthday is on November 15th", "category": "Personal Event"}
+{"text": "School reunion ceremony scheduled for next Saturday", "category": "Personal Event"}
+{"text": "Pension payment gets deposited on the 1st of every month", "category": "Personal Event"}
+
+{"text": "আজ আকাশে অনেক মেঘ এবং বাইরে বাতাস বইছে", "category": "Other"}
+{"text": "বারান্দার গাছগুলোতে আজ পানি দেওয়া হয়েছে", "category": "Other"}
+{"text": "পত্রিকায় আজকের খবর পড়ে ভালো লাগলো", "category": "Other"}
+{"text": "দুধওয়ালা আজ দুই লিটার দুধ দিয়ে গেছে", "category": "Other"}
+{"text": "Weather is cloudy and windy outside today", "category": "Other"}
+{"text": "Plants in the balcony were watered this morning", "category": "Other"}
+{"text": "Electrician came today to fix the ceiling fan", "category": "Other"}
+{"text": "Morning newspaper was delivered early today", "category": "Other"}

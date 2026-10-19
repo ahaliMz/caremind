@@ -1,0 +1,87 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'config.dart';
+
+class ApiClient {
+  static const _storage = FlutterSecureStorage();
+
+  static Future<Map<String, String>> _getHeaders() async {
+    final token = await _storage.read(key: 'accessToken');
+    return {
+      'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+  }
+
+  static Future<void> saveTokens(String access, String refresh) async {
+    await _storage.write(key: 'accessToken', value: access);
+    await _storage.write(key: 'refreshToken', value: refresh);
+  }
+
+  static Future<void> clearTokens() async {
+    await _storage.delete(key: 'accessToken');
+    await _storage.delete(key: 'refreshToken');
+  }
+
+  static Future<bool> _refreshToken() async {
+    final refresh = await _storage.read(key: 'refreshToken');
+    if (refresh == null) return false;
+
+    final response = await http.post(
+      Uri.parse('${AppConfig.apiBase}/auth/refresh'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'refreshToken': refresh}),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      await _storage.write(key: 'accessToken', value: data['accessToken']);
+      return true;
+    }
+    await clearTokens();
+    return false;
+  }
+
+  static Future<http.Response> get(String endpoint) async {
+    return _request((headers) => http.get(Uri.parse('${AppConfig.apiBase}$endpoint'), headers: headers));
+  }
+
+  static Future<http.Response> post(String endpoint, Map<String, dynamic> body) async {
+    return _request((headers) => http.post(
+      Uri.parse('${AppConfig.apiBase}$endpoint'),
+      headers: headers,
+      body: jsonEncode(body),
+    ));
+  }
+
+  static Future<http.Response> patch(String endpoint, Map<String, dynamic> body) async {
+    return _request((headers) => http.patch(
+      Uri.parse('${AppConfig.apiBase}$endpoint'),
+      headers: headers,
+      body: jsonEncode(body),
+    ));
+  }
+
+  static Future<http.Response> delete(String endpoint) async {
+    return _request((headers) => http.delete(
+      Uri.parse('${AppConfig.apiBase}$endpoint'),
+      headers: headers,
+    ));
+  }
+
+
+  static Future<http.Response> _request(Future<http.Response> Function(Map<String, String>) requestFunc) async {
+    var headers = await _getHeaders();
+    var response = await requestFunc(headers);
+    
+    if (response.statusCode == 401) {
+      final refreshed = await _refreshToken();
+      if (refreshed) {
+        headers = await _getHeaders();
+        response = await requestFunc(headers);
+      }
+    }
+    return response;
+  }
+}
