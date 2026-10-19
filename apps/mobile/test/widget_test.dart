@@ -19,7 +19,7 @@ void main() {
 
     test('AppConfig provides valid API base URL', () {
       final apiBase = AppConfig.apiBase;
-      expect(apiBase.startsWith('http://'), isTrue);
+      expect(apiBase.startsWith('http://') || apiBase.startsWith('https://'), isTrue);
       expect(apiBase.endsWith('/api'), isTrue);
     });
 

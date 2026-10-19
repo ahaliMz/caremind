@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 class AppConfig {
-  // Local network IP of host PC running MySQL & Node API (192.168.1.105)
-  // Both physical Android phones on the same Wi-Fi and emulators can reach this IP.
-  static const String serverHost = '192.168.1.105';
+  // 24/7 Live Cloud API hosted on Render.com & TiDB Cloud
+  static const String liveCloudUrl = 'https://caremind-api-bhlv.onrender.com/api';
+
+  // Local fallback if needed
+  static const String localHost = '192.168.1.105';
 
   static String get apiBase {
-    if (kIsWeb) {
-      return 'http://127.0.0.1:4000/api';
-    }
-    return 'http://$serverHost:4000/api';
+    // Connects 24/7 to the live Cloud API on both mobile and web
+    return liveCloudUrl;
   }
 }
