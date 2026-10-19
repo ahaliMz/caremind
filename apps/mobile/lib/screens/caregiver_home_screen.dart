@@ -14,6 +14,7 @@ import 'caregiver_memory_bank_screen.dart';
 import 'caregiver_members_screen.dart';
 import 'caregiver_elderly_detail_screen.dart';
 import 'caregiver_add_reminder_screen.dart';
+import 'my_profile_screen.dart';
 
 class CaregiverHomeScreen extends StatefulWidget {
   const CaregiverHomeScreen({super.key});
@@ -170,7 +171,19 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               ),
             ),
             ListTile(
-              leading: const Icon(Iconsax.user, color: AppTheme.primary),
+              leading: const Icon(Iconsax.user_edit, color: AppTheme.primary),
+              title: Text(context.t('আমার প্রোফাইল (My Profile)', 'My Profile')),
+              subtitle: Text(
+                context.t('নিজের তথ্য দেখুন ও আপডেট করুন', 'View & edit your profile'),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Iconsax.user, color: Color(0xFF0F766E)),
               title: Text(context.t('বয়োজ্যেষ্ঠ প্রোফাইল', 'Elderly Profile')),
               onTap: () {
                 Navigator.pop(context);

@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'elderly_ask_screen.dart';
 import 'elderly_record_memory_screen.dart';
 import 'elderly_medicines_today_screen.dart';
+import 'my_profile_screen.dart';
 import '../locale_state.dart';
 
 class ElderlyHomeScreen extends StatefulWidget {
@@ -183,6 +184,13 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                   duration: const Duration(seconds: 1),
                 ),
               );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Iconsax.user, color: AppTheme.primaryDark),
+            tooltip: context.t('আমার প্রোফাইল', 'My Profile'),
+            onPressed: () {
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
             },
           ),
           IconButton(

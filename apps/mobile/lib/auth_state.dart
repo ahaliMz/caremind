@@ -119,6 +119,14 @@ class AuthState extends ChangeNotifier {
     }
   }
 
+  void updateUser(Map<String, dynamic> updatedUser) {
+    _user = updatedUser;
+    if (updatedUser['role'] != null) {
+      _role = updatedUser['role'];
+    }
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     try {
       await ApiClient.post('/auth/logout', {});
