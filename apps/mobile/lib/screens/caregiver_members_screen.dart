@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
@@ -14,6 +15,7 @@ class CaregiverMembersScreen extends StatefulWidget {
 
 class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
   List _members = [];
+  Map<String, dynamic>? _careSpace;
   bool _loading = true;
 
   @override
@@ -25,6 +27,11 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
   Future<void> _loadMembers() async {
     setState(() => _loading = true);
     try {
+      final spaceRes = await ApiClient.get('/care-spaces/current');
+      if (spaceRes.statusCode == 200 && mounted) {
+        _careSpace = jsonDecode(spaceRes.body);
+      }
+
       final res = await ApiClient.get('/care-spaces/current/members');
       if (res.statusCode == 200 && mounted) {
         setState(() {
@@ -112,7 +119,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    context.t('রহিম উদ্দিনের কেয়ার স্পেস', "Rahim Uddin's Care Space"),
+                                    _careSpace?['name'] ?? context.t('আমাদের কেয়ার স্পেস', 'Our Care Space'),
                                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
                                   ),
                                   const SizedBox(height: 4),
@@ -125,6 +132,88 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                                   ),
                                 ],
                               ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Family Connect Code Card (For linking Elderly & other Caregivers)
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTheme.primary.withOpacity(0.06),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.vpn_key_rounded, color: AppTheme.primary, size: 22),
+                                const SizedBox(width: 8),
+                                Text(
+                                  context.t('পারিবারিক কানেক্ট কোড (Family Code)', 'Family Connect Code'),
+                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0F172A)),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFCBD5E1)),
+                              ),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    _careSpace?['family_code'] ?? 'CARE-${_careSpace?['id'] ?? '...'}',
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF0F766E),
+                                      letterSpacing: 1.5,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  TextButton.icon(
+                                    onPressed: () {
+                                      final code = _careSpace?['family_code'] ?? 'CARE-${_careSpace?['id'] ?? ''}';
+                                      Clipboard.setData(ClipboardData(text: code));
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(context.t('কোড কপি করা হয়েছে: $code', 'Family code copied: $code')),
+                                          backgroundColor: AppTheme.primary,
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.copy_rounded, size: 16),
+                                    label: Text(context.t('কপি করুন', 'Copy Code')),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: AppTheme.primary,
+                                      textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              context.t(
+                                '💡 নতুন বয়োজ্যেষ্ঠ (Elderly) অথবা অন্য সেবাকারী সাইন-আপ করার সময় এই কোডটি দিলেই স্বয়ংক্রিয়ভাবে আপনার সাথে যুক্ত হয়ে যাবেন।',
+                                '💡 When a new Elderly or Caregiver signs up, entering this code will instantly connect them to this Care Space.',
+                              ),
+                              style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B), height: 1.4),
                             ),
                           ],
                         ),

@@ -89,7 +89,8 @@ router.post('/register', async (req, res) => {
     age,
     medical_condition,
     emergency_contact,
-    relationship
+    relationship,
+    family_code
   } = req.body;
 
   if (!email || !password) {
@@ -113,6 +114,35 @@ router.post('/register', async (req, res) => {
   try {
     await connection.beginTransaction();
 
+    let spaceId = null;
+    let spaceTitle = spaceName;
+
+    // If family_code is provided, connect to that existing care space
+    if (family_code && String(family_code).trim().length > 0) {
+      const match = String(family_code).match(/\d+/);
+      const parsedSpaceId = match ? parseInt(match[0], 10) : null;
+      if (parsedSpaceId) {
+        const [existingSpace] = await connection.execute(
+          'SELECT id, name FROM care_spaces WHERE id = ?',
+          [parsedSpaceId]
+        );
+        if (existingSpace.length > 0) {
+          spaceId = existingSpace[0].id;
+          spaceTitle = existingSpace[0].name;
+        } else {
+          await connection.rollback();
+          return res.status(404).json({ 
+            error: 'প্রদত্ত ফ্যামিলি কোডের কোনো কেয়ার স্পেস পাওয়া যায়নি। অনুগ্রহ করে সঠিক কোড দিন (Invalid family code).' 
+          });
+        }
+      } else {
+        await connection.rollback();
+        return res.status(400).json({ 
+          error: 'ফ্যামিলি কোডের ফরম্যাট সঠিক নয় (যেমন: CARE-1) (Invalid family code format).' 
+        });
+      }
+    }
+
     const hash = await bcrypt.hash(password, 10);
     const [userRes] = await connection.execute(
       'INSERT INTO users (email, password_hash, role, first_name, last_name, phone, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)',
@@ -127,11 +157,13 @@ router.post('/register', async (req, res) => {
     );
     const userId = userRes.insertId;
 
-    const [spaceRes] = await connection.execute(
-      'INSERT INTO care_spaces (name) VALUES (?)',
-      [spaceName]
-    );
-    const spaceId = spaceRes.insertId;
+    if (!spaceId) {
+      const [spaceRes] = await connection.execute(
+        'INSERT INTO care_spaces (name) VALUES (?)',
+        [spaceTitle]
+      );
+      spaceId = spaceRes.insertId;
+    }
 
     await connection.execute(
       'INSERT INTO care_space_members (care_space_id, user_id) VALUES (?, ?)',
@@ -170,6 +202,8 @@ router.post('/register', async (req, res) => {
       success: true,
       userId,
       spaceId,
+      family_code: `CARE-${spaceId}`,
+      care_space_name: spaceTitle,
       accessToken,
       refreshToken,
       user: {

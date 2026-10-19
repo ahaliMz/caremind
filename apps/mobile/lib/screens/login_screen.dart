@@ -150,6 +150,7 @@ class _LoginScreenState extends State<LoginScreen> {
       medicalCondition: _regRole == 'Elderly' ? _regMedicalConditionCtrl.text.trim() : null,
       emergencyContact: _regRole == 'Elderly' ? _regEmergencyContactCtrl.text.trim() : null,
       relationship: _regRole == 'Caregiver' ? _regRelationshipCtrl.text.trim() : null,
+      familyCode: _regRole == 'Elderly' ? _regFamilyCodeCtrl.text.trim() : null,
     );
 
     if (err != null && mounted) {

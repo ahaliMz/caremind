@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../auth_state.dart';
 import '../api_client.dart';
@@ -25,6 +26,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   int _activeAlerts = 0;
   List _latestMemories = [];
   List _members = [];
+  Map<String, dynamic>? _careSpace;
   Map<String, dynamic>? _dailySummary;
   bool _aiOffline = false;
   bool _loading = true;
@@ -62,6 +64,12 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
       final memsRes = await ApiClient.get('/care-spaces/current/members');
       if (memsRes.statusCode == 200) {
         _members = jsonDecode(memsRes.body);
+      }
+
+      // Load care space
+      final spaceRes = await ApiClient.get('/care-spaces/current');
+      if (spaceRes.statusCode == 200) {
+        _careSpace = jsonDecode(spaceRes.body);
       }
 
       // Load Daily Summary
@@ -313,6 +321,71 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                             ),
                           ),
                         ),
+
+                      // Family Connect Code Banner (Prominently accessible for Caregiver)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFF0D9488).withOpacity(0.35)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF0D9488).withOpacity(0.05),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0D9488).withOpacity(0.12),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.vpn_key_rounded, color: Color(0xFF0D9488), size: 18),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.t('পারিবারিক কানেক্ট কোড (Family Code)', 'Family Connect Code'),
+                                    style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                                  ),
+                                  Text(
+                                    _careSpace?['family_code'] ?? 'CARE-${_careSpace?['id'] ?? '...'}',
+                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F766E), letterSpacing: 0.8),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () {
+                                final code = _careSpace?['family_code'] ?? 'CARE-${_careSpace?['id'] ?? ''}';
+                                Clipboard.setData(ClipboardData(text: code));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(context.t('কোড কপি হয়েছে: $code (বয়োজ্যেষ্ঠের সাথে শেয়ার করুন)', 'Copied: $code (Share with elderly)')),
+                                    backgroundColor: AppTheme.primary,
+                                  ),
+                                );
+                              },
+                              icon: const Icon(Icons.copy_rounded, size: 15),
+                              label: Text(context.t('কপি', 'Copy')),
+                              style: TextButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                foregroundColor: const Color(0xFF0D9488),
+                                textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
 
                       // Metric Statistics Cards (Grid)
                       Row(

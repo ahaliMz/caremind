@@ -76,6 +76,7 @@ class AuthState extends ChangeNotifier {
     String? medicalCondition,
     String? emergencyContact,
     String? relationship,
+    String? familyCode,
   }) async {
     try {
       final response = await ApiClient.post('/auth/register', {
@@ -90,6 +91,7 @@ class AuthState extends ChangeNotifier {
         if (medicalCondition != null && medicalCondition.isNotEmpty) 'medical_condition': medicalCondition.trim(),
         if (emergencyContact != null && emergencyContact.isNotEmpty) 'emergency_contact': emergencyContact.trim(),
         if (relationship != null && relationship.isNotEmpty) 'relationship': relationship.trim(),
+        if (familyCode != null && familyCode.isNotEmpty) 'family_code': familyCode.trim(),
       });
 
       if (response.statusCode == 200) {
