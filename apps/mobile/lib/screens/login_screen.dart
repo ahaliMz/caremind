@@ -456,38 +456,42 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 24),
 
         // Submit Button
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _loading ? null : _login,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              elevation: 2,
-            ),
-            child: _loading
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.login_rounded, size: 20, color: Colors.white),
-                      const SizedBox(width: 8),
-                      Text(
+        ElevatedButton(
+          onPressed: _loading ? null : _login,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primary,
+            minimumSize: const Size.fromHeight(56),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            elevation: 2,
+          ),
+          child: _loading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.login_rounded, size: 21, color: Colors.white),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
                         context.t('প্রবেশ করুন (Log In)', 'Log In'),
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
+                          height: 1.25,
                         ),
                       ),
-                    ],
-                  ),
-          ),
+                    ),
+                  ],
+                ),
         ),
 
         const SizedBox(height: 16),
@@ -768,38 +772,42 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 22),
 
         // Submit Button
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _loading ? null : _register,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              elevation: 2,
-            ),
-            child: _loading
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.person_add_alt_1_rounded, size: 20, color: Colors.white),
-                      const SizedBox(width: 8),
-                      Text(
+        ElevatedButton(
+          onPressed: _loading ? null : _register,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primary,
+            minimumSize: const Size.fromHeight(56),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            elevation: 2,
+          ),
+          child: _loading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.person_add_alt_1_rounded, size: 21, color: Colors.white),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
                         context.t('নিবন্ধন সম্পন্ন করুন (Sign Up)', 'Complete Registration'),
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
+                          height: 1.25,
                         ),
                       ),
-                    ],
-                  ),
-          ),
+                    ),
+                  ],
+                ),
         ),
 
         const SizedBox(height: 14),

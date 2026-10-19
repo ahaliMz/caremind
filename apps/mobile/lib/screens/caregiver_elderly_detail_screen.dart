@@ -1,10 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../locale_state.dart';
 
 class CaregiverElderlyDetailScreen extends StatelessWidget {
   const CaregiverElderlyDetailScreen({super.key});
+
+  Future<void> _makePhoneCall(BuildContext context, String phoneNumber) async {
+    final cleanNumber = phoneNumber.replaceAll(RegExp(r'[\s\-]'), '');
+    final Uri launchUri = Uri(
+      scheme: 'tel',
+      path: cleanNumber,
+    );
+    try {
+      if (await canLaunchUrl(launchUri)) {
+        await launchUrl(launchUri);
+      } else {
+        await launchUrl(launchUri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.t('কল করা সম্ভব হয়নি: $phoneNumber', 'Could not launch dialer: $phoneNumber')),
+            backgroundColor: AppTheme.dangerSOS,
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -168,6 +193,7 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
                       _buildContactTile(
+                        context,
                         name: context.t('নিরা হক (সেবাকারী / Caregiver)', 'Nira Haque (Caregiver)'),
                         phone: '+880 1712-345678',
                         icon: Icons.person_rounded,
@@ -175,6 +201,7 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       _buildContactTile(
+                        context,
                         name: context.t('জাতীয় জরুরি সেবা (National Emergency)', 'National Emergency Line'),
                         phone: '999',
                         icon: Icons.emergency_rounded,
@@ -212,7 +239,8 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildContactTile({
+  Widget _buildContactTile(
+    BuildContext context, {
     required String name,
     required String phone,
     required IconData icon,
@@ -228,7 +256,7 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: color.withOpacity(0.12),
+            backgroundColor: color.withValues(alpha: 0.12),
             child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(width: 12),
@@ -242,13 +270,20 @@ class CaregiverElderlyDetailScreen extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              shape: BoxShape.circle,
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => _makePhoneCall(context, phone),
+              borderRadius: BorderRadius.circular(24),
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.call_rounded, color: color, size: 20),
+              ),
             ),
-            child: Icon(Icons.call_rounded, color: color, size: 18),
           ),
         ],
       ),

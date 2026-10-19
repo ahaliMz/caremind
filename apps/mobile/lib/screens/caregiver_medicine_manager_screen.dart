@@ -200,7 +200,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                                   context.t('কোনো ওষুধ তালিকাভুক্ত নেই', 'No medicines listed'),
                                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
                                 ),
-                                const SizedBox(height: 6),
+                                 const SizedBox(height: 6),
                                 Text(
                                   context.t(
                                     'নতুন প্রেসক্রিপশনের ওষুধ যোগ করতে নিচের বাটনে চাপ দিন।',
@@ -208,13 +208,6 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                                   ),
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
-                                ),
-                                const SizedBox(height: 24),
-                                ElevatedButton.icon(
-                                  onPressed: _showAddMedicineDialog,
-                                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0284C7)),
-                                  icon: const Icon(Icons.add_rounded),
-                                  label: Text(context.t('ওষুধ যোগ করুন', 'Add Medicine')),
                                 ),
                               ],
                             ),
