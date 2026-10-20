@@ -19,9 +19,36 @@ class ApiClient {
     await _storage.write(key: 'refreshToken', value: refresh);
   }
 
+  static Future<void> saveUserSession(Map<String, dynamic> user) async {
+    await _storage.write(key: 'cached_user', value: jsonEncode(user));
+    if (user['role'] != null) {
+      await _storage.write(key: 'cached_role', value: user['role'].toString());
+    }
+  }
+
+  static Future<Map<String, dynamic>?> getCachedUser() async {
+    final raw = await _storage.read(key: 'cached_user');
+    if (raw == null) return null;
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<String?> getCachedRole() async {
+    return await _storage.read(key: 'cached_role');
+  }
+
+  static Future<String?> getAccessToken() async {
+    return await _storage.read(key: 'accessToken');
+  }
+
   static Future<void> clearTokens() async {
     await _storage.delete(key: 'accessToken');
     await _storage.delete(key: 'refreshToken');
+    await _storage.delete(key: 'cached_user');
+    await _storage.delete(key: 'cached_role');
   }
 
   static Future<bool> _refreshToken() async {

@@ -159,7 +159,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                       color: Colors.white.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Iconsax.health, color: Colors.white, size: 30),
+                    child: const Icon(Icons.health_and_safety_rounded, color: Colors.white, size: 30),
                   ),
                   const SizedBox(height: 12),
                   const Text('CareMind', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),

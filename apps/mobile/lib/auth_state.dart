@@ -3,25 +3,56 @@ import 'api_client.dart';
 import 'dart:convert';
 
 class AuthState extends ChangeNotifier {
+  bool _isLoading = true;
   bool _isAuthenticated = false;
   String? _role;
   Map<String, dynamic>? _user;
 
+  bool get isLoading => _isLoading;
   bool get isAuthenticated => _isAuthenticated;
   String? get role => _role;
   Map<String, dynamic>? get user => _user;
 
   Future<void> init() async {
-    final response = await ApiClient.get('/me');
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      _user = data['user'];
-      _role = _user!['role'];
-      _isAuthenticated = true;
-    } else {
-      _isAuthenticated = false;
+    // 1. Instantly restore session from local secure storage with zero network delay
+    try {
+      final token = await ApiClient.getAccessToken();
+      final cachedUser = await ApiClient.getCachedUser();
+      final cachedRole = await ApiClient.getCachedRole();
+
+      if (token != null && (cachedRole != null || cachedUser != null)) {
+        _user = cachedUser;
+        _role = cachedRole ?? cachedUser?['role'];
+        _isAuthenticated = true;
+        _isLoading = false;
+        notifyListeners(); // Instantly show target HomeScreen without flashing LoginScreen!
+      }
+    } catch (_) {}
+
+    // 2. Silently sync with backend in background to keep profile & session fresh
+    try {
+      final response = await ApiClient.get('/me');
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        _user = data['user'];
+        _role = _user?['role'];
+        _isAuthenticated = true;
+        if (_user != null) {
+          await ApiClient.saveUserSession(_user!);
+        }
+      } else if (response.statusCode == 401) {
+        // Session was explicitly terminated / invalidated on server
+        await ApiClient.clearTokens();
+        _user = null;
+        _role = null;
+        _isAuthenticated = false;
+      }
+    } catch (_) {
+      // Offline / network failure: keep existing authenticated session active
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   Future<String?> login(String email, String password) async {
@@ -37,7 +68,9 @@ class AuthState extends ChangeNotifier {
         
         _user = data['user'];
         _role = _user!['role'];
+        await ApiClient.saveUserSession(_user!);
         _isAuthenticated = true;
+        _isLoading = false;
         notifyListeners();
         return null;
       } else if (response.statusCode == 429) {
@@ -100,7 +133,9 @@ class AuthState extends ChangeNotifier {
           await ApiClient.saveTokens(data['accessToken'], data['refreshToken']);
           _user = data['user'];
           _role = _user!['role'];
+          await ApiClient.saveUserSession(_user!);
           _isAuthenticated = true;
+          _isLoading = false;
           notifyListeners();
           return null;
         } else {
@@ -124,6 +159,7 @@ class AuthState extends ChangeNotifier {
     if (updatedUser['role'] != null) {
       _role = updatedUser['role'];
     }
+    ApiClient.saveUserSession(_user!);
     notifyListeners();
   }
 
@@ -135,6 +171,7 @@ class AuthState extends ChangeNotifier {
     _isAuthenticated = false;
     _role = null;
     _user = null;
+    _isLoading = false;
     notifyListeners();
   }
 }

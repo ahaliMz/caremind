@@ -45,8 +45,24 @@ class AuthRouter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AuthState>(
       builder: (context, auth, child) {
+        if (auth.isLoading) {
+          return const Scaffold(
+            backgroundColor: Color(0xFFF8FAFC),
+            body: Center(
+              child: SizedBox(
+                width: 32,
+                height: 32,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: AppTheme.primary,
+                ),
+              ),
+            ),
+          );
+        }
+
         if (!auth.isAuthenticated) {
-          return LoginScreen();
+          return const LoginScreen();
         }
 
         switch (auth.role) {
@@ -57,7 +73,7 @@ class AuthRouter extends StatelessWidget {
           case 'Admin':
             return const AdminHomeScreen();
           default:
-            return LoginScreen();
+            return const LoginScreen();
         }
       },
     );

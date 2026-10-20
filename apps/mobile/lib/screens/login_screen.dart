@@ -197,15 +197,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF0D9488).withOpacity(0.35),
+                              color: const Color(0xFF0D9488).withValues(alpha: 0.35),
                               blurRadius: 18,
                               offset: const Offset(0, 6),
                             )
                           ],
                         ),
                         child: const Icon(
-                          Iconsax.health,
-                          size: 38,
+                          Icons.health_and_safety_rounded,
+                          size: 40,
                           color: Colors.white,
                         ),
                       ),
@@ -232,108 +232,123 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Auth Mode Tab Switcher (লগইন vs সাইন আপ)
+                // Auth Mode Tab Switcher (লগইন vs সাইন আপ) with smooth sliding pill animation
                 Container(
+                  height: 48,
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2E8F0),
+                    color: const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _isSignUp = false;
-                              _error = null;
-                            });
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: !_isSignUp ? Colors.white : Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: !_isSignUp
-                                  ? [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.08),
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      )
-                                    ]
-                                  : null,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Iconsax.login,
-                                  size: 18,
-                                  color: !_isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  context.t('লগইন (Sign In)', 'Sign In'),
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: !_isSignUp ? FontWeight.w700 : FontWeight.w600,
-                                    color: !_isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final pillWidth = (constraints.maxWidth - 8) / 2;
+                      return Stack(
+                        children: [
+                          // Smooth sliding pill
+                          AnimatedPositioned(
+                            duration: const Duration(milliseconds: 260),
+                            curve: Curves.easeOutCubic,
+                            left: _isSignUp ? pillWidth : 0,
+                            top: 0,
+                            bottom: 0,
+                            width: pillWidth,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(10),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.08),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
                                   ),
-                                ),
-                              ],
+                                  BoxShadow(
+                                    color: const Color(0xFF0D9488).withValues(alpha: 0.08),
+                                    blurRadius: 2,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _isSignUp = true;
-                              _error = null;
-                            });
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: _isSignUp ? Colors.white : Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: _isSignUp
-                                  ? [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.08),
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      )
-                                    ]
-                                  : null,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Iconsax.user_add,
-                                  size: 18,
-                                  color: _isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  context.t('নিবন্ধন (Sign Up)', 'Sign Up'),
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: _isSignUp ? FontWeight.w700 : FontWeight.w600,
-                                    color: _isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
+                          // Clickable Tab Buttons
+                          Row(
+                            children: [
+                              Expanded(
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(10),
+                                  onTap: () {
+                                    if (_isSignUp) {
+                                      setState(() {
+                                        _isSignUp = false;
+                                        _error = null;
+                                      });
+                                    }
+                                  },
+                                  child: Center(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Iconsax.login,
+                                          size: 18,
+                                          color: !_isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          context.t('লগইন (Sign In)', 'Sign In'),
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: !_isSignUp ? FontWeight.w700 : FontWeight.w600,
+                                            color: !_isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              Expanded(
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(10),
+                                  onTap: () {
+                                    if (!_isSignUp) {
+                                      setState(() {
+                                        _isSignUp = true;
+                                        _error = null;
+                                      });
+                                    }
+                                  },
+                                  child: Center(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Iconsax.user_add,
+                                          size: 18,
+                                          color: _isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          context.t('নিবন্ধন (Sign Up)', 'Sign Up'),
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: _isSignUp ? FontWeight.w700 : FontWeight.w600,
+                                            color: _isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ),
-                    ],
+                        ],
+                      );
+                    },
                   ),
                 ),
 
@@ -373,13 +388,33 @@ class _LoginScreenState extends State<LoginScreen> {
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
+                        color: Colors.black.withValues(alpha: 0.04),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
                     ],
                   ),
-                  child: _isSignUp ? _buildSignUpForm() : _buildLoginForm(),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 260),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0.0, 0.03),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: KeyedSubtree(
+                      key: ValueKey<bool>(_isSignUp),
+                      child: _isSignUp ? _buildSignUpForm() : _buildLoginForm(),
+                    ),
+                  ),
                 ),
 
                 const SizedBox(height: 20),
@@ -861,7 +896,7 @@ class _LoginScreenState extends State<LoginScreen> {
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: AppTheme.primary.withOpacity(0.18),
+                      color: AppTheme.primary.withValues(alpha: 0.18),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     )
