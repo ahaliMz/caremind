@@ -7,7 +7,8 @@ import '../locale_state.dart';
 import 'dart:convert';
 
 class CaregiverMedicineManagerScreen extends StatefulWidget {
-  const CaregiverMedicineManagerScreen({super.key});
+  final bool isTab;
+  const CaregiverMedicineManagerScreen({super.key, this.isTab = false});
 
   @override
   State<CaregiverMedicineManagerScreen> createState() => _CaregiverMedicineManagerScreenState();
@@ -159,20 +160,22 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        title: Text(
-          context.t('ওষুধ ব্যবস্থাপনা (Medicine Manager)', 'Medicine Manager'),
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        actions: [
-          const LanguageToggle(),
-          IconButton(
-            icon: const Icon(Iconsax.refresh),
-            tooltip: context.t('রিফ্রেশ', 'Refresh'),
-            onPressed: _loadMedicines,
-          ),
-        ],
-      ),
+      appBar: widget.isTab
+          ? null
+          : AppBar(
+              title: Text(
+                context.t('ওষুধ ব্যবস্থাপনা (Medicine Manager)', 'Medicine Manager'),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              actions: [
+                const LanguageToggle(),
+                IconButton(
+                  icon: const Icon(Iconsax.refresh),
+                  tooltip: context.t('রিফ্রেশ', 'Refresh'),
+                  onPressed: _loadMedicines,
+                ),
+              ],
+            ),
       body: SafeArea(
         child: AppShell(
           maxWidth: 680,

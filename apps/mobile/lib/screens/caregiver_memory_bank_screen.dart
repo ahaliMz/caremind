@@ -7,7 +7,8 @@ import '../locale_state.dart';
 import 'dart:convert';
 
 class CaregiverMemoryBankScreen extends StatefulWidget {
-  const CaregiverMemoryBankScreen({super.key});
+  final bool isTab;
+  const CaregiverMemoryBankScreen({super.key, this.isTab = false});
 
   @override
   State<CaregiverMemoryBankScreen> createState() => _CaregiverMemoryBankScreenState();
@@ -169,20 +170,22 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        title: Text(
-          context.t('মেমরি ব্যাংক (Memory Bank)', 'Memory Bank'),
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        actions: [
-          const LanguageToggle(),
-          IconButton(
-            icon: const Icon(Iconsax.refresh),
-            tooltip: context.t('রিফ্রেশ', 'Refresh'),
-            onPressed: _loadMemories,
-          ),
-        ],
-      ),
+      appBar: widget.isTab
+          ? null
+          : AppBar(
+              title: Text(
+                context.t('মেমরি ব্যাংক (Memory Bank)', 'Memory Bank'),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              actions: [
+                const LanguageToggle(),
+                IconButton(
+                  icon: const Icon(Iconsax.refresh),
+                  tooltip: context.t('রিফ্রেশ', 'Refresh'),
+                  onPressed: _loadMemories,
+                ),
+              ],
+            ),
       body: SafeArea(
         child: AppShell(
           maxWidth: 680,

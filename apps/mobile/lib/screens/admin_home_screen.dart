@@ -184,6 +184,65 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
     }
   }
 
+  void _confirmLogout(BuildContext context, AuthState auth) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: const BoxDecoration(
+                color: Color(0xFFFEE2E2),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Iconsax.logout, color: Color(0xFFDC2626), size: 20),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              ctx.t('লগআউট নিশ্চিতকরণ', 'Confirm Logout'),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        content: Text(
+          ctx.t(
+            'আপনি কি নিশ্চিত যে আপনি CareMind অ্যাডমিন প্যানেল থেকে লগআউট করতে চান?',
+            'Are you sure you want to log out from CareMind Admin panel?',
+          ),
+          style: const TextStyle(fontSize: 14, color: Color(0xFF475569)),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              ctx.t('বাতিল', 'Cancel'),
+              style: const TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              elevation: 0,
+            ),
+            onPressed: () {
+              Navigator.pop(ctx);
+              auth.logout();
+            },
+            child: Text(
+              ctx.t('লগআউট করুন', 'Log Out'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.read<AuthState>();
@@ -212,7 +271,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
           IconButton(
             icon: const Icon(Iconsax.logout, color: Color(0xFF64748B)),
             tooltip: context.t('লগআউট', 'Logout'),
-            onPressed: () => auth.logout(),
+            onPressed: () => _confirmLogout(context, auth),
           ),
         ],
         bottom: TabBar(

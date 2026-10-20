@@ -24,6 +24,7 @@ class CaregiverHomeScreen extends StatefulWidget {
 }
 
 class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
+  int _currentIndex = 0;
   int _dosesTaken = 0, _dosesPending = 0;
   int _activeAlerts = 0;
   List _latestMemories = [];
@@ -32,6 +33,65 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   Map<String, dynamic>? _dailySummary;
   bool _aiOffline = false;
   bool _loading = true;
+
+  void _confirmLogout(BuildContext context, AuthState auth) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: const BoxDecoration(
+                color: Color(0xFFFEE2E2),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Iconsax.logout, color: Color(0xFFDC2626), size: 20),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              ctx.t('লগআউট নিশ্চিতকরণ', 'Confirm Logout'),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        content: Text(
+          ctx.t(
+            'আপনি কি নিশ্চিত যে আপনি CareMind অ্যাপ থেকে লগআউট করতে চান?',
+            'Are you sure you want to log out from CareMind?',
+          ),
+          style: const TextStyle(fontSize: 14, color: Color(0xFF475569)),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              ctx.t('বাতিল', 'Cancel'),
+              style: const TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              elevation: 0,
+            ),
+            onPressed: () {
+              Navigator.pop(ctx);
+              auth.logout();
+            },
+            child: Text(
+              ctx.t('লগআউট করুন', 'Log Out'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -106,19 +166,34 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.t('কেয়ারগিভার ড্যাশবোর্ড', 'Caregiver Dashboard'),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
-            ),
-            Text(
-              context.t('স্বাগতম, $caregiverName', 'Welcome, $caregiverName'),
-              style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-            ),
-          ],
-        ),
+        title: _currentIndex == 1
+            ? Text(
+                context.t('ওষুধ ব্যবস্থাপনা (Medicine)', 'Medicine Manager'),
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+              )
+            : _currentIndex == 2
+                ? Text(
+                    context.t('স্মৃতি ব্যাংক (Memory Bank)', 'Memory Bank'),
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                  )
+                : _currentIndex == 3
+                    ? Text(
+                        context.t('আরও অপশন (More)', 'More Options'),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.t('কেয়ারগিভার ড্যাশবোর্ড', 'Caregiver Dashboard'),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                          ),
+                          Text(
+                            context.t('স্বাগতম, $caregiverName', 'Welcome, $caregiverName'),
+                            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                          ),
+                        ],
+                      ),
         actions: [
           const LanguageToggle(),
           IconButton(
@@ -129,11 +204,6 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               _loadDashboard();
             },
           ),
-          IconButton(
-            icon: const Icon(Iconsax.logout, color: Color(0xFF64748B)),
-            tooltip: context.t('লগআউট', 'Logout'),
-            onPressed: () => auth.logout(),
-          )
         ],
       ),
       drawer: Drawer(
@@ -171,6 +241,30 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               ),
             ),
             ListTile(
+              leading: const Icon(Iconsax.home_2, color: AppTheme.primary),
+              title: Text(context.t('হোম ড্যাশবোর্ড', 'Home Dashboard')),
+              onTap: () {
+                Navigator.pop(context);
+                setState(() => _currentIndex = 0);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Iconsax.health, color: Color(0xFF0284C7)),
+              title: Text(context.t('ওষুধ ব্যবস্থাপনা', 'Medicine Manager')),
+              onTap: () {
+                Navigator.pop(context);
+                setState(() => _currentIndex = 1);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Iconsax.gallery, color: Color(0xFF4F46E5)),
+              title: Text(context.t('স্মৃতি ব্যাংক (Memory Bank)', 'Memory Bank')),
+              onTap: () {
+                Navigator.pop(context);
+                setState(() => _currentIndex = 2);
+              },
+            ),
+            ListTile(
               leading: const Icon(Iconsax.user_edit, color: AppTheme.primary),
               title: Text(context.t('আমার প্রোফাইল (My Profile)', 'My Profile')),
               subtitle: Text(
@@ -188,22 +282,6 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverElderlyDetailScreen()));
-              },
-            ),
-            ListTile(
-              leading: const Icon(Iconsax.health, color: Color(0xFF0284C7)),
-              title: Text(context.t('ওষুধ ব্যবস্থাপনা', 'Medicine Manager')),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverMedicineManagerScreen()));
-              },
-            ),
-            ListTile(
-              leading: const Icon(Iconsax.gallery, color: Color(0xFF4F46E5)),
-              title: Text(context.t('স্মৃতি ব্যাংক (Memory Bank)', 'Memory Bank')),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverMemoryBankScreen()));
               },
             ),
             ListTile(
@@ -240,19 +318,112 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverMembersScreen()));
               },
             ),
+            const Divider(height: 24, thickness: 1, color: Color(0xFFF1F5F9)),
+            ListTile(
+              leading: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEE2E2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Iconsax.logout, color: Color(0xFFDC2626), size: 18),
+              ),
+              title: Text(
+                context.t('লগআউট (Log Out)', 'Log Out'),
+                style: const TextStyle(
+                  color: Color(0xFFDC2626),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              subtitle: Text(
+                context.t('অ্যাকাউন্ট থেকে প্রস্থান করুন', 'Sign out of your account'),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _confirmLogout(context, auth);
+              },
+            ),
           ],
         ),
       ),
       body: SafeArea(
         child: AppShell(
           maxWidth: 680,
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: _loadDashboard,
-                  child: ListView(
-                    padding: const EdgeInsets.all(20),
-                    children: [
+          child: _buildCurrentTab(context, auth, caregiverName),
+        ),
+      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, -3),
+            ),
+          ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          onTap: (index) => setState(() => _currentIndex = index),
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: Colors.white,
+          selectedItemColor: AppTheme.primary,
+          unselectedItemColor: const Color(0xFF94A3B8),
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11),
+          elevation: 0,
+          items: [
+            BottomNavigationBarItem(
+              icon: const Icon(Iconsax.home_2),
+              activeIcon: const Icon(Iconsax.home_25),
+              label: context.t('হোম', 'Home'),
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Iconsax.health),
+              activeIcon: const Icon(Iconsax.health5),
+              label: context.t('ওষুধ', 'Medicine'),
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Iconsax.gallery),
+              activeIcon: const Icon(Iconsax.gallery5),
+              label: context.t('স্মৃতি', 'Memory'),
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Iconsax.element_4),
+              activeIcon: const Icon(Iconsax.element_45),
+              label: context.t('আরও', 'More'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCurrentTab(BuildContext context, AuthState auth, String caregiverName) {
+    switch (_currentIndex) {
+      case 1:
+        return const CaregiverMedicineManagerScreen(isTab: true);
+      case 2:
+        return const CaregiverMemoryBankScreen(isTab: true);
+      case 3:
+        return _buildMoreTab(context, auth, caregiverName);
+      default:
+        return _buildDashboardBody(context);
+    }
+  }
+
+  Widget _buildDashboardBody(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return RefreshIndicator(
+      onRefresh: _loadDashboard,
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
                       // AI Status Banner
                       if (_aiOffline)
                         Container(
@@ -641,10 +812,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                       const SizedBox(height: 20),
                     ],
                   ),
-                ),
-        ),
-      ),
-    );
+                );
   }
 
   Widget _buildMetricCard({
@@ -724,5 +892,301 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
         ),
       ),
     );
+  }
+
+  // ----------------------------------------------------
+  // TAB 4: MORE OPTIONS & SETTINGS SCREEN (সুন্দর মোর মেনু)
+  // ----------------------------------------------------
+  Widget _buildMoreTab(BuildContext context, AuthState auth, String caregiverName) {
+    final phone = auth.user?['phone'] ?? auth.user?['email'] ?? '';
+    final careSpaceName = _careSpace?['name'] ?? auth.user?['care_space_name'] ?? context.t('পরিবার কেয়ার স্পেস', 'Family Care Space');
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 1. Profile Summary Card
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF0F766E), Color(0xFF0D9488)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0D9488).withValues(alpha: 0.25),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 28,
+                  backgroundColor: Colors.white,
+                  child: Text(
+                    caregiverName.isNotEmpty ? caregiverName.substring(0, 1).toUpperCase() : 'C',
+                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppTheme.primaryDark),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        caregiverName,
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        phone,
+                        style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.85)),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          '$careSpaceName • ${context.t("সেবাকারী", "Caregiver")}',
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Iconsax.edit, color: Colors.white),
+                  tooltip: context.t('প্রোফাইল সম্পাদনা', 'Edit Profile'),
+                  onPressed: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // 2. Section: পরিবার ও সেবা
+          _buildMoreSectionHeader(context.t('পরিবার ও পরিচর্যা', 'Care & Family')),
+          const SizedBox(height: 8),
+          _buildMoreCard([
+            _buildMoreTile(
+              icon: Iconsax.user,
+              iconColor: const Color(0xFF0F766E),
+              iconBg: const Color(0xFFCCFBF1),
+              title: context.t('বয়োজ্যেষ্ঠ প্রোফাইল', 'Elderly Profile'),
+              subtitle: context.t('সংযুক্ত বয়োজ্যেষ্ঠের বিবরণ ও স্বাস্থ্য তথ্য', 'Elderly health & profile details'),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverElderlyDetailScreen())),
+            ),
+            _buildMoreDivider(),
+            _buildMoreTile(
+              icon: Iconsax.people,
+              iconColor: const Color(0xFF059669),
+              iconBg: const Color(0xFFD1FAE5),
+              title: context.t('কেয়ার স্পেস সদস্যবৃন্দ', 'Care Space Members'),
+              subtitle: context.t('পরিবারের সদস্য ও ডাক্তার তালিকা', 'Family members and doctors'),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverMembersScreen())),
+            ),
+            _buildMoreDivider(),
+            _buildMoreTile(
+              icon: Iconsax.warning_2,
+              iconColor: AppTheme.dangerSOS,
+              iconBg: const Color(0xFFFEE2E2),
+              title: context.t('জরুরি অ্যালার্ট কেন্দ্র', 'Alerts Center'),
+              subtitle: context.t('মিসড ওষুধ ও জরুরি সতর্কবার্তা', 'Missed medicines & urgent alerts'),
+              trailingBadge: _activeAlerts > 0 ? '$_activeAlerts' : null,
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverAlertsScreen())),
+            ),
+          ]),
+          const SizedBox(height: 18),
+
+          // 3. Section: শিডিউল ও রিপোর্ট
+          _buildMoreSectionHeader(context.t('শিডিউল ও ক্লিনিক্যাল রিপোর্ট', 'Schedule & Reports')),
+          const SizedBox(height: 8),
+          _buildMoreCard([
+            _buildMoreTile(
+              icon: Iconsax.clock,
+              iconColor: const Color(0xFFD97706),
+              iconBg: const Color(0xFFFEF3C7),
+              title: context.t('রিমাইন্ডার যোগ করুন', 'Add Reminder'),
+              subtitle: context.t('নতুন শিডিউল ও অ্যালার্ম তৈরি করুন', 'Create new alarms & reminders'),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverAddReminderScreen())),
+            ),
+            _buildMoreDivider(),
+            _buildMoreTile(
+              icon: Iconsax.document_text,
+              iconColor: const Color(0xFF2563EB),
+              iconBg: const Color(0xFFDBEAFE),
+              title: context.t('ক্লিনিক্যাল অ্যাডহেরেন্স রিপোর্ট', 'Clinical Adherence Report'),
+              subtitle: context.t('ওষুধ সেবনের হিস্ট্রি ও সারাংশ', 'Adherence history & summary'),
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(context.t('ক্লিনিক্যাল রিপোর্ট তৈরি হচ্ছে...', 'Generating clinical overview...')),
+                    duration: const Duration(seconds: 2),
+                  ),
+                );
+              },
+            ),
+          ]),
+          const SizedBox(height: 18),
+
+          // 4. Section: নিরাপত্তা ও অ্যাকাউন্ট
+          _buildMoreSectionHeader(context.t('অ্যাকাউন্ট ও নিরাপত্তা', 'Account & Security')),
+          const SizedBox(height: 8),
+          _buildMoreCard([
+            _buildMoreTile(
+              icon: Iconsax.user_edit,
+              iconColor: AppTheme.primary,
+              iconBg: const Color(0xFFE6FFFA),
+              title: context.t('আমার প্রোফাইল ও পাসওয়ার্ড পরিবর্তন', 'My Profile & Change Password'),
+              subtitle: context.t('ব্যক্তিগত তথ্য ও নিরাপত্তা সেটিংস', 'Personal info & security settings'),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen())),
+            ),
+            _buildMoreDivider(),
+            _buildMoreTile(
+              icon: Iconsax.logout,
+              iconColor: const Color(0xFFDC2626),
+              iconBg: const Color(0xFFFEE2E2),
+              title: context.t('লগআউট করুন', 'Log Out'),
+              subtitle: context.t('ডিভাইস থেকে নিরাপদে প্রস্থান করুন', 'Sign out of your account'),
+              isDestructive: true,
+              onTap: () => _confirmLogout(context, auth),
+            ),
+          ]),
+          const SizedBox(height: 24),
+
+          // Version Footer
+          Center(
+            child: Column(
+              children: [
+                Text(
+                  'CareMind • AI Powered Digital Assistant',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF94A3B8)),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'v1.0 • BUBT Capstone Project',
+                  style: TextStyle(fontSize: 11, color: const Color(0xFFCBD5E1)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMoreSectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF64748B),
+          letterSpacing: 0.3,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMoreCard(List<Widget> children) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(children: children),
+    );
+  }
+
+  Widget _buildMoreTile({
+    required IconData icon,
+    required Color iconColor,
+    required Color iconBg,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    String? trailingBadge,
+    bool isDestructive = false,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: iconColor, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isDestructive ? const Color(0xFFDC2626) : const Color(0xFF1E293B),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                  ),
+                ],
+              ),
+            ),
+            if (trailingBadge != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppTheme.dangerSOS,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  trailingBadge,
+                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                ),
+              )
+            else
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8), size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMoreDivider() {
+    return const Divider(height: 1, thickness: 1, indent: 56, endIndent: 14, color: Color(0xFFF1F5F9));
   }
 }

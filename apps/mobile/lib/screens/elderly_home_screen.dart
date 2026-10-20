@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'elderly_ask_screen.dart';
 import 'elderly_record_memory_screen.dart';
 import 'elderly_medicines_today_screen.dart';
+import 'elderly_timeline_screen.dart';
 import 'my_profile_screen.dart';
 import '../locale_state.dart';
 
@@ -142,6 +143,65 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
     }
   }
 
+  void _confirmLogout(BuildContext context, AuthState auth) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: const BoxDecoration(
+                color: Color(0xFFFEE2E2),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Iconsax.logout, color: Color(0xFFDC2626), size: 20),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              ctx.t('লগআউট নিশ্চিতকরণ', 'Confirm Logout'),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        content: Text(
+          ctx.t(
+            'আপনি কি নিশ্চিত যে আপনি CareMind অ্যাপ থেকে লগআউট করতে চান?',
+            'Are you sure you want to log out from CareMind?',
+          ),
+          style: const TextStyle(fontSize: 14, color: Color(0xFF475569)),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              ctx.t('বাতিল', 'Cancel'),
+              style: const TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              elevation: 0,
+            ),
+            onPressed: () {
+              Navigator.pop(ctx);
+              auth.logout();
+            },
+            child: Text(
+              ctx.t('লগআউট করুন', 'Log Out'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.read<AuthState>();
@@ -158,7 +218,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                 color: AppTheme.primaryLight,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Iconsax.health, color: AppTheme.primaryDark, size: 22),
+              child: const Icon(Icons.health_and_safety_rounded, color: AppTheme.primaryDark, size: 22),
             ),
             const SizedBox(width: 10),
             const Text('CareMind', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
@@ -193,12 +253,107 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
               Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
             },
           ),
-          IconButton(
-            icon: const Icon(Iconsax.logout, color: Color(0xFF64748B)),
-            tooltip: context.t('লগআউট', 'Logout'),
-            onPressed: () => auth.logout(),
-          )
         ],
+      ),
+      drawer: Drawer(
+        backgroundColor: Colors.white,
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 50, 20, 20),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF0F766E), Color(0xFF0D9488)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.health_and_safety_rounded, color: Colors.white, size: 30),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('CareMind', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+                  Text(
+                    '$firstName (${context.t("বয়োজ্যেষ্ঠ", "Elderly")})',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13.5),
+                  ),
+                ],
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Iconsax.user_edit, color: AppTheme.primary),
+              title: Text(context.t('আমার প্রোফাইল (My Profile)', 'My Profile')),
+              subtitle: Text(
+                context.t('নিজের তথ্য ও পাসওয়ার্ড পরিবর্তন', 'View & edit your profile'),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Iconsax.health, color: Color(0xFF0284C7)),
+              title: Text(context.t('আজকের ওষুধসমূহ', 'Today\'s Medicines')),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Iconsax.calendar_1, color: Color(0xFFD97706)),
+              title: Text(context.t('স্মৃতি ও গুরুত্বপূর্ণ তথ্য', 'Memory Timeline')),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Iconsax.call, color: AppTheme.dangerSOS),
+              title: Text(context.t('জরুরি সহায়তা (SOS)', 'Emergency Help')),
+              onTap: () {
+                Navigator.pop(context);
+                _triggerSos();
+              },
+            ),
+            const Divider(height: 24, thickness: 1, color: Color(0xFFF1F5F9)),
+            ListTile(
+              leading: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEE2E2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Iconsax.logout, color: Color(0xFFDC2626), size: 18),
+              ),
+              title: Text(
+                context.t('লগআউট (Log Out)', 'Log Out'),
+                style: const TextStyle(
+                  color: Color(0xFFDC2626),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              subtitle: Text(
+                context.t('অ্যাকাউন্ট থেকে প্রস্থান করুন', 'Sign out of your account'),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _confirmLogout(context, auth);
+              },
+            ),
+          ],
+        ),
       ),
       body: SafeArea(
         child: AppShell(
