@@ -13,10 +13,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: AI_ENGINE_URL
-        fromService:
-          type: web
-          name: caremind-ai
-          property: host
+        value: "https://caremind-ai-engine.onrender.com"
       # Pre-configured with your TiDB Cloud Serverless database
       - key: MYSQL_HOST
         value: "gateway01.ap-northeast-1.prod.aws.tidbcloud.com"
