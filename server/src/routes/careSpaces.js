@@ -170,6 +170,10 @@ router.post('/join', auth, async (req, res) => {
     });
   } catch (err) {
     console.error('Join care space error:', err);
+    res.status(500).json({ error: 'Internal error' });
+  }
+});
+
 let hasCheckedRemindersTable = false;
 async function ensureRemindersTable() {
   if (hasCheckedRemindersTable) return;
