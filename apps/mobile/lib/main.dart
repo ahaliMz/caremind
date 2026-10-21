@@ -7,9 +7,12 @@ import 'screens/elderly_home_screen.dart';
 import 'screens/caregiver_home_screen.dart';
 import 'screens/admin_home_screen.dart';
 
+import 'services/notification_service.dart';
 import 'locale_state.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService().init();
   runApp(
     MultiProvider(
       providers: [

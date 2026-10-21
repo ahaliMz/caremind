@@ -1,5 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../api_client.dart';
 import '../theme.dart';
@@ -19,6 +22,8 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
   final stt.SpeechToText _speech = stt.SpeechToText();
   bool _isListening = false;
   bool _isSaving = false;
+  File? _imageFile;
+  String? _imageBase64;
 
   List<String> _getSuggestions(BuildContext context) => [
     context.t('আমার চশমা টেবিলের ড্রয়ারে রেখেছি', 'I kept my glasses in the table drawer'),
@@ -38,16 +43,38 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
     } catch (_) {}
   }
 
+  Future<void> _pickPhoto(ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: source,
+        maxWidth: 720,
+        maxHeight: 720,
+        imageQuality: 75,
+      );
+      if (picked != null) {
+        final bytes = await picked.readAsBytes();
+        setState(() {
+          _imageFile = File(picked.path);
+          _imageBase64 = base64Encode(bytes);
+        });
+      }
+    } catch (_) {}
+  }
+
   void _listen() async {
     if (!_isListening) {
       bool available = await _speech.initialize();
       if (available) {
         setState(() => _isListening = true);
-        _speech.listen(onResult: (val) {
-          setState(() {
-            _textCtrl.text = val.recognizedWords;
-          });
-        });
+        _speech.listen(
+          localeId: context.isBn ? 'bn_BD' : 'en_US',
+          onResult: (val) {
+            setState(() {
+              _textCtrl.text = val.recognizedWords;
+            });
+          },
+        );
       }
     } else {
       setState(() => _isListening = false);
@@ -57,10 +84,14 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
 
   void _save() async {
     final text = _textCtrl.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty && _imageBase64 == null) return;
 
     setState(() => _isSaving = true);
-    final response = await ApiClient.post('/memories', {'raw_text': text});
+    final payload = {
+      'raw_text': text.isNotEmpty ? text : (context.isBn ? 'সংরক্ষিত ছবি মেমোরি' : 'Saved photo memory'),
+      if (_imageBase64 != null) 'image_data': _imageBase64,
+    };
+    final response = await ApiClient.post('/memories', payload);
     if (response.statusCode == 200 && mounted) {
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
     } else {
@@ -137,6 +168,80 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                             onPressed: _listen,
                           ),
                         ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Attached Photo Preview
+                      if (_imageFile != null) ...[
+                        Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Image.file(
+                                _imageFile!,
+                                height: 160,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: GestureDetector(
+                                onTap: () => setState(() {
+                                  _imageFile = null;
+                                  _imageBase64 = null;
+                                }),
+                                child: Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black54,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.close, color: Colors.white, size: 18),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+
+                      // Camera & Gallery action buttons
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () => _pickPhoto(ImageSource.camera),
+                              icon: const Icon(Iconsax.camera, size: 18, color: Color(0xFF4F46E5)),
+                              label: Text(
+                                context.t('ছবি তুলুন (Camera)', 'Take Photo'),
+                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF4F46E5)),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: Color(0xFFC7D2FE)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () => _pickPhoto(ImageSource.gallery),
+                              icon: const Icon(Iconsax.gallery, size: 18, color: Color(0xFF4F46E5)),
+                              label: Text(
+                                context.t('গ্যালারি (Gallery)', 'From Gallery'),
+                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF4F46E5)),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: Color(0xFFC7D2FE)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 16),
                       SizedBox(

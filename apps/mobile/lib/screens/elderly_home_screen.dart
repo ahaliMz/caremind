@@ -11,6 +11,8 @@ import 'elderly_record_memory_screen.dart';
 import 'elderly_medicines_today_screen.dart';
 import 'elderly_timeline_screen.dart';
 import 'my_profile_screen.dart';
+import '../services/notification_service.dart';
+import '../services/offline_cache_service.dart';
 import '../locale_state.dart';
 
 class ElderlyHomeScreen extends StatefulWidget {
@@ -24,6 +26,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
   Map<String, dynamic>? _nextMedicine;
   bool _speakAnswers = true;
   bool _loading = true;
+  bool _isOffline = false;
 
   @override
   void initState() {
@@ -31,22 +34,61 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
     _loadNextMedicine();
   }
 
+  void _scheduleRemindersForMedicines(List logs) {
+    for (final med in logs) {
+      if (med['status'] == 'Pending' && med['time_of_day'] != null) {
+        try {
+          final timeParts = med['time_of_day'].toString().split(':');
+          if (timeParts.length >= 2) {
+            final hour = int.parse(timeParts[0]);
+            final minute = int.parse(timeParts[1]);
+            final id = (med['id'] ?? med['log_id'] ?? 1) as int;
+            NotificationService().scheduleMedicineReminder(
+              id: id,
+              medicineName: med['name'] ?? med['medicine_name'] ?? 'ওষুধ',
+              dosage: med['dosage'] ?? '১টি',
+              hour: hour,
+              minute: minute,
+            );
+          }
+        } catch (_) {}
+      }
+    }
+  }
+
   Future<void> _loadNextMedicine() async {
     try {
       final response = await ApiClient.get('/medicines/today');
       if (response.statusCode == 200) {
         final List logs = jsonDecode(response.body);
+        await OfflineCacheService.cacheTodayMedicines(logs);
+        _scheduleRemindersForMedicines(logs);
         final pending = logs.where((l) => l['status'] == 'Pending').toList();
         if (mounted) {
           setState(() {
             _nextMedicine = pending.isNotEmpty ? pending.first : null;
+            _isOffline = false;
             _loading = false;
           });
         }
+        return;
       }
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      // Offline fallback: load cached medicines from local storage
+      final cachedLogs = await OfflineCacheService.getCachedTodayMedicines();
+      if (cachedLogs.isNotEmpty) {
+        final pending = cachedLogs.where((l) => l['status'] == 'Pending').toList();
+        if (mounted) {
+          setState(() {
+            _nextMedicine = pending.isNotEmpty ? pending.first : null;
+            _isOffline = true;
+            _loading = false;
+          });
+          return;
+        }
+      }
     }
+    if (mounted) setState(() => _loading = false);
   }
 
   void _markNextMedicineTaken() async {
@@ -131,6 +173,11 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
 
     if (confirm == true) {
       final response = await ApiClient.post('/alerts/sos', {});
+      NotificationService().showInstantNotification(
+        id: 999,
+        title: context.t('জরুরি সহায়তা (SOS)', 'Emergency Help (SOS)'),
+        body: context.t('আপনার পরিবার ও সেবাকারীকে জরুরি অ্যালার্ট পাঠানো হয়েছে!', 'Emergency alert sent to your family & caregivers!'),
+      );
       if (response.statusCode == 200 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -421,6 +468,29 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                 ),
 
                 const SizedBox(height: 18),
+
+                // Offline Mode Badge
+                if (_isOffline)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF3C7),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFFDE68A)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Iconsax.wifi_square, size: 18, color: Color(0xFFD97706)),
+                        const SizedBox(width: 8),
+                        Text(
+                          context.t('অফলাইন মোড (সংরক্ষিত ওষুধ দেখাচ্ছে)', 'Offline Mode (Showing saved medicines)'),
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF92400E)),
+                        ),
+                      ],
+                    ),
+                  ),
 
                 // Next Medicine Card
                 if (_nextMedicine != null) ...[

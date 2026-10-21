@@ -33,6 +33,9 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   Map<String, dynamic>? _dailySummary;
   bool _aiOffline = false;
   bool _loading = true;
+  List _elderlyList = [];
+  Map<String, dynamic>? _selectedElderly;
+  List _healthReminders = [];
 
   void _confirmLogout(BuildContext context, AuthState auth) {
     showDialog(
@@ -140,6 +143,26 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
         final data = jsonDecode(sumRes.body);
         _dailySummary = data['summary'];
       }
+
+      // Load all elderly members in care space
+      try {
+        final elderlyRes = await ApiClient.get('/care-spaces/current/elderly-list');
+        if (elderlyRes.statusCode == 200) {
+          final List list = jsonDecode(elderlyRes.body);
+          _elderlyList = list;
+          if (_selectedElderly == null && _elderlyList.isNotEmpty) {
+            _selectedElderly = _elderlyList.first;
+          }
+        }
+      } catch (_) {}
+
+      // Load general health reminders
+      try {
+        final remRes = await ApiClient.get('/care-spaces/current/reminders');
+        if (remRes.statusCode == 200) {
+          _healthReminders = jsonDecode(remRes.body);
+        }
+      } catch (_) {}
 
       // Check AI Engine Health
       try {
@@ -424,7 +447,154 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-                      // AI Status Banner
+          // Elderly Member Switcher
+          if (_elderlyList.isNotEmpty) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Iconsax.user, size: 16, color: AppTheme.primary),
+                      const SizedBox(width: 6),
+                      Text(
+                        context.t('প্রবীণ সদস্য নির্বাচন করুন:', 'Select Elderly Profile:'),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _elderlyList.map((eld) {
+                        final isSelected = _selectedElderly != null && _selectedElderly!['id'] == eld['id'];
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            avatar: CircleAvatar(
+                              backgroundColor: isSelected ? Colors.white : AppTheme.primary,
+                              child: Text(
+                                (eld['first_name']?[0] ?? 'E').toUpperCase(),
+                                style: TextStyle(
+                                  color: isSelected ? AppTheme.primaryDark : Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            label: Text('${eld['first_name']} ${eld['last_name'] ?? ''}'.trim()),
+                            selected: isSelected,
+                            selectedColor: AppTheme.primary,
+                            backgroundColor: const Color(0xFFF1F5F9),
+                            checkmarkColor: Colors.white,
+                            labelStyle: TextStyle(
+                              color: isSelected ? Colors.white : const Color(0xFF1E293B),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
+                            ),
+                            onSelected: (val) {
+                              if (val) setState(() => _selectedElderly = eld);
+                            },
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          // General Health Reminders Card
+          if (_healthReminders.isNotEmpty) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0FDF4),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Iconsax.notification_bing, color: Color(0xFF16A34A), size: 18),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        context.t('দৈনিক স্বাস্থ্য রিমাইন্ডার', 'Daily Health Reminders'),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0F172A)),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${_healthReminders.length} ${context.t("টি সক্রিয়", "Active")}',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF16A34A)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  ..._healthReminders.map((rem) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.check_circle_outline_rounded, size: 18, color: Color(0xFF16A34A)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            rem['title'] ?? '',
+                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            rem['time_of_day'] ?? '',
+                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )),
+                ],
+              ),
+            ),
+          ],
+
+          // AI Status Banner
                       if (_aiOffline)
                         Container(
                           margin: const EdgeInsets.only(bottom: 16),

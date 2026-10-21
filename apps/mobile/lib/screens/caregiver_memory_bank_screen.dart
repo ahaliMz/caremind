@@ -1,10 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:image_picker/image_picker.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../locale_state.dart';
-import 'dart:convert';
 
 class CaregiverMemoryBankScreen extends StatefulWidget {
   final bool isTab;
@@ -141,6 +143,210 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
             child: Text(context.t('সংরক্ষণ করুন', 'Save')),
           )
         ],
+      ),
+    );
+  }
+
+  void _showFullImage(BuildContext context, String base64Str) {
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(16),
+        child: Stack(
+          alignment: Alignment.topRight,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.memory(
+                base64Decode(base64Str),
+                fit: BoxFit.contain,
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: const BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.close, color: Colors.white, size: 22),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAddMemorySheet() {
+    final textCtrl = TextEditingController();
+    File? pickedFile;
+    String? base64Img;
+    bool saving = false;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 20,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    context.t('নতুন স্মৃতি যোগ করুন', 'Add New Memory'),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(sheetCtx),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: textCtrl,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: context.t(
+                    'স্মৃতির বিবরণ লিখুন (যেমন: ড্রয়ারে প্রেসারের প্রেসক্রিপশন রাখা আছে)',
+                    'Enter memory details (e.g. Prescription kept in drawer)',
+                  ),
+                  filled: true,
+                  fillColor: const Color(0xFFF8FAFC),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (pickedFile != null) ...[
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.file(pickedFile!, height: 140, width: double.infinity, fit: BoxFit.cover),
+                    ),
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: GestureDetector(
+                        onTap: () => setSheetState(() {
+                          pickedFile = null;
+                          base64Img = null;
+                        }),
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                          child: const Icon(Icons.close, color: Colors.white, size: 16),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        try {
+                          final picker = ImagePicker();
+                          final f = await picker.pickImage(source: ImageSource.camera, maxWidth: 720, maxHeight: 720, imageQuality: 75);
+                          if (f != null) {
+                            final bytes = await f.readAsBytes();
+                            setSheetState(() {
+                              pickedFile = File(f.path);
+                              base64Img = base64Encode(bytes);
+                            });
+                          }
+                        } catch (_) {}
+                      },
+                      icon: const Icon(Iconsax.camera, size: 18, color: AppTheme.primary),
+                      label: Text(context.t('ছবি তুলুন', 'Camera'), style: const TextStyle(fontSize: 12.5, color: AppTheme.primary)),
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        try {
+                          final picker = ImagePicker();
+                          final f = await picker.pickImage(source: ImageSource.gallery, maxWidth: 720, maxHeight: 720, imageQuality: 75);
+                          if (f != null) {
+                            final bytes = await f.readAsBytes();
+                            setSheetState(() {
+                              pickedFile = File(f.path);
+                              base64Img = base64Encode(bytes);
+                            });
+                          }
+                        } catch (_) {}
+                      },
+                      icon: const Icon(Iconsax.gallery, size: 18, color: AppTheme.primary),
+                      label: Text(context.t('গ্যালারি', 'Gallery'), style: const TextStyle(fontSize: 12.5, color: AppTheme.primary)),
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: saving
+                    ? null
+                    : () async {
+                        final txt = textCtrl.text.trim();
+                        if (txt.isEmpty && base64Img == null) return;
+                        setSheetState(() => saving = true);
+                        final payload = {
+                          'raw_text': txt.isNotEmpty ? txt : (context.isBn ? 'সংরক্ষিত ছবি' : 'Saved Photo'),
+                          if (base64Img != null) 'image_data': base64Img,
+                        };
+                        final res = await ApiClient.post('/memories', payload);
+                        if (res.statusCode == 200 && mounted) {
+                          Navigator.pop(sheetCtx);
+                          _loadMemories();
+                        } else {
+                          setSheetState(() => saving = false);
+                        }
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                child: saving
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : Text(context.t('মেমরিতে সংরক্ষণ করুন', 'Save to Memory Bank'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -315,6 +521,22 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                             height: 1.4,
                                           ),
                                         ),
+                                        if (m['image_data'] != null && m['image_data'].toString().isNotEmpty) ...[
+                                          const SizedBox(height: 12),
+                                          GestureDetector(
+                                            onTap: () => _showFullImage(ctx, m['image_data']),
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(14),
+                                              child: Image.memory(
+                                                base64Decode(m['image_data']),
+                                                height: 180,
+                                                width: double.infinity,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) => const SizedBox(),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ],
                                     ),
                                   );
@@ -325,6 +547,13 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
             ],
           ),
         ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: AppTheme.primary,
+        foregroundColor: Colors.white,
+        icon: const Icon(Iconsax.add_circle),
+        label: Text(context.t('নতুন স্মৃতি যোগ করুন', 'Add Memory')),
+        onPressed: _showAddMemorySheet,
       ),
     );
   }

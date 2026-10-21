@@ -8,15 +8,26 @@ const router = express.Router();
 
 const aiClient = require('../aiClient');
 
-router.post('/', auth, async (req, res) => {
-  const { raw_text } = req.body;
-  if (!raw_text) return res.status(400).json({ error: 'raw_text required' });
+let hasCheckedImageCol = false;
+async function ensureImageDataColumn() {
+  if (hasCheckedImageCol) return;
+  try {
+    await pool.execute('ALTER TABLE memories ADD COLUMN image_data LONGTEXT');
+  } catch (_) {}
+  hasCheckedImageCol = true;
+}
 
+router.post('/', auth, async (req, res) => {
+  const { raw_text, image_data } = req.body;
+  if (!raw_text && !image_data) return res.status(400).json({ error: 'raw_text or image_data required' });
+
+  await ensureImageDataColumn();
   const careSpaceId = req.user.care_space_id;
+  const contentText = raw_text || 'সংরক্ষিত ছবি মেমোরি';
   try {
     const [result] = await pool.execute(
-      'INSERT INTO memories (care_space_id, created_by, raw_text, extraction_status) VALUES (?, ?, ?, ?)',
-      [careSpaceId, req.user.id, raw_text, 'pending']
+      'INSERT INTO memories (care_space_id, created_by, raw_text, image_data, extraction_status) VALUES (?, ?, ?, ?, ?)',
+      [careSpaceId, req.user.id, contentText, image_data || null, 'pending']
     );
     const memoryId = result.insertId;
 

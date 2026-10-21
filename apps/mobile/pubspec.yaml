@@ -43,6 +43,9 @@ dependencies:
   flutter_tts: ^4.2.5
   url_launcher: ^6.3.2
   iconsax: ^0.0.8
+  image_picker: ^1.2.2
+  flutter_local_notifications: ^20.1.0
+  timezone: ^0.10.1
 
 dependency_overrides:
   path_provider_android: 2.2.15

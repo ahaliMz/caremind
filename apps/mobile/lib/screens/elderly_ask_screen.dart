@@ -73,11 +73,14 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
       bool available = await _speech.initialize();
       if (available) {
         setState(() => _isListening = true);
-        _speech.listen(onResult: (val) {
-          setState(() {
-            _textCtrl.text = val.recognizedWords;
-          });
-        });
+        _speech.listen(
+          localeId: context.isBn ? 'bn_BD' : 'en_US',
+          onResult: (val) {
+            setState(() {
+              _textCtrl.text = val.recognizedWords;
+            });
+          },
+        );
       }
     } else {
       setState(() => _isListening = false);
@@ -106,6 +109,12 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
       _isLoading = true;
       _answer = '';
     });
+
+    if (widget.speakAnswer) {
+      _flutterTts.speak(context.isBn
+          ? 'একটু অপেক্ষা করুন, আমি আপনার জন্য খুঁজে দেখছি...'
+          : 'Please wait, searching for you...');
+    }
 
     try {
       final response = await ApiClient.post('/ask', {'question': q});

@@ -4,6 +4,9 @@ import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../locale_state.dart';
 
+import '../api_client.dart';
+import '../services/notification_service.dart';
+
 class CaregiverAddReminderScreen extends StatefulWidget {
   const CaregiverAddReminderScreen({super.key});
 
@@ -15,6 +18,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
   final _titleCtrl = TextEditingController();
   TimeOfDay _selectedTime = const TimeOfDay(hour: 9, minute: 30);
   String _repeat = 'daily';
+  bool _saving = false;
 
   @override
   void initState() {
@@ -32,17 +36,42 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
     }
   }
 
-  void _saveReminder() {
-    if (_titleCtrl.text.trim().isEmpty) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          context.t('রিমাইন্ডার সফলভাবে শিডিউল করা হয়েছে!', 'Reminder scheduled successfully!'),
-        ),
-        backgroundColor: AppTheme.success,
-      ),
-    );
-    Navigator.pop(context);
+  void _saveReminder() async {
+    final title = _titleCtrl.text.trim();
+    if (title.isEmpty) return;
+
+    setState(() => _saving = true);
+    final timeStr = '${_selectedTime.hour.toString().padLeft(2, '0')}:${_selectedTime.minute.toString().padLeft(2, '0')}';
+    try {
+      await ApiClient.post('/care-spaces/current/reminders', {
+        'title': title,
+        'time_of_day': timeStr,
+        'repeat_type': _repeat,
+      });
+
+      // Schedule local notification for exact reminder time
+      NotificationService().scheduleMedicineReminder(
+        id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        medicineName: 'স্বাস্থ্য রিমাইন্ডার: $title',
+        dosage: _repeat == 'daily' ? 'দৈনিক শিডিউল' : 'একবার',
+        hour: _selectedTime.hour,
+        minute: _selectedTime.minute,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.t('রিমাইন্ডার সফলভাবে শিডিউল ও সেভ করা হয়েছে!', 'Reminder scheduled & saved successfully!'),
+            ),
+            backgroundColor: AppTheme.success,
+          ),
+        );
+        Navigator.pop(context, true);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -225,17 +254,29 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                 // Save Button
                 SizedBox(
                   height: 52,
-                  child: ElevatedButton.icon(
-                    onPressed: _saveReminder,
+                  child: ElevatedButton(
+                    onPressed: _saving ? null : _saveReminder,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFD97706),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
-                    icon: const Icon(Iconsax.tick_circle, color: Colors.white),
-                    label: Text(
-                      context.t('রিমাইন্ডার সংরক্ষণ করুন', 'Save Reminder'),
-                      style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Colors.white),
-                    ),
+                    child: _saving
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Iconsax.tick_circle, color: Colors.white),
+                              const SizedBox(width: 8),
+                              Text(
+                                context.t('রিমাইন্ডার সংরক্ষণ করুন', 'Save Reminder'),
+                                style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Colors.white),
+                              ),
+                            ],
+                          ),
                   ),
                 ),
               ],

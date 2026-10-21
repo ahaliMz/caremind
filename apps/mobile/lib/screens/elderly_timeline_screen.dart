@@ -8,6 +8,8 @@ import 'dart:convert';
 import 'package:intl/intl.dart';
 import 'elderly_record_memory_screen.dart';
 
+import '../services/offline_cache_service.dart';
+
 class ElderlyTimelineScreen extends StatefulWidget {
   const ElderlyTimelineScreen({super.key});
 
@@ -18,6 +20,7 @@ class ElderlyTimelineScreen extends StatefulWidget {
 class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
   List _memories = [];
   bool _loading = true;
+  bool _isOffline = false;
 
   @override
   void initState() {
@@ -29,14 +32,64 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
     try {
       final response = await ApiClient.get('/memories');
       if (response.statusCode == 200 && mounted) {
+        final List list = jsonDecode(response.body);
+        await OfflineCacheService.cacheMemories(list);
         setState(() {
-          _memories = jsonDecode(response.body);
+          _memories = list;
+          _isOffline = false;
           _loading = false;
         });
+        return;
       }
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      final cached = await OfflineCacheService.getCachedMemories();
+      if (cached.isNotEmpty && mounted) {
+        setState(() {
+          _memories = cached;
+          _isOffline = true;
+          _loading = false;
+        });
+        return;
+      }
     }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  void _showFullImage(BuildContext context, String base64Str) {
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(16),
+        child: Stack(
+          alignment: Alignment.topRight,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.memory(
+                base64Decode(base64Str),
+                fit: BoxFit.contain,
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: const BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.close, color: Colors.white, size: 22),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -66,9 +119,30 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
       body: SafeArea(
         child: AppShell(
           maxWidth: 540,
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
+          child: Column(
+            children: [
+              if (_isOffline)
+                Container(
+                  width: double.infinity,
+                  color: const Color(0xFFFEF3C7),
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.cloud_off_rounded, size: 16, color: Color(0xFFD97706)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          context.t('অফলাইন মোড: সংরক্ষিত স্মৃতি দেখানো হচ্ছে', 'Offline mode: Showing cached memories'),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF92400E)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : RefreshIndicator(
                   onRefresh: _loadMemories,
                   child: _memories.isEmpty
                       ? Center(
@@ -177,12 +251,31 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
                                       height: 1.4,
                                     ),
                                   ),
+                                  if (mem['image_data'] != null && mem['image_data'].toString().isNotEmpty) ...[
+                                    const SizedBox(height: 12),
+                                    GestureDetector(
+                                      onTap: () => _showFullImage(context, mem['image_data']),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(14),
+                                        child: Image.memory(
+                                          base64Decode(mem['image_data']),
+                                          height: 190,
+                                          width: double.infinity,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) => const SizedBox(),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             );
                           },
                         ),
                 ),
+              ),
+            ],
+          ),
         ),
       ),
     );

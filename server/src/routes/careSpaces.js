@@ -170,6 +170,105 @@ router.post('/join', auth, async (req, res) => {
     });
   } catch (err) {
     console.error('Join care space error:', err);
+let hasCheckedRemindersTable = false;
+async function ensureRemindersTable() {
+  if (hasCheckedRemindersTable) return;
+  try {
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS care_space_reminders (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        care_space_id BIGINT NOT NULL,
+        title VARCHAR(255) NOT NULL,
+        time_of_day VARCHAR(50) NOT NULL,
+        repeat_type VARCHAR(50) DEFAULT 'daily',
+        elderly_id BIGINT,
+        created_by BIGINT,
+        is_active BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX (care_space_id)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+  } catch (_) {}
+  hasCheckedRemindersTable = true;
+}
+
+// GET /api/care-spaces/current/elderly-list
+router.get('/current/elderly-list', auth, async (req, res) => {
+  if (!req.user.care_space_id) {
+    return res.status(404).json({ error: 'No care space assigned' });
+  }
+  try {
+    const [rows] = await pool.execute(`
+      SELECT 
+        u.id, 
+        u.first_name, 
+        u.last_name, 
+        u.email, 
+        u.phone,
+        ep.date_of_birth,
+        ep.care_level,
+        ep.medical_notes,
+        cs.name as care_space_name
+      FROM care_space_members m
+      JOIN users u ON m.user_id = u.id AND u.role = 'Elderly'
+      JOIN care_spaces cs ON m.care_space_id = cs.id
+      LEFT JOIN elderly_profiles ep ON u.id = ep.user_id
+      WHERE m.care_space_id = ?
+      ORDER BY u.id ASC
+    `, [req.user.care_space_id]);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// GET /api/care-spaces/current/reminders
+router.get('/current/reminders', auth, async (req, res) => {
+  if (!req.user.care_space_id) {
+    return res.status(404).json({ error: 'No care space assigned' });
+  }
+  await ensureRemindersTable();
+  try {
+    const [rows] = await pool.execute(
+      'SELECT * FROM care_space_reminders WHERE care_space_id = ? AND is_active = TRUE ORDER BY id DESC',
+      [req.user.care_space_id]
+    );
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/care-spaces/current/reminders
+router.post('/current/reminders', auth, async (req, res) => {
+  if (!req.user.care_space_id) {
+    return res.status(404).json({ error: 'No care space assigned' });
+  }
+  const { title, time_of_day, repeat_type, elderly_id } = req.body;
+  if (!title) return res.status(400).json({ error: 'Title required' });
+
+  await ensureRemindersTable();
+  try {
+    const [result] = await pool.execute(
+      'INSERT INTO care_space_reminders (care_space_id, title, time_of_day, repeat_type, elderly_id, created_by) VALUES (?, ?, ?, ?, ?, ?)',
+      [req.user.care_space_id, title, time_of_day || '09:00 AM', repeat_type || 'daily', elderly_id || null, req.user.id]
+    );
+    res.json({ success: true, id: result.insertId });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// DELETE /api/care-spaces/current/reminders/:id
+router.delete('/current/reminders/:id', auth, async (req, res) => {
+  await ensureRemindersTable();
+  try {
+    await pool.execute(
+      'UPDATE care_space_reminders SET is_active = FALSE WHERE id = ? AND care_space_id = ?',
+      [req.params.id, req.user.care_space_id]
+    );
+    res.json({ success: true });
+  } catch (err) {
     res.status(500).json({ error: 'Internal server error' });
   }
 });

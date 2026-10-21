@@ -6,6 +6,8 @@ import '../widgets/app_shell.dart';
 import 'dart:convert';
 import '../locale_state.dart';
 
+import '../services/offline_cache_service.dart';
+
 class ElderlyMedicinesTodayScreen extends StatefulWidget {
   const ElderlyMedicinesTodayScreen({super.key});
 
@@ -16,6 +18,7 @@ class ElderlyMedicinesTodayScreen extends StatefulWidget {
 class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScreen> {
   List _logs = [];
   bool _loading = true;
+  bool _isOffline = false;
 
   @override
   void initState() {
@@ -27,14 +30,27 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
     try {
       final response = await ApiClient.get('/medicines/today');
       if (response.statusCode == 200 && mounted) {
+        final List logs = jsonDecode(response.body);
+        await OfflineCacheService.cacheTodayMedicines(logs);
         setState(() {
-          _logs = jsonDecode(response.body);
+          _logs = logs;
+          _isOffline = false;
           _loading = false;
         });
+        return;
       }
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      final cached = await OfflineCacheService.getCachedTodayMedicines();
+      if (cached.isNotEmpty && mounted) {
+        setState(() {
+          _logs = cached;
+          _isOffline = true;
+          _loading = false;
+        });
+        return;
+      }
     }
+    if (mounted) setState(() => _loading = false);
   }
 
   Future<void> _confirm(int id, String status) async {
@@ -53,23 +69,44 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
       body: SafeArea(
         child: AppShell(
           maxWidth: 520,
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : _logs.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Iconsax.tick_circle, size: 64, color: Colors.green.shade400),
-                          const SizedBox(height: 16),
-                          Text(
-                            context.t('আজকের কোনো ওষুধ নেই', 'No medicines scheduled for today'),
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
-                          ),
-                        ],
+          child: Column(
+            children: [
+              if (_isOffline)
+                Container(
+                  width: double.infinity,
+                  color: const Color(0xFFFEF3C7),
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.cloud_off_rounded, size: 16, color: Color(0xFFD97706)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          context.t('অফলাইন মোড: সংরক্ষিত ডেটা দেখানো হচ্ছে', 'Offline mode: Showing cached data'),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF92400E)),
+                        ),
                       ),
-                    )
-                  : ListView.builder(
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _logs.isEmpty
+                        ? Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Iconsax.tick_circle, size: 64, color: Colors.green.shade400),
+                                const SizedBox(height: 16),
+                                Text(
+                                  context.t('আজকের কোনো ওষুধ নেই', 'No medicines scheduled for today'),
+                                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+                                ),
+                              ],
+                            ),
+                          )
+                        : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
                       itemCount: _logs.length,
                       itemBuilder: (context, index) {
@@ -196,6 +233,9 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                         );
                       },
                     ),
+              ),
+            ],
+          ),
         ),
       ),
     );
