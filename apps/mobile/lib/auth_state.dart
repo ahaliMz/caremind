@@ -20,7 +20,15 @@ class AuthState extends ChangeNotifier {
       final cachedUser = await ApiClient.getCachedUser();
       final cachedRole = await ApiClient.getCachedRole();
 
-      if (token != null && (cachedRole != null || cachedUser != null)) {
+      if (token == null) {
+        // No saved session -> User is not logged in. Instantly show LoginScreen with 0 delay!
+        _isLoading = false;
+        _isAuthenticated = false;
+        notifyListeners();
+        return;
+      }
+
+      if (cachedRole != null || cachedUser != null) {
         _user = cachedUser;
         _role = cachedRole ?? cachedUser?['role'];
         _isAuthenticated = true;

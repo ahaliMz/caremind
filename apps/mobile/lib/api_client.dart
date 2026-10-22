@@ -98,17 +98,24 @@ class ApiClient {
   }
 
 
+  static const Duration requestTimeout = Duration(seconds: 10);
+
   static Future<http.Response> _request(Future<http.Response> Function(Map<String, String>) requestFunc) async {
-    var headers = await _getHeaders();
-    var response = await requestFunc(headers);
-    
-    if (response.statusCode == 401) {
-      final refreshed = await _refreshToken();
-      if (refreshed) {
-        headers = await _getHeaders();
-        response = await requestFunc(headers);
+    try {
+      var headers = await _getHeaders();
+      var response = await requestFunc(headers).timeout(requestTimeout);
+      
+      if (response.statusCode == 401) {
+        final refreshed = await _refreshToken();
+        if (refreshed) {
+          headers = await _getHeaders();
+          response = await requestFunc(headers).timeout(requestTimeout);
+        }
       }
+      return response;
+    } catch (e) {
+      // Graceful timeout or connection error response
+      return http.Response('{"error": "Network timeout or connection error"}', 504);
     }
-    return response;
   }
 }

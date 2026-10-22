@@ -104,78 +104,84 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
 
   Future<void> _loadDashboard() async {
     try {
-      // Load doses
-      final medRes = await ApiClient.get('/medicines/today');
+      final responses = await Future.wait([
+        ApiClient.get('/medicines/today'),
+        ApiClient.get('/alerts'),
+        ApiClient.get('/memories?limit=3'),
+        ApiClient.get('/care-spaces/current/members'),
+        ApiClient.get('/care-spaces/current'),
+        ApiClient.get('/summaries/today'),
+        ApiClient.get('/care-spaces/current/elderly-list'),
+        ApiClient.get('/care-spaces/current/reminders'),
+        ApiClient.get('/health'),
+      ]);
+
+      final medRes = responses[0];
+      final alertRes = responses[1];
+      final memRes = responses[2];
+      final memsRes = responses[3];
+      final spaceRes = responses[4];
+      final sumRes = responses[5];
+      final elderlyRes = responses[6];
+      final remRes = responses[7];
+      final healthRes = responses[8];
+
+      // Doses
       if (medRes.statusCode == 200) {
         final List meds = jsonDecode(medRes.body);
         _dosesTaken = meds.where((m) => m['status'] == 'Taken' || m['status'] == 'Taken Late').length;
         _dosesPending = meds.where((m) => m['status'] == 'Pending').length;
       }
 
-      // Load alerts
-      final alertRes = await ApiClient.get('/alerts');
+      // Alerts
       if (alertRes.statusCode == 200) {
         final List alerts = jsonDecode(alertRes.body);
         _activeAlerts = alerts.where((a) => a['status'] == 'Active').length;
       }
 
-      // Load memories
-      final memRes = await ApiClient.get('/memories?limit=3');
+      // Memories
       if (memRes.statusCode == 200) {
         _latestMemories = jsonDecode(memRes.body);
       }
 
-      // Load members
-      final memsRes = await ApiClient.get('/care-spaces/current/members');
+      // Members
       if (memsRes.statusCode == 200) {
         _members = jsonDecode(memsRes.body);
       }
 
-      // Load care space
-      final spaceRes = await ApiClient.get('/care-spaces/current');
+      // Care Space
       if (spaceRes.statusCode == 200) {
         _careSpace = jsonDecode(spaceRes.body);
       }
 
-      // Load Daily Summary
-      final sumRes = await ApiClient.get('/summaries/today');
+      // Daily Summary
       if (sumRes.statusCode == 200) {
         final data = jsonDecode(sumRes.body);
         _dailySummary = data['summary'];
       }
 
-      // Load all elderly members in care space
-      try {
-        final elderlyRes = await ApiClient.get('/care-spaces/current/elderly-list');
-        if (elderlyRes.statusCode == 200) {
-          final List list = jsonDecode(elderlyRes.body);
-          _elderlyList = list;
-          if (_selectedElderly == null && _elderlyList.isNotEmpty) {
-            _selectedElderly = _elderlyList.first;
-          }
+      // Elderly List
+      if (elderlyRes.statusCode == 200) {
+        final List list = jsonDecode(elderlyRes.body);
+        _elderlyList = list;
+        if (_selectedElderly == null && _elderlyList.isNotEmpty) {
+          _selectedElderly = _elderlyList.first;
         }
-      } catch (_) {}
-
-      // Load general health reminders
-      try {
-        final remRes = await ApiClient.get('/care-spaces/current/reminders');
-        if (remRes.statusCode == 200) {
-          _healthReminders = jsonDecode(remRes.body);
-        }
-      } catch (_) {}
-
-      // Check AI Engine Health
-      try {
-        final healthRes = await ApiClient.get('/health');
-        if (healthRes.statusCode == 200) {
-          final hData = jsonDecode(healthRes.body);
-          _aiOffline = (hData['ai'] == 'offline');
-        } else {
-          _aiOffline = true;
-        }
-      } catch (_) {
-        _aiOffline = true;
       }
+
+      // Health Reminders
+      if (remRes.statusCode == 200) {
+        _healthReminders = jsonDecode(remRes.body);
+      }
+
+      // AI Engine Health
+      if (healthRes.statusCode == 200) {
+        final hData = jsonDecode(healthRes.body);
+        _aiOffline = (hData['ai'] == 'offline');
+      } else {
+        _aiOffline = false;
+      }
+    } catch (_) {
     } finally {
       if (mounted) setState(() => _loading = false);
     }

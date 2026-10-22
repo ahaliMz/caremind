@@ -10,9 +10,9 @@ import 'screens/admin_home_screen.dart';
 import 'services/notification_service.dart';
 import 'locale_state.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await NotificationService().init();
+  NotificationService().init(); // Initialize asynchronously without delaying first frame render
   runApp(
     MultiProvider(
       providers: [
