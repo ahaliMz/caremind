@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import '../locale_state.dart';
 
 import '../api_client.dart';
@@ -252,32 +253,12 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                 const SizedBox(height: 32),
 
                 // Save Button
-                SizedBox(
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _saving ? null : _saveReminder,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFD97706),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                    child: _saving
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
-                          )
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Iconsax.tick_circle, color: Colors.white),
-                              const SizedBox(width: 8),
-                              Text(
-                                context.t('রিমাইন্ডার সংরক্ষণ করুন', 'Save Reminder'),
-                                style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Colors.white),
-                              ),
-                            ],
-                          ),
-                  ),
+                AppButton(
+                  text: context.t('রিমাইন্ডার সংরক্ষণ করুন', 'Save Reminder'),
+                  icon: const Icon(Iconsax.tick_circle, color: Colors.white, size: 20),
+                  isLoading: _saving,
+                  type: AppButtonType.warning,
+                  onPressed: _saving ? null : _saveReminder,
                 ),
               ],
             ),

@@ -5,6 +5,7 @@ import '../auth_state.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import 'dart:convert';
 import 'elderly_ask_screen.dart';
 import 'elderly_record_memory_screen.dart';
@@ -139,33 +140,18 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
               style: const TextStyle(fontSize: 15, color: AppTheme.textMuted),
             ),
             const SizedBox(height: 28),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.dangerSOS,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(
-                  context.t('হ্যাঁ, সাহায্য পাঠান (Send SOS)', 'Yes, Send Emergency Alert'),
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-                ),
-              ),
+            AppButton(
+              text: context.t('হ্যাঁ, সাহায্য পাঠান (Send SOS)', 'Yes, Send Emergency Alert'),
+              icon: const Icon(Iconsax.danger, color: Colors.white, size: 20),
+              type: AppButtonType.danger,
+              onPressed: () => Navigator.pop(context, true),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(
-                  context.t('না, ভুল হয়েছে (Cancel)', 'No, Cancel'),
-                  style: const TextStyle(fontSize: 16, color: AppTheme.textMuted),
-                ),
-              ),
-            )
+            AppButton(
+              text: context.t('না, ভুল হয়েছে (Cancel)', 'No, Cancel'),
+              type: AppButtonType.secondary,
+              onPressed: () => Navigator.pop(context, false),
+            ),
           ],
         ),
       ),
@@ -228,21 +214,16 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
               style: const TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600),
             ),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              elevation: 0,
-            ),
+          AppButton(
+            text: ctx.t('লগআউট করুন', 'Log Out'),
+            type: AppButtonType.danger,
+            isFullWidth: false,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            minHeight: 40,
             onPressed: () {
               Navigator.pop(ctx);
               auth.logout();
             },
-            child: Text(
-              ctx.t('লগআউট করুন', 'Log Out'),
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
           ),
         ],
       ),
@@ -540,23 +521,11 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: _markNextMedicineTaken,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFD97706),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                              elevation: 0,
-                            ),
-                            icon: const Icon(Iconsax.tick_circle, size: 18),
-                            label: Text(
-                              context.t('ওষুধ খেয়েছি (Mark as Taken)', 'Mark as Taken'),
-                              style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
-                            ),
-                          ),
+                        AppButton(
+                          text: context.t('ওষুধ খেয়েছি (Mark as Taken)', 'Mark as Taken'),
+                          icon: const Icon(Iconsax.tick_circle, size: 18, color: Colors.white),
+                          type: AppButtonType.warning,
+                          onPressed: _markNextMedicineTaken,
                         ),
                       ],
                     ),
@@ -751,12 +720,16 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 18.5,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F172A),
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 18.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF0F172A),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -780,6 +753,8 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 13,
                       color: Color(0xFF64748B),

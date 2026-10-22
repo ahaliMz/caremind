@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../auth_state.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import '../locale_state.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -297,12 +298,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                           color: !_isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
                                         ),
                                         const SizedBox(width: 8),
-                                        Text(
-                                          context.t('লগইন (Sign In)', 'Sign In'),
-                                          style: TextStyle(
-                                            fontSize: 13.5,
-                                            fontWeight: !_isSignUp ? FontWeight.w700 : FontWeight.w600,
-                                            color: !_isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
+                                        Flexible(
+                                          child: Text(
+                                            context.t('লগইন (Sign In)', 'Sign In'),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 13.5,
+                                              fontWeight: !_isSignUp ? FontWeight.w700 : FontWeight.w600,
+                                              color: !_isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -331,12 +336,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                           color: _isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
                                         ),
                                         const SizedBox(width: 8),
-                                        Text(
-                                          context.t('নিবন্ধন (Sign Up)', 'Sign Up'),
-                                          style: TextStyle(
-                                            fontSize: 13.5,
-                                            fontWeight: _isSignUp ? FontWeight.w700 : FontWeight.w600,
-                                            color: _isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
+                                        Flexible(
+                                          child: Text(
+                                            context.t('নিবন্ধন (Sign Up)', 'Sign Up'),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 13.5,
+                                              fontWeight: _isSignUp ? FontWeight.w700 : FontWeight.w600,
+                                              color: _isSignUp ? AppTheme.primaryDark : const Color(0xFF64748B),
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -492,42 +501,11 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 24),
 
         // Submit Button
-        ElevatedButton(
+        AppButton(
+          text: context.t('প্রবেশ করুন (Log In)', 'Log In'),
+          icon: const Icon(Iconsax.login, size: 20, color: Colors.white),
+          isLoading: _loading,
           onPressed: _loading ? null : _login,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.primary,
-            minimumSize: const Size.fromHeight(56),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            elevation: 2,
-          ),
-          child: _loading
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const Icon(Iconsax.login, size: 20, color: Colors.white),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        context.t('প্রবেশ করুন (Log In)', 'Log In'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          height: 1.25,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
         ),
 
         const SizedBox(height: 16),
@@ -808,42 +786,11 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 22),
 
         // Submit Button
-        ElevatedButton(
+        AppButton(
+          text: context.t('নিবন্ধন সম্পন্ন করুন (Sign Up)', 'Complete Registration'),
+          icon: const Icon(Iconsax.user_add, size: 20, color: Colors.white),
+          isLoading: _loading,
           onPressed: _loading ? null : _register,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.primary,
-            minimumSize: const Size.fromHeight(56),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            elevation: 2,
-          ),
-          child: _loading
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const Icon(Iconsax.user_add, size: 20, color: Colors.white),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        context.t('নিবন্ধন সম্পন্ন করুন (Sign Up)', 'Complete Registration'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          height: 1.25,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
         ),
 
         const SizedBox(height: 14),

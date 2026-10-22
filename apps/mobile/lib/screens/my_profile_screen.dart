@@ -7,6 +7,7 @@ import '../api_client.dart';
 import '../auth_state.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import '../locale_state.dart';
 
 class MyProfileScreen extends StatefulWidget {
@@ -596,28 +597,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       const SizedBox(height: 28),
 
                       // Save Button
-                      SizedBox(
-                        height: 52,
-                        child: ElevatedButton.icon(
-                          onPressed: _saving ? null : _handleUpdate,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.primary,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            elevation: 2,
-                          ),
-                          icon: _saving
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                                )
-                              : const Icon(Iconsax.tick_circle, size: 20),
-                          label: Text(
-                            context.t('পরিবর্তন সংরক্ষণ করুন (Save Changes)', 'Save Changes'),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                          ),
-                        ),
+                      AppButton(
+                        text: context.t('পরিবর্তন সংরক্ষণ করুন (Save Changes)', 'Save Changes'),
+                        icon: const Icon(Iconsax.tick_circle, color: Colors.white, size: 20),
+                        isLoading: _saving,
+                        onPressed: _saving ? null : _handleUpdate,
                       ),
                       const SizedBox(height: 30),
                     ],

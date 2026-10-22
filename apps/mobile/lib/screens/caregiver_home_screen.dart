@@ -6,6 +6,7 @@ import '../auth_state.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import '../locale_state.dart';
 import 'dart:convert';
 import 'caregiver_alerts_screen.dart';
@@ -75,21 +76,16 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               style: const TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600),
             ),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              elevation: 0,
-            ),
+          AppButton(
+            text: ctx.t('লগআউট করুন', 'Log Out'),
+            type: AppButtonType.danger,
+            isFullWidth: false,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            minHeight: 40,
             onPressed: () {
               Navigator.pop(ctx);
               auth.logout();
             },
-            child: Text(
-              ctx.t('লগআউট করুন', 'Log Out'),
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
           ),
         ],
       ),
@@ -415,12 +411,15 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                         ),
                         child: const Icon(Iconsax.notification_bing, color: Color(0xFF16A34A), size: 18),
                       ),
-                      const SizedBox(width: 10),
-                      Text(
-                        context.t('দৈনিক স্বাস্থ্য রিমাইন্ডার', 'Daily Health Reminders'),
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0F172A)),
+                      Expanded(
+                        child: Text(
+                          context.t('দৈনিক স্বাস্থ্য রিমাইন্ডার', 'Daily Health Reminders'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0F172A)),
+                        ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       Text(
                         '${_healthReminders.length} ${context.t("টি সক্রিয়", "Active")}',
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF16A34A)),
@@ -519,6 +518,8 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                           '$_activeAlerts টি জরুরি অ্যালার্ট সক্রিয়!',
                                           '$_activeAlerts Emergency Alert(s) Active!',
                                         ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
@@ -531,6 +532,8 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                           'এখনই দেখে ব্যবস্থা গ্রহণ করতে ট্যাপ করুন',
                                           'Tap to review and take action now',
                                         ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(fontSize: 13, color: Color(0xFFB91C1C)),
                                       ),
                                     ],
@@ -1118,6 +1121,8 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                 children: [
                   Text(
                     title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -1127,6 +1132,8 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
                   ),
                 ],

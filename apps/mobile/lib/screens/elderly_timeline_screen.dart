@@ -3,6 +3,7 @@ import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import '../locale_state.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
@@ -175,7 +176,11 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
                                   style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
                                 ),
                                 const SizedBox(height: 24),
-                                ElevatedButton.icon(
+                                AppButton(
+                                  text: context.t('নতুন স্মৃতি লিখুন', 'Write New Memory'),
+                                  icon: const Icon(Iconsax.add, color: Colors.white, size: 18),
+                                  backgroundColor: const Color(0xFF4F46E5),
+                                  isFullWidth: false,
                                   onPressed: () async {
                                     await Navigator.push(
                                       context,
@@ -183,9 +188,6 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
                                     );
                                     _loadMemories();
                                   },
-                                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF4F46E5)),
-                                  icon: const Icon(Iconsax.add),
-                                  label: Text(context.t('নতুন স্মৃতি লিখুন', 'Write New Memory')),
                                 ),
                               ],
                             ),

@@ -7,6 +7,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import 'elderly_timeline_screen.dart';
 import '../locale_state.dart';
 
@@ -244,32 +245,12 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      SizedBox(
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed: _isSaving ? null : _save,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF4F46E5),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child: _isSaving
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-                                )
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(Iconsax.book_saved, size: 20, color: Colors.white),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      context.t('সংরক্ষণ করুন (Save)', 'Save Memory'),
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                                    ),
-                                  ],
-                                ),
-                        ),
+                      AppButton(
+                        text: context.t('সংরক্ষণ করুন (Save)', 'Save Memory'),
+                        icon: const Icon(Iconsax.book_saved, size: 20, color: Colors.white),
+                        isLoading: _isSaving,
+                        backgroundColor: const Color(0xFF4F46E5),
+                        onPressed: _isSaving ? null : _save,
                       ),
                     ],
                   ),

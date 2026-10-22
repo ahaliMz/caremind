@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import '../locale_state.dart';
 
 class CaregiverMemoryBankScreen extends StatefulWidget {
@@ -77,8 +78,12 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
               style: const TextStyle(color: Color(0xFF64748B)),
             ),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.dangerSOS),
+          AppButton(
+            text: context.t('মুছে ফেলুন', 'Delete'),
+            type: AppButtonType.danger,
+            isFullWidth: false,
+            minHeight: 38,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             onPressed: () async {
               Navigator.pop(ctx);
               final res = await ApiClient.delete('/memories/$id');
@@ -93,7 +98,6 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                 );
               }
             },
-            child: Text(context.t('মুছে ফেলুন', 'Delete')),
           ),
         ],
       ),
@@ -129,7 +133,11 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
               style: const TextStyle(color: Color(0xFF64748B)),
             ),
           ),
-          ElevatedButton(
+          AppButton(
+            text: context.t('সংরক্ষণ করুন', 'Save'),
+            isFullWidth: false,
+            minHeight: 38,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             onPressed: () async {
               if (selectedCategory != null) {
                 final res = await ApiClient.patch('/memories/${memory['id']}', {'category': selectedCategory});
@@ -139,9 +147,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                 }
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary),
-            child: Text(context.t('সংরক্ষণ করুন', 'Save')),
-          )
+          ),
         ],
       ),
     );
@@ -316,7 +322,10 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              ElevatedButton(
+              AppButton(
+                text: context.t('মেমরিতে সংরক্ষণ করুন', 'Save to Memory Bank'),
+                icon: const Icon(Iconsax.tick_circle, color: Colors.white, size: 20),
+                isLoading: saving,
                 onPressed: saving
                     ? null
                     : () async {
@@ -335,14 +344,6 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                           setSheetState(() => saving = false);
                         }
                       },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                child: saving
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(context.t('মেমরিতে সংরক্ষণ করুন', 'Save to Memory Bank'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
               ),
             ],
           ),
@@ -399,7 +400,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
             children: [
               // Category Filter Scrollable Bar
               Container(
-                height: 52,
+                constraints: const BoxConstraints(minHeight: 44, maxHeight: 56),
                 margin: const EdgeInsets.only(top: 12),
                 child: ListView(
                   scrollDirection: Axis.horizontal,

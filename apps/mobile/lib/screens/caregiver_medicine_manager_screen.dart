@@ -3,6 +3,7 @@ import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import '../locale_state.dart';
 import 'dart:convert';
 
@@ -116,7 +117,12 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                 style: const TextStyle(color: Color(0xFF64748B)),
               ),
             ),
-            ElevatedButton(
+            AppButton(
+              text: context.t('সংরক্ষণ করুন', 'Save'),
+              isLoading: isSaving,
+              isFullWidth: false,
+              minHeight: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               onPressed: isSaving
                   ? null
                   : () async {
@@ -142,14 +148,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                         setDialogState(() => isSaving = false);
                       }
                     },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-              child: isSaving
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text(context.t('সংরক্ষণ করুন', 'Save')),
-            )
+            ),
           ],
         ),
       ),
@@ -254,11 +253,15 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                                       children: [
                                         Text(
                                           m['name'] ?? context.t('ওষুধের নাম', 'Medicine Name'),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                                         ),
                                         const SizedBox(height: 3),
                                         Text(
                                           m['dosage'] ?? context.t('ডোজ উল্লেখ নেই', 'No dosage specified'),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(fontSize: 13.5, color: Color(0xFF64748B)),
                                         ),
                                       ],

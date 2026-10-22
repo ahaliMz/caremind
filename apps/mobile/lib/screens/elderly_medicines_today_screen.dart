@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
-import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import 'dart:convert';
 import '../locale_state.dart';
 
@@ -163,6 +163,8 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                       children: [
                                         Text(
                                           log['medicine_name'] ?? 'ওষুধের নাম',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
                                             fontSize: 19,
                                             fontWeight: FontWeight.w700,
@@ -172,6 +174,8 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                         const SizedBox(height: 3),
                                         Text(
                                           '${context.t("ডোজ", "Dose")}: ${log['dosage']} • ${context.t("সময়", "Time")}: ${log['time_of_day']}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
                                         ),
                                       ],
@@ -199,30 +203,20 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: ElevatedButton.icon(
+                                      child: AppButton(
+                                        text: context.t('খেয়েছি', 'Taken'),
+                                        icon: const Icon(Iconsax.tick_circle, size: 18, color: Colors.white),
+                                        type: AppButtonType.primary,
                                         onPressed: () => _confirm(log['id'], 'Taken'),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppTheme.primary,
-                                          foregroundColor: Colors.white,
-                                          padding: const EdgeInsets.symmetric(vertical: 12),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                        ),
-                                        icon: const Icon(Iconsax.tick_circle, size: 18),
-                                        label: Text(context.t('খেয়েছি', 'Taken'), style: const TextStyle(fontWeight: FontWeight.w700)),
                                       ),
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
-                                      child: OutlinedButton.icon(
+                                      child: AppButton(
+                                        text: context.t('বাদ দিন', 'Skip'),
+                                        icon: const Icon(Iconsax.close_circle, size: 18, color: Color(0xFF64748B)),
+                                        type: AppButtonType.secondary,
                                         onPressed: () => _confirm(log['id'], 'Skipped'),
-                                        style: OutlinedButton.styleFrom(
-                                          foregroundColor: const Color(0xFF64748B),
-                                          side: const BorderSide(color: Color(0xFFCBD5E1)),
-                                          padding: const EdgeInsets.symmetric(vertical: 12),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                        ),
-                                        icon: const Icon(Iconsax.close_circle, size: 18),
-                                        label: Text(context.t('বাদ দিন', 'Skip')),
                                       ),
                                     ),
                                   ],

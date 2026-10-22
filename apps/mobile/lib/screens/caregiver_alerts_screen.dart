@@ -3,6 +3,7 @@ import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import '../locale_state.dart';
 import 'dart:convert';
 
@@ -16,6 +17,7 @@ class CaregiverAlertsScreen extends StatefulWidget {
 class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
   List _alerts = [];
   bool _loading = true;
+  final Set<int> _acknowledgingIds = {};
 
   @override
   void initState() {
@@ -38,18 +40,63 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
   }
 
   void _ackAlert(int id, {bool isConfusion = false}) async {
-    final endpoint = isConfusion ? '/alerts/confusion/$id/ack' : '/alerts/$id/ack';
-    final res = await ApiClient.post(endpoint, {});
-    if (res.statusCode == 200 && mounted) {
-      _loadAlerts();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.t('অ্যালার্টটি গ্রহণ করা হয়েছে (Acknowledged)', 'Alert acknowledged successfully'),
-          ),
-          backgroundColor: AppTheme.success,
+    if (_acknowledgingIds.contains(id)) return;
+
+    // 1. Instantaneous optimistic update (0ms delay)
+    setState(() {
+      _acknowledgingIds.add(id);
+      final index = _alerts.indexWhere((a) => a['id'] == id);
+      if (index != -1) {
+        _alerts[index]['status'] = 'Acknowledged';
+      }
+    });
+
+    // 2. Immediate feedback SnackBar without waiting for network roundtrip
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.t('অ্যালার্টটি গ্রহণ করা হয়েছে (Acknowledged)', 'Alert acknowledged successfully'),
         ),
-      );
+        backgroundColor: AppTheme.success,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    // 3. Asynchronous background network sync
+    try {
+      final endpoint = isConfusion ? '/alerts/confusion/$id/ack' : '/alerts/$id/ack';
+      final res = await ApiClient.post(endpoint, {});
+      if (res.statusCode != 200 && mounted) {
+        // Revert on failure
+        setState(() {
+          final index = _alerts.indexWhere((a) => a['id'] == id);
+          if (index != -1) {
+            _alerts[index]['status'] = 'Active';
+          }
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.t('অ্যালার্ট গ্রহণে সমস্যা হয়েছে', 'Failed to acknowledge alert')),
+            backgroundColor: AppTheme.dangerSOS,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          final index = _alerts.indexWhere((a) => a['id'] == id);
+          if (index != -1) {
+            _alerts[index]['status'] = 'Active';
+          }
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _acknowledgingIds.remove(id);
+        });
+      }
     }
   }
 
@@ -181,6 +228,8 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                                       'জরুরি সাহায্য বার্তা (Emergency SOS)',
                                                       'Emergency Help Request (SOS)',
                                                     ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontSize: 16.5,
                                                 fontWeight: FontWeight.w700,
@@ -192,6 +241,8 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                               isActive
                                                   ? context.t('সক্রিয় নোটিফিকেশন • জরুরি মনোযোগ প্রয়োজন', 'Active notification • Needs attention')
                                                   : context.t('এই অ্যালার্টটির সমাধান করা হয়েছে', 'This alert has been resolved'),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontSize: 12.5,
                                                 color: isActive ? themeColor : const Color(0xFF64748B),
@@ -236,6 +287,8 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                                 'গত ২৪ ঘণ্টায় একই বিষয়ে ${a['question_count'] ?? 3} বার প্রশ্ন করেছেন। ডিমেনশিয়া/স্মৃতিবিলোপ সংক্রান্ত লক্ষণ হতে পারে।',
                                                 'Asked about the same topic ${a['question_count'] ?? 3} times in 24 hours. May indicate memory confusion.',
                                               ),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(fontSize: 13, color: Color(0xFF92400E)),
                                             ),
                                           ),
@@ -245,22 +298,12 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                   ],
                                   if (isActive) ...[
                                     const SizedBox(height: 14),
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: ElevatedButton.icon(
-                                        onPressed: () => _ackAlert(a['id'], isConfusion: isConfusion),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: isConfusion ? const Color(0xFFD97706) : AppTheme.dangerSOS,
-                                          foregroundColor: Colors.white,
-                                          padding: const EdgeInsets.symmetric(vertical: 11),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                        ),
-                                        icon: const Icon(Iconsax.tick_circle, size: 18),
-                                        label: Text(
-                                          context.t('স্বীকার করুন ও ব্যবস্থা নিন (Acknowledge)', 'Acknowledge & Take Action'),
-                                          style: const TextStyle(fontWeight: FontWeight.w700),
-                                        ),
-                                      ),
+                                    AppButton(
+                                      text: context.t('স্বীকার করুন ও ব্যবস্থা নিন (Acknowledge)', 'Acknowledge & Take Action'),
+                                      icon: const Icon(Iconsax.tick_circle, size: 18, color: Colors.white),
+                                      isLoading: _acknowledgingIds.contains(a['id']),
+                                      type: isConfusion ? AppButtonType.warning : AppButtonType.danger,
+                                      onPressed: () => _ackAlert(a['id'], isConfusion: isConfusion),
                                     ),
                                   ],
                                 ],

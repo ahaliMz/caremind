@@ -6,6 +6,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import '../locale_state.dart';
 
 class ElderlyAskScreen extends StatefulWidget {
@@ -216,32 +217,12 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                         onSubmitted: (_) => _ask(),
                       ),
                       const SizedBox(height: 14),
-                      SizedBox(
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed: _isLoading ? null : _ask,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.primary,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-                                )
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(Iconsax.magicpen, size: 18, color: Colors.white),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      context.t('খুঁজুন (Search)', 'Search AI'),
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                                    ),
-                                  ],
-                                ),
-                        ),
+                      AppButton(
+                        text: context.t('খুঁজুন (Search)', 'Search AI'),
+                        icon: const Icon(Iconsax.magicpen, size: 18, color: Colors.white),
+                        isLoading: _isLoading,
+                        type: AppButtonType.primary,
+                        onPressed: _isLoading ? null : _ask,
                       ),
                     ],
                   ),
