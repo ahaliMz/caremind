@@ -39,9 +39,16 @@ class LocaleState extends ChangeNotifier {
 
 /// Extension on BuildContext for quick and reliable translations anywhere
 extension TranslationHelper on BuildContext {
-  LocaleState get localeState => watch<LocaleState>();
-  bool get isBengali => watch<LocaleState>().isBengali;
-  bool get isEnglish => watch<LocaleState>().isEnglish;
+  LocaleState get localeState {
+    try {
+      return watch<LocaleState>();
+    } catch (_) {
+      return read<LocaleState>();
+    }
+  }
+
+  bool get isBengali => localeState.isBengali;
+  bool get isEnglish => localeState.isEnglish;
   bool get isBn => isBengali;
   bool get isEn => isEnglish;
 

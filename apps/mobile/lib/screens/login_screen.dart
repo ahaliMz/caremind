@@ -80,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     final auth = context.read<AuthState>();
-    final err = await auth.login(email, pass);
+    final err = await auth.login(email, pass, isBn: context.isBn);
 
     if (err != null && mounted) {
       setState(() {
@@ -145,7 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
       password: pass,
       firstName: firstName,
       lastName: lastName,
-      careSpaceName: careSpace.isNotEmpty ? careSpace : '$firstName পরিবার',
+      careSpaceName: careSpace.isNotEmpty ? careSpace : (context.isBn ? '$firstName পরিবার' : '$firstName Family'),
       role: _regRole,
       phone: _regRole == 'Caregiver' ? _regPhoneCtrl.text.trim() : null,
       age: _regRole == 'Elderly' ? _regAgeCtrl.text.trim() : null,
@@ -153,6 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
       emergencyContact: _regRole == 'Elderly' ? _regEmergencyContactCtrl.text.trim() : null,
       relationship: _regRole == 'Caregiver' ? _regRelationshipCtrl.text.trim() : null,
       familyCode: _regRole == 'Elderly' ? _regFamilyCodeCtrl.text.trim() : null,
+      isBn: context.isBn,
     );
 
     if (err != null && mounted) {
@@ -300,7 +301,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         const SizedBox(width: 8),
                                         Flexible(
                                           child: Text(
-                                            context.t('লগইন (Sign In)', 'Sign In'),
+                                            context.t('লগইন', 'Sign In'),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -338,7 +339,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         const SizedBox(width: 8),
                                         Flexible(
                                           child: Text(
-                                            context.t('নিবন্ধন (Sign Up)', 'Sign Up'),
+                                            context.t('নিবন্ধন', 'Sign Up'),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -502,7 +503,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         // Submit Button
         AppButton(
-          text: context.t('প্রবেশ করুন (Log In)', 'Log In'),
+          text: context.t('লগইন করুন', 'Log In'),
           icon: const Icon(Iconsax.login, size: 20, color: Colors.white),
           isLoading: _loading,
           onPressed: _loading ? null : _login,
@@ -563,15 +564,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
         // 1. Role Selection (Caregiver or Elderly only)
         Text(
-          context.t('আপনার ভূমিকা নির্বাচন করুন (Select Role):', 'Select Your Account Role:'),
+          context.t('আপনার ভূমিকা নির্বাচন করুন:', 'Select Your Account Role:'),
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
         ),
         const SizedBox(height: 8),
         Row(
           children: [
-            _buildRoleOption('Caregiver', context.t('👩‍⚕️ সেবাকারী / পরিচর্যাকারী', '👩‍⚕️ Caregiver'), Iconsax.profile_2user),
+            _buildRoleOption('Caregiver', context.t('👩‍⚕️ সেবাকারী', '👩‍⚕️ Caregiver'), Iconsax.profile_2user),
             const SizedBox(width: 8),
-            _buildRoleOption('Elderly', context.t('👴 বয়োজ্যেষ্ঠ / রোগী', '👴 Elderly'), Iconsax.user),
+            _buildRoleOption('Elderly', context.t('👴 বয়োজ্যেষ্ঠ', '👴 Elderly'), Iconsax.user),
           ],
         ),
         const SizedBox(height: 18),
@@ -787,7 +788,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         // Submit Button
         AppButton(
-          text: context.t('নিবন্ধন সম্পন্ন করুন (Sign Up)', 'Complete Registration'),
+          text: context.t('নিবন্ধন সম্পন্ন করুন', 'Complete Registration'),
           icon: const Icon(Iconsax.user_add, size: 20, color: Colors.white),
           isLoading: _loading,
           onPressed: _loading ? null : _register,

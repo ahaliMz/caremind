@@ -68,7 +68,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.t('রোগী (Elderly ID):', 'Patient (Elderly ID):'),
+                  context.t('রোগী (আইডি):', 'Patient (ID):'),
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
                 ),
                 const SizedBox(height: 6),
@@ -82,7 +82,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  context.t('ওষুধের নাম (Medicine Name):', 'Medicine Name:'),
+                  context.t('ওষুধের নাম:', 'Medicine Name:'),
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
                 ),
                 const SizedBox(height: 6),
@@ -95,7 +95,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  context.t('ডোজ ও নির্দেশিকা (Dosage & Instructions):', 'Dosage & Instructions:'),
+                  context.t('ডোজ ও নির্দেশিকা:', 'Dosage & Instructions:'),
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
                 ),
                 const SizedBox(height: 6),
@@ -163,7 +163,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
           ? null
           : AppBar(
               title: Text(
-                context.t('ওষুধ ব্যবস্থাপনা (Medicine Manager)', 'Medicine Manager'),
+                context.t('ওষুধ ব্যবস্থাপনা', 'Medicine Manager'),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               actions: [

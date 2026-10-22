@@ -88,10 +88,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           _careLevel = ep['care_level'];
         }
       } else {
-        _error = 'প্রোফাইল লোড করা সম্ভব হয়নি (${res.statusCode})';
+        _error = mounted ? context.t('প্রোফাইল লোড করা সম্ভব হয়নি (${res.statusCode})', 'Could not load profile (${res.statusCode})') : 'Could not load profile';
       }
     } catch (e) {
-      _error = 'সার্ভারে সংযোগ ব্যর্থ: $e';
+      _error = mounted ? context.t('সার্ভারে সংযোগ ব্যর্থ: $e', 'Connection failed: $e') : 'Connection failed: $e';
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -172,13 +172,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       } else {
         try {
           final data = jsonDecode(res.body);
-          setState(() => _error = data['error'] ?? 'আপডেট ব্যর্থ হয়েছে');
+          setState(() => _error = data['error'] ?? context.t('আপডেট ব্যর্থ হয়েছে', 'Update failed'));
         } catch (_) {
-          setState(() => _error = 'আপডেট ব্যর্থ হয়েছে (${res.statusCode})');
+          setState(() => _error = context.t('আপডেট ব্যর্থ হয়েছে (${res.statusCode})', 'Update failed (${res.statusCode})'));
         }
       }
     } catch (e) {
-      setState(() => _error = 'সার্ভার সমস্যা: $e');
+      setState(() => _error = context.t('সার্ভার সমস্যা: $e', 'Server error: $e'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -193,10 +193,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     String displayRole = role;
     Color roleColor = AppTheme.primary;
     if (role == 'Elderly') {
-      displayRole = context.isBn ? 'বয়োজ্যেষ্ঠ (Elderly)' : 'Elderly';
+      displayRole = context.isBn ? 'বয়োজ্যেষ্ঠ' : 'Elderly';
       roleColor = const Color(0xFFD97706);
     } else if (role == 'Caregiver') {
-      displayRole = context.isBn ? 'সেবাকারী (Caregiver)' : 'Caregiver';
+      displayRole = context.isBn ? 'সেবাকারী' : 'Caregiver';
       roleColor = AppTheme.primary;
     } else if (role == 'Admin') {
       displayRole = context.isBn ? 'সিস্টেম অ্যাডমিন' : 'Admin';
@@ -210,7 +210,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: Text(
-          context.t('আমার প্রোফাইল (My Profile)', 'My Profile'),
+          context.t('আমার প্রোফাইল', 'My Profile'),
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: const [
@@ -598,7 +598,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
                       // Save Button
                       AppButton(
-                        text: context.t('পরিবর্তন সংরক্ষণ করুন (Save Changes)', 'Save Changes'),
+                        text: context.t('পরিবর্তন সংরক্ষণ করুন', 'Save Changes'),
                         icon: const Icon(Iconsax.tick_circle, color: Colors.white, size: 20),
                         isLoading: _saving,
                         onPressed: _saving ? null : _handleUpdate,

@@ -104,6 +104,34 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
     );
   }
 
+  String _getCategoryName(BuildContext context, String? category) {
+    if (category == null || category.isEmpty) return context.t('সাধারণ', 'General');
+    switch (category) {
+      case 'Medicine':
+        return context.t('ওষুধ', 'Medicine');
+      case 'Object Location':
+        return context.t('জিনিসের অবস্থান', 'Object Location');
+      case 'Document Location':
+        return context.t('কাগজপত্রের অবস্থান', 'Document Location');
+      case 'Appointment':
+        return context.t('অ্যাপয়েন্টমেন্ট', 'Appointment');
+      case 'Person':
+        return context.t('পরিচিত ব্যক্তি', 'Person');
+      case 'Instruction':
+        return context.t('নির্দেশনা', 'Instruction');
+      case 'Health':
+        return context.t('স্বাস্থ্য', 'Health');
+      case 'Family':
+        return context.t('পরিবার', 'Family');
+      case 'Personal Event':
+        return context.t('ব্যক্তিগত ঘটনা', 'Personal Event');
+      case 'Other':
+        return context.t('অন্যান্য', 'Other');
+      default:
+        return category;
+    }
+  }
+
   void _editCategory(Map memory) {
     String? selectedCategory = memory['category'];
     showDialog(
@@ -111,17 +139,17 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Text(
-          context.t('ক্যাটাগরি পরিবর্তন করুন', 'Change Category'),
+          ctx.t('ক্যাটাগরি পরিবর্তন করুন', 'Change Category'),
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         content: DropdownButtonFormField<String>(
           initialValue: _categories.contains(selectedCategory) ? selectedCategory : null,
-          items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+          items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(_getCategoryName(ctx, c)))).toList(),
           onChanged: (val) {
             selectedCategory = val;
           },
           decoration: InputDecoration(
-            labelText: context.t('ক্যাটাগরি (Category)', 'Category'),
+            labelText: ctx.t('ক্যাটাগরি', 'Category'),
             prefixIcon: const Icon(Iconsax.category, size: 20),
           ),
         ),
@@ -381,7 +409,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
           ? null
           : AppBar(
               title: Text(
-                context.t('মেমরি ব্যাংক (Memory Bank)', 'Memory Bank'),
+                context.t('স্মৃতি ব্যাংক', 'Memory Bank'),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               actions: [
@@ -407,7 +435,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   children: [
                     _buildFilterChip('All', context.t('সব স্মৃতি (${_memories.length})', 'All (${_memories.length})')),
-                    ..._categories.map((c) => _buildFilterChip(c, c)),
+                    ..._categories.map((c) => _buildFilterChip(c, _getCategoryName(context, c))),
                   ],
                 ),
               ),
@@ -490,7 +518,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                                 borderRadius: BorderRadius.circular(8),
                                               ),
                                               child: Text(
-                                                m['category'] ?? context.t('সাধারণ', 'General'),
+                                                _getCategoryName(context, m['category']),
                                                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: catColor),
                                               ),
                                             ),

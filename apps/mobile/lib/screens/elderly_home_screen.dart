@@ -46,10 +46,11 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
             final id = (med['id'] ?? med['log_id'] ?? 1) as int;
             NotificationService().scheduleMedicineReminder(
               id: id,
-              medicineName: med['name'] ?? med['medicine_name'] ?? 'ওষুধ',
-              dosage: med['dosage'] ?? '১টি',
+              medicineName: med['name'] ?? med['medicine_name'] ?? (mounted ? context.t('ওষুধ', 'Medicine') : 'Medicine'),
+              dosage: med['dosage'] ?? (mounted ? context.t('১টি', '1 dose') : '1 dose'),
               hour: hour,
               minute: minute,
+              isBn: mounted ? context.isBn : true,
             );
           }
         } catch (_) {}
@@ -141,14 +142,14 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
             ),
             const SizedBox(height: 28),
             AppButton(
-              text: context.t('হ্যাঁ, সাহায্য পাঠান (Send SOS)', 'Yes, Send Emergency Alert'),
+              text: context.t('হ্যাঁ, সাহায্য পাঠান', 'Yes, Send Emergency Alert'),
               icon: const Icon(Iconsax.danger, color: Colors.white, size: 20),
               type: AppButtonType.danger,
               onPressed: () => Navigator.pop(context, true),
             ),
             const SizedBox(height: 12),
             AppButton(
-              text: context.t('না, ভুল হয়েছে (Cancel)', 'No, Cancel'),
+              text: context.t('না, বাতিল করুন', 'No, Cancel'),
               type: AppButtonType.secondary,
               onPressed: () => Navigator.pop(context, false),
             ),
@@ -161,7 +162,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
       final response = await ApiClient.post('/alerts/sos', {});
       NotificationService().showInstantNotification(
         id: 999,
-        title: context.t('জরুরি সহায়তা (SOS)', 'Emergency Help (SOS)'),
+        title: context.t('জরুরি সহায়তা', 'Emergency Help'),
         body: context.t('আপনার পরিবার ও সেবাকারীকে জরুরি অ্যালার্ট পাঠানো হয়েছে!', 'Emergency alert sent to your family & caregivers!'),
       );
       if (response.statusCode == 200 && mounted) {
@@ -233,7 +234,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.read<AuthState>();
-    final firstName = auth.user?['first_name'] ?? 'রহীম সাহেব';
+    final firstName = auth.user?['first_name'] ?? context.t('শ্রদ্ধেয় সদস্য', 'Valued Member');
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -319,7 +320,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
             ),
             ListTile(
               leading: const Icon(Iconsax.user_edit, color: AppTheme.primary),
-              title: Text(context.t('আমার প্রোফাইল (My Profile)', 'My Profile')),
+              title: Text(context.t('আমার প্রোফাইল', 'My Profile')),
               subtitle: Text(
                 context.t('নিজের তথ্য ও পাসওয়ার্ড পরিবর্তন', 'View & edit your profile'),
                 style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
@@ -347,7 +348,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
             ),
             ListTile(
               leading: const Icon(Iconsax.call, color: AppTheme.dangerSOS),
-              title: Text(context.t('জরুরি সহায়তা (SOS)', 'Emergency Help')),
+              title: Text(context.t('জরুরি সহায়তা', 'Emergency Help')),
               onTap: () {
                 Navigator.pop(context);
                 _triggerSos();
@@ -364,7 +365,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                 child: const Icon(Iconsax.logout, color: Color(0xFFDC2626), size: 18),
               ),
               title: Text(
-                context.t('লগআউট (Log Out)', 'Log Out'),
+                context.t('লগআউট', 'Log Out'),
                 style: const TextStyle(
                   color: Color(0xFFDC2626),
                   fontWeight: FontWeight.w700,
@@ -466,7 +467,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                         const Icon(Iconsax.wifi_square, size: 18, color: Color(0xFFD97706)),
                         const SizedBox(width: 8),
                         Text(
-                          context.t('অফলাইন মোড (সংরক্ষিত ওষুধ দেখাচ্ছে)', 'Offline Mode (Showing saved medicines)'),
+                          context.t('অফলাইন মোড: সংরক্ষিত ওষুধ দেখানো হচ্ছে', 'Offline Mode: Showing cached medicines'),
                           style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF92400E)),
                         ),
                       ],
@@ -522,7 +523,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                         ),
                         const SizedBox(height: 12),
                         AppButton(
-                          text: context.t('ওষুধ খেয়েছি (Mark as Taken)', 'Mark as Taken'),
+                          text: context.t('ওষুধ খেয়েছি', 'Mark as Taken'),
                           icon: const Icon(Iconsax.tick_circle, size: 18, color: Colors.white),
                           type: AppButtonType.warning,
                           onPressed: _markNextMedicineTaken,
@@ -636,7 +637,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                context.t('জরুরি সাহায্য (SOS Alert)', 'Emergency Help (SOS Alert)'),
+                                context.t('জরুরি সাহায্য', 'Emergency Help'),
                                 style: const TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,

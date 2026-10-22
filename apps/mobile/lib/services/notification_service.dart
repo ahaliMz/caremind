@@ -90,6 +90,7 @@ class NotificationService {
     required String dosage,
     required int hour,
     required int minute,
+    bool isBn = true,
   }) async {
     try {
       const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
@@ -116,8 +117,8 @@ class NotificationService {
 
       await _notificationsPlugin.zonedSchedule(
         id: id,
-        title: '💊 ওষুধ খাবার সময়: $medicineName',
-        body: 'দয়া করে আপনার নির্ধারিত মাত্রা ($dosage) গ্রহণ করুন।',
+        title: isBn ? '💊 ওষুধ খাবার সময়: $medicineName' : '💊 Medicine Time: $medicineName',
+        body: isBn ? 'দয়া করে আপনার নির্ধারিত মাত্রা ($dosage) গ্রহণ করুন।' : 'Please take your scheduled dose: $dosage.',
         scheduledDate: tzScheduled,
         notificationDetails: platformDetails,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,

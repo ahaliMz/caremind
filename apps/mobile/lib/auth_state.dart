@@ -63,7 +63,7 @@ class AuthState extends ChangeNotifier {
     }
   }
 
-  Future<String?> login(String email, String password) async {
+  Future<String?> login(String email, String password, {bool isBn = true}) async {
     try {
       final response = await ApiClient.post('/auth/login', {
         'email': email.trim(),
@@ -82,26 +82,28 @@ class AuthState extends ChangeNotifier {
         notifyListeners();
         return null;
       } else if (response.statusCode == 429) {
-        return 'অতিরিক্ত ভুল প্রচেষ্টার কারণে অ্যাকাউন্টটি সাময়িকভাবে লক হয়েছে (১৫ মিনিট অপেক্ষা করুন)';
+        return isBn
+            ? 'অতিরিক্ত ভুল প্রচেষ্টার কারণে অ্যাকাউন্টটি সাময়িকভাবে লক হয়েছে (১৫ মিনিট অপেক্ষা করুন)'
+            : 'Account temporarily locked due to multiple failed attempts (wait 15 min)';
       } else if (response.statusCode == 403) {
         try {
           final data = jsonDecode(response.body);
-          return data['error'] ?? 'অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।';
+          return data['error'] ?? (isBn ? 'অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।' : 'Account is deactivated. Please contact admin.');
         } catch (_) {
-          return 'অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।';
+          return isBn ? 'অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।' : 'Account is deactivated.';
         }
       } else if (response.statusCode == 401) {
-        return 'ভুল ইমেইল বা পাসওয়ার্ড। অনুগ্রহ করে সঠিক তথ্য দিন।';
+        return isBn ? 'ভুল ইমেইল বা পাসওয়ার্ড। অনুগ্রহ করে সঠিক তথ্য দিন।' : 'Incorrect email or password. Please try again.';
       } else {
         try {
           final data = jsonDecode(response.body);
-          return data['error'] ?? 'লগইন ব্যর্থ হয়েছে।';
+          return data['error'] ?? (isBn ? 'লগইন ব্যর্থ হয়েছে।' : 'Login failed.');
         } catch (_) {
-          return 'লগইন ব্যর্থ হয়েছে (${response.statusCode})';
+          return isBn ? 'লগইন ব্যর্থ হয়েছে (${response.statusCode})' : 'Login failed (${response.statusCode})';
         }
       }
     } catch (e) {
-      return 'সার্ভারে সংযোগ করা সম্ভব হয়নি: $e';
+      return isBn ? 'সার্ভারে সংযোগ করা সম্ভব হয়নি: $e' : 'Failed to connect to server: $e';
     }
   }
 
@@ -118,6 +120,7 @@ class AuthState extends ChangeNotifier {
     String? emergencyContact,
     String? relationship,
     String? familyCode,
+    bool isBn = true,
   }) async {
     try {
       final response = await ApiClient.post('/auth/register', {
@@ -147,18 +150,18 @@ class AuthState extends ChangeNotifier {
           notifyListeners();
           return null;
         } else {
-          return await login(email, password);
+          return await login(email, password, isBn: isBn);
         }
       } else {
         try {
           final data = jsonDecode(response.body);
-          return data['error'] ?? 'নিবন্ধন ব্যর্থ হয়েছে।';
+          return data['error'] ?? (isBn ? 'নিবন্ধন ব্যর্থ হয়েছে।' : 'Registration failed.');
         } catch (_) {
-          return 'নিবন্ধন ব্যর্থ হয়েছে (${response.statusCode})';
+          return isBn ? 'নিবন্ধন ব্যর্থ হয়েছে (${response.statusCode})' : 'Registration failed (${response.statusCode})';
         }
       }
     } catch (e) {
-      return 'সার্ভারে সংযোগ করা সম্ভব হয়নি: $e';
+      return isBn ? 'সার্ভারে সংযোগ করা সম্ভব হয়নি: $e' : 'Failed to connect to server: $e';
     }
   }
 

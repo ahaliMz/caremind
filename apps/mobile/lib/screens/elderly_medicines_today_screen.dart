@@ -116,13 +116,13 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                         final isSkipped = log['status'] == 'Skipped';
 
                         Color statusColor = const Color(0xFFD97706);
-                        String statusText = context.t('বাকি আছে (Pending)', 'Pending');
+                        String statusText = context.t('বাকি আছে', 'Pending');
                         if (isTaken) {
                           statusColor = const Color(0xFF059669);
-                          statusText = context.t('খাওয়া হয়েছে (Taken)', 'Taken');
+                          statusText = context.t('খাওয়া হয়েছে', 'Taken');
                         } else if (isSkipped) {
                           statusColor = const Color(0xFFDC2626);
-                          statusText = context.t('বাদ দেওয়া হয়েছে (Skipped)', 'Skipped');
+                          statusText = context.t('বাদ দেওয়া হয়েছে', 'Skipped');
                         }
 
                         return Container(
@@ -162,7 +162,7 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          log['medicine_name'] ?? 'ওষুধের নাম',
+                                          log['medicine_name'] ?? context.t('ওষুধের নাম', 'Medicine Name'),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(

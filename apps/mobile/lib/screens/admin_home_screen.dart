@@ -113,7 +113,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
       _fetchAllData();
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error updating status: ${res.statusCode}')),
+        SnackBar(content: Text(context.t('স্ট্যাটাস আপডেট ব্যর্থ হয়েছে: ${res.statusCode}', 'Error updating status: ${res.statusCode}'))),
       );
     }
   }
@@ -320,7 +320,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
                   const SizedBox(height: 12),
                   const Text('CareMind', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
                   Text(
-                    '${auth.user?['first_name'] ?? 'Admin'} (${context.t("অ্যাডমিন", "Admin")})',
+                    context.isBn ? '${auth.user?['first_name'] ?? 'অ্যাডমিন'} - অ্যাডমিন' : '${auth.user?['first_name'] ?? 'Admin'} - Admin',
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13.5),
                   ),
                 ],
@@ -336,7 +336,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
             ),
             ListTile(
               leading: const Icon(Iconsax.security_safe, color: Color(0xFF0284C7)),
-              title: Text(context.t('অডিট লগ (Audit Logs)', 'Audit Logs')),
+              title: Text(context.t('অডিট লগ', 'Audit Logs')),
               onTap: () {
                 Navigator.pop(context);
                 _tabController.animateTo(1);
@@ -369,7 +369,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
                 child: const Icon(Iconsax.logout, color: Color(0xFFDC2626), size: 18),
               ),
               title: Text(
-                context.t('লগআউট (Log Out)', 'Log Out'),
+                context.t('লগআউট', 'Log Out'),
                 style: const TextStyle(
                   color: Color(0xFFDC2626),
                   fontWeight: FontWeight.w700,
@@ -508,7 +508,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
                     color: const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text('Admin Self', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B))),
+                  child: Text(context.t('অ্যাডমিন নিজে', 'Admin Self'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B))),
                 )
               else
                 Switch(

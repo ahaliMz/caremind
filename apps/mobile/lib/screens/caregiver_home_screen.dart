@@ -194,17 +194,17 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
         automaticallyImplyLeading: false,
         title: _currentIndex == 1
             ? Text(
-                context.t('ওষুধ ব্যবস্থাপনা (Medicine)', 'Medicine Manager'),
+                context.t('ওষুধ ব্যবস্থাপনা', 'Medicine Manager'),
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
               )
             : _currentIndex == 2
                 ? Text(
-                    context.t('স্মৃতি ব্যাংক (Memory Bank)', 'Memory Bank'),
+                    context.t('স্মৃতি ব্যাংক', 'Memory Bank'),
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
                   )
                 : _currentIndex == 3
                     ? Text(
-                        context.t('আরও অপশন (More)', 'More Options'),
+                        context.t('আরও অপশন', 'More Options'),
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
                       )
                     : Column(
@@ -475,7 +475,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                               Expanded(
                                 child: Text(
                                   context.t(
-                                    'AI Engine Offline - সিস্টেম ফলব্যাক মোডে চলছে (Fallback active)',
+                                    'এআই ইঞ্জিন অফলাইন - সিস্টেম ফলব্যাক মোডে চলছে',
                                     'AI Engine Offline - Running in fallback mode',
                                   ),
                                   style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFC2410C), fontSize: 13.5),
@@ -516,7 +516,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                       Text(
                                         context.t(
                                           '$_activeAlerts টি জরুরি অ্যালার্ট সক্রিয়!',
-                                          '$_activeAlerts Emergency Alert(s) Active!',
+                                          '$_activeAlerts Emergency Alerts Active!',
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -577,7 +577,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    context.t('পারিবারিক কানেক্ট কোড (Family Code)', 'Family Connect Code'),
+                                    context.t('পারিবারিক কানেক্ট কোড', 'Family Connect Code'),
                                     style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
                                   ),
                                   Text(
@@ -593,7 +593,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                 Clipboard.setData(ClipboardData(text: code));
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(context.t('কোড কপি হয়েছে: $code (বয়োজ্যেষ্ঠের সাথে শেয়ার করুন)', 'Copied: $code (Share with elderly)')),
+                                    content: Text(context.t('কোড কপি হয়েছে: $code', 'Family code copied: $code')),
                                     backgroundColor: AppTheme.primary,
                                   ),
                                 );
@@ -692,7 +692,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    context.t('দৈনিক কেয়ার সারাংশ (Daily AI Summary)', 'Daily AI Care Summary'),
+                                    context.t('দৈনিক কেয়ার সারাংশ', 'Daily AI Care Summary'),
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
@@ -726,7 +726,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  context.t('সাম্প্রতিক স্মৃতিসমূহ (Latest Memories)', 'Latest Memories'),
+                                  context.t('সাম্প্রতিক স্মৃতিসমূহ', 'Latest Memories'),
                                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                                 ),
                                 TextButton(
@@ -782,7 +782,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              context.t('কেয়ার স্পেস সদস্যবৃন্দ (Care Space Members)', 'Care Space Members'),
+                              context.t('কেয়ার স্পেস সদস্যবৃন্দ', 'Care Space Members'),
                               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                             ),
                             const SizedBox(height: 12),
@@ -790,6 +790,14 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                               spacing: 8,
                               runSpacing: 8,
                               children: _members.map((m) {
+                                String r = m['role'] ?? '';
+                                if (r == 'Elderly' || r == 'বয়োজ্যেষ্ঠ') {
+                                  r = context.isBn ? 'বয়োজ্যেষ্ঠ' : 'Elderly';
+                                } else if (r == 'Caregiver' || r == 'সেবাকারী') {
+                                  r = context.isBn ? 'সেবাকারী' : 'Caregiver';
+                                } else if (r == 'Admin' || r == 'অ্যাডমিন') {
+                                  r = context.isBn ? 'অ্যাডমিন' : 'Admin';
+                                }
                                 return Chip(
                                   avatar: CircleAvatar(
                                     backgroundColor: AppTheme.primary,
@@ -798,7 +806,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                                       style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
                                     ),
                                   ),
-                                  label: Text('${m['first_name']} (${m['role']})'),
+                                  label: Text('${m['first_name']} • $r'),
                                   backgroundColor: const Color(0xFFF1F5F9),
                                   side: const BorderSide(color: Color(0xFFE2E8F0)),
                                 );
@@ -1039,7 +1047,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
             child: Column(
               children: [
                 Text(
-                  'CareMind • AI Powered Digital Assistant',
+                  context.t('কেয়ারমাইন্ড • এআই চালিত ডিজিটাল পরিচর্যা সহকারী', 'CareMind • AI Powered Digital Care Assistant'),
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF94A3B8)),
                 ),
                 const SizedBox(height: 2),

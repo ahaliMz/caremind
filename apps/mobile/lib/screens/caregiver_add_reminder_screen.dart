@@ -24,7 +24,6 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
   @override
   void initState() {
     super.initState();
-    _titleCtrl.text = 'রক্তচাপ পরিমাপ করা';
   }
 
   void _pickTime() async {
@@ -53,10 +52,11 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
       // Schedule local notification for exact reminder time
       NotificationService().scheduleMedicineReminder(
         id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        medicineName: 'স্বাস্থ্য রিমাইন্ডার: $title',
-        dosage: _repeat == 'daily' ? 'দৈনিক শিডিউল' : 'একবার',
+        medicineName: context.isBn ? 'স্বাস্থ্য রিমাইন্ডার: $title' : 'Health Reminder: $title',
+        dosage: _repeat == 'daily' ? context.t('দৈনিক শিডিউল', 'Daily Schedule') : context.t('একবার', 'Once'),
         hour: _selectedTime.hour,
         minute: _selectedTime.minute,
+        isBn: context.isBn,
       );
 
       if (mounted) {
@@ -123,7 +123,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.t('রিমাইন্ডার বিষয় (Reminder Title):', 'Reminder Title:'),
+                        context.t('রিমাইন্ডার বিষয়:', 'Reminder Title:'),
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
                       ),
                       const SizedBox(height: 8),
@@ -137,7 +137,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                       const SizedBox(height: 18),
 
                       Text(
-                        context.t('সময় নির্ধারণ (Time of Day):', 'Time of Day:'),
+                        context.t('সময় নির্ধারণ:', 'Time of Day:'),
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
                       ),
                       const SizedBox(height: 8),
@@ -180,7 +180,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                       const SizedBox(height: 18),
 
                       Text(
-                        context.t('পুনরাবৃত্তি (Frequency):', 'Frequency:'),
+                        context.t('পুনরাবৃত্তি:', 'Frequency:'),
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
                       ),
                       const SizedBox(height: 8),
@@ -189,15 +189,15 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                         items: [
                           DropdownMenuItem(
                             value: 'daily',
-                            child: Text(context.t('প্রতিদিন (Daily)', 'Daily')),
+                            child: Text(context.t('প্রতিদিন', 'Daily')),
                           ),
                           DropdownMenuItem(
                             value: 'weekly',
-                            child: Text(context.t('সপ্তাহে নির্দিষ্ট দিন (Weekly)', 'Weekly')),
+                            child: Text(context.t('সাপ্তাহিক', 'Weekly')),
                           ),
                           DropdownMenuItem(
                             value: 'once',
-                            child: Text(context.t('শুধুমাত্র একবার (Once)', 'Once only')),
+                            child: Text(context.t('শুধুমাত্র একবার', 'Once only')),
                           ),
                         ],
                         onChanged: (val) {
@@ -215,7 +215,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
 
                 // Quick Suggestion Chips
                 Text(
-                  context.t('নমুনা রিমাইন্ডার তালিকা (Quick Suggestions):', 'Quick Suggestions:'),
+                  context.t('নমুনা রিমাইন্ডার তালিকা:', 'Quick Suggestions:'),
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF475569)),
                 ),
                 const SizedBox(height: 10),

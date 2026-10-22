@@ -80,7 +80,7 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: Text(
-          context.t('বয়োজ্যেষ্ঠের প্রোফাইল (Elderly Profile)', 'Elderly Profile'),
+          context.t('বয়োজ্যেষ্ঠের প্রোফাইল', 'Elderly Profile'),
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: const [
@@ -215,7 +215,7 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
     final fullName = _elderlyData?['full_name'] ?? context.t('বয়োজ্যেষ্ঠ সদস্য', 'Elderly Member');
     final age = _elderlyData?['age'] ?? 72;
     final careLevel = _elderlyData?['care_level'] ?? 'Needs Reminder';
-    final medicalNotes = _elderlyData?['medical_notes'] ?? 'স্মৃতিভ্রম (Memory Loss)';
+    final medicalNotes = _elderlyData?['medical_notes'] ?? context.t('স্মৃতিভ্রম', 'Memory Loss');
     final elderlyPhone = _elderlyData?['phone'] as String?;
     final caregivers = (_elderlyData?['caregivers'] as List?) ?? [];
 
@@ -362,7 +362,7 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
                   const Icon(Iconsax.call, color: AppTheme.dangerSOS, size: 22),
                   const SizedBox(width: 8),
                   Text(
-                    context.t('জরুরি যোগাযোগ (Emergency Contacts)', 'Emergency Contacts'),
+                    context.t('জরুরি যোগাযোগ', 'Emergency Contacts'),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                   ),
                 ],
@@ -372,7 +372,7 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
               if (elderlyPhone != null && elderlyPhone.isNotEmpty) ...[
                 _buildContactTile(
                   context,
-                  name: '$fullName (${context.t("বয়োজ্যেষ্ঠ", "Elderly")})',
+                  name: context.isBn ? '$fullName - বয়োজ্যেষ্ঠ' : '$fullName - Elderly',
                   phone: elderlyPhone,
                   icon: Iconsax.user,
                   color: const Color(0xFF0284C7),
@@ -381,13 +381,13 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
               ],
               // Caregiver emergency tiles
               ...caregivers.map((cg) {
-                final cgName = cg['name'] ?? 'সেবাকারী (Caregiver)';
+                final cgName = cg['name'] ?? context.t('সেবাকারী', 'Caregiver');
                 final cgPhone = cg['phone'] ?? '01700000000';
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _buildContactTile(
                     context,
-                    name: '$cgName (${context.t("সেবাকারী", "Caregiver")})',
+                    name: context.isBn ? '$cgName - সেবাকারী' : '$cgName - Caregiver',
                     phone: cgPhone,
                     icon: Iconsax.heart,
                     color: AppTheme.primary,
@@ -396,7 +396,7 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
               }),
               _buildContactTile(
                 context,
-                name: context.t('জাতীয় জরুরি সেবা (National Emergency)', 'National Emergency Line'),
+                name: context.t('জাতীয় জরুরি সেবা', 'National Emergency Line'),
                 phone: '999',
                 icon: Iconsax.hospital,
                 color: AppTheme.dangerSOS,

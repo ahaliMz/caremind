@@ -56,7 +56,7 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          context.t('অ্যালার্টটি গ্রহণ করা হয়েছে (Acknowledged)', 'Alert acknowledged successfully'),
+          context.t('অ্যালার্টটি গ্রহণ করা হয়েছে', 'Alert acknowledged successfully'),
         ),
         backgroundColor: AppTheme.success,
         duration: const Duration(seconds: 2),
@@ -225,8 +225,8 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                                       'Memory Confusion Alert: ${a['topic_name'] ?? 'Topic'}',
                                                     )
                                                   : context.t(
-                                                      'জরুরি সাহায্য বার্তা (Emergency SOS)',
-                                                      'Emergency Help Request (SOS)',
+                                                      'জরুরি সাহায্য বার্তা',
+                                                      'Emergency Help Request',
                                                     ),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
@@ -299,7 +299,7 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                   if (isActive) ...[
                                     const SizedBox(height: 14),
                                     AppButton(
-                                      text: context.t('স্বীকার করুন ও ব্যবস্থা নিন (Acknowledge)', 'Acknowledge & Take Action'),
+                                      text: context.t('ব্যবস্থা গ্রহণ করুন', 'Acknowledge & Take Action'),
                                       icon: const Icon(Iconsax.tick_circle, size: 18, color: Colors.white),
                                       isLoading: _acknowledgingIds.contains(a['id']),
                                       type: isConfusion ? AppButtonType.warning : AppButtonType.danger,

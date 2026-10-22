@@ -63,7 +63,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: Text(
-          context.t('কেয়ার স্পেস সদস্যবৃন্দ (Members)', 'Care Space Members'),
+          context.t('সদস্যবৃন্দ', 'Care Space Members'),
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
@@ -162,7 +162,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                                 const Icon(Iconsax.key, color: AppTheme.primary, size: 22),
                                 const SizedBox(width: 8),
                                 Text(
-                                  context.t('পারিবারিক কানেক্ট কোড (Family Code)', 'Family Connect Code'),
+                                  context.t('পারিবারিক কানেক্ট কোড', 'Family Connect Code'),
                                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0F172A)),
                                 ),
                               ],
@@ -211,8 +211,8 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                             const SizedBox(height: 8),
                             Text(
                               context.t(
-                                '💡 নতুন বয়োজ্যেষ্ঠ (Elderly) অথবা অন্য সেবাকারী সাইন-আপ করার সময় এই কোডটি দিলেই স্বয়ংক্রিয়ভাবে আপনার সাথে যুক্ত হয়ে যাবেন।',
-                                '💡 When a new Elderly or Caregiver signs up, entering this code will instantly connect them to this Care Space.',
+                                '💡 নতুন কোনো সদস্য সাইন-আপ করার সময় এই কোডটি ব্যবহার করলে স্বয়ংক্রিয়ভাবে আপনার সাথে যুক্ত হতে পারবেন।',
+                                '💡 When a new member signs up, entering this code will instantly connect them to this Care Space.',
                               ),
                               style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B), height: 1.4),
                             ),

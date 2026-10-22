@@ -107,7 +107,7 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: Text(
-          context.t('সংরক্ষিত স্মৃতিকথা (Timeline)', 'Saved Memories (Timeline)'),
+          context.t('সংরক্ষিত স্মৃতিকথা', 'Saved Memories'),
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [

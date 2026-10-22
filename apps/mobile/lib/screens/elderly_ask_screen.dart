@@ -143,7 +143,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
       final response = await ApiClient.post('/ask', {'question': q});
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final receivedAnswer = data['answer'] ?? 'কোনো উত্তর পাওয়া যায়নি';
+        final receivedAnswer = data['answer'] ?? (mounted ? context.t('কোনো উত্তর পাওয়া যায়নি', 'No answer found') : 'No answer found');
         if (mounted) {
           setState(() {
             _answer = receivedAnswer;
@@ -157,7 +157,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
       } else {
         if (mounted) {
           setState(() {
-            _answer = 'সার্ভারের সাথে যোগাযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+            _answer = context.t('সার্ভারের সাথে যোগাযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।', 'Could not reach server. Please try again.');
             _isLoading = false;
           });
         }
@@ -246,7 +246,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                         ),
                       const SizedBox(height: 14),
                       AppButton(
-                        text: context.t('খুঁজুন (Search)', 'Search AI'),
+                        text: context.t('খুঁজুন', 'Search AI'),
                         icon: const Icon(Iconsax.magicpen, size: 18, color: Colors.white),
                         isLoading: _isLoading,
                         type: AppButtonType.primary,
@@ -328,7 +328,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                                   const Icon(Iconsax.lamp_on, size: 16, color: AppTheme.primaryDark),
                                   const SizedBox(width: 6),
                                   Text(
-                                    context.t('CareMind AI উত্তর', 'CareMind AI Answer'),
+                                    context.t('এআই উত্তর', 'AI Answer'),
                                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.primaryDark),
                                   ),
                                 ],

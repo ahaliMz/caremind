@@ -282,7 +282,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                               onPressed: () => _pickPhoto(ImageSource.camera),
                               icon: const Icon(Iconsax.camera, size: 18, color: Color(0xFF4F46E5)),
                               label: Text(
-                                context.t('ছবি তুলুন (Camera)', 'Take Photo'),
+                                context.t('ছবি তুলুন', 'Take Photo'),
                                 style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF4F46E5)),
                               ),
                               style: OutlinedButton.styleFrom(
@@ -298,7 +298,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                               onPressed: () => _pickPhoto(ImageSource.gallery),
                               icon: const Icon(Iconsax.gallery, size: 18, color: Color(0xFF4F46E5)),
                               label: Text(
-                                context.t('গ্যালারি (Gallery)', 'From Gallery'),
+                                context.t('গ্যালারি থেকে', 'From Gallery'),
                                 style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF4F46E5)),
                               ),
                               style: OutlinedButton.styleFrom(
@@ -312,7 +312,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                       ),
                       const SizedBox(height: 16),
                       AppButton(
-                        text: context.t('সংরক্ষণ করুন (Save)', 'Save Memory'),
+                        text: context.t('সংরক্ষণ করুন', 'Save Memory'),
                         icon: const Icon(Iconsax.book_saved, size: 20, color: Colors.white),
                         isLoading: _isSaving,
                         backgroundColor: const Color(0xFF4F46E5),
@@ -323,7 +323,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  context.t('নমুনা উদাহরণ (ট্যাপ করে লিখুন):', 'Examples (Tap to insert):'),
+                  context.t('নমুনা উদাহরণ:', 'Suggested Examples:'),
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF475569)),
                 ),
                 const SizedBox(height: 10),
