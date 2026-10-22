@@ -797,46 +797,6 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                         ],
                       ),
 
-                      const SizedBox(height: 20),
-
-                      // Quick Action Shortcut Row
-                      Text(
-                        context.t('দ্রুত অ্যাকশন (Quick Shortcuts):', 'Quick Shortcuts:'),
-                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildShortcutButton(
-                              label: context.t('ওষুধ যোগ', 'Add Meds'),
-                              icon: Iconsax.add_circle,
-                              color: const Color(0xFF0284C7),
-                              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverMedicineManagerScreen())),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _buildShortcutButton(
-                              label: context.t('রিমাইন্ডার', 'Reminder'),
-                              icon: Iconsax.clock,
-                              color: const Color(0xFFD97706),
-                              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverAddReminderScreen())),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _buildShortcutButton(
-                              label: context.t('মেমরি ব্যাংক', 'Memories'),
-                              icon: Iconsax.gallery,
-                              color: const Color(0xFF4F46E5),
-                              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverMemoryBankScreen())),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 20),
 
                       // Daily AI Summary Card
                       if (_dailySummary != null && _dailySummary!['summary_text'] != null)
@@ -1040,35 +1000,6 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
     );
   }
 
-  Widget _buildShortcutButton({
-    required String label,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withOpacity(0.2)),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   // ----------------------------------------------------
   // TAB 4: MORE OPTIONS & SETTINGS SCREEN (সুন্দর মোর মেনু)
