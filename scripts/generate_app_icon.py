@@ -1,111 +1,17 @@
 import os
-import math
-from PIL import Image, ImageDraw
-
-def create_caremind_icon(size):
-    # Create super-sampled image for antialiasing
-    scale = 4
-    s = size * scale
-    img = Image.new('RGBA', (s, s), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-
-    # 1. Background Rounded Rectangle (Squircle)
-    radius = int(s * 0.22) # Squircle radius
-    pad = int(s * 0.04)
-    x0, y0, x1, y1 = pad, pad, s - pad, s - pad
-
-    # Create gradient background
-    grad = Image.new('RGBA', (s, s), (0, 0, 0, 0))
-    c_start = (13, 148, 136) # #0D9488 Vibrant Teal
-    c_end = (20, 184, 166)   # #14B8A6 Light Teal
-    for y in range(s):
-        ratio = y / s
-        r = int(c_start[0] + (c_end[0] - c_start[0]) * ratio)
-        g = int(c_start[1] + (c_end[1] - c_start[1]) * ratio)
-        b = int(c_start[2] + (c_end[2] - c_start[2]) * ratio)
-        ImageDraw.Draw(grad).line([(0, y), (s, y)], fill=(r, g, b, 255))
-
-    # Mask for rounded corners
-    mask = Image.new('L', (s, s), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([x0, y0, x1, y1], radius=radius, fill=255)
-
-    # Apply mask
-    bg = Image.composite(grad, Image.new('RGBA', (s, s), (0, 0, 0, 0)), mask)
-
-    # 2. Draw Health & Safety Shield in the center
-    fg = Image.new('RGBA', (s, s), (0, 0, 0, 0))
-    fg_draw = ImageDraw.Draw(fg)
-
-    cx, cy = s / 2, s / 2
-    shield_w = s * 0.52
-    shield_h = s * 0.60
-    top = cy - shield_h * 0.48
-    bottom = cy + shield_h * 0.52
-    left = cx - shield_w / 2
-    right = cx + shield_w / 2
-
-    # Shield polygon outline points
-    # Top curved curve, vertical sides, and bottom converging point
-    shield_pts = []
-    # Top edge with slight curve upwards
-    steps = 20
-    for i in range(steps + 1):
-        t = i / steps
-        x = left + t * shield_w
-        # slight arch
-        y = top + math.sin(t * math.pi) * (s * 0.03)
-        shield_pts.append((x, y))
-    
-    # Down right side
-    mid_y = cy + shield_h * 0.05
-    shield_pts.append((right, mid_y))
-
-    # Curved taper to bottom point
-    taper_steps = 20
-    for i in range(1, taper_steps):
-        t = i / taper_steps
-        x = right - (right - cx) * (t ** 1.3)
-        y = mid_y + (bottom - mid_y) * t
-        shield_pts.append((x, y))
-    
-    shield_pts.append((cx, bottom))
-
-    for i in range(1, taper_steps):
-        t = i / taper_steps
-        x = cx - (cx - left) * ((1 - t) ** 1.3)
-        y = bottom - (bottom - mid_y) * (1 - t)
-        shield_pts.append((x, y))
-    
-    shield_pts.append((left, mid_y))
-
-    # Draw white filled shield
-    fg_draw.polygon(shield_pts, fill=(255, 255, 255, 255))
-
-    # 3. Inside the shield: Cutout medical cross + heart symbol in teal
-    # Cross dimensions
-    cross_w = shield_w * 0.44
-    bar_thick = cross_w * 0.32
-    cross_h = shield_h * 0.42
-    cross_cy = cy + s * 0.01
-
-    # Vertical bar
-    v_box = [cx - bar_thick / 2, cross_cy - cross_h / 2, cx + bar_thick / 2, cross_cy + cross_h / 2]
-    # Horizontal bar
-    h_box = [cx - cross_w / 2, cross_cy - bar_thick / 2, cx + cross_w / 2, cross_cy + bar_thick / 2]
-
-    # Fill cross in primary teal color
-    cross_color = (13, 148, 136, 255)
-    fg_draw.rounded_rectangle(v_box, radius=int(bar_thick * 0.25), fill=cross_color)
-    fg_draw.rounded_rectangle(h_box, radius=int(bar_thick * 0.25), fill=cross_color)
-
-    # Composite shield onto background
-    final_img = Image.alpha_composite(bg, fg)
-
-    # Downsample with high-quality Lanczos filter
-    return final_img.resize((size, size), Image.Resampling.LANCZOS)
+from PIL import Image
 
 def main():
-    res_dir = r"d:\Project\caremind\Caremind_app\apps\mobile\android\app\src\main\res"
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    source_path = os.path.join(script_dir, "assets", "caremind_logo.png")
+    if not os.path.exists(source_path):
+        print(f"Error: {source_path} not found!")
+        return
+
+    base_img = Image.open(source_path).convert("RGBA")
+    print(f"Loaded CareMind official logo: {base_img.size}")
+
+    res_dir = os.path.normpath(os.path.join(script_dir, "..", "apps", "mobile", "android", "app", "src", "main", "res"))
     sizes = {
         "mipmap-mdpi": 48,
         "mipmap-hdpi": 72,
@@ -115,16 +21,39 @@ def main():
     }
 
     for folder, sz in sizes.items():
-        target_path = os.path.join(res_dir, folder, "ic_launcher.png")
-        icon = create_caremind_icon(sz)
-        icon.save(target_path, "PNG")
-        print(f"Saved {sz}x{sz} icon to {target_path}")
+        folder_path = os.path.join(res_dir, folder)
+        os.makedirs(folder_path, exist_ok=True)
+        
+        resized = base_img.resize((sz, sz), Image.Resampling.LANCZOS)
+        
+        # Save standard ic_launcher.png
+        p1 = os.path.join(folder_path, "ic_launcher.png")
+        resized.save(p1, "PNG")
+        
+        # Save round ic_launcher_round.png
+        p2 = os.path.join(folder_path, "ic_launcher_round.png")
+        resized.save(p2, "PNG")
+        
+        print(f"Saved {sz}x{sz} to {folder}")
 
-    # Also save standard play store 512x512 icon
-    store_icon_path = r"d:\Project\caremind\Caremind_app\apps\mobile\android\app\src\main\res\drawable\app_icon.png"
-    os.makedirs(os.path.dirname(store_icon_path), exist_ok=True)
-    create_caremind_icon(512).save(store_icon_path, "PNG")
-    print(f"Saved 512x512 icon to {store_icon_path}")
+    # 512x512 app_icon.png
+    drawable_dir = os.path.join(res_dir, "drawable")
+    os.makedirs(drawable_dir, exist_ok=True)
+    p_store = os.path.join(drawable_dir, "app_icon.png")
+    base_img.save(p_store, "PNG")
+    print(f"Saved 512x512 to {p_store}")
+
+    # Web icons
+    web_dir = os.path.normpath(os.path.join(script_dir, "..", "apps", "mobile", "web"))
+    web_icons = os.path.join(web_dir, "icons")
+    os.makedirs(web_icons, exist_ok=True)
+    
+    base_img.resize((192, 192), Image.Resampling.LANCZOS).save(os.path.join(web_icons, "Icon-192.png"), "PNG")
+    base_img.resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(web_icons, "Icon-512.png"), "PNG")
+    base_img.resize((192, 192), Image.Resampling.LANCZOS).save(os.path.join(web_icons, "Icon-maskable-192.png"), "PNG")
+    base_img.resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(web_icons, "Icon-maskable-512.png"), "PNG")
+    base_img.resize((64, 64), Image.Resampling.LANCZOS).save(os.path.join(web_dir, "favicon.png"), "PNG")
+    print("Saved web icons and favicon")
 
 if __name__ == "__main__":
     main()
