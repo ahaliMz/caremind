@@ -238,49 +238,138 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
           child: _buildCurrentTab(context, auth, caregiverName),
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 12,
-              offset: const Offset(0, -3),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: const Color(0xFFE2E8F0),
+                  width: 1.2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0D9488).withValues(alpha: 0.10),
+                    blurRadius: 20,
+                    offset: const Offset(0, 6),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  _buildNavItem(
+                    index: 0,
+                    icon: Iconsax.home_2,
+                    activeIcon: Iconsax.home_25,
+                    label: context.t('হোম', 'Home'),
+                  ),
+                  _buildNavItem(
+                    index: 1,
+                    icon: Iconsax.health,
+                    activeIcon: Iconsax.health5,
+                    label: context.t('ওষুধ', 'Medicine'),
+                  ),
+                  _buildNavItem(
+                    index: 2,
+                    icon: Iconsax.gallery,
+                    activeIcon: Iconsax.gallery5,
+                    label: context.t('স্মৃতি', 'Memory'),
+                  ),
+                  _buildNavItem(
+                    index: 3,
+                    icon: Iconsax.element_4,
+                    activeIcon: Iconsax.element_45,
+                    label: context.t('আরও', 'More'),
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
-          selectedItemColor: AppTheme.primary,
-          unselectedItemColor: const Color(0xFF94A3B8),
-          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11),
-          elevation: 0,
-          items: [
-            BottomNavigationBarItem(
-              icon: const Icon(Iconsax.home_2),
-              activeIcon: const Icon(Iconsax.home_25),
-              label: context.t('হোম', 'Home'),
+      ),
+    );
+  }
+
+  Widget _buildNavItem({
+    required int index,
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+  }) {
+    final isSelected = _currentIndex == index;
+    return Expanded(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => setState(() => _currentIndex = index),
+          borderRadius: BorderRadius.circular(18),
+          splashColor: AppTheme.primary.withValues(alpha: 0.12),
+          highlightColor: Colors.transparent,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isSelected ? 16 : 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppTheme.primaryLight.withValues(alpha: 0.75)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                    border: isSelected
+                        ? Border.all(
+                            color: AppTheme.primary.withValues(alpha: 0.28),
+                            width: 1,
+                          )
+                        : null,
+                  ),
+                  child: Icon(
+                    isSelected ? activeIcon : icon,
+                    size: 22,
+                    color: isSelected ? AppTheme.primaryDark : const Color(0xFF94A3B8),
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? AppTheme.primaryDark : const Color(0xFF64748B),
+                  ),
+                ),
+                const SizedBox(height: 3),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  width: isSelected ? 5 : 0,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: isSelected ? AppTheme.primary : Colors.transparent,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ],
             ),
-            BottomNavigationBarItem(
-              icon: const Icon(Iconsax.health),
-              activeIcon: const Icon(Iconsax.health5),
-              label: context.t('ওষুধ', 'Medicine'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Iconsax.gallery),
-              activeIcon: const Icon(Iconsax.gallery5),
-              label: context.t('স্মৃতি', 'Memory'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Iconsax.element_4),
-              activeIcon: const Icon(Iconsax.element_45),
-              label: context.t('আরও', 'More'),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -552,10 +641,10 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFF0D9488).withOpacity(0.35)),
+                          border: Border.all(color: const Color(0xFF0D9488).withValues(alpha: 0.35)),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF0D9488).withOpacity(0.05),
+                              color: const Color(0xFF0D9488).withValues(alpha: 0.05),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
@@ -671,7 +760,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                             border: Border.all(color: const Color(0xFFCCFBF1), width: 1.5),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF0D9488).withOpacity(0.06),
+                                color: const Color(0xFF0D9488).withValues(alpha: 0.06),
                                 blurRadius: 14,
                                 offset: const Offset(0, 4),
                               ),
@@ -836,7 +925,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
