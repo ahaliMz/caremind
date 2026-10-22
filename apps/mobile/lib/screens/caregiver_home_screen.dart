@@ -670,13 +670,13 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                           ),
                         ],
                       ),
-
+                      const SizedBox(height: 16),
 
                       // Daily AI Summary Card
                       if (_dailySummary != null && _dailySummary!['summary_text'] != null)
                         Container(
                           padding: const EdgeInsets.all(20),
-                          margin: const EdgeInsets.only(bottom: 20),
+                          margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(18),
