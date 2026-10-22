@@ -125,9 +125,19 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
     } else if (_regRole == 'Elderly') {
+      final age = _regAgeCtrl.text.trim();
+      if (age.isEmpty) {
+        setState(() => _error = context.t('বয়োজ্যেষ্ঠের বয়স প্রদান করা আবশ্যক', 'Age is required for Elderly registration'));
+        return;
+      }
       final emergencyPhone = _regEmergencyContactCtrl.text.trim();
       if (emergencyPhone.isEmpty) {
         setState(() => _error = context.t('জরুরি যোগাযোগ বা সেবাকারীর নম্বর প্রদান করা আবশ্যক', 'Emergency contact phone number is required'));
+        return;
+      }
+      final familyCode = _regFamilyCodeCtrl.text.trim();
+      if (familyCode.isEmpty) {
+        setState(() => _error = context.t('বয়োজ্যেষ্ঠ নিবন্ধনের জন্য ফ্যামিলি কানেক্ট কোড আবশ্যক', 'Family Connect Code is required for Elderly registration'));
         return;
       }
     }
@@ -570,9 +580,9 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 8),
         Row(
           children: [
-            _buildRoleOption('Caregiver', context.t('👩‍⚕️ সেবাকারী', '👩‍⚕️ Caregiver'), Iconsax.profile_2user),
+            _buildRoleOption('Caregiver', context.t('সেবাকারী', 'Caregiver'), Iconsax.profile_2user),
             const SizedBox(width: 8),
-            _buildRoleOption('Elderly', context.t('👴 বয়োজ্যেষ্ঠ', '👴 Elderly'), Iconsax.user),
+            _buildRoleOption('Elderly', context.t('বয়োজ্যেষ্ঠ', 'Elderly'), Iconsax.user),
           ],
         ),
         const SizedBox(height: 18),
@@ -599,7 +609,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Text(
                   isCaregiver
                       ? context.t('পরিচর্যাকারী হিসেবে পরিবারের সদস্যদের ওষুধ ও বিভ্রান্তি ট্র্যাক করতে পারবেন।', 'As a Caregiver, you can monitor medications, memory confusion, and receive alerts.')
-                      : context.t('বয়োজ্যেষ্ঠ হিসেবে আপনি ভয়েসে কথা বলতে, ওষুধ চেক করতে এবং জরুরি সাহায্য চাইতে পারবেন।', 'As an Elderly user, you get easy voice memory retrieval, medicine checks, and SOS.'),
+                      : context.t('বয়োজ্যেষ্ঠ হিসেবে যোগ দিতে সেবাকারীর ফ্যামিলি কোড দিয়ে নিবন্ধন সম্পন্ন করুন।', 'As an Elderly member, register with your family connect code to connect with your caregiver.'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -723,38 +733,30 @@ class _LoginScreenState extends State<LoginScreen> {
         // 6. ELDERLY-SPECIFIC REQUIRED INPUTS
         if (!isCaregiver) ...[
           // Age / Year of birth
-          Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: _regAgeCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: context.t('বয়স (বছর) *', 'Age (Years) *'),
-                    hintText: context.t('যেমন: ৭২', 'e.g. 72'),
-                    prefixIcon: const Icon(Iconsax.calendar, size: 19),
-                    filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: _regEmergencyContactCtrl,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    labelText: context.t('জরুরি সেবাকারীর নম্বর *', 'Caregiver Phone *'),
-                    hintText: '017XXXXXXXX',
-                    prefixIcon: const Icon(Iconsax.call_calling, size: 19),
-                    filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
-                  ),
-                ),
-              ),
-            ],
+          TextField(
+            controller: _regAgeCtrl,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: context.t('বয়স (বছর) *', 'Age (Years) *'),
+              hintText: context.t('যেমন: ৭২', 'e.g. 72'),
+              prefixIcon: const Icon(Iconsax.calendar, size: 20),
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Caregiver Phone
+          TextField(
+            controller: _regEmergencyContactCtrl,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(
+              labelText: context.t('জরুরি সেবাকারীর নম্বর *', 'Caregiver Phone *'),
+              hintText: '017XXXXXXXX',
+              prefixIcon: const Icon(Iconsax.call_calling, size: 20),
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+            ),
           ),
           const SizedBox(height: 14),
 
@@ -771,12 +773,12 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Family Connect Code (Optional)
+          // Family Connect Code (Mandatory)
           TextField(
             controller: _regFamilyCodeCtrl,
             decoration: InputDecoration(
-              labelText: context.t('পরিবারের কোড (ঐচ্ছিক)', 'Family Connect Code (Optional)'),
-              hintText: context.t('সেবাকারীর শেয়ার করা কোড (যদি থাকে)', 'Invite code from Caregiver (if any)'),
+              labelText: context.t('পারিবারিক কানেক্ট কোড *', 'Family Connect Code *'),
+              hintText: context.t('সেবাকারীর শেয়ার করা কোড দিন (যেমন: CARE-1)', 'Enter invite code from Caregiver (e.g. CARE-1)'),
               prefixIcon: const Icon(Iconsax.key, size: 20),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
@@ -856,16 +858,16 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Icon(
                 icon,
-                size: 18,
+                size: 20,
                 color: isSelected ? AppTheme.primaryDark : const Color(0xFF64748B),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                     color: isSelected ? AppTheme.primaryDark : const Color(0xFF475569),
                   ),

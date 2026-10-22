@@ -155,7 +155,7 @@ class AuthState extends ChangeNotifier {
       } else {
         try {
           final data = jsonDecode(response.body);
-          return data['error'] ?? (isBn ? 'নিবন্ধন ব্যর্থ হয়েছে।' : 'Registration failed.');
+          return _cleanError(data['error'], isBn, isBn ? 'নিবন্ধন ব্যর্থ হয়েছে।' : 'Registration failed.');
         } catch (_) {
           return isBn ? 'নিবন্ধন ব্যর্থ হয়েছে (${response.statusCode})' : 'Registration failed (${response.statusCode})';
         }
@@ -163,6 +163,20 @@ class AuthState extends ChangeNotifier {
     } catch (e) {
       return isBn ? 'সার্ভারে সংযোগ করা সম্ভব হয়নি: $e' : 'Failed to connect to server: $e';
     }
+  }
+
+  static String _cleanError(dynamic rawError, bool isBn, String fallback) {
+    if (rawError == null) return fallback;
+    final str = rawError.toString();
+    if (str.contains('(') && str.contains(')')) {
+      final match = RegExp(r'\(([^)]+)\)').firstMatch(str);
+      if (!isBn && match != null && match.group(1) != null) {
+        return match.group(1)!.trim();
+      } else if (isBn) {
+        return str.split('(').first.trim();
+      }
+    }
+    return str;
   }
 
   void updateUser(Map<String, dynamic> updatedUser) {

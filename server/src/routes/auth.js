@@ -110,6 +110,15 @@ router.post('/register', async (req, res) => {
     return res.status(400).json({ error: 'এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি করা আছে (Email already exists)' });
   }
 
+  // Elderly account requires mandatory family connect code
+  if (assignedRole === 'Elderly') {
+    if (!family_code || !String(family_code).trim()) {
+      return res.status(400).json({ 
+        error: 'বয়োজ্যেষ্ঠ নিবন্ধনের জন্য ফ্যামিলি কানেক্ট কোড আবশ্যক (Family Connect Code is required for Elderly registration).' 
+      });
+    }
+  }
+
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
