@@ -30,19 +30,26 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
   }
 
   Future<void> _loadMemories() async {
+    setState(() => _loading = true);
     try {
       final response = await ApiClient.get('/memories');
       if (response.statusCode == 200 && mounted) {
-        final List list = jsonDecode(response.body);
+        final dynamic decoded = jsonDecode(response.body);
+        final List list = decoded is List ? decoded : [];
         await OfflineCacheService.cacheMemories(list);
-        setState(() {
-          _memories = list;
-          _isOffline = false;
-          _loading = false;
-        });
+        if (mounted) {
+          setState(() {
+            _memories = list;
+            _isOffline = false;
+            _loading = false;
+          });
+        }
         return;
       }
-    } catch (_) {
+    } catch (_) {}
+
+    // Fallback to cache if network failed or server returned non-200
+    try {
       final cached = await OfflineCacheService.getCachedMemories();
       if (cached.isNotEmpty && mounted) {
         setState(() {
@@ -52,7 +59,8 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
         });
         return;
       }
-    }
+    } catch (_) {}
+
     if (mounted) setState(() => _loading = false);
   }
 

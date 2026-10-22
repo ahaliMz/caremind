@@ -8,6 +8,7 @@ import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
+import '../widgets/voice_spectrum_visualizer.dart';
 import 'elderly_timeline_screen.dart';
 import '../locale_state.dart';
 
@@ -22,6 +23,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
   final _textCtrl = TextEditingController();
   final stt.SpeechToText _speech = stt.SpeechToText();
   bool _isListening = false;
+  double _soundLevel = 0.0;
   bool _isSaving = false;
   File? _imageFile;
   String? _imageBase64;
@@ -64,12 +66,28 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
   }
 
   void _listen() async {
+    final isBn = context.isBn;
     if (!_isListening) {
-      bool available = await _speech.initialize();
+      bool available = await _speech.initialize(
+        onError: (_) {
+          if (mounted) setState(() { _isListening = false; _soundLevel = 0.0; });
+        },
+        onStatus: (status) {
+          if (status == 'done' || status == 'notListening') {
+            if (mounted) setState(() { _isListening = false; _soundLevel = 0.0; });
+          }
+        },
+      );
       if (available) {
-        setState(() => _isListening = true);
+        setState(() {
+          _isListening = true;
+          _soundLevel = 0.0;
+        });
         _speech.listen(
-          localeId: context.isBn ? 'bn_BD' : 'en_US',
+          localeId: isBn ? 'bn_BD' : 'en_US',
+          onSoundLevelChange: (level) {
+            if (mounted) setState(() => _soundLevel = level);
+          },
           onResult: (val) {
             setState(() {
               _textCtrl.text = val.recognizedWords;
@@ -78,25 +96,67 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
         );
       }
     } else {
-      setState(() => _isListening = false);
+      setState(() {
+        _isListening = false;
+        _soundLevel = 0.0;
+      });
       _speech.stop();
     }
   }
 
   void _save() async {
     final text = _textCtrl.text.trim();
-    if (text.isEmpty && _imageBase64 == null) return;
+    if (text.isEmpty && _imageBase64 == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.t('অনুগ্রহ করে কিছু লিখুন বা ছবি যুক্ত করুন', 'Please write something or attach a photo')),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
 
     setState(() => _isSaving = true);
-    final payload = {
-      'raw_text': text.isNotEmpty ? text : (context.isBn ? 'সংরক্ষিত ছবি মেমোরি' : 'Saved photo memory'),
-      if (_imageBase64 != null) 'image_data': _imageBase64,
-    };
-    final response = await ApiClient.post('/memories', payload);
-    if (response.statusCode == 200 && mounted) {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
-    } else {
-      if (mounted) setState(() => _isSaving = false);
+    try {
+      final payload = {
+        'raw_text': text.isNotEmpty ? text : (context.isBn ? 'সংরক্ষিত ছবি মেমোরি' : 'Saved photo memory'),
+        if (_imageBase64 != null) 'image_data': _imageBase64,
+      };
+      final response = await ApiClient.post('/memories', payload);
+      if ((response.statusCode == 200 || response.statusCode == 201) && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.t('স্মৃতি সফলভাবে সংরক্ষিত হয়েছে!', 'Memory saved successfully!')),
+            backgroundColor: const Color(0xFF10B981),
+          ),
+        );
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
+      } else {
+        if (mounted) {
+          setState(() => _isSaving = false);
+          String errMsg = context.t('সংরক্ষণ ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।', 'Failed to save memory. Please try again.');
+          try {
+            final errBody = jsonDecode(response.body);
+            if (errBody['error'] != null) errMsg = errBody['error'];
+          } catch (_) {}
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errMsg),
+              backgroundColor: AppTheme.dangerSOS,
+            ),
+          );
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.t('নেটওয়ার্ক সমস্যা। ইন্টারনেট কানেকশন চেক করুন।', 'Network error. Please check connection.')),
+            backgroundColor: AppTheme.dangerSOS,
+          ),
+        );
+      }
     }
   }
 
@@ -170,6 +230,12 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                           ),
                         ),
                       ),
+                      if (_isListening)
+                        VoiceSpectrumVisualizer(
+                          isListening: _isListening,
+                          soundLevel: _soundLevel,
+                          onStop: _listen,
+                        ),
                       const SizedBox(height: 12),
 
                       // Attached Photo Preview

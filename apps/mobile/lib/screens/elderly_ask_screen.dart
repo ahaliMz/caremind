@@ -7,6 +7,7 @@ import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
+import '../widgets/voice_spectrum_visualizer.dart';
 import '../locale_state.dart';
 
 class ElderlyAskScreen extends StatefulWidget {
@@ -23,6 +24,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
   final stt.SpeechToText _speech = stt.SpeechToText();
   final FlutterTts _flutterTts = FlutterTts();
   bool _isListening = false;
+  double _soundLevel = 0.0;
   String _answer = '';
   bool _isSpeaking = false;
   bool _isLoading = false;
@@ -70,12 +72,29 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
   }
 
   void _listen() async {
+    final isBn = context.isBn;
     if (!_isListening) {
-      bool available = await _speech.initialize();
+      bool available = await _speech.initialize(
+        onError: (_) {
+          if (mounted) setState(() { _isListening = false; _soundLevel = 0.0; });
+        },
+        onStatus: (status) {
+          if (status == 'done' || status == 'notListening') {
+            if (mounted) setState(() { _isListening = false; _soundLevel = 0.0; });
+            _ask();
+          }
+        },
+      );
       if (available) {
-        setState(() => _isListening = true);
+        setState(() {
+          _isListening = true;
+          _soundLevel = 0.0;
+        });
         _speech.listen(
-          localeId: context.isBn ? 'bn_BD' : 'en_US',
+          localeId: isBn ? 'bn_BD' : 'en_US',
+          onSoundLevelChange: (level) {
+            if (mounted) setState(() => _soundLevel = level);
+          },
           onResult: (val) {
             setState(() {
               _textCtrl.text = val.recognizedWords;
@@ -84,7 +103,10 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
         );
       }
     } else {
-      setState(() => _isListening = false);
+      setState(() {
+        _isListening = false;
+        _soundLevel = 0.0;
+      });
       _speech.stop();
       _ask();
     }
@@ -216,6 +238,12 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                         ),
                         onSubmitted: (_) => _ask(),
                       ),
+                      if (_isListening)
+                        VoiceSpectrumVisualizer(
+                          isListening: _isListening,
+                          soundLevel: _soundLevel,
+                          onStop: _listen,
+                        ),
                       const SizedBox(height: 14),
                       AppButton(
                         text: context.t('খুঁজুন (Search)', 'Search AI'),

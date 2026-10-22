@@ -22,7 +22,19 @@ router.post('/', auth, async (req, res) => {
   if (!raw_text && !image_data) return res.status(400).json({ error: 'raw_text or image_data required' });
 
   await ensureImageDataColumn();
-  const careSpaceId = req.user.care_space_id;
+  let careSpaceId = req.user.care_space_id;
+  if (!careSpaceId) {
+    const [memberships] = await pool.execute('SELECT care_space_id FROM care_space_members WHERE user_id = ?', [req.user.id]);
+    if (memberships.length > 0) {
+      careSpaceId = memberships[0].care_space_id;
+    } else {
+      const [spaceRes] = await pool.execute('INSERT INTO care_spaces (name) VALUES (?)', [`Family Space ${req.user.id}`]);
+      careSpaceId = spaceRes.insertId;
+      await pool.execute('INSERT INTO care_space_members (care_space_id, user_id) VALUES (?, ?)', [careSpaceId, req.user.id]);
+    }
+    req.user.care_space_id = careSpaceId;
+  }
+
   const contentText = raw_text || 'সংরক্ষিত ছবি মেমোরি';
   try {
     const [result] = await pool.execute(
@@ -84,12 +96,13 @@ router.post('/', auth, async (req, res) => {
 
     res.json({ success: true, id: memoryId, extraction_status: 'pending' });
   } catch (err) {
+    console.error('[POST /memories error]:', err);
     res.status(500).json({ error: 'Internal error' });
   }
 });
 
 router.get('/', auth, async (req, res) => {
-  const limit = parseInt(req.query.limit) || 20;
+  const limit = parseInt(req.query.limit, 10) || 20;
   const before = req.query.before;
   const search = req.query.search;
   
@@ -100,18 +113,25 @@ router.get('/', auth, async (req, res) => {
       if (!impSpace) {
         return res.status(403).json({ error: 'Admin access to memories requires audited impersonation header (x-audit-impersonate-space)' });
       }
-      careSpaceId = parseInt(impSpace);
+      careSpaceId = parseInt(impSpace, 10);
       await pool.execute(
         `INSERT INTO audit_logs (admin_id, action, target_type, target_id, details, ip_address)
          VALUES (?, 'impersonate_view_memories', 'care_space', ?, ?, ?)`,
         [req.user.id, careSpaceId, JSON.stringify({ spaceId: careSpaceId }), req.ip || '']
       );
+    } else if (!careSpaceId) {
+      const [memberships] = await pool.execute('SELECT care_space_id FROM care_space_members WHERE user_id = ?', [req.user.id]);
+      if (memberships.length > 0) {
+        careSpaceId = memberships[0].care_space_id;
+        req.user.care_space_id = careSpaceId;
+      }
     }
 
     if (!careSpaceId) {
-      return res.status(403).json({ error: 'No care space assigned' });
+      return res.json([]);
     }
 
+    const safeLimit = Math.max(1, Math.min(100, limit));
     let query = 'SELECT * FROM memories WHERE care_space_id = ?';
     let params = [careSpaceId];
 
@@ -125,12 +145,12 @@ router.get('/', auth, async (req, res) => {
       params.push(`%${search}%`);
     }
 
-    query += ' ORDER BY id DESC LIMIT ?';
-    params.push(limit);
+    query += ` ORDER BY id DESC LIMIT ${safeLimit}`;
 
-    const [memories] = await pool.execute(query, params);
+    const [memories] = await pool.query(query, params);
     res.json(memories);
   } catch (err) {
+    console.error('[GET /memories error]:', err);
     res.status(500).json({ error: 'Internal error' });
   }
 });
