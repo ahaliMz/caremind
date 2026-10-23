@@ -122,13 +122,17 @@ router.get('/today', auth, async (req, res) => {
     // Find target elderly in this care space
     let targetElderlyId = req.user.id;
     if (req.user.role !== 'Elderly') {
-      const [members] = await pool.execute(`
-        SELECT u.id FROM care_space_members m
-        JOIN users u ON m.user_id = u.id
-        WHERE m.care_space_id = ? AND u.role = 'Elderly' LIMIT 1
-      `, [careSpaceId]);
-      if (members.length > 0) {
-        targetElderlyId = members[0].id;
+      if (req.query.elderly_id) {
+        targetElderlyId = parseInt(req.query.elderly_id, 10);
+      } else {
+        const [members] = await pool.execute(`
+          SELECT u.id FROM care_space_members m
+          JOIN users u ON m.user_id = u.id
+          WHERE m.care_space_id = ? AND u.role = 'Elderly' LIMIT 1
+        `, [careSpaceId]);
+        if (members.length > 0) {
+          targetElderlyId = members[0].id;
+        }
       }
     }
 

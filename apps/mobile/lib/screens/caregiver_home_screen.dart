@@ -98,19 +98,85 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
     _loadDashboard();
   }
 
-  Future<void> _loadDashboard() async {
+  Future<void> _fetchElderlyDashboardData(int elderlyId) async {
     try {
       final responses = await Future.wait([
-        ApiClient.get('/medicines/today'),
-        ApiClient.get('/alerts'),
+        ApiClient.get('/medicines/today?elderly_id=$elderlyId'),
+        ApiClient.get('/summaries/today?elderly_id=$elderlyId'),
+        ApiClient.get('/alerts?elderly_id=$elderlyId'),
+        ApiClient.get('/care-spaces/current/reminders?elderly_id=$elderlyId'),
+      ]);
+
+      if (!mounted) return;
+
+      final medRes = responses[0];
+      final sumRes = responses[1];
+      final alertRes = responses[2];
+      final remRes = responses[3];
+
+      setState(() {
+        if (medRes.statusCode == 200) {
+          final List meds = jsonDecode(medRes.body);
+          _dosesTaken = meds.where((m) => m['status'] == 'Taken' || m['status'] == 'Taken Late').length;
+          _dosesPending = meds.where((m) => m['status'] == 'Pending').length;
+        }
+
+        if (sumRes.statusCode == 200) {
+          final data = jsonDecode(sumRes.body);
+          _dailySummary = data['summary'];
+        }
+
+        if (alertRes.statusCode == 200) {
+          final List alerts = jsonDecode(alertRes.body);
+          _activeAlerts = alerts.where((a) => a['status'] == 'Active').length;
+        }
+
+        if (remRes.statusCode == 200) {
+          _healthReminders = jsonDecode(remRes.body);
+        }
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _loadDashboard() async {
+    try {
+      // 1. Fetch elderly list first so we know who is selected
+      final elderlyRes = await ApiClient.get('/care-spaces/current/elderly-list');
+      if (elderlyRes.statusCode == 200) {
+        final List list = jsonDecode(elderlyRes.body);
+        _elderlyList = list;
+        if (_elderlyList.isNotEmpty) {
+          if (_selectedElderly == null || !_elderlyList.any((e) => e['id'] == _selectedElderly!['id'])) {
+            _selectedElderly = _elderlyList.first;
+          }
+        } else {
+          _selectedElderly = null;
+        }
+      }
+
+      final int? activeElderlyId = _selectedElderly?['id'];
+
+      // 2. Fetch all dashboard data
+      final responses = await Future.wait([
+        activeElderlyId != null
+            ? ApiClient.get('/medicines/today?elderly_id=$activeElderlyId')
+            : ApiClient.get('/medicines/today'),
+        activeElderlyId != null
+            ? ApiClient.get('/alerts?elderly_id=$activeElderlyId')
+            : ApiClient.get('/alerts'),
         ApiClient.get('/memories?limit=3'),
         ApiClient.get('/care-spaces/current/members'),
         ApiClient.get('/care-spaces/current'),
-        ApiClient.get('/summaries/today'),
-        ApiClient.get('/care-spaces/current/elderly-list'),
-        ApiClient.get('/care-spaces/current/reminders'),
+        activeElderlyId != null
+            ? ApiClient.get('/summaries/today?elderly_id=$activeElderlyId')
+            : ApiClient.get('/summaries/today'),
+        activeElderlyId != null
+            ? ApiClient.get('/care-spaces/current/reminders?elderly_id=$activeElderlyId')
+            : ApiClient.get('/care-spaces/current/reminders'),
         ApiClient.get('/health'),
       ]);
+
+      if (!mounted) return;
 
       final medRes = responses[0];
       final alertRes = responses[1];
@@ -118,9 +184,8 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
       final memsRes = responses[3];
       final spaceRes = responses[4];
       final sumRes = responses[5];
-      final elderlyRes = responses[6];
-      final remRes = responses[7];
-      final healthRes = responses[8];
+      final remRes = responses[6];
+      final healthRes = responses[7];
 
       // Doses
       if (medRes.statusCode == 200) {
@@ -154,15 +219,6 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
       if (sumRes.statusCode == 200) {
         final data = jsonDecode(sumRes.body);
         _dailySummary = data['summary'];
-      }
-
-      // Elderly List
-      if (elderlyRes.statusCode == 200) {
-        final List list = jsonDecode(elderlyRes.body);
-        _elderlyList = list;
-        if (_selectedElderly == null && _elderlyList.isNotEmpty) {
-          _selectedElderly = _elderlyList.first;
-        }
       }
 
       // Health Reminders
@@ -321,242 +377,84 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           // Top Box: Connected Elderly Members in Care Space
-          Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primary.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
+          // Select Elderly Profile Box (matches user screenshot)
+          if (_elderlyList.isNotEmpty) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Iconsax.user, size: 16, color: AppTheme.primary),
+                      const SizedBox(width: 6),
+                      Text(
+                        context.t('প্রবীণ সদস্য নির্বাচন করুন:', 'Select Elderly Profile:'),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
                       ),
-                      child: const Icon(Iconsax.profile_2user, color: AppTheme.primaryDark, size: 18),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.t('যুক্ত বয়োজ্যেষ্ঠ সদস্যবৃন্দ', 'Connected Elderly Members'),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                              color: Color(0xFF0F172A),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            context.t('তথ্য দেখতে সদস্যের নামের ওপর ট্যাপ করুন', 'Tap on a member to view profile details'),
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: Color(0xFF64748B),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: _elderlyList.isNotEmpty
-                            ? AppTheme.primary.withValues(alpha: 0.12)
-                            : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: _elderlyList.isNotEmpty
-                              ? AppTheme.primary.withValues(alpha: 0.3)
-                              : const Color(0xFFE2E8F0),
-                        ),
-                      ),
-                      child: Text(
-                        _elderlyList.isNotEmpty
-                            ? '${_elderlyList.length} ${context.t('জন যুক্ত', 'Connected')}'
-                            : context.t('০ জন', '0 Added'),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: _elderlyList.isNotEmpty ? AppTheme.primaryDark : const Color(0xFF64748B),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                if (_elderlyList.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
                     child: Row(
-                      children: [
-                        const Icon(Iconsax.info_circle, size: 18, color: Color(0xFF64748B)),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            context.t(
-                              'বর্তমানে কোনো প্রবীণ সদস্য যুক্ত নেই। নিচের পারিবারিক কোড শেয়ার করুন।',
-                              'No elderly member connected yet. Share your family code below.',
-                            ),
-                            style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  Column(
-                    children: _elderlyList.map((eld) {
-                      final fullName = '${eld['first_name'] ?? ''} ${eld['last_name'] ?? ''}'.trim();
-                      final age = eld['age'];
-                      final careLevel = eld['care_level'] ?? 'Needs Reminder';
-                      String careLevelText = context.t('রিমাইন্ডার প্রয়োজন', 'Needs Reminder');
-                      if (careLevel == 'Independent') {
-                        careLevelText = context.t('স্বাধীন', 'Independent');
-                      } else if (careLevel == 'Full Monitor') {
-                        careLevelText = context.t('সার্বক্ষণিক নজরদারি', 'Full Monitor');
-                      }
-
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: Material(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(12),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => CaregiverElderlyDetailScreen(elderlyId: eld['id']),
-                                ),
-                              ).then((_) => _loadDashboard());
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFFE2E8F0)),
-                              ),
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 20,
-                                    backgroundColor: AppTheme.primary,
-                                    child: Text(
+                      children: _elderlyList.map((eld) {
+                        final isSelected = _selectedElderly != null && _selectedElderly!['id'] == eld['id'];
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            avatar: CircleAvatar(
+                              backgroundColor: isSelected ? Colors.white : AppTheme.primary,
+                              child: isSelected
+                                  ? const Icon(Icons.check, size: 12, color: AppTheme.primaryDark)
+                                  : Text(
                                       (eld['first_name']?[0] ?? 'E').toUpperCase(),
                                       style: const TextStyle(
                                         color: Colors.white,
+                                        fontSize: 10,
                                         fontWeight: FontWeight.w800,
-                                        fontSize: 15,
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          fullName.isNotEmpty ? fullName : context.t('প্রবীণ সদস্য', 'Elderly Member'),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 14.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: Color(0xFF0F172A),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Row(
-                                          children: [
-                                            if (age != null) ...[
-                                              Text(
-                                                '$age ${context.t('বছর', 'yrs')}',
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: Color(0xFF64748B),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 6),
-                                              const Text('•', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
-                                              const SizedBox(width: 6),
-                                            ],
-                                            Flexible(
-                                              child: Text(
-                                                careLevelText,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: AppTheme.primaryDark,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.primary.withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          context.t('তথ্য দেখুন', 'View Info'),
-                                          style: const TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppTheme.primaryDark,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        const Icon(Iconsax.arrow_right_3, size: 12, color: AppTheme.primaryDark),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ),
+                            label: Text('${eld['first_name']} ${eld['last_name'] ?? ''}'.trim()),
+                            selected: isSelected,
+                            selectedColor: AppTheme.primary,
+                            backgroundColor: const Color(0xFFF1F5F9),
+                            checkmarkColor: Colors.white,
+                            showCheckmark: false,
+                            labelStyle: TextStyle(
+                              color: isSelected ? Colors.white : const Color(0xFF1E293B),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
+                            ),
+                            onSelected: (val) {
+                              if (val && _selectedElderly?['id'] != eld['id']) {
+                                setState(() => _selectedElderly = eld);
+                                _fetchElderlyDashboardData(eld['id']);
+                              }
+                            },
                           ),
-                        ),
-                      );
-                    }).toList(),
+                        );
+                      }).toList(),
+                    ),
                   ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
 
           // General Health Reminders Card
           if (_healthReminders.isNotEmpty) ...[

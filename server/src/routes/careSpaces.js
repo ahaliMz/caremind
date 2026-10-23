@@ -319,11 +319,16 @@ router.get('/current/reminders', auth, async (req, res) => {
     return res.status(404).json({ error: 'No care space assigned' });
   }
   await ensureRemindersTable();
+  const elderlyId = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
   try {
-    const [rows] = await pool.execute(
-      'SELECT * FROM care_space_reminders WHERE care_space_id = ? AND is_active = TRUE ORDER BY id DESC',
-      [req.user.care_space_id]
-    );
+    let query = 'SELECT * FROM care_space_reminders WHERE care_space_id = ? AND is_active = TRUE';
+    const params = [req.user.care_space_id];
+    if (elderlyId) {
+      query += ' AND (elderly_id = ? OR elderly_id IS NULL)';
+      params.push(elderlyId);
+    }
+    query += ' ORDER BY id DESC';
+    const [rows] = await pool.execute(query, params);
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: 'Internal server error' });

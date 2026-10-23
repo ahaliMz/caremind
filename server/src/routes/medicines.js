@@ -32,8 +32,19 @@ router.post('/', auth, requireRole(['Caregiver']), async (req, res) => {
 
 router.get('/today', auth, async (req, res) => {
   let targetElderlyId = req.user.id;
-  if (req.user.role === 'Caregiver' && req.query.elderly_id) {
-    targetElderlyId = req.query.elderly_id;
+  if (req.user.role === 'Caregiver') {
+    if (req.query.elderly_id) {
+      targetElderlyId = parseInt(req.query.elderly_id, 10);
+    } else {
+      const [members] = await pool.execute(`
+        SELECT u.id FROM care_space_members m
+        JOIN users u ON m.user_id = u.id
+        WHERE m.care_space_id = ? AND u.role = 'Elderly' LIMIT 1
+      `, [req.user.care_space_id]);
+      if (members.length > 0) {
+        targetElderlyId = members[0].id;
+      }
+    }
   }
 
   try {

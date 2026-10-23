@@ -45,26 +45,33 @@ router.post('/sos', auth, async (req, res) => {
 });
 
 router.get('/', auth, async (req, res) => {
+  const elderlyId = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
   try {
-    const [sosAlerts] = await pool.execute(
-      `SELECT ea.id, ea.care_space_id, ea.status, ea.created_at, 'SOS' as alert_type, 
+    let sosQuery = `SELECT ea.id, ea.care_space_id, ea.status, ea.created_at, 'SOS' as alert_type, 
               u.first_name, u.last_name, NULL as topic_name, NULL as question_count
        FROM emergency_alerts ea
        JOIN users u ON ea.triggered_by = u.id
-       WHERE ea.care_space_id = ?
-       ORDER BY ea.id DESC`,
-      [req.user.care_space_id]
-    );
+       WHERE ea.care_space_id = ?`;
+    const sosParams = [req.user.care_space_id];
+    if (elderlyId) {
+      sosQuery += ` AND ea.triggered_by = ?`;
+      sosParams.push(elderlyId);
+    }
+    sosQuery += ` ORDER BY ea.id DESC`;
+    const [sosAlerts] = await pool.execute(sosQuery, sosParams);
 
-    const [confusionAlerts] = await pool.execute(
-      `SELECT ce.id, ce.care_space_id, ce.status, ce.created_at, 'Confusion' as alert_type,
+    let confQuery = `SELECT ce.id, ce.care_space_id, ce.status, ce.created_at, 'Confusion' as alert_type,
               u.first_name, u.last_name, ce.topic_name, ce.question_count
        FROM confusion_events ce
        JOIN users u ON ce.elderly_id = u.id
-       WHERE ce.care_space_id = ?
-       ORDER BY ce.id DESC`,
-      [req.user.care_space_id]
-    );
+       WHERE ce.care_space_id = ?`;
+    const confParams = [req.user.care_space_id];
+    if (elderlyId) {
+      confQuery += ` AND ce.elderly_id = ?`;
+      confParams.push(elderlyId);
+    }
+    confQuery += ` ORDER BY ce.id DESC`;
+    const [confusionAlerts] = await pool.execute(confQuery, confParams);
 
     const combined = [...sosAlerts, ...confusionAlerts].sort(
       (a, b) => new Date(b.created_at) - new Date(a.created_at)
