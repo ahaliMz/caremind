@@ -9,7 +9,8 @@ import '../widgets/app_shell.dart';
 import '../locale_state.dart';
 
 class CaregiverElderlyDetailScreen extends StatefulWidget {
-  const CaregiverElderlyDetailScreen({super.key});
+  final int? elderlyId;
+  const CaregiverElderlyDetailScreen({super.key, this.elderlyId});
 
   @override
   State<CaregiverElderlyDetailScreen> createState() => _CaregiverElderlyDetailScreenState();
@@ -31,7 +32,10 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
   Future<void> _fetchElderlyProfile() async {
     setState(() => _loading = true);
     try {
-      final res = await ApiClient.get('/care-spaces/current/elderly');
+      final endpoint = widget.elderlyId != null
+          ? '/care-spaces/current/elderly?elderly_id=${widget.elderlyId}'
+          : '/care-spaces/current/elderly';
+      final res = await ApiClient.get(endpoint);
       if (res.statusCode == 200 && mounted) {
         final data = jsonDecode(res.body);
         setState(() {

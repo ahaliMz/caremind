@@ -48,8 +48,10 @@ router.get('/current/elderly', auth, async (req, res) => {
     return res.status(404).json({ has_elderly: false, error: 'No care space assigned' });
   }
 
+  const requestedElderlyId = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
+
   try {
-    const [rows] = await pool.execute(`
+    let query = `
       SELECT 
         u.id, 
         u.first_name, 
@@ -65,8 +67,17 @@ router.get('/current/elderly', auth, async (req, res) => {
       JOIN care_spaces cs ON m.care_space_id = cs.id
       LEFT JOIN elderly_profiles ep ON u.id = ep.user_id
       WHERE m.care_space_id = ?
-      LIMIT 1
-    `, [req.user.care_space_id]);
+    `;
+    const params = [req.user.care_space_id];
+
+    if (requestedElderlyId) {
+      query += ` AND u.id = ?`;
+      params.push(requestedElderlyId);
+    }
+
+    query += ` LIMIT 1`;
+
+    const [rows] = await pool.execute(query, params);
 
     if (rows.length === 0) {
       return res.json({
@@ -117,6 +128,60 @@ router.get('/current/elderly', auth, async (req, res) => {
     });
   } catch (err) {
     console.error('Fetch elderly profile error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+router.get('/current/elderly-list', auth, async (req, res) => {
+  if (!req.user.care_space_id) {
+    return res.status(404).json([]);
+  }
+
+  try {
+    const [rows] = await pool.execute(`
+      SELECT 
+        u.id, 
+        u.first_name, 
+        u.last_name, 
+        u.email, 
+        u.phone,
+        ep.date_of_birth,
+        ep.care_level,
+        ep.medical_notes,
+        cs.name as care_space_name
+      FROM care_space_members m
+      JOIN users u ON m.user_id = u.id AND u.role = 'Elderly'
+      JOIN care_spaces cs ON m.care_space_id = cs.id
+      LEFT JOIN elderly_profiles ep ON u.id = ep.user_id
+      WHERE m.care_space_id = ?
+      ORDER BY u.id ASC
+    `, [req.user.care_space_id]);
+
+    const result = rows.map(elderly => {
+      let age = null;
+      if (elderly.date_of_birth) {
+        const birth = new Date(elderly.date_of_birth);
+        const diff = Date.now() - birth.getTime();
+        const ageDate = new Date(diff);
+        age = Math.abs(ageDate.getUTCFullYear() - 1970);
+      }
+      return {
+        id: elderly.id,
+        first_name: elderly.first_name,
+        last_name: elderly.last_name,
+        full_name: `${elderly.first_name} ${elderly.last_name}`.trim(),
+        email: elderly.email,
+        phone: elderly.phone,
+        age: age,
+        date_of_birth: elderly.date_of_birth,
+        care_level: elderly.care_level || 'Needs Reminder',
+        medical_notes: elderly.medical_notes || ''
+      };
+    });
+
+    res.json(result);
+  } catch (err) {
+    console.error('Fetch elderly list error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
