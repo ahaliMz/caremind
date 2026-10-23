@@ -6,7 +6,6 @@ import 'screens/login_screen.dart';
 import 'screens/elderly_home_screen.dart';
 import 'screens/caregiver_home_screen.dart';
 import 'screens/admin_home_screen.dart';
-
 import 'services/notification_service.dart';
 import 'locale_state.dart';
 

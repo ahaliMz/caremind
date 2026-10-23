@@ -781,53 +781,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                           ],
                         ),
                       ),
-
-                      // Care Space Members
-                      Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.t('কেয়ার স্পেস সদস্যবৃন্দ', 'Care Space Members'),
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                            ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: _members.map((m) {
-                                String r = m['role'] ?? '';
-                                if (r == 'Elderly' || r == 'বয়োজ্যেষ্ঠ') {
-                                  r = context.isBn ? 'বয়োজ্যেষ্ঠ' : 'Elderly';
-                                } else if (r == 'Caregiver' || r == 'সেবাকারী') {
-                                  r = context.isBn ? 'সেবাকারী' : 'Caregiver';
-                                } else if (r == 'Admin' || r == 'অ্যাডমিন') {
-                                  r = context.isBn ? 'অ্যাডমিন' : 'Admin';
-                                }
-                                return Chip(
-                                  avatar: CircleAvatar(
-                                    backgroundColor: AppTheme.primary,
-                                    child: Text(
-                                      (m['first_name']?[0] ?? 'U').toUpperCase(),
-                                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
-                                    ),
-                                  ),
-                                  label: Text('${m['first_name']} • $r'),
-                                  backgroundColor: const Color(0xFFF1F5F9),
-                                  side: const BorderSide(color: Color(0xFFE2E8F0)),
-                                );
-                              }).toList(),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 );
