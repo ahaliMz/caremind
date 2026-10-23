@@ -159,6 +159,28 @@ router.post('/join', auth, async (req, res) => {
           'UPDATE elderly_profiles SET care_space_id = ? WHERE user_id = ?',
           [targetSpaceId, req.user.id]
         );
+
+        // Seamlessly transfer elderly's medicines and logs to the new family care space
+        try {
+          await pool.execute(
+            'UPDATE medicines SET care_space_id = ? WHERE elderly_id = ?',
+            [targetSpaceId, req.user.id]
+          );
+          await pool.execute(
+            `UPDATE medicine_logs ml
+             JOIN medicine_schedules ms ON ml.schedule_id = ms.id
+             JOIN medicines m ON ms.medicine_id = m.id
+             SET ml.care_space_id = ?
+             WHERE m.elderly_id = ?`,
+            [targetSpaceId, req.user.id]
+          );
+          await pool.execute(
+            'UPDATE memories SET care_space_id = ? WHERE created_by = ?',
+            [targetSpaceId, req.user.id]
+          );
+        } catch (transErr) {
+          console.error('[Care Space Migration Warning]:', transErr.message);
+        }
       }
     }
 

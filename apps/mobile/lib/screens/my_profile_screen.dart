@@ -184,6 +184,156 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     }
   }
 
+  void _showSwitchCareSpaceDialog(BuildContext context) {
+    final codeCtrl = TextEditingController();
+    bool isSubmitting = false;
+    String? dialogError;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+              actionsPadding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+              title: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F766E).withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Iconsax.refresh_2, color: Color(0xFF0F766E), size: 20),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      context.t('কেয়ার স্পেস পরিবর্তন', 'Switch Care Space'),
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.t(
+                      'অন্য কোনো সেবাকারীর (Caregiver) আন্ডারে স্থানান্তরিত হতে তার কাছ থেকে পাওয়া ফ্যামিলি কানেক্ট কোডটি নিচে দিন।',
+                      'Enter the Family Connect Code from your new caregiver to switch to their care space.',
+                    ),
+                    style: const TextStyle(fontSize: 13, color: Color(0xFF64748B), height: 1.4),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: codeCtrl,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: InputDecoration(
+                      labelText: context.t('নতুন ফ্যামিলি কোড', 'New Family Code'),
+                      hintText: 'CARE-XXXX',
+                      prefixIcon: const Icon(Iconsax.key, color: Color(0xFF0F766E), size: 20),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    ),
+                  ),
+                  if (dialogError != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      dialogError!,
+                      style: const TextStyle(color: Color(0xFFDC2626), fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
+                  child: Text(
+                    context.t('বাতিল', 'Cancel'),
+                    style: const TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                  ),
+                ),
+                AppButton(
+                  text: context.t('স্থানান্তরিত হন', 'Switch Space'),
+                  isLoading: isSubmitting,
+                  isFullWidth: false,
+                  minHeight: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          final code = codeCtrl.text.trim();
+                          if (code.isEmpty) {
+                            setDialogState(() {
+                              dialogError = context.t('ফ্যামিলি কোড প্রদান করুন', 'Please enter family code');
+                            });
+                            return;
+                          }
+
+                          final successMsg = context.t(
+                            'সফলভাবে নতুন কেয়ার স্পেসে স্থানান্তরিত হয়েছে!',
+                            'Successfully switched to new care space!',
+                          );
+                          final defaultErrMsg = context.t(
+                            'কোড সঠিক নয় বা স্পেস পাওয়া যায়নি',
+                            'Invalid code or space not found',
+                          );
+                          final connErrMsg = context.t(
+                            'সার্ভার সংযোগ ত্রুটি',
+                            'Server connection error',
+                          );
+
+                          setDialogState(() {
+                            isSubmitting = true;
+                            dialogError = null;
+                          });
+
+                          try {
+                            final res = await ApiClient.post('/care-spaces/join', {'family_code': code});
+                            if (res.statusCode == 200 && ctx.mounted) {
+                              Navigator.pop(ctx);
+                              _fetchProfile();
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(successMsg),
+                                    backgroundColor: const Color(0xFF10B981),
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              }
+                            } else {
+                              String errText = defaultErrMsg;
+                              try {
+                                final errData = jsonDecode(res.body);
+                                if (errData['error'] != null) errText = errData['error'];
+                              } catch (_) {}
+                              setDialogState(() {
+                                isSubmitting = false;
+                                dialogError = errText;
+                              });
+                            }
+                          } catch (e) {
+                            setDialogState(() {
+                              isSubmitting = false;
+                              dialogError = connErrMsg;
+                            });
+                          }
+                        },
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
@@ -323,6 +473,26 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                       child: const Icon(Iconsax.copy, size: 16, color: Color(0xFF0F766E)),
                                     ),
                                   ],
+                                ),
+                              ),
+                            ],
+                            if (isElderly) ...[
+                              const SizedBox(height: 12),
+                              OutlinedButton.icon(
+                                onPressed: () => _showSwitchCareSpaceDialog(context),
+                                icon: const Icon(Iconsax.refresh_2, size: 15, color: Color(0xFF0F766E)),
+                                label: Text(
+                                  context.t('ফ্যামিলি কোড বা সেবাকারী পরিবর্তন করুন', 'Change Family Code / Caregiver'),
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF0F766E),
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Color(0xFF0F766E), width: 1.2),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                 ),
                               ),
                             ],
