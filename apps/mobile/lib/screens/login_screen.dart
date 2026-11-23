@@ -182,24 +182,24 @@ class _LoginScreenState extends State<LoginScreen> {
         child: AppShell(
           maxWidth: 480,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 28.0),
+            padding: const EdgeInsets.fromLTRB(24.0, 10.0, 24.0, 20.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Top Language Switcher Bar
-                Align(
+                // Top Language Switcher Bar (Compact & Sleek)
+                const Align(
                   alignment: Alignment.centerRight,
-                  child: const LanguageToggle(expanded: true),
+                  child: LanguageToggle(),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 6),
 
                 // App Logo & Branding Header
                 Center(
                   child: Column(
                     children: [
                       Container(
-                        width: 72,
-                        height: 72,
+                        width: 60,
+                        height: 60,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             colors: [Color(0xFF0D9488), Color(0xFF14B8A6)],
@@ -209,44 +209,45 @@ class _LoginScreenState extends State<LoginScreen> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF0D9488).withValues(alpha: 0.35),
-                              blurRadius: 18,
-                              offset: const Offset(0, 6),
+                              color: const Color(0xFF0D9488).withValues(alpha: 0.3),
+                              blurRadius: 14,
+                              offset: const Offset(0, 4),
                             )
                           ],
                         ),
                         child: const Icon(
                           Icons.health_and_safety_rounded,
-                          size: 40,
+                          size: 34,
                           color: Colors.white,
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 10),
                       Text(
                         'CareMind',
                         style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                              fontSize: 32,
+                              fontSize: 28,
                               fontWeight: FontWeight.w800,
                               color: const Color(0xFF0F172A),
                               letterSpacing: -0.5,
                             ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         context.t('স্মৃতি ও সেবার ডিজিটাল সঙ্গী', 'Digital Memory & Care Assistant'),
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               color: const Color(0xFF64748B),
+                              fontSize: 13,
                               fontWeight: FontWeight.w500,
                             ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 18),
 
                 // Auth Mode Tab Switcher (লগইন vs সাইন আপ) with smooth sliding pill animation
                 Container(
-                  height: 48,
+                  height: 46,
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF1F5F9),

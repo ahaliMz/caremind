@@ -71,11 +71,11 @@ class ApiClient {
   }
 
   static Future<http.Response> get(String endpoint) async {
-    return _request((headers) => http.get(Uri.parse('${AppConfig.apiBase}$endpoint'), headers: headers));
+    return _request(endpoint, (headers) => http.get(Uri.parse('${AppConfig.apiBase}$endpoint'), headers: headers));
   }
 
   static Future<http.Response> post(String endpoint, Map<String, dynamic> body) async {
-    return _request((headers) => http.post(
+    return _request(endpoint, (headers) => http.post(
       Uri.parse('${AppConfig.apiBase}$endpoint'),
       headers: headers,
       body: jsonEncode(body),
@@ -83,7 +83,7 @@ class ApiClient {
   }
 
   static Future<http.Response> patch(String endpoint, Map<String, dynamic> body) async {
-    return _request((headers) => http.patch(
+    return _request(endpoint, (headers) => http.patch(
       Uri.parse('${AppConfig.apiBase}$endpoint'),
       headers: headers,
       body: jsonEncode(body),
@@ -91,7 +91,7 @@ class ApiClient {
   }
 
   static Future<http.Response> delete(String endpoint) async {
-    return _request((headers) => http.delete(
+    return _request(endpoint, (headers) => http.delete(
       Uri.parse('${AppConfig.apiBase}$endpoint'),
       headers: headers,
     ));
@@ -100,12 +100,12 @@ class ApiClient {
 
   static const Duration requestTimeout = Duration(seconds: 10);
 
-  static Future<http.Response> _request(Future<http.Response> Function(Map<String, String>) requestFunc) async {
+  static Future<http.Response> _request(String endpoint, Future<http.Response> Function(Map<String, String>) requestFunc) async {
     try {
       var headers = await _getHeaders();
       var response = await requestFunc(headers).timeout(requestTimeout);
       
-      if (response.statusCode == 401) {
+      if (response.statusCode == 401 && !endpoint.startsWith('/auth/login') && !endpoint.startsWith('/auth/refresh') && !endpoint.startsWith('/auth/register')) {
         final refreshed = await _refreshToken();
         if (refreshed) {
           headers = await _getHeaders();

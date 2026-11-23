@@ -1,0 +1,110 @@
+const pool = require('./db');
+
+/**
+ * Safely creates an index if it does not already exist
+ */
+async function ensureIndex(table, indexName, columns) {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT COUNT(*) as cnt 
+       FROM information_schema.statistics 
+       WHERE table_schema = DATABASE() 
+         AND table_name = ? 
+         AND index_name = ?`,
+      [table, indexName]
+    );
+    if (rows[0].cnt === 0) {
+      await pool.execute(`CREATE INDEX ${indexName} ON ${table} (${columns})`);
+      console.log(`[Migration] Created index ${indexName} on ${table}(${columns})`);
+    }
+  } catch (err) {
+    // Ignore if table doesn't exist yet or permission limited
+    console.warn(`[Migration Notice] ensureIndex ${indexName}:`, err.message);
+  }
+}
+
+/**
+ * Safely adds a column if it does not already exist
+ */
+async function ensureColumn(table, column, definition) {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT COUNT(*) as cnt 
+       FROM information_schema.columns 
+       WHERE table_schema = DATABASE() 
+         AND table_name = ? 
+         AND column_name = ?`,
+      [table, column]
+    );
+    if (rows[0].cnt === 0) {
+      await pool.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+      console.log(`[Migration] Added column ${column} to ${table}`);
+    }
+  } catch (err) {
+    console.warn(`[Migration Notice] ensureColumn ${table}.${column}:`, err.message);
+  }
+}
+
+/**
+ * Run Centralized Idempotent Migrations on Server Startup
+ */
+async function runMigrations() {
+  console.log('[Migration] Checking database schema & indexes...');
+  try {
+    // 1. Ensure memories has image_data column
+    await ensureColumn('memories', 'image_data', 'LONGTEXT');
+
+    // 2. Ensure care_space_reminders table exists
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS care_space_reminders (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        care_space_id BIGINT NOT NULL,
+        title VARCHAR(255) NOT NULL,
+        time_of_day VARCHAR(50) NOT NULL,
+        repeat_type VARCHAR(50) DEFAULT 'daily',
+        elderly_id BIGINT,
+        created_by BIGINT,
+        is_active BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX (care_space_id)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    // 3. Ensure user_device_tokens table exists
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS user_device_tokens (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        user_id BIGINT NOT NULL,
+        fcm_token VARCHAR(500) NOT NULL,
+        device_type VARCHAR(50) DEFAULT 'android',
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_user_token (user_id, fcm_token(191)),
+        INDEX (user_id)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    // 4. Create high-performance composite indexes
+    await ensureIndex('memories', 'idx_memories_space_id', 'care_space_id, id');
+    await ensureIndex('medicine_logs', 'idx_med_logs_space_date', 'care_space_id, scheduled_for, status');
+    await ensureIndex('confusion_events', 'idx_conf_space_eld', 'care_space_id, elderly_id, created_at');
+    await ensureIndex('emergency_alerts', 'idx_alert_space_status', 'care_space_id, status, created_at');
+    await ensureIndex('care_space_members', 'idx_csm_user_space', 'user_id, care_space_id');
+
+    // 5. Ensure elderly_profiles has ICE & clinical fields
+    await ensureColumn('elderly_profiles', 'blood_group', 'VARCHAR(10)');
+    await ensureColumn('elderly_profiles', 'allergies', 'TEXT');
+    await ensureColumn('elderly_profiles', 'chronic_conditions', 'TEXT');
+    await ensureColumn('elderly_profiles', 'emergency_contact_name', 'VARCHAR(100)');
+    await ensureColumn('elderly_profiles', 'emergency_contact_phone', 'VARCHAR(50)');
+    await ensureColumn('elderly_profiles', 'primary_doctor_name', 'VARCHAR(100)');
+    await ensureColumn('elderly_profiles', 'primary_doctor_phone', 'VARCHAR(50)');
+
+    console.log('[Migration] Schema migrations & index verification complete.');
+    return true;
+  } catch (err) {
+    console.error('[Migration Error]:', err.message);
+    return false;
+  }
+}
+
+module.exports = { runMigrations };

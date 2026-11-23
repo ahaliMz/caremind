@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:flutter_tts/flutter_tts.dart';
 import '../auth_state.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
+import '../widgets/voice_spectrum_visualizer.dart';
 import 'dart:convert';
 import 'elderly_ask_screen.dart';
 import 'elderly_record_memory_screen.dart';
@@ -14,6 +17,7 @@ import 'elderly_timeline_screen.dart';
 import 'my_profile_screen.dart';
 import '../services/notification_service.dart';
 import '../services/offline_cache_service.dart';
+import '../widgets/emergency_medical_card_dialog.dart';
 import '../locale_state.dart';
 
 class ElderlyHomeScreen extends StatefulWidget {
@@ -29,10 +33,62 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
   bool _loading = true;
   bool _isOffline = false;
 
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  final FlutterTts _flutterTts = FlutterTts();
+  bool _isListening = false;
+  double _soundLevel = 0.0;
+  bool _isAiAsking = false;
+  bool _isAiSpeaking = false;
+  String _lastSpokenQuestion = '';
+  String? _currentAiAnswer;
+  StateSetter? _modalSetState;
+
   @override
   void initState() {
     super.initState();
     _loadNextMedicine();
+    _initTts();
+  }
+
+  @override
+  void dispose() {
+    _flutterTts.stop();
+    _speech.stop();
+    super.dispose();
+  }
+
+  void _initTts() async {
+    try {
+      await _flutterTts.setLanguage("bn-BD");
+      await _flutterTts.setPitch(1.0);
+      await _flutterTts.setSpeechRate(0.85);
+
+      _flutterTts.setStartHandler(() {
+        if (mounted) setState(() => _isAiSpeaking = true);
+        _modalSetState?.call(() {});
+      });
+      _flutterTts.setCompletionHandler(() {
+        if (mounted) setState(() => _isAiSpeaking = false);
+        _modalSetState?.call(() {});
+      });
+    } catch (_) {}
+  }
+
+  void _speakAnswer(String text) async {
+    if (_speakAnswers && text.isNotEmpty) {
+      try {
+        await _flutterTts.stop();
+        await _flutterTts.speak(text);
+      } catch (_) {}
+    }
+  }
+
+  void _stopTts() async {
+    try {
+      await _flutterTts.stop();
+      if (mounted) setState(() => _isAiSpeaking = false);
+      _modalSetState?.call(() {});
+    } catch (_) {}
   }
 
   void _scheduleRemindersForMedicines(List logs) {
@@ -108,6 +164,322 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
     }
   }
 
+  void _toggleListening() async {
+    final isBn = context.isBn;
+    if (!_isListening) {
+      _stopTts();
+      bool available = await _speech.initialize(
+        onError: (_) {
+          if (mounted) setState(() { _isListening = false; _soundLevel = 0.0; });
+        },
+        onStatus: (status) {
+          if (status == 'done' || status == 'notListening') {
+            if (mounted) setState(() { _isListening = false; _soundLevel = 0.0; });
+            if (_lastSpokenQuestion.trim().isNotEmpty) {
+              final q = _lastSpokenQuestion.trim();
+              _lastSpokenQuestion = '';
+              _askAi(q);
+            }
+          }
+        },
+      );
+      if (available) {
+        setState(() {
+          _isListening = true;
+          _soundLevel = 0.0;
+          _lastSpokenQuestion = '';
+        });
+        _speech.listen(
+          localeId: isBn ? 'bn_BD' : 'en_US',
+          onSoundLevelChange: (level) {
+            if (mounted) setState(() => _soundLevel = level);
+          },
+          onResult: (val) {
+            setState(() {
+              _lastSpokenQuestion = val.recognizedWords;
+            });
+          },
+        );
+      }
+    } else {
+      setState(() {
+        _isListening = false;
+        _soundLevel = 0.0;
+      });
+      _speech.stop();
+      if (_lastSpokenQuestion.trim().isNotEmpty) {
+        final q = _lastSpokenQuestion.trim();
+        _lastSpokenQuestion = '';
+        _askAi(q);
+      }
+    }
+  }
+
+  void _askAi(String question) async {
+    if (question.trim().isEmpty) return;
+    _stopTts();
+
+    setState(() {
+      _lastSpokenQuestion = question;
+      _isAiAsking = true;
+      _currentAiAnswer = null;
+    });
+
+    _showAiAnswerBottomSheet(question);
+
+    try {
+      final response = await ApiClient.post('/ask', {'question': question});
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final answer = data['answer'] ?? (mounted ? context.t('কোনো উত্তর পাওয়া যায়নি', 'No answer found') : 'No answer found');
+        if (mounted) {
+          setState(() {
+            _currentAiAnswer = answer;
+            _isAiAsking = false;
+          });
+          _modalSetState?.call(() {});
+          _speakAnswer(answer);
+        }
+      } else {
+        if (mounted) {
+          setState(() {
+            _currentAiAnswer = context.t('সার্ভারের সাথে যোগাযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।', 'Could not reach server. Please try again.');
+            _isAiAsking = false;
+          });
+          _modalSetState?.call(() {});
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _currentAiAnswer = context.t('সার্ভার পাওয়া যায়নি। নেটওয়ার্ক চেক করুন।', 'Server unavailable. Check connection.');
+          _isAiAsking = false;
+        });
+        _modalSetState?.call(() {});
+      }
+    }
+  }
+
+  void _showAiAnswerBottomSheet(String initialQuestion) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (bottomSheetCtx) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            _modalSetState = setModalState;
+            return Container(
+              padding: const EdgeInsets.fromLTRB(22, 16, 22, 28),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 20,
+                    offset: Offset(0, -5),
+                  ),
+                ],
+              ),
+              child: SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 44,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFCBD5E1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0FDFA),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: const Color(0xFF99F6E4)),
+                          ),
+                          child: const Icon(Iconsax.magicpen, color: Color(0xFF0D9488), size: 22),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            context.t('এআই উত্তর', 'CareMind AI Answer'),
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B)),
+                          onPressed: () {
+                            _stopTts();
+                            Navigator.pop(bottomSheetCtx);
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Iconsax.message_question, size: 18, color: Color(0xFF0D9488)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              initialQuestion,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF334155),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    if (_isAiAsking) ...[
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
+                        child: Column(
+                          children: [
+                            const CircularProgressIndicator(color: AppTheme.primary),
+                            const SizedBox(height: 16),
+                            Text(
+                              context.t('একটু অপেক্ষা করুন, আপনার তথ্য খুঁজে দেখছি...', 'Searching for your memory...'),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF64748B),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ] else ...[
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0FDF4),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: const Color(0xFFBBF7D0)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 22),
+                                const SizedBox(width: 8),
+                                Text(
+                                  context.t('স্মৃতি ভান্ডার থেকে উত্তর:', 'Answer from memory:'),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF15803D),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              _currentAiAnswer ?? context.t('কোনো উত্তর পাওয়া যায়নি।', 'No answer found.'),
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0F172A),
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () {
+                                if (_isAiSpeaking) {
+                                  _stopTts();
+                                } else {
+                                  _speakAnswer(_currentAiAnswer ?? '');
+                                }
+                                setModalState(() {});
+                              },
+                              icon: Icon(
+                                _isAiSpeaking ? Icons.stop_rounded : Iconsax.volume_high,
+                                color: AppTheme.primaryDark,
+                              ),
+                              label: Text(
+                                _isAiSpeaking
+                                    ? context.t('থামান', 'Stop voice')
+                                    : context.t('পুনরায় শুনুন', 'Listen again'),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.primaryDark,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                side: const BorderSide(color: Color(0xFF99F6E4), width: 1.5),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () {
+                                _stopTts();
+                                Navigator.pop(bottomSheetCtx);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppTheme.primary,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              ),
+                              child: Text(
+                                context.t('বুঝেছি, ধন্যবাদ', 'Got it, thanks'),
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    ).whenComplete(() {
+      _stopTts();
+      _modalSetState = null;
+    });
+  }
+
   void _triggerSos() async {
     final confirm = await showModalBottomSheet<bool>(
       context: context,
@@ -160,12 +532,13 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
 
     if (confirm == true) {
       final response = await ApiClient.post('/alerts/sos', {});
+      if (!mounted) return;
       NotificationService().showInstantNotification(
         id: 999,
         title: context.t('জরুরি সহায়তা', 'Emergency Help'),
         body: context.t('আপনার পরিবার ও সেবাকারীকে জরুরি অ্যালার্ট পাঠানো হয়েছে!', 'Emergency alert sent to your family & caregivers!'),
       );
-      if (response.statusCode == 200 && mounted) {
+      if (response.statusCode == 200) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(context.t('আপনার পরিবার ও সেবাকারীকে জরুরি অ্যালার্ট পাঠানো হয়েছে!', 'Emergency alert sent to your family & caregivers!')),
@@ -174,6 +547,29 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
           ),
         );
       }
+    }
+  }
+
+  void _openMedicalId() async {
+    try {
+      final res = await ApiClient.get('/me');
+      if (res.statusCode == 200 && mounted) {
+        final data = jsonDecode(res.body);
+        final u = data['user'] ?? {};
+        final ep = data['elderly_profile'] ?? {};
+        final merged = {
+          ...u,
+          ...ep,
+          'care_space_name': data['care_space_name'],
+          'family_code': data['family_code'],
+        };
+        EmergencyMedicalCardDialog.show(context, merged);
+        return;
+      }
+    } catch (_) {}
+    if (mounted) {
+      final auth = context.read<AuthState>();
+      EmergencyMedicalCardDialog.show(context, auth.user ?? {});
     }
   }
 
@@ -276,6 +672,11 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
             },
           ),
           IconButton(
+            icon: const Icon(Icons.medical_services_rounded, color: Color(0xFFDC2626)),
+            tooltip: context.t('জরুরি মেডিকেল আইডি (ICE)', 'Emergency Medical ID (ICE)'),
+            onPressed: _openMedicalId,
+          ),
+          IconButton(
             icon: const Icon(Iconsax.user, color: AppTheme.primaryDark),
             tooltip: context.t('আমার প্রোফাইল', 'My Profile'),
             onPressed: () {
@@ -317,6 +718,18 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                   ),
                 ],
               ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.medical_services_rounded, color: Color(0xFFDC2626)),
+              title: Text(context.t('জরুরি মেডিকেল আইডি (ICE)', 'Emergency Medical ID (ICE)')),
+              subtitle: Text(
+                context.t('রক্তের গ্রুপ, অ্যালার্জি ও জরুরি যোগাযোগ', 'Blood group, allergies & contacts'),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _openMedicalId();
+              },
             ),
             ListTile(
               leading: const Icon(Iconsax.user_edit, color: AppTheme.primary),
@@ -449,6 +862,214 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                   ),
                 ),
 
+                const SizedBox(height: 18),
+
+                // Direct Voice Assistant & Quick Questions Card
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: _isListening ? const Color(0xFF14B8A6) : const Color(0xFFE2E8F0),
+                      width: _isListening ? 2.0 : 1.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _isListening
+                            ? const Color(0xFF0D9488).withOpacity(0.18)
+                            : Colors.black.withOpacity(0.04),
+                        blurRadius: 16,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF0FDFA),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: const Color(0xFF99F6E4)),
+                            ),
+                            child: const Icon(Iconsax.magicpen, color: Color(0xFF0D9488), size: 24),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.t('সরাসরি কথা বলুন', 'Direct Voice Assistant'),
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF0F172A),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  _isListening
+                                      ? context.t('কথা শুনছি... বলুন', 'Listening... speak now')
+                                      : context.t('মাইক্রোফোনে চাপ দিয়ে প্রশ্ন করুন', 'Tap microphone & speak'),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: _isListening ? const Color(0xFF0D9488) : const Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (_isListening)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFEF2F2),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: const Color(0xFFFECDD3)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFEF4444),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    context.t('রেকর্ড হচ্ছে', 'LIVE'),
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFFDC2626),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      // Voice Spectrum Visualizer or Big Mic Button
+                      if (_isListening) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0FDFA),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: VoiceSpectrumVisualizer(
+                            isListening: _isListening,
+                            soundLevel: _soundLevel,
+                            onStop: _toggleListening,
+                          ),
+                        ),
+                        if (_lastSpokenQuestion.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          Text(
+                            '"$_lastSpokenQuestion"',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0D9488),
+                            ),
+                          ),
+                        ],
+                      ] else ...[
+                        InkWell(
+                          onTap: _toggleListening,
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF0D9488), Color(0xFF14B8A6)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF0D9488).withOpacity(0.3),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Iconsax.microphone, color: Colors.white, size: 24),
+                                const SizedBox(width: 10),
+                                Text(
+                                  context.t('মাইক চেপে কথা বলুন', 'Tap & Speak to AI'),
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      // Quick Question Chips
+                      Row(
+                        children: [
+                          const Icon(Icons.bolt_rounded, size: 16, color: Color(0xFFF59E0B)),
+                          const SizedBox(width: 6),
+                          Text(
+                            context.t('দ্রুত প্রশ্ন (এক ক্লিকে উত্তর শুনুন):', 'Quick Questions (Tap to listen):'),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF475569),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _buildQuickChip(
+                            label: context.t('👓 আমার চশমা কোথায়?', '👓 Where are my glasses?'),
+                            question: context.t('আমার চশমা কোথায়?', 'Where are my glasses?'),
+                          ),
+                          _buildQuickChip(
+                            label: context.t('🔑 চাবি কোথায়?', '🔑 Where are keys?'),
+                            question: context.t('আমার ঘরের চাবি কোথায়?', 'Where are my keys?'),
+                          ),
+                          _buildQuickChip(
+                            label: context.t('💊 পরবর্তী ওষুধ কখন?', '💊 Next medicine?'),
+                            question: context.t('আমার পরবর্তী ওষুধ কখন খেতে হবে?', 'When should I take my next medicine?'),
+                          ),
+                          _buildQuickChip(
+                            label: context.t('🩸 প্রেসারের ওষুধ?', '🩸 BP medicine?'),
+                            question: context.t('আজকে কি আমার প্রেসারের ওষুধ খাওয়া হয়েছে?', 'Did I take my blood pressure medicine today?'),
+                          ),
+                          _buildQuickChip(
+                            label: context.t('🏠 আমার ঠিকানা কী?', '🏠 My address?'),
+                            question: context.t('আমার বর্তমান ঠিকানা কী?', 'What is my address?'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 18),
 
                 // Offline Mode Badge
@@ -663,6 +1284,25 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
           ),
         ),
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _toggleListening,
+        backgroundColor: _isListening ? const Color(0xFFEF4444) : AppTheme.primary,
+        icon: Icon(
+          _isListening ? Icons.stop_rounded : Iconsax.microphone,
+          color: Colors.white,
+          size: 24,
+        ),
+        label: Text(
+          _isListening
+              ? context.t('রেকর্ড থামান', 'Stop')
+              : context.t('কথা বলুন', 'Speak to AI'),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+          ),
+        ),
+      ),
     );
   }
 
@@ -766,6 +1406,29 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
             ),
             const Icon(Iconsax.arrow_right_3, size: 16, color: Color(0xFF94A3B8)),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickChip({required String label, required String question}) {
+    return InkWell(
+      onTap: () => _askAi(question),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFCBD5E1)),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF1E293B),
+          ),
         ),
       ),
     );

@@ -61,6 +61,13 @@ router.get('/current/elderly', auth, async (req, res) => {
         ep.date_of_birth,
         ep.care_level,
         ep.medical_notes,
+        ep.blood_group,
+        ep.allergies,
+        ep.chronic_conditions,
+        ep.emergency_contact_name,
+        ep.emergency_contact_phone,
+        ep.primary_doctor_name,
+        ep.primary_doctor_phone,
         cs.name as care_space_name
       FROM care_space_members m
       JOIN users u ON m.user_id = u.id AND u.role = 'Elderly'
@@ -148,6 +155,13 @@ router.get('/current/elderly-list', auth, async (req, res) => {
         ep.date_of_birth,
         ep.care_level,
         ep.medical_notes,
+        ep.blood_group,
+        ep.allergies,
+        ep.chronic_conditions,
+        ep.emergency_contact_name,
+        ep.emergency_contact_phone,
+        ep.primary_doctor_name,
+        ep.primary_doctor_phone,
         cs.name as care_space_name
       FROM care_space_members m
       JOIN users u ON m.user_id = u.id AND u.role = 'Elderly'
@@ -175,7 +189,14 @@ router.get('/current/elderly-list', auth, async (req, res) => {
         age: age,
         date_of_birth: elderly.date_of_birth,
         care_level: elderly.care_level || 'Needs Reminder',
-        medical_notes: elderly.medical_notes || ''
+        medical_notes: elderly.medical_notes || '',
+        blood_group: elderly.blood_group || '',
+        allergies: elderly.allergies || '',
+        chronic_conditions: elderly.chronic_conditions || '',
+        emergency_contact_name: elderly.emergency_contact_name || '',
+        emergency_contact_phone: elderly.emergency_contact_phone || '',
+        primary_doctor_name: elderly.primary_doctor_name || '',
+        primary_doctor_phone: elderly.primary_doctor_phone || ''
       };
     });
 
@@ -261,28 +282,6 @@ router.post('/join', auth, async (req, res) => {
   }
 });
 
-let hasCheckedRemindersTable = false;
-async function ensureRemindersTable() {
-  if (hasCheckedRemindersTable) return;
-  try {
-    await pool.execute(`
-      CREATE TABLE IF NOT EXISTS care_space_reminders (
-        id BIGINT AUTO_INCREMENT PRIMARY KEY,
-        care_space_id BIGINT NOT NULL,
-        title VARCHAR(255) NOT NULL,
-        time_of_day VARCHAR(50) NOT NULL,
-        repeat_type VARCHAR(50) DEFAULT 'daily',
-        elderly_id BIGINT,
-        created_by BIGINT,
-        is_active BOOLEAN DEFAULT TRUE,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        INDEX (care_space_id)
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-    `);
-  } catch (_) {}
-  hasCheckedRemindersTable = true;
-}
-
 // GET /api/care-spaces/current/elderly-list
 router.get('/current/elderly-list', auth, async (req, res) => {
   if (!req.user.care_space_id) {
@@ -299,6 +298,13 @@ router.get('/current/elderly-list', auth, async (req, res) => {
         ep.date_of_birth,
         ep.care_level,
         ep.medical_notes,
+        ep.blood_group,
+        ep.allergies,
+        ep.chronic_conditions,
+        ep.emergency_contact_name,
+        ep.emergency_contact_phone,
+        ep.primary_doctor_name,
+        ep.primary_doctor_phone,
         cs.name as care_space_name
       FROM care_space_members m
       JOIN users u ON m.user_id = u.id AND u.role = 'Elderly'
@@ -318,7 +324,6 @@ router.get('/current/reminders', auth, async (req, res) => {
   if (!req.user.care_space_id) {
     return res.status(404).json({ error: 'No care space assigned' });
   }
-  await ensureRemindersTable();
   const elderlyId = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
   try {
     let query = 'SELECT * FROM care_space_reminders WHERE care_space_id = ? AND is_active = TRUE';
@@ -343,7 +348,6 @@ router.post('/current/reminders', auth, async (req, res) => {
   const { title, time_of_day, repeat_type, elderly_id } = req.body;
   if (!title) return res.status(400).json({ error: 'Title required' });
 
-  await ensureRemindersTable();
   try {
     const [result] = await pool.execute(
       'INSERT INTO care_space_reminders (care_space_id, title, time_of_day, repeat_type, elderly_id, created_by) VALUES (?, ?, ?, ?, ?, ?)',
@@ -357,7 +361,6 @@ router.post('/current/reminders', auth, async (req, res) => {
 
 // DELETE /api/care-spaces/current/reminders/:id
 router.delete('/current/reminders/:id', auth, async (req, res) => {
-  await ensureRemindersTable();
   try {
     await pool.execute(
       'UPDATE care_space_reminders SET is_active = FALSE WHERE id = ? AND care_space_id = ?',

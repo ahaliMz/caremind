@@ -4,6 +4,8 @@ if os.environ.get("OFFLINE_MODE") == "1":
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 import json
 import re
+import unicodedata
+from datetime import datetime
 import numpy as np
 from rank_bm25 import BM25Okapi
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -15,6 +17,50 @@ import joblib
 DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
 CACHE_DIR = os.path.join(os.path.dirname(__file__), 'models_cache')
 os.makedirs(CACHE_DIR, exist_ok=True)
+
+def inflect_bengali_locative(location: str) -> str:
+    """
+    Morphologically inflects Bengali location nouns with standard locative case (সপ্তমী বিভক্তি):
+    - টেবিল -> টেবিলে
+    - ড্রয়ার -> ড্রয়ারে
+    - আলমারি -> আলমারিতে
+    - বিছানা -> বিছানায়
+    - ফ্রিজ -> ফ্রিজে
+    - ব্যাগ -> ব্যাগে
+    - পকেট -> পকেটে
+    - বালিশের নিচে -> বালিশের নিচে (preserves compound phrases)
+    - If already inflected (e.g., 'টেবিলে', 'ড্রয়ারে', 'রান্নাঘরে') -> preserves as-is!
+    """
+    if not location or not isinstance(location, str):
+        return ""
+    loc = unicodedata.normalize('NFC', location.strip())
+    
+    # Strip existing redundant trailing hyphen or '-এ' / '-তে'
+    loc = re.sub(r'[-\s]+(?:এ|তে)$', '', loc)
+
+    # If it is a compound prepositional phrase (e.g. 'পাশে', 'উপরে', 'নিচে', 'ভেতরে', 'সামনে', 'মধ্যে')
+    compound_markers = ['পাশে', 'উপরে', 'উপর', 'নিচে', 'ভেতরে', 'ভিতরে', 'সামনে', 'মধ্যে', 'কাছে']
+    if any(m in loc for m in compound_markers):
+        return loc
+
+    # 1. If already inflected with common locative endings
+    if loc.endswith('ে') or loc.endswith('তে') or loc.endswith('য়ে') or loc.endswith('ায়') or loc.endswith('য়'):
+        return loc
+    
+    # 2. Ends with 'া' (e.g. বিছানা, সোফা, বারান্দা, আলনা) -> append 'য়'
+    if loc.endswith('া'):
+        return loc + 'য়'
+        
+    # 3. Ends with 'ি' or 'ী' (e.g. আলমারি, ডায়েরি) -> append 'তে'
+    if loc.endswith('ি') or loc.endswith('ী'):
+        return loc + 'তে'
+        
+    # 4. Ends with 'ু' or 'ূ' (e.g. তাবু) -> append 'তে'
+    if loc.endswith('ু') or loc.endswith('ূ'):
+        return loc + 'তে'
+
+    # 5. Default consonant-ending Bengali words (টেবিল, ড্রয়ার, ফ্রিজ, ব্যাগ, পকেট, ঘর) -> append 'ে'
+    return loc + 'ে'
 
 class LightBengaliEmbedder:
     """Ultra-lightweight Bengali character/word n-gram embedder (< 50MB RAM, instant start)"""
@@ -195,6 +241,10 @@ class AIModelManager:
             if match_phrase(loc, text_lower) or match_phrase(clean_loc, text_lower):
                 entities.append({"name": clean_loc, "type": "LOCATION"})
 
+        for rel in self.gazetteer.get("relations", []):
+            if match_phrase(rel, text_lower):
+                entities.append({"name": rel, "type": "RELATION"})
+
         # Regex for time / dates
         time_matches = re.findall(r'(সকাল|দুপুর|বিকাল|সন্ধ্যা|রাত|\d{1,2}(?::\d{2})?\s*(?:am|pm|টা|টায়))', text_lower)
         for t in time_matches:
@@ -311,21 +361,26 @@ class AIModelManager:
                 "matches": ranked_matches[:3]
             }
 
-        # Template NLG
+        # Template NLG with Bengali Locative Inflection & Relational Understanding
         matched_text = best['raw_text']
         extracted = self.extract_entities(matched_text)
         
         objects = [e['name'] for e in extracted if e['type'] == 'OBJECT']
         locations = [e['name'] for e in extracted if e['type'] == 'LOCATION']
         people = [e['name'] for e in extracted if e['type'] == 'PERSON']
+        relations = [e['name'] for e in extracted if e['type'] == 'RELATION']
 
         if objects and locations:
             obj_name = objects[0]
-            loc_name = locations[0]
+            loc_inflected = inflect_bengali_locative(locations[0])
             if people:
-                answer = f"{obj_name} রাখা আছে {loc_name}-এ। {people[0]} রেখেছিলেন।"
+                answer = f"{obj_name} রাখা আছে {loc_inflected}। {people[0]} রেখেছিলেন।"
             else:
-                answer = f"{obj_name} রাখা আছে {loc_name}-এ।"
+                answer = f"{obj_name} রাখা আছে {loc_inflected}।"
+        elif relations and people:
+            rel_name = relations[0]
+            person_name = people[0]
+            answer = f"আপনার {rel_name}-এর নাম {person_name}।"
         else:
             answer = f"সংরক্ষিত তথ্য অনুযায়ী: {matched_text}"
 
@@ -338,16 +393,22 @@ class AIModelManager:
 
     def detect_confusion(self, current_question, recent_questions):
         """
-        Confusion detection (Module 5):
-        If the same topic is asked 3+ times in rolling 24h, flag confusion.
-        Precision matters more than recall. Never confuse distinct topics.
+        Advanced Confusion & Disorientation Detection (Module 5):
+        1. Entity and Semantic Cosine Paraphrase Matching.
+        2. Rolling window repetition counting (3+ queries).
+        3. Sundowning Syndrome Clinical Pattern Analysis (Evening 4:00 PM - 9:30 PM).
+        4. Triage Categorization & Urgency Prioritization for Caregivers.
         """
         if not recent_questions:
             return {
                 "is_confusion": False,
                 "topic": "General",
                 "count": 1,
-                "matched_questions": []
+                "matched_questions": [],
+                "is_sundowning": False,
+                "disorientation_type": "None",
+                "urgency_level": "Low",
+                "clinical_notes": None
             }
 
         q_entities = self.extract_entities(current_question)
@@ -393,10 +454,42 @@ class AIModelManager:
         total_count = 1 + len(matched)
         is_confusion = (total_count >= 3)
 
+        # Module 5 Clinical Enhancement: Sundowning & Triage Analysis
+        now_hour = datetime.now().hour
+        is_sundowning = (16 <= now_hour <= 21) and is_confusion
+
+        # Categorize disorientation domain
+        topic_lower = topic_name.lower()
+        if any(w in topic_lower for w in ["ওষুধ", "ট্যাবলেট", "প্রেসার", "ইনসুলিন", "নাপা", "ডোজ", "medicine"]):
+            disorientation_type = "মেডিসিন বা স্বাস্থ্য সংক্রান্ত (Medication Disorientation)"
+            urgency_level = "High" if total_count >= 3 else "Moderate"
+        elif any(w in topic_lower for w in ["চশমা", "চাবি", "ফোন", "ঘড়ি", "ঘড়ি", "টাকা", "মানিব্যাগ", "কোথায়"]):
+            disorientation_type = "স্থান ও বস্তু বিস্মৃতি (Spatial & Object Amnesia)"
+            urgency_level = "High" if total_count >= 4 else "Moderate"
+        elif any(w in topic_lower for w in ["নাম", "ঠিকানা", "কে", "মেয়ে", "ছেলে", "পরিবার"]):
+            disorientation_type = "আত্মস্মৃতি ও পরিচয় বিভ্রান্তি (Identity & Relational Disorientation)"
+            urgency_level = "High"
+        else:
+            disorientation_type = "সাধারণ পুনরাবৃত্তিমূলক জিজ্ঞাসা (General Repetitive Query)"
+            urgency_level = "Moderate" if is_confusion else "Low"
+
+        clinical_notes = None
+        if is_confusion:
+            if is_sundowning:
+                clinical_notes = f"বিকেল/সন্ধ্যায় '{topic_name}' নিয়ে ঘন ঘন প্রশ্ন করা সানডাউনিং সিন্ড্রোমের (Sundowning Syndrome) লক্ষণ নির্দেশ করে। রোগীকে শান্ত, উজ্জ্বল আলো ও পরিচিত পরিবেশে রাখার পরামর্শ দেওয়া হচ্ছে।"
+            elif urgency_level == "High":
+                clinical_notes = f"রোগী অতি স্বল্প সময়ে '{topic_name}' নিয়ে {total_count} বার বিভ্রান্তি প্রকাশ করেছেন। দ্রুত কেয়ারগিভারের সরাসরি তদারকি কাম্য।"
+            else:
+                clinical_notes = f"গত ২৪ ঘণ্টায় '{topic_name}' নিয়ে {total_count} বার একই প্রশ্ন রেকর্ড হয়েছে।"
+
         return {
             "is_confusion": is_confusion,
             "topic": topic_name,
             "count": total_count,
-            "matched_questions": matched
+            "matched_questions": matched,
+            "is_sundowning": is_sundowning,
+            "disorientation_type": disorientation_type,
+            "urgency_level": urgency_level,
+            "clinical_notes": clinical_notes
         }
 

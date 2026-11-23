@@ -55,6 +55,7 @@ local.properties
 .env.development.local
 .env.test.local
 .env.production.local
+*firebase-service-account.json
 
 # Logs
 *.log

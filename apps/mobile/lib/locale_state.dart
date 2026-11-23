@@ -70,8 +70,8 @@ class LanguageToggle extends StatelessWidget {
     final isBn = localeState.isBengali;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      padding: const EdgeInsets.all(3),
+      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      padding: const EdgeInsets.all(2.5),
       decoration: BoxDecoration(
         color: const Color(0xFFF1F5F9),
         borderRadius: BorderRadius.circular(20),
@@ -85,9 +85,9 @@ class LanguageToggle extends StatelessWidget {
             onTap: () => localeState.setLocale('bn'),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              padding: EdgeInsets.symmetric(
-                horizontal: expanded ? 12 : 9,
-                vertical: 5,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 4,
               ),
               decoration: BoxDecoration(
                 color: isBn ? AppTheme.primary : Colors.transparent,
@@ -95,7 +95,7 @@ class LanguageToggle extends StatelessWidget {
                 boxShadow: isBn
                     ? [
                         BoxShadow(
-                          color: AppTheme.primary.withOpacity(0.3),
+                          color: AppTheme.primary.withValues(alpha: 0.25),
                           blurRadius: 4,
                           offset: const Offset(0, 1),
                         )
@@ -103,9 +103,9 @@ class LanguageToggle extends StatelessWidget {
                     : null,
               ),
               child: Text(
-                expanded ? '🇧🇩 বাংলা' : 'বাং',
+                'বাং',
                 style: TextStyle(
-                  fontSize: expanded ? 13 : 11.5,
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: isBn ? Colors.white : const Color(0xFF475569),
                 ),
@@ -118,9 +118,9 @@ class LanguageToggle extends StatelessWidget {
             onTap: () => localeState.setLocale('en'),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              padding: EdgeInsets.symmetric(
-                horizontal: expanded ? 12 : 9,
-                vertical: 5,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 4,
               ),
               decoration: BoxDecoration(
                 color: !isBn ? AppTheme.primary : Colors.transparent,
@@ -128,7 +128,7 @@ class LanguageToggle extends StatelessWidget {
                 boxShadow: !isBn
                     ? [
                         BoxShadow(
-                          color: AppTheme.primary.withOpacity(0.3),
+                          color: AppTheme.primary.withValues(alpha: 0.25),
                           blurRadius: 4,
                           offset: const Offset(0, 1),
                         )
@@ -136,9 +136,9 @@ class LanguageToggle extends StatelessWidget {
                     : null,
               ),
               child: Text(
-                expanded ? '🇬🇧 English' : 'EN',
+                'EN',
                 style: TextStyle(
-                  fontSize: expanded ? 13 : 11.5,
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: !isBn ? Colors.white : const Color(0xFF475569),
                 ),

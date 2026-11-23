@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
+import 'dart:async';
 import '../auth_state.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
 import '../locale_state.dart';
+import '../services/emergency_alarm_service.dart';
+import '../services/fcm_service.dart';
 import 'dart:convert';
 import 'caregiver_alerts_screen.dart';
 import 'caregiver_medicine_manager_screen.dart';
@@ -15,7 +18,9 @@ import 'caregiver_memory_bank_screen.dart';
 import 'caregiver_members_screen.dart';
 import 'caregiver_elderly_detail_screen.dart';
 import 'caregiver_add_reminder_screen.dart';
+import 'caregiver_adherence_report_screen.dart';
 import 'my_profile_screen.dart';
+import '../widgets/emergency_medical_card_dialog.dart';
 
 class CaregiverHomeScreen extends StatefulWidget {
   const CaregiverHomeScreen({super.key});
@@ -37,6 +42,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   List _elderlyList = [];
   Map<String, dynamic>? _selectedElderly;
   List _healthReminders = [];
+  Timer? _sosPollTimer;
 
   void _confirmLogout(BuildContext context, AuthState auth) {
     showDialog(
@@ -96,6 +102,58 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   void initState() {
     super.initState();
     _loadDashboard();
+    _startSosPolling();
+    FcmService().init(context);
+  }
+
+  @override
+  void dispose() {
+    _sosPollTimer?.cancel();
+    _sosPollTimer = null;
+    EmergencyAlarmService().stopAlarm();
+    super.dispose();
+  }
+
+  void _startSosPolling() {
+    _sosPollTimer?.cancel();
+    // Poll every 5 seconds for immediate emergency SOS detection
+    _sosPollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      _checkActiveSosAlerts();
+    });
+  }
+
+  Future<void> _checkActiveSosAlerts() async {
+    if (!mounted) return;
+    try {
+      final res = await ApiClient.get('/alerts');
+      if (res.statusCode == 200 && mounted) {
+        final List alerts = jsonDecode(res.body);
+        final activeSos = alerts.where((a) => a['status'] == 'Active' && a['alert_type'] == 'SOS').toList();
+
+        final totalActive = alerts.where((a) => a['status'] == 'Active').length;
+        if (totalActive != _activeAlerts) {
+          setState(() {
+            _activeAlerts = totalActive;
+          });
+        }
+
+        if (activeSos.isNotEmpty) {
+          final latestSos = activeSos.first;
+          EmergencyAlarmService().triggerAlarm(
+            context: context,
+            alert: latestSos,
+            onAcknowledge: (alertId) async {
+              try {
+                await ApiClient.post('/alerts/$alertId/ack', {});
+                if (mounted) {
+                  _loadDashboard();
+                }
+              } catch (_) {}
+            },
+          );
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> _fetchElderlyDashboardData(int elderlyId) async {
@@ -164,7 +222,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
         activeElderlyId != null
             ? ApiClient.get('/alerts?elderly_id=$activeElderlyId')
             : ApiClient.get('/alerts'),
-        ApiClient.get('/memories?limit=3'),
+        ApiClient.get('/memories?limit=3&exclude_image=1'),
         ApiClient.get('/care-spaces/current/members'),
         ApiClient.get('/care-spaces/current'),
         activeElderlyId != null
@@ -198,6 +256,22 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
       if (alertRes.statusCode == 200) {
         final List alerts = jsonDecode(alertRes.body);
         _activeAlerts = alerts.where((a) => a['status'] == 'Active').length;
+        final activeSos = alerts.where((a) => a['status'] == 'Active' && a['alert_type'] == 'SOS').toList();
+        if (activeSos.isNotEmpty) {
+          final latestSos = activeSos.first;
+          EmergencyAlarmService().triggerAlarm(
+            context: context,
+            alert: latestSos,
+            onAcknowledge: (alertId) async {
+              try {
+                await ApiClient.post('/alerts/$alertId/ack', {});
+                if (mounted) {
+                  _loadDashboard();
+                }
+              } catch (_) {}
+            },
+          );
+        }
       }
 
       // Memories
@@ -401,10 +475,40 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                     children: [
                       const Icon(Iconsax.user, size: 16, color: AppTheme.primary),
                       const SizedBox(width: 6),
-                      Text(
-                        context.t('প্রবীণ সদস্য নির্বাচন করুন:', 'Select Elderly Profile:'),
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
+                      Expanded(
+                        child: Text(
+                          context.t('প্রবীণ সদস্য নির্বাচন করুন:', 'Select Elderly Profile:'),
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
+                        ),
                       ),
+                      if (_selectedElderly != null)
+                        InkWell(
+                          onTap: () => EmergencyMedicalCardDialog.show(context, _selectedElderly!),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFEE2E2),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: const Color(0xFFFCA5A5)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.medical_services_rounded, color: Color(0xFFDC2626), size: 13),
+                                const SizedBox(width: 4),
+                                Text(
+                                  context.t('মেডিকেল কার্ড (ICE)', 'Medical ID'),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFFB91C1C),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -1034,14 +1138,16 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               iconBg: const Color(0xFFDBEAFE),
               title: context.t('ক্লিনিক্যাল অ্যাডহেরেন্স রিপোর্ট', 'Clinical Adherence Report'),
               subtitle: context.t('ওষুধ সেবনের হিস্ট্রি ও সারাংশ', 'Adherence history & summary'),
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(context.t('ক্লিনিক্যাল রিপোর্ট তৈরি হচ্ছে...', 'Generating clinical overview...')),
-                    duration: const Duration(seconds: 2),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CaregiverAdherenceReportScreen(
+                    elderlyId: _selectedElderly?['id'],
+                    elderlyName: '${_selectedElderly?['first_name'] ?? ''} ${_selectedElderly?['last_name'] ?? ''}'.trim(),
+                    elderlyList: _elderlyList,
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ]),
           const SizedBox(height: 18),

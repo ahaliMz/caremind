@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
 import '../locale_state.dart';
+import '../services/emergency_alarm_service.dart';
 import 'dart:convert';
 
 class CaregiverAlertsScreen extends StatefulWidget {
@@ -43,6 +44,7 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
     if (_acknowledgingIds.contains(id)) return;
 
     // 1. Instantaneous optimistic update (0ms delay)
+    EmergencyAlarmService().stopAlarm();
     setState(() {
       _acknowledgingIds.add(id);
       final index = _alerts.indexWhere((a) => a['id'] == id);

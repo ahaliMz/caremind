@@ -31,6 +31,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
   // Elderly specific
   final _medicalNotesCtrl = TextEditingController();
+  final _bloodGroupCtrl = TextEditingController();
+  final _allergiesCtrl = TextEditingController();
+  final _chronicConditionsCtrl = TextEditingController();
+  final _emergencyContactNameCtrl = TextEditingController();
+  final _emergencyContactPhoneCtrl = TextEditingController();
+  final _primaryDoctorNameCtrl = TextEditingController();
+  final _primaryDoctorPhoneCtrl = TextEditingController();
   String _careLevel = 'Needs Reminder';
 
   // Password change
@@ -56,6 +63,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     _phoneCtrl.dispose();
     _emailCtrl.dispose();
     _medicalNotesCtrl.dispose();
+    _bloodGroupCtrl.dispose();
+    _allergiesCtrl.dispose();
+    _chronicConditionsCtrl.dispose();
+    _emergencyContactNameCtrl.dispose();
+    _emergencyContactPhoneCtrl.dispose();
+    _primaryDoctorNameCtrl.dispose();
+    _primaryDoctorPhoneCtrl.dispose();
     _currentPassCtrl.dispose();
     _newPassCtrl.dispose();
     _confirmPassCtrl.dispose();
@@ -87,6 +101,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         if (ep['care_level'] != null) {
           _careLevel = ep['care_level'];
         }
+        _bloodGroupCtrl.text = ep['blood_group'] ?? '';
+        _allergiesCtrl.text = ep['allergies'] ?? '';
+        _chronicConditionsCtrl.text = ep['chronic_conditions'] ?? '';
+        _emergencyContactNameCtrl.text = ep['emergency_contact_name'] ?? '';
+        _emergencyContactPhoneCtrl.text = ep['emergency_contact_phone'] ?? '';
+        _primaryDoctorNameCtrl.text = ep['primary_doctor_name'] ?? '';
+        _primaryDoctorPhoneCtrl.text = ep['primary_doctor_phone'] ?? '';
       } else {
         _error = mounted ? context.t('প্রোফাইল লোড করা সম্ভব হয়নি (${res.statusCode})', 'Could not load profile (${res.statusCode})') : 'Could not load profile';
       }
@@ -133,6 +154,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       if (isElderly) {
         body['medical_notes'] = _medicalNotesCtrl.text.trim();
         body['care_level'] = _careLevel;
+        body['blood_group'] = _bloodGroupCtrl.text.trim();
+        body['allergies'] = _allergiesCtrl.text.trim();
+        body['chronic_conditions'] = _chronicConditionsCtrl.text.trim();
+        body['emergency_contact_name'] = _emergencyContactNameCtrl.text.trim();
+        body['emergency_contact_phone'] = _emergencyContactPhoneCtrl.text.trim();
+        body['primary_doctor_name'] = _primaryDoctorNameCtrl.text.trim();
+        body['primary_doctor_phone'] = _primaryDoctorPhoneCtrl.text.trim();
       }
 
       if (_showPasswordSection && _newPassCtrl.text.isNotEmpty) {
@@ -681,6 +709,110 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   hintText: context.t('যেমন: হালকা স্মৃতিভ্রম, উচ্চ রক্তচাপ', 'e.g. Mild memory loss, hypertension'),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 ),
+                              ),
+                              const SizedBox(height: 14),
+                              DropdownButtonFormField<String>(
+                                initialValue: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].contains(_bloodGroupCtrl.text)
+                                    ? _bloodGroupCtrl.text
+                                    : null,
+                                decoration: InputDecoration(
+                                  labelText: context.t('রক্তের গ্রুপ (Blood Group)', 'Blood Group'),
+                                  prefixIcon: const Icon(Icons.water_drop_rounded, color: Colors.red, size: 18),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                                items: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) {
+                                  return DropdownMenuItem(value: bg, child: Text(bg));
+                                }).toList(),
+                                onChanged: (val) {
+                                  if (val != null) setState(() => _bloodGroupCtrl.text = val);
+                                },
+                              ),
+                              const SizedBox(height: 14),
+                              TextField(
+                                controller: _allergiesCtrl,
+                                decoration: InputDecoration(
+                                  labelText: context.t('অ্যালার্জি বা নিষিদ্ধ ওষুধ', 'Allergies & Drug Precautions'),
+                                  prefixIcon: const Icon(Iconsax.warning_2, color: Color(0xFFD97706), size: 18),
+                                  hintText: context.t('যেমন: পেনিসিলিন, নির্দিষ্ট খাদ্য অ্যালার্জি', 'e.g. Penicillin, seafood, dust'),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              TextField(
+                                controller: _chronicConditionsCtrl,
+                                decoration: InputDecoration(
+                                  labelText: context.t('বিদ্যমান দীর্ঘমেয়াদী রোগসমূহ', 'Chronic Conditions'),
+                                  prefixIcon: const Icon(Icons.health_and_safety_rounded, color: Color(0xFF0284C7), size: 18),
+                                  hintText: context.t('যেমন: ডায়াবেটিস টাইপ-২, আলঝেইমার', 'e.g. Type-2 Diabetes, Alzheimer\'s'),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  const Icon(Icons.emergency_rounded, color: Colors.red, size: 18),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    context.t('জরুরি যোগাযোগ ও চিকিৎসক (ICE)', 'Emergency & Doctor Contacts'),
+                                    style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _emergencyContactNameCtrl,
+                                      decoration: InputDecoration(
+                                        labelText: context.t('জরুরি পরিচিতি নাম', 'Contact Name'),
+                                        prefixIcon: const Icon(Iconsax.user, size: 18),
+                                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _emergencyContactPhoneCtrl,
+                                      keyboardType: TextInputType.phone,
+                                      decoration: InputDecoration(
+                                        labelText: context.t('জরুরি ফোন নম্বর', 'Contact Phone'),
+                                        prefixIcon: const Icon(Iconsax.call, size: 18),
+                                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _primaryDoctorNameCtrl,
+                                      decoration: InputDecoration(
+                                        labelText: context.t('চিকিৎসকের নাম', 'Doctor Name'),
+                                        prefixIcon: const Icon(Icons.medical_services_rounded, size: 18),
+                                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _primaryDoctorPhoneCtrl,
+                                      keyboardType: TextInputType.phone,
+                                      decoration: InputDecoration(
+                                        labelText: context.t('চিকিৎসকের নম্বর', 'Doctor Phone'),
+                                        prefixIcon: const Icon(Iconsax.call, size: 18),
+                                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),

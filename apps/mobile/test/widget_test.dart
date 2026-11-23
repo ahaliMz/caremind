@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:caremind/theme.dart';
 import 'package:caremind/config.dart';
 import 'package:caremind/locale_state.dart';
+import 'package:caremind/services/emergency_alarm_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -112,6 +113,23 @@ void main() {
       expect(find.text('স্বাগতম'), findsOneWidget);
       expect(find.text('Welcome'), findsNothing);
       expect(state.isBengali, isTrue);
+    });
+  });
+
+  group('CareMind Emergency Alarm Service Tests', () {
+    test('EmergencyAlarmService initializes as singleton with default inactive state', () {
+      final service1 = EmergencyAlarmService();
+      final service2 = EmergencyAlarmService();
+      expect(identical(service1, service2), isTrue);
+      expect(service1.isAlarmPlaying, isFalse);
+      expect(service1.activeAlertId, isNull);
+    });
+
+    test('EmergencyAlarmService stopAlarm resets state correctly', () {
+      final service = EmergencyAlarmService();
+      service.stopAlarm();
+      expect(service.isAlarmPlaying, isFalse);
+      expect(service.activeAlertId, isNull);
     });
   });
 }

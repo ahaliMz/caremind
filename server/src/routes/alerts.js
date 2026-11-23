@@ -2,8 +2,18 @@ const express = require('express');
 const pool = require('../db');
 const auth = require('../middleware/auth');
 const requireOwned = require('../middleware/requireOwned');
+const { sendSosAlarmToCaregivers, registerDeviceToken } = require('../firebase');
 
 const router = express.Router();
+
+router.post('/device-token', auth, async (req, res) => {
+  const { fcm_token, device_type } = req.body;
+  if (!fcm_token) {
+    return res.status(400).json({ error: 'fcm_token is required' });
+  }
+  const success = await registerDeviceToken(req.user.id, fcm_token, device_type || 'android');
+  res.json({ success });
+});
 
 router.post('/sos', auth, async (req, res) => {
   const connection = await pool.getConnection();
@@ -15,6 +25,12 @@ router.post('/sos', auth, async (req, res) => {
       [req.user.care_space_id, req.user.id, 'Active']
     );
     const alertId = alertRes.insertId;
+
+    // Fetch patient name
+    const [elderlyUser] = await connection.execute('SELECT first_name, last_name FROM users WHERE id = ?', [req.user.id]);
+    const patientName = elderlyUser.length > 0 
+      ? `${elderlyUser[0].first_name} ${elderlyUser[0].last_name}`.trim() 
+      : 'প্রবীণ সদস্য';
 
     const [recipients] = await connection.execute(
       `SELECT m.user_id FROM care_space_members m
@@ -30,11 +46,18 @@ router.post('/sos', auth, async (req, res) => {
       );
       await connection.execute(
         'INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)',
-        [r.user_id, 'জরুরী অবস্থা (Emergency)', 'Someone triggered an SOS.']
+        [r.user_id, 'জরুরী অবস্থা (Emergency)', `${patientName} জরুরি SOS অ্যালার্ট ট্রিগার করেছেন!`]
       );
     }
 
     await connection.commit();
+
+    // Trigger Cloud Push High-Priority Alarm to Caregivers
+    sendSosAlarmToCaregivers(req.user.care_space_id, {
+      alertId,
+      patientName,
+    }).catch(err => console.error('[FCM Async Trigger Error]:', err.message));
+
     res.json({ success: true, id: alertId });
   } catch (err) {
     await connection.rollback();

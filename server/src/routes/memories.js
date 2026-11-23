@@ -8,20 +8,15 @@ const router = express.Router();
 
 const aiClient = require('../aiClient');
 
-let hasCheckedImageCol = false;
-async function ensureImageDataColumn() {
-  if (hasCheckedImageCol) return;
-  try {
-    await pool.execute('ALTER TABLE memories ADD COLUMN image_data LONGTEXT');
-  } catch (_) {}
-  hasCheckedImageCol = true;
-}
-
 router.post('/', auth, async (req, res) => {
   const { raw_text, image_data } = req.body;
   if (!raw_text && !image_data) return res.status(400).json({ error: 'raw_text or image_data required' });
 
-  await ensureImageDataColumn();
+  // Cap image size to 7MB base64 string (~5MB binary) to prevent server OOM
+  if (image_data && typeof image_data === 'string' && image_data.length > 7 * 1024 * 1024) {
+    return res.status(413).json({ error: 'ছবির সাইজ অনেক বড় (Image max size is 5MB)' });
+  }
+
   let careSpaceId = req.user.care_space_id;
   if (!careSpaceId) {
     const [memberships] = await pool.execute('SELECT care_space_id FROM care_space_members WHERE user_id = ?', [req.user.id]);
@@ -105,6 +100,7 @@ router.get('/', auth, async (req, res) => {
   const limit = parseInt(req.query.limit, 10) || 20;
   const before = req.query.before;
   const search = req.query.search;
+  const excludeImage = req.query.exclude_image === '1' || req.query.exclude_image === 'true';
   
   try {
     let careSpaceId = req.user.care_space_id;
@@ -131,8 +127,12 @@ router.get('/', auth, async (req, res) => {
       return res.json([]);
     }
 
-    const safeLimit = Math.max(1, Math.min(100, limit));
-    let query = 'SELECT * FROM memories WHERE care_space_id = ?';
+    const safeLimit = Math.max(1, Math.min(50, limit));
+    const selectCols = excludeImage 
+      ? 'id, care_space_id, created_by, raw_text, category, extraction_status, created_at, (CASE WHEN image_data IS NOT NULL AND image_data != "" THEN 1 ELSE 0 END) as has_image'
+      : 'id, care_space_id, created_by, raw_text, category, image_data, extraction_status, created_at';
+
+    let query = `SELECT ${selectCols} FROM memories WHERE care_space_id = ?`;
     let params = [careSpaceId];
 
     if (before) {

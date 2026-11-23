@@ -17,7 +17,7 @@ router.get('/me', auth, async (req, res) => {
     let elderlyProfile = null;
     if (users[0].role === 'Elderly') {
       const [ep] = await pool.execute(
-        'SELECT date_of_birth, care_level, medical_notes FROM elderly_profiles WHERE user_id = ?',
+        'SELECT date_of_birth, care_level, medical_notes, blood_group, allergies, chronic_conditions, emergency_contact_name, emergency_contact_phone, primary_doctor_name, primary_doctor_phone FROM elderly_profiles WHERE user_id = ?',
         [req.user.id]
       );
       if (ep.length > 0) elderlyProfile = ep[0];
@@ -46,7 +46,23 @@ router.get('/me', auth, async (req, res) => {
 });
 
 router.patch('/me', auth, async (req, res) => {
-  const { first_name, last_name, phone, current_password, new_password, medical_notes, care_level, date_of_birth } = req.body;
+  const { 
+    first_name, 
+    last_name, 
+    phone, 
+    current_password, 
+    new_password, 
+    medical_notes, 
+    care_level, 
+    date_of_birth,
+    blood_group,
+    allergies,
+    chronic_conditions,
+    emergency_contact_name,
+    emergency_contact_phone,
+    primary_doctor_name,
+    primary_doctor_phone
+  } = req.body;
 
   try {
     const updates = [];
@@ -71,13 +87,15 @@ router.patch('/me', auth, async (req, res) => {
         return res.status(400).json({ error: 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে (Password min 6 chars)' });
       }
 
-      if (current_password) {
-        const [u] = await pool.execute('SELECT password_hash FROM users WHERE id = ?', [req.user.id]);
-        if (u.length > 0) {
-          const match = await bcrypt.compare(current_password, u[0].password_hash);
-          if (!match) {
-            return res.status(400).json({ error: 'বর্তমান পাসওয়ার্ডটি সঠিক নয় (Incorrect current password)' });
-          }
+      if (!current_password) {
+        return res.status(400).json({ error: 'পাসওয়ার্ড পরিবর্তন করতে বর্তমান পাসওয়ার্ড আবশ্যক (Current password required)' });
+      }
+
+      const [u] = await pool.execute('SELECT password_hash FROM users WHERE id = ?', [req.user.id]);
+      if (u.length > 0) {
+        const match = await bcrypt.compare(current_password, u[0].password_hash);
+        if (!match) {
+          return res.status(400).json({ error: 'বর্তমান পাসওয়ার্ডটি সঠিক নয় (Incorrect current password)' });
         }
       }
 
@@ -107,6 +125,34 @@ router.patch('/me', auth, async (req, res) => {
       if (date_of_birth !== undefined && date_of_birth) {
         epUpdates.push('date_of_birth = ?');
         epValues.push(date_of_birth);
+      }
+      if (blood_group !== undefined) {
+        epUpdates.push('blood_group = ?');
+        epValues.push(String(blood_group).trim());
+      }
+      if (allergies !== undefined) {
+        epUpdates.push('allergies = ?');
+        epValues.push(String(allergies).trim());
+      }
+      if (chronic_conditions !== undefined) {
+        epUpdates.push('chronic_conditions = ?');
+        epValues.push(String(chronic_conditions).trim());
+      }
+      if (emergency_contact_name !== undefined) {
+        epUpdates.push('emergency_contact_name = ?');
+        epValues.push(String(emergency_contact_name).trim());
+      }
+      if (emergency_contact_phone !== undefined) {
+        epUpdates.push('emergency_contact_phone = ?');
+        epValues.push(String(emergency_contact_phone).trim());
+      }
+      if (primary_doctor_name !== undefined) {
+        epUpdates.push('primary_doctor_name = ?');
+        epValues.push(String(primary_doctor_name).trim());
+      }
+      if (primary_doctor_phone !== undefined) {
+        epUpdates.push('primary_doctor_phone = ?');
+        epValues.push(String(primary_doctor_phone).trim());
       }
 
       if (epUpdates.length > 0) {

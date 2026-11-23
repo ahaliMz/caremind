@@ -139,7 +139,12 @@ router.post('/', auth, async (req, res) => {
         confusionInfo = {
           detected: true,
           topic: confusionRes.topic,
-          count: confusionRes.count
+          count: confusionRes.count,
+          is_sundowning: confusionRes.is_sundowning || false,
+          category: confusionRes.category || 'General Disorientation',
+          urgency: confusionRes.urgency || 'Moderate',
+          clinical_notes: confusionRes.clinical_notes || '',
+          action_protocol: confusionRes.action_protocol || ''
         };
 
         const [existing] = await pool.execute(
@@ -148,6 +153,15 @@ router.post('/', auth, async (req, res) => {
         );
 
         if (existing.length === 0) {
+          const detailsPayload = JSON.stringify({
+            matched_questions: confusionRes.matched_questions || [],
+            is_sundowning: confusionRes.is_sundowning || false,
+            category: confusionRes.category || 'General Disorientation',
+            urgency: confusionRes.urgency || 'Moderate',
+            clinical_notes: confusionRes.clinical_notes || '',
+            action_protocol: confusionRes.action_protocol || ''
+          });
+
           await pool.execute(
             'INSERT INTO confusion_events (care_space_id, elderly_id, topic_name, question_count, status, details) VALUES (?, ?, ?, ?, "Active", ?)',
             [
@@ -155,7 +169,7 @@ router.post('/', auth, async (req, res) => {
               userId,
               confusionRes.topic,
               confusionRes.count,
-              JSON.stringify(confusionRes.matched_questions || [])
+              detailsPayload
             ]
           );
 
@@ -167,13 +181,21 @@ router.post('/', auth, async (req, res) => {
             [careSpaceId]
           );
 
+          const notifTitle = confusionRes.is_sundowning
+            ? '⚠️ সানডাউনিং সিন্ড্রোম সতর্কতা (Sundowning Alert)'
+            : 'সম্ভাব্য বিভ্রান্তি অ্যালার্ট (Confusion Alert)';
+          let notifBody = `প্রবীণ সদস্য গত ২৪ ঘণ্টায় "${confusionRes.topic}" নিয়ে ${confusionRes.count} বার প্রশ্ন করেছেন।`;
+          if (confusionRes.action_protocol) {
+            notifBody += `\n[জরুরি পরামর্শ]: ${confusionRes.action_protocol}`;
+          }
+
           for (const cg of caregivers) {
             await pool.execute(
               'INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)',
               [
                 cg.user_id,
-                'সম্ভাব্য বিভ্রান্তি অ্যালার্ট (Confusion Alert)',
-                `প্রবীণ সদস্য গত ২৪ ঘণ্টায় "${confusionRes.topic}" নিয়ে ${confusionRes.count} বার প্রশ্ন করেছেন।`
+                notifTitle,
+                notifBody
               ]
             );
           }
