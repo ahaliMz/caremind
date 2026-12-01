@@ -104,6 +104,48 @@ router.post('/users/:id/enable', auth, requireRole(['Admin']), async (req, res) 
 });
 
 /**
+ * PATCH /api/admin/users/:id/status
+ * Unified status toggle endpoint matching mobile Admin UI.
+ */
+router.patch('/users/:id/status', auth, requireRole(['Admin']), async (req, res) => {
+  const targetUserId = parseInt(req.params.id, 10);
+  const { is_active } = req.body;
+
+  if (typeof is_active !== 'boolean') {
+    return res.status(400).json({ error: 'is_active boolean is required' });
+  }
+  if (targetUserId === req.user.id && !is_active) {
+    return res.status(400).json({ error: 'Admin cannot disable own account' });
+  }
+
+  try {
+    const [existing] = await pool.execute('SELECT id, email, role FROM users WHERE id = ?', [targetUserId]);
+    if (existing.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    await pool.execute('UPDATE users SET is_active = ? WHERE id = ?', [is_active ? 1 : 0, targetUserId]);
+    if (!is_active) {
+      await pool.execute('DELETE FROM refresh_tokens WHERE user_id = ?', [targetUserId]);
+    }
+
+    await logAudit(
+      req.user.id,
+      is_active ? 'enable_user' : 'disable_user',
+      'user',
+      targetUserId,
+      { email: existing[0].email, role: existing[0].role },
+      req.ip
+    );
+
+    res.json({ success: true, is_active });
+  } catch (err) {
+    console.error('[Admin Toggle User Status Error]:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+/**
  * GET /api/admin/logs
  * Returns both audit_logs and system_logs.
  */

@@ -1,5 +1,5 @@
 const pool = require('./db');
-const { autoEscalateMissedDoses } = require('./routes/medicines');
+const { autoEscalateMissedDoses, ensureTodayMedicineLogs } = require('./routes/medicines');
 const { sendReminderDueToElderly } = require('./firebase');
 
 /**
@@ -86,6 +86,12 @@ async function processDueHealthReminders() {
 
 async function processDueMedicineReminders() {
   try {
+    // Generate today's pending medicine logs across all active spaces first
+    const [allSpaces] = await pool.execute('SELECT DISTINCT care_space_id FROM medicines');
+    for (const s of allSpaces) {
+      await ensureTodayMedicineLogs(s.care_space_id, null);
+    }
+
     const [dueLogs] = await pool.execute(
       `SELECT ml.id, ml.care_space_id, m.elderly_id, m.name as medicine_name, m.dosage
        FROM medicine_logs ml

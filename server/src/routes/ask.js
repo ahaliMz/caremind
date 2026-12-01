@@ -16,14 +16,25 @@ router.post('/', auth, async (req, res) => {
   const userId = req.user.id;
 
   try {
-    // 1. Fetch recent memories for grounded context
+    // 1. Fetch recent memories & active prompt templates
     const [memories] = await pool.execute(
       'SELECT id, raw_text, category, created_at FROM memories WHERE care_space_id = ? ORDER BY id DESC LIMIT 50',
       [careSpaceId]
     );
 
+    let templatesMap = null;
+    try {
+      const [tplRows] = await pool.execute('SELECT template_key, template_text FROM ai_prompt_templates');
+      if (tplRows.length > 0) {
+        templatesMap = {};
+        for (const t of tplRows) {
+          templatesMap[t.template_key] = t.template_text;
+        }
+      }
+    } catch (_) {}
+
     // 2. Query AI Engine
-    const aiResult = await aiClient.ask(careSpaceId, question.trim(), memories);
+    const aiResult = await aiClient.ask(careSpaceId, question.trim(), memories, templatesMap);
 
     // 3. If AI Engine is offline or failed, gracefully fallback to keyword search
     if (aiResult.fallback || !aiResult.success) {
@@ -131,21 +142,29 @@ router.post('/', auth, async (req, res) => {
         questionId ? [careSpaceId, userId, questionId] : [careSpaceId, userId]
       );
 
+      const tzOffset = Number.isFinite(Number(req.body.tz_offset_minutes)) ? parseInt(req.body.tz_offset_minutes, 10) : 360;
       const confusionRes = await aiClient.detectConfusion(
         question.trim(),
-        pastQuestions.map(q => q.question_text)
+        pastQuestions.map(q => q.question_text),
+        tzOffset
       );
 
       if (confusionRes.success && confusionRes.is_confusion) {
+        const confCategory = confusionRes.disorientation_type || confusionRes.category || 'General Disorientation';
+        const confUrgency = confusionRes.urgency_level || confusionRes.urgency || 'Moderate';
+        const actionProtocol = confusionRes.action_protocol || (confusionRes.is_sundowning
+          ? 'রুমের বাতি উজ্জ্বল করে দিন, শান্ত ও পরিচিত কণ্ঠে কথা বলুন এবং প্রিয় স্মৃতিচারণমূলক গান বাজান।'
+          : '');
+
         confusionInfo = {
           detected: true,
           topic: confusionRes.topic,
           count: confusionRes.count,
           is_sundowning: confusionRes.is_sundowning || false,
-          category: confusionRes.category || 'General Disorientation',
-          urgency: confusionRes.urgency || 'Moderate',
+          category: confCategory,
+          urgency: confUrgency,
           clinical_notes: confusionRes.clinical_notes || '',
-          action_protocol: confusionRes.action_protocol || ''
+          action_protocol: actionProtocol
         };
 
         const [existing] = await pool.execute(
@@ -157,10 +176,10 @@ router.post('/', auth, async (req, res) => {
           const detailsPayload = JSON.stringify({
             matched_questions: confusionRes.matched_questions || [],
             is_sundowning: confusionRes.is_sundowning || false,
-            category: confusionRes.category || 'General Disorientation',
-            urgency: confusionRes.urgency || 'Moderate',
+            category: confCategory,
+            urgency: confUrgency,
             clinical_notes: confusionRes.clinical_notes || '',
-            action_protocol: confusionRes.action_protocol || ''
+            action_protocol: actionProtocol
           });
 
           await pool.execute(

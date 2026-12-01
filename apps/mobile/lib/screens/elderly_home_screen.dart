@@ -277,7 +277,10 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
     _showAiAnswerBottomSheet(question);
 
     try {
-      final response = await ApiClient.post('/ask', {'question': question});
+      final response = await ApiClient.post('/ask', {
+        'question': question,
+        'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
+      });
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final answer = data['answer'] ?? (mounted ? context.t('কোনো উত্তর পাওয়া যায়নি', 'No answer found') : 'No answer found');

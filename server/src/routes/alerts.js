@@ -96,7 +96,26 @@ router.get('/', auth, async (req, res) => {
     confQuery += ` ORDER BY ce.id DESC`;
     const [confusionAlerts] = await pool.execute(confQuery, confParams);
 
-    const combined = [...sosAlerts, ...confusionAlerts].sort(
+    let missedQuery = `SELECT ml.id, ml.care_space_id,
+              CASE WHEN ml.action_by IS NOT NULL THEN 'Acknowledged' ELSE 'Active' END as status,
+              ml.scheduled_for as created_at, 'MissedDose' as alert_type,
+              u.first_name, u.last_name, m.name as topic_name, m.dosage, NULL as question_count
+       FROM medicine_logs ml
+       JOIN medicine_schedules ms ON ml.schedule_id = ms.id
+       JOIN medicines m ON ms.medicine_id = m.id
+       JOIN users u ON m.elderly_id = u.id
+       WHERE ml.care_space_id = ?
+         AND ml.status = 'Missed'
+         AND ml.scheduled_for >= DATE_SUB(NOW(), INTERVAL 7 DAY)`;
+    const missedParams = [req.user.care_space_id];
+    if (elderlyId) {
+      missedQuery += ` AND m.elderly_id = ?`;
+      missedParams.push(elderlyId);
+    }
+    missedQuery += ` ORDER BY ml.id DESC`;
+    const [missedAlerts] = await pool.execute(missedQuery, missedParams);
+
+    const combined = [...sosAlerts, ...confusionAlerts, ...missedAlerts].sort(
       (a, b) => new Date(b.created_at) - new Date(a.created_at)
     );
 
@@ -119,6 +138,18 @@ router.post('/:id/ack', auth, requireOwned('emergency_alerts'), async (req, res)
 router.post('/confusion/:id/ack', auth, requireOwned('confusion_events'), async (req, res) => {
   try {
     await pool.execute('UPDATE confusion_events SET status = ? WHERE id = ?', ['Acknowledged', req.row.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal error' });
+  }
+});
+
+router.post('/missed/:id/ack', auth, requireOwned('medicine_logs'), async (req, res) => {
+  try {
+    await pool.execute(
+      'UPDATE medicine_logs SET action_time = NOW(), action_by = ? WHERE id = ?',
+      [req.user.id, req.row.id]
+    );
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: 'Internal error' });

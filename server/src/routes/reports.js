@@ -49,32 +49,40 @@ async function getAdherenceData(careSpaceId, targetElderlyId) {
   const pendingDoses = logs.filter(l => l.status === 'Pending').length;
   const adherenceRate = totalDoses > 0 ? Math.round((takenDoses / totalDoses) * 100) : 100;
 
-  // 5. Fetch confusion events & SOS alerts in last 7 days
-  const [confusionRows] = await pool.execute(
-    `SELECT COUNT(*) as count FROM confusion_events 
-     WHERE care_space_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)`,
-    [careSpaceId]
-  );
+  // 5. Fetch confusion events & SOS alerts in last 7 days (scoped to targetElderlyId if set)
+  let confQuery = `SELECT COUNT(*) as count FROM confusion_events 
+     WHERE care_space_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)`;
+  const confParams = [careSpaceId];
+  if (targetElderlyId) {
+    confQuery += ` AND elderly_id = ?`;
+    confParams.push(targetElderlyId);
+  }
+  const [confusionRows] = await pool.execute(confQuery, confParams);
   const confusionCount = confusionRows[0].count || 0;
 
-  const [sosRows] = await pool.execute(
-    `SELECT COUNT(*) as count FROM emergency_alerts 
-     WHERE care_space_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)`,
-    [careSpaceId]
-  );
+  let sosQuery = `SELECT COUNT(*) as count FROM emergency_alerts 
+     WHERE care_space_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)`;
+  const sosParams = [careSpaceId];
+  if (targetElderlyId) {
+    sosQuery += ` AND triggered_by = ?`;
+    sosParams.push(targetElderlyId);
+  }
+  const [sosRows] = await pool.execute(sosQuery, sosParams);
   const sosCount = sosRows[0].count || 0;
 
-  // 6. 7-Day daily breakdown
+  // 6. 7-Day daily breakdown shifted to Asia/Dhaka (+6h) local calendar day
+  const TZ_OFFSET_MS = 6 * 60 * 60 * 1000;
   const dailyMap = {};
   for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
+    const d = new Date(Date.now() + TZ_OFFSET_MS);
+    d.setUTCDate(d.getUTCDate() - i);
     const dateKey = d.toISOString().split('T')[0];
-    const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()];
     dailyMap[dateKey] = { date: dateKey, day: dayName, total: 0, taken: 0, late: 0, missed: 0, pending: 0 };
   }
   logs.forEach(l => {
-    const dateKey = new Date(l.scheduled_for).toISOString().split('T')[0];
+    const shifted = new Date(new Date(l.scheduled_for).getTime() + TZ_OFFSET_MS);
+    const dateKey = shifted.toISOString().split('T')[0];
     if (dailyMap[dateKey]) {
       dailyMap[dateKey].total++;
       if (l.status === 'Taken') dailyMap[dateKey].taken++;

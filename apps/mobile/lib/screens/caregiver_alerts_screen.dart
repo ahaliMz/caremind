@@ -40,14 +40,14 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
     }
   }
 
-  void _ackAlert(int id, {bool isConfusion = false}) async {
+  void _ackAlert(int id, {String alertType = 'SOS'}) async {
     if (_acknowledgingIds.contains(id)) return;
 
     // 1. Instantaneous optimistic update (0ms delay)
     EmergencyAlarmService().stopAlarm();
     setState(() {
       _acknowledgingIds.add(id);
-      final index = _alerts.indexWhere((a) => a['id'] == id);
+      final index = _alerts.indexWhere((a) => a['id'] == id && a['alert_type'] == alertType);
       if (index != -1) {
         _alerts[index]['status'] = 'Acknowledged';
       }
@@ -67,12 +67,17 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
 
     // 3. Asynchronous background network sync
     try {
-      final endpoint = isConfusion ? '/alerts/confusion/$id/ack' : '/alerts/$id/ack';
+      String endpoint = '/alerts/$id/ack';
+      if (alertType == 'Confusion') {
+        endpoint = '/alerts/confusion/$id/ack';
+      } else if (alertType == 'MissedDose') {
+        endpoint = '/alerts/missed/$id/ack';
+      }
       final res = await ApiClient.post(endpoint, {});
       if (res.statusCode != 200 && mounted) {
         // Revert on failure
         setState(() {
-          final index = _alerts.indexWhere((a) => a['id'] == id);
+          final index = _alerts.indexWhere((a) => a['id'] == id && a['alert_type'] == alertType);
           if (index != -1) {
             _alerts[index]['status'] = 'Active';
           }
@@ -87,7 +92,7 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          final index = _alerts.indexWhere((a) => a['id'] == id);
+          final index = _alerts.indexWhere((a) => a['id'] == id && a['alert_type'] == alertType);
           if (index != -1) {
             _alerts[index]['status'] = 'Active';
           }
@@ -167,18 +172,21 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                           itemBuilder: (ctx, index) {
                             final a = _alerts[index];
                             final isActive = a['status'] == 'Active';
-                            final isConfusion = a['alert_type'] == 'Confusion';
+                            final alertType = a['alert_type']?.toString() ?? 'SOS';
+                            final isConfusion = alertType == 'Confusion';
+                            final isMissedDose = alertType == 'MissedDose';
+                            final patientName = '${a['first_name'] ?? ''} ${a['last_name'] ?? ''}'.trim();
 
                             final Color themeColor = isActive
-                                ? (isConfusion ? const Color(0xFFD97706) : AppTheme.dangerSOS)
+                                ? ((isConfusion || isMissedDose) ? const Color(0xFFD97706) : AppTheme.dangerSOS)
                                 : const Color(0xFF64748B);
 
                             final Color bgColor = isActive
-                                ? (isConfusion ? const Color(0xFFFFFBEB) : const Color(0xFFFFF1F2))
+                                ? ((isConfusion || isMissedDose) ? const Color(0xFFFFFBEB) : const Color(0xFFFFF1F2))
                                 : Colors.white;
 
                             final Color borderColor = isActive
-                                ? (isConfusion ? const Color(0xFFFDE68A) : const Color(0xFFFECDD3))
+                                ? ((isConfusion || isMissedDose) ? const Color(0xFFFDE68A) : const Color(0xFFFECDD3))
                                 : const Color(0xFFE2E8F0);
 
                             return Container(
@@ -226,16 +234,21 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                                       'স্মৃতি বিভ্রান্তি অ্যালার্ট: ${a['topic_name'] ?? 'বিষয়'}',
                                                       'Memory Confusion Alert: ${a['topic_name'] ?? 'Topic'}',
                                                     )
-                                                  : context.t(
-                                                      'জরুরি সাহায্য বার্তা',
-                                                      'Emergency Help Request',
-                                                    ),
+                                                  : isMissedDose
+                                                      ? context.t(
+                                                          'মিসড ওষুধ: ${a['topic_name'] ?? 'ওষুধ'}',
+                                                          'Missed Dose: ${a['topic_name'] ?? 'Medicine'}',
+                                                        )
+                                                      : context.t(
+                                                          'জরুরি সাহায্য বার্তা ($patientName)',
+                                                          'Emergency Help ($patientName)',
+                                                        ),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontSize: 16.5,
                                                 fontWeight: FontWeight.w700,
-                                                color: isActive ? (isConfusion ? const Color(0xFF78350F) : const Color(0xFF9F1239)) : const Color(0xFF0F172A),
+                                                color: isActive ? ((isConfusion || isMissedDose) ? const Color(0xFF78350F) : const Color(0xFF9F1239)) : const Color(0xFF0F172A),
                                               ),
                                             ),
                                             const SizedBox(height: 2),
@@ -298,14 +311,42 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                       ),
                                     ),
                                   ],
+                                  if (isMissedDose) ...[
+                                    const SizedBox(height: 12),
+                                    Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(color: const Color(0xFFFDE68A)),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          const Icon(Iconsax.health, size: 18, color: Color(0xFFD97706)),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              context.t(
+                                                '$patientName-এর "${a['topic_name']}" (${a['dosage'] ?? '১ ডোজ'}) সেবনের সময় অতিক্রান্ত হয়েছে।',
+                                                '$patientName missed "${a['topic_name']}" (${a['dosage'] ?? '1 dose'}).',
+                                              ),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(fontSize: 13, color: Color(0xFF92400E)),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                   if (isActive) ...[
                                     const SizedBox(height: 14),
                                     AppButton(
                                       text: context.t('ব্যবস্থা গ্রহণ করুন', 'Acknowledge & Take Action'),
                                       icon: const Icon(Iconsax.tick_circle, size: 18, color: Colors.white),
                                       isLoading: _acknowledgingIds.contains(a['id']),
-                                      type: isConfusion ? AppButtonType.warning : AppButtonType.danger,
-                                      onPressed: () => _ackAlert(a['id'], isConfusion: isConfusion),
+                                      type: (isConfusion || isMissedDose) ? AppButtonType.warning : AppButtonType.danger,
+                                      onPressed: () => _ackAlert(a['id'], alertType: alertType),
                                     ),
                                   ],
                                 ],

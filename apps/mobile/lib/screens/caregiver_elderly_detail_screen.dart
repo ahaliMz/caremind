@@ -332,6 +332,27 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
                 context.t('প্রধান অবস্থা:', 'Condition:'),
                 medicalNotes,
               ),
+              if ((_elderlyData?['blood_group'] ?? '').toString().isNotEmpty) ...[
+                const Divider(height: 20),
+                _buildInfoRow(
+                  context.t('রক্তের গ্রুপ:', 'Blood Group:'),
+                  _elderlyData!['blood_group'].toString(),
+                ),
+              ],
+              if ((_elderlyData?['allergies'] ?? '').toString().isNotEmpty) ...[
+                const Divider(height: 20),
+                _buildInfoRow(
+                  context.t('অ্যালার্জি:', 'Allergies:'),
+                  _elderlyData!['allergies'].toString(),
+                ),
+              ],
+              if ((_elderlyData?['chronic_conditions'] ?? '').toString().isNotEmpty) ...[
+                const Divider(height: 20),
+                _buildInfoRow(
+                  context.t('দীর্ঘমেয়াদী রোগ:', 'Chronic Conditions:'),
+                  _elderlyData!['chronic_conditions'].toString(),
+                ),
+              ],
               const Divider(height: 20),
               _buildInfoRow(
                 context.t('ইমেইল ঠিকানা:', 'Email:'),

@@ -260,9 +260,18 @@ router.post('/refresh', async (req, res) => {
 });
 
 router.post('/logout', auth, async (req, res) => {
-  // In a real app we'd delete the specific refresh token. For now, delete all for user.
-  await pool.execute('DELETE FROM refresh_tokens WHERE user_id = ?', [req.user.id]);
-  res.json({ success: true });
+  try {
+    await pool.execute('DELETE FROM refresh_tokens WHERE user_id = ?', [req.user.id]);
+    const { fcm_token } = req.body || {};
+    if (fcm_token) {
+      await pool.execute('DELETE FROM user_device_tokens WHERE user_id = ? AND fcm_token = ?', [req.user.id, fcm_token]);
+    } else {
+      await pool.execute('DELETE FROM user_device_tokens WHERE user_id = ?', [req.user.id]);
+    }
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal error' });
+  }
 });
 
 module.exports = router;

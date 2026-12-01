@@ -127,6 +127,13 @@ router.get('/current/elderly', auth, async (req, res) => {
         date_of_birth: elderly.date_of_birth,
         care_level: elderly.care_level || 'Needs Reminder',
         medical_notes: elderly.medical_notes || 'স্মৃতিভ্রম (Memory Loss)',
+        blood_group: elderly.blood_group || '',
+        allergies: elderly.allergies || '',
+        chronic_conditions: elderly.chronic_conditions || '',
+        emergency_contact_name: elderly.emergency_contact_name || '',
+        emergency_contact_phone: elderly.emergency_contact_phone || '',
+        primary_doctor_name: elderly.primary_doctor_name || '',
+        primary_doctor_phone: elderly.primary_doctor_phone || '',
         caregivers: caregivers.map(c => ({
           name: `${c.first_name} ${c.last_name}`.trim(),
           phone: c.phone || '01700000000',
@@ -208,23 +215,36 @@ router.get('/current/elderly-list', auth, async (req, res) => {
   }
 });
 
+const joinAttempts = new Map();
+
 router.post('/join', auth, async (req, res) => {
   const { family_code } = req.body;
   if (!family_code) {
     return res.status(400).json({ error: 'ফ্যামিলি কোড আবশ্যক (Family code required)' });
   }
 
-  const match = String(family_code).match(/\d+/);
-  const targetSpaceId = match ? parseInt(match[0], 10) : null;
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const recent = (joinAttempts.get(req.user.id) || []).filter(ts => now - ts < windowMs);
+  if (recent.length >= 5) {
+    return res.status(429).json({ error: 'অনেকবার ভুল চেষ্টা করা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন (Too many attempts).' });
+  }
+
+  const normalized = String(family_code).trim().toUpperCase();
+  const match = normalized.match(/^CARE-(\d+)$/);
+  const targetSpaceId = match ? parseInt(match[1], 10) : null;
   if (!targetSpaceId) {
+    joinAttempts.set(req.user.id, [...recent, now]);
     return res.status(400).json({ error: 'সঠিক ফ্যামিলি কোড দিন (যেমন: CARE-1)' });
   }
 
   try {
     const [spaces] = await pool.execute('SELECT id, name FROM care_spaces WHERE id = ?', [targetSpaceId]);
     if (spaces.length === 0) {
+      joinAttempts.set(req.user.id, [...recent, now]);
       return res.status(404).json({ error: 'প্রদত্ত কোডের কোনো কেয়ার স্পেস পাওয়া যায়নি' });
     }
+    joinAttempts.delete(req.user.id);
 
     // Check if already a member
     const [existing] = await pool.execute(

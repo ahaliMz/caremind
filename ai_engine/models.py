@@ -5,7 +5,7 @@ if os.environ.get("OFFLINE_MODE") == "1":
 import json
 import re
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import numpy as np
 from rank_bm25 import BM25Okapi
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -17,6 +17,16 @@ import joblib
 DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
 CACHE_DIR = os.path.join(os.path.dirname(__file__), 'models_cache')
 os.makedirs(CACHE_DIR, exist_ok=True)
+
+def _normalize_bn_token(word: str) -> str:
+    w = unicodedata.normalize('NFC', word.lower().strip())
+    for suffix in ('গুলো', 'গুলি', 'টায়', 'টার', 'টির', 'ের', 'তে', 'কে', 'টা', 'টি'):
+        if len(w) > len(suffix) + 2 and w.endswith(suffix):
+            return w[:-len(suffix)]
+    if len(w) > 3 and (w.endswith('ে') or w.endswith('র')):
+        return w[:-1]
+    return w
+
 
 def inflect_bengali_locative(location: str) -> str:
     """
@@ -272,7 +282,7 @@ class AIModelManager:
         # Fallback 384-dim dummy vector if model unavailable
         return [0.0] * 384
 
-    def answer_question(self, question, memories):
+    def answer_question(self, question, memories, templates=None):
         """
         Grounded Q&A:
         1. BM25 score
@@ -281,25 +291,28 @@ class AIModelManager:
         4. Strict threshold: if not confident -> Abstain (Never hallucinate)
         5. Template NLG
         """
+        tpl = templates if isinstance(templates, dict) else {}
+        abstain_text = tpl.get("location_abstain") or "এই তথ্য আমার কাছে নেই। নতুন করে বলে রাখুন।"
+
         intent, _ = self.predict_intent(question)
         if not memories or len(memories) == 0:
             return {
-                "answer": "এই তথ্য আমার কাছে নেই। নতুন করে বলে রাখুন।",
+                "answer": abstain_text,
                 "intent": intent,
                 "is_grounded": False,
                 "matches": []
             }
 
-        # Tokenize for BM25
+        # Tokenize for BM25 with Bengali suffix normalization
         tokenized_corpus = []
         memory_texts = []
         for m in memories:
             raw = m.get('raw_text', '')
             memory_texts.append(raw)
-            tokens = [w.lower() for w in re.findall(r'\b\w+\b', raw) if len(w) > 1]
+            tokens = [_normalize_bn_token(w) for w in re.findall(r'[\w\u0980-\u09FF]+', raw) if len(w) > 1]
             tokenized_corpus.append(tokens if tokens else ['none'])
 
-        q_tokens = [w.lower() for w in re.findall(r'\b\w+\b', question) if len(w) > 1]
+        q_tokens = [_normalize_bn_token(w) for w in re.findall(r'[\w\u0980-\u09FF]+', question) if len(w) > 1]
         bm25 = BM25Okapi(tokenized_corpus)
         bm25_scores = bm25.get_scores(q_tokens if q_tokens else ['none'])
         max_bm25 = max(bm25_scores) if max(bm25_scores) > 0 else 1.0
@@ -355,7 +368,7 @@ class AIModelManager:
 
         if not threshold_met:
             return {
-                "answer": "এই তথ্য আমার কাছে নেই। নতুন করে বলে রাখুন।",
+                "answer": abstain_text,
                 "intent": intent,
                 "is_grounded": False,
                 "matches": ranked_matches[:3]
@@ -374,7 +387,14 @@ class AIModelManager:
             obj_name = objects[0]
             loc_inflected = inflect_bengali_locative(locations[0])
             if people:
-                answer = f"{obj_name} রাখা আছে {loc_inflected}। {people[0]} রেখেছিলেন।"
+                loc_tpl = tpl.get("location_found")
+                if loc_tpl and "{object}" in loc_tpl and "{location}" in loc_tpl:
+                    try:
+                        answer = loc_tpl.format(object=obj_name, location=loc_inflected, person=people[0]).replace("-এ", "")
+                    except Exception:
+                        answer = f"{obj_name} রাখা আছে {loc_inflected}। {people[0]} রেখেছিলেন।"
+                else:
+                    answer = f"{obj_name} রাখা আছে {loc_inflected}। {people[0]} রেখেছিলেন।"
             else:
                 answer = f"{obj_name} রাখা আছে {loc_inflected}।"
         elif relations and people:
@@ -391,12 +411,12 @@ class AIModelManager:
             "matches": ranked_matches[:3]
         }
 
-    def detect_confusion(self, current_question, recent_questions):
+    def detect_confusion(self, current_question, recent_questions, tz_offset_minutes=360):
         """
         Advanced Confusion & Disorientation Detection (Module 5):
         1. Entity and Semantic Cosine Paraphrase Matching.
         2. Rolling window repetition counting (3+ queries).
-        3. Sundowning Syndrome Clinical Pattern Analysis (Evening 4:00 PM - 9:30 PM).
+        3. Sundowning Syndrome Clinical Pattern Analysis (Evening 4:00 PM - 9:30 PM local time).
         4. Triage Categorization & Urgency Prioritization for Caregivers.
         """
         if not recent_questions:
@@ -408,7 +428,8 @@ class AIModelManager:
                 "is_sundowning": False,
                 "disorientation_type": "None",
                 "urgency_level": "Low",
-                "clinical_notes": None
+                "clinical_notes": None,
+                "action_protocol": None
             }
 
         q_entities = self.extract_entities(current_question)
@@ -454,9 +475,15 @@ class AIModelManager:
         total_count = 1 + len(matched)
         is_confusion = (total_count >= 3)
 
-        # Module 5 Clinical Enhancement: Sundowning & Triage Analysis
-        now_hour = datetime.now().hour
-        is_sundowning = (16 <= now_hour <= 21) and is_confusion
+        # Module 5 Clinical Enhancement: Sundowning & Triage Analysis (in user's local timezone)
+        try:
+            offset_min = int(tz_offset_minutes)
+        except Exception:
+            offset_min = 360
+        local_dt = datetime.now(timezone.utc) + timedelta(minutes=offset_min)
+        now_minutes = local_dt.hour * 60 + local_dt.minute
+        # 4:00 PM (960) to 9:30 PM (1290)
+        is_sundowning = (960 <= now_minutes <= 1290) and is_confusion
 
         # Categorize disorientation domain
         topic_lower = topic_name.lower()
@@ -482,6 +509,10 @@ class AIModelManager:
             else:
                 clinical_notes = f"গত ২৪ ঘণ্টায় '{topic_name}' নিয়ে {total_count} বার একই প্রশ্ন রেকর্ড হয়েছে।"
 
+        action_protocol = None
+        if is_sundowning:
+            action_protocol = "রুমের বাতি উজ্জ্বল করে দিন, শান্ত ও পরিচিত কণ্ঠে কথা বলুন এবং প্রিয় স্মৃতিচারণমূলক গান বাজান।"
+
         return {
             "is_confusion": is_confusion,
             "topic": topic_name,
@@ -490,6 +521,7 @@ class AIModelManager:
             "is_sundowning": is_sundowning,
             "disorientation_type": disorientation_type,
             "urgency_level": urgency_level,
-            "clinical_notes": clinical_notes
+            "clinical_notes": clinical_notes,
+            "action_protocol": action_protocol
         }
 

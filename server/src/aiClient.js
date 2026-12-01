@@ -69,12 +69,12 @@ async function getHealth() {
 const aiClient = {
   health: getHealth,
   understand: (text) => postAI('/v1/understand', { text }),
-  ask: (careSpaceId, question, memoriesSnapshot = []) =>
-    postAI('/v1/ask', { care_space_id: careSpaceId, question, memories_snapshot: memoriesSnapshot }),
+  ask: (careSpaceId, question, memoriesSnapshot = [], templates = null) =>
+    postAI('/v1/ask', { care_space_id: careSpaceId, question, memories_snapshot: memoriesSnapshot, ...(templates ? { templates } : {}) }),
   embed: (text) => postAI('/v1/embed', { text }),
   remindParse: (text) => postAI('/v1/remind-parse', { text }),
-  detectConfusion: (question, recentQuestions = []) =>
-    postAI('/v1/detect-confusion', { question, recent_questions: recentQuestions })
+  detectConfusion: (question, recentQuestions = [], tzOffsetMinutes = 360) =>
+    postAI('/v1/detect-confusion', { question, recent_questions: recentQuestions, tz_offset_minutes: tzOffsetMinutes })
 };
 
 module.exports = aiClient;

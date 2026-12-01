@@ -8,6 +8,7 @@ import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
+import '../widgets/memory_image_view.dart';
 import '../locale_state.dart';
 
 class CaregiverMemoryBankScreen extends StatefulWidget {
@@ -233,12 +234,10 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
         child: Stack(
           alignment: Alignment.topRight,
           children: [
-            ClipRRect(
+            MemoryImageView(
+              base64Data: base64Str,
+              fit: BoxFit.contain,
               borderRadius: BorderRadius.circular(16),
-              child: Image.memory(
-                base64Decode(base64Str),
-                fit: BoxFit.contain,
-              ),
             ),
             Positioned(
               top: 8,
@@ -756,15 +755,12 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                           const SizedBox(height: 12),
                                           GestureDetector(
                                             onTap: () => _showFullImage(ctx, m['image_data']),
-                                            child: ClipRRect(
+                                            child: MemoryImageView(
+                                              base64Data: m['image_data'],
+                                              height: 180,
+                                              width: double.infinity,
+                                              fit: BoxFit.cover,
                                               borderRadius: BorderRadius.circular(14),
-                                              child: Image.memory(
-                                                base64Decode(m['image_data']),
-                                                height: 180,
-                                                width: double.infinity,
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (_, __, ___) => const SizedBox(),
-                                              ),
                                             ),
                                           ),
                                         ],

@@ -28,6 +28,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
   String _answer = '';
   bool _isSpeaking = false;
   bool _isLoading = false;
+  bool _submittedForSpeech = false;
 
   List<String> _getSuggestedQuestions(BuildContext context) => [
     context.t('আমার চশমা কোথায়?', 'Where are my glasses?'),
@@ -45,6 +46,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
 
   @override
   void dispose() {
+    _speech.stop();
     _flutterTts.stop();
     _textCtrl.dispose();
     super.dispose();
@@ -74,6 +76,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
   void _listen() async {
     final isBn = context.isBn;
     if (!_isListening) {
+      _submittedForSpeech = false;
       bool available = await _speech.initialize(
         onError: (_) {
           if (mounted) setState(() { _isListening = false; _soundLevel = 0.0; });
@@ -81,7 +84,10 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
         onStatus: (status) {
           if (status == 'done' || status == 'notListening') {
             if (mounted) setState(() { _isListening = false; _soundLevel = 0.0; });
-            _ask();
+            if (!_submittedForSpeech && _textCtrl.text.trim().isNotEmpty) {
+              _submittedForSpeech = true;
+              _ask();
+            }
           }
         },
       );
@@ -107,8 +113,11 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
         _isListening = false;
         _soundLevel = 0.0;
       });
-      _speech.stop();
-      _ask();
+      await _speech.stop();
+      if (!_submittedForSpeech && _textCtrl.text.trim().isNotEmpty) {
+        _submittedForSpeech = true;
+        _ask();
+      }
     }
   }
 
@@ -140,7 +149,10 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
     }
 
     try {
-      final response = await ApiClient.post('/ask', {'question': q});
+      final response = await ApiClient.post('/ask', {
+        'question': q,
+        'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
+      });
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final receivedAnswer = data['answer'] ?? (mounted ? context.t('কোনো উত্তর পাওয়া যায়নি', 'No answer found') : 'No answer found');

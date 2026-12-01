@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
@@ -5,11 +6,17 @@ import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
 import '../locale_state.dart';
-import 'dart:convert';
+import '../services/notification_service.dart';
 
 class CaregiverMedicineManagerScreen extends StatefulWidget {
   final bool isTab;
-  const CaregiverMedicineManagerScreen({super.key, this.isTab = false});
+  final int? initialElderlyId;
+
+  const CaregiverMedicineManagerScreen({
+    super.key,
+    this.isTab = false,
+    this.initialElderlyId,
+  });
 
   @override
   State<CaregiverMedicineManagerScreen> createState() => _CaregiverMedicineManagerScreenState();
@@ -17,35 +24,101 @@ class CaregiverMedicineManagerScreen extends StatefulWidget {
 
 class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManagerScreen> {
   List _medicines = [];
+  List _elderlyList = [];
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadMedicines();
+    _loadData();
   }
 
-  Future<void> _loadMedicines() async {
+  Future<void> _loadData() async {
     setState(() => _loading = true);
     try {
-      final res = await ApiClient.get('/medicines');
-      if (res.statusCode == 200 && mounted) {
-        setState(() {
-          _medicines = jsonDecode(res.body);
-        });
-      }
+      final results = await Future.wait([
+        ApiClient.get('/medicines'),
+        ApiClient.get('/care-spaces/current/elderly-list'),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        if (results[0].statusCode == 200) {
+          _medicines = jsonDecode(results[0].body);
+        }
+        if (results[1].statusCode == 200) {
+          _elderlyList = jsonDecode(results[1].body);
+        }
+      });
+    } catch (_) {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
+  String _formatTimeStr(BuildContext context, String raw) {
+    final parsed = NotificationService.parseTimeOfDay(raw);
+    if (parsed == null) return raw;
+    return TimeOfDay(hour: parsed.hour, minute: parsed.minute).format(context);
+  }
+
+  Future<void> _deleteMedicine(int id) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: Text(context.t('ওষুধ মুছে ফেলবেন?', 'Delete Medicine?'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        content: Text(context.t('এই ওষুধটি তালিকা ও শিডিউল থেকে মুছে ফেলা হবে।', 'This medicine and its schedules will be removed.')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.t('বাতিল', 'Cancel'), style: const TextStyle(color: Color(0xFF64748B))),
+          ),
+          AppButton(
+            text: context.t('মুছুন', 'Delete'),
+            type: AppButtonType.danger,
+            isFullWidth: false,
+            minHeight: 38,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    final res = await ApiClient.delete('/medicines/$id');
+    if (res.statusCode == 200 && mounted) {
+      _loadData();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.t('ওষুধ মুছে ফেলা হয়েছে', 'Medicine removed')),
+          backgroundColor: AppTheme.primary,
+        ),
+      );
+    }
+  }
+
   void _showAddMedicineDialog() {
+    if (_elderlyList.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.t('প্রথমে কেয়ার স্পেসে একজন বয়োজ্যেষ্ঠ সদস্য যুক্ত করুন', 'Please connect an elderly member to your Care Space first')),
+          backgroundColor: AppTheme.amber,
+        ),
+      );
+      return;
+    }
+
     final nameCtrl = TextEditingController();
     final dosageCtrl = TextEditingController(
       text: context.t('১টি ট্যাবলেট (খাওয়ার পরে)', '1 tablet (after meal)'),
     );
-    final elderlyIdCtrl = TextEditingController(text: '1');
+    int selectedElderlyId = (widget.initialElderlyId != null && _elderlyList.any((e) => e['id'] == widget.initialElderlyId))
+        ? widget.initialElderlyId!
+        : (_elderlyList.first['id'] as int);
+    final List<TimeOfDay> selectedTimes = [const TimeOfDay(hour: 9, minute: 0)];
     bool isSaving = false;
+    String? dialogError;
 
     showDialog(
       context: context,
@@ -56,9 +129,11 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
             children: [
               const Icon(Iconsax.health, color: AppTheme.primary),
               const SizedBox(width: 8),
-              Text(
-                context.t('নতুন ওষুধ যোগ করুন', 'Add New Medicine'),
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+              Expanded(
+                child: Text(
+                  context.t('নতুন ওষুধ যোগ করুন', 'Add New Medicine'),
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                ),
               ),
             ],
           ),
@@ -68,17 +143,25 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.t('রোগী (আইডি):', 'Patient (ID):'),
+                  context.t('রোগী নির্বাচন করুন:', 'Select Patient:'),
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
                 ),
                 const SizedBox(height: 6),
-                TextField(
-                  controller: elderlyIdCtrl,
-                  keyboardType: TextInputType.number,
+                DropdownButtonFormField<int>(
+                  initialValue: selectedElderlyId,
                   decoration: const InputDecoration(
-                    hintText: '1',
                     prefixIcon: Icon(Iconsax.user, size: 20),
                   ),
+                  items: _elderlyList.map((e) {
+                    final fullName = '${e['first_name'] ?? ''} ${e['last_name'] ?? ''}'.trim();
+                    return DropdownMenuItem<int>(
+                      value: e['id'] as int,
+                      child: Text(fullName.isNotEmpty ? fullName : 'Elderly #${e['id']}'),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) setDialogState(() => selectedElderlyId = val);
+                  },
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -103,9 +186,58 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                   controller: dosageCtrl,
                   decoration: InputDecoration(
                     hintText: context.t('যেমন: ১টি সকালে, ১টি রাতে', 'e.g. 1 in morning, 1 at night'),
-                    prefixIcon: const Icon(Iconsax.clock, size: 20),
+                    prefixIcon: const Icon(Iconsax.note_text, size: 20),
                   ),
                 ),
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      context.t('খাওয়ার সময়সূচি:', 'Schedule Times:'),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                    ),
+                    TextButton.icon(
+                      onPressed: () async {
+                        final picked = await showTimePicker(
+                          context: context,
+                          initialTime: const TimeOfDay(hour: 21, minute: 0),
+                        );
+                        if (picked != null) {
+                          setDialogState(() {
+                            if (!selectedTimes.any((t) => t.hour == picked.hour && t.minute == picked.minute)) {
+                              selectedTimes.add(picked);
+                            }
+                          });
+                        }
+                      },
+                      icon: const Icon(Iconsax.add_circle, size: 16, color: AppTheme.primary),
+                      label: Text(context.t('সময় যোগ', 'Add Time'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    ),
+                  ],
+                ),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: selectedTimes.map((t) {
+                    return Chip(
+                      backgroundColor: AppTheme.primaryLight,
+                      side: const BorderSide(color: AppTheme.primary),
+                      label: Text(
+                        t.format(context),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.primaryDark),
+                      ),
+                      deleteIcon: selectedTimes.length > 1 ? const Icon(Icons.close, size: 15, color: AppTheme.primaryDark) : null,
+                      onDeleted: selectedTimes.length > 1
+                          ? () => setDialogState(() => selectedTimes.remove(t))
+                          : null,
+                    );
+                  }).toList(),
+                ),
+                if (dialogError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(dialogError!, style: const TextStyle(color: AppTheme.dangerSOS, fontSize: 12)),
+                ],
               ],
             ),
           ),
@@ -126,26 +258,39 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
               onPressed: isSaving
                   ? null
                   : () async {
-                      if (nameCtrl.text.trim().isEmpty) return;
-                      setDialogState(() => isSaving = true);
+                      if (nameCtrl.text.trim().isEmpty) {
+                        setDialogState(() => dialogError = context.t('ওষুধের নাম লিখুন', 'Enter medicine name'));
+                        return;
+                      }
+                      setDialogState(() {
+                        isSaving = true;
+                        dialogError = null;
+                      });
+                      final scheduleStrs = selectedTimes
+                          .map((t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}')
+                          .toList();
                       final res = await ApiClient.post('/medicines', {
-                        'elderly_id': int.tryParse(elderlyIdCtrl.text.trim()) ?? 1,
+                        'elderly_id': selectedElderlyId,
                         'name': nameCtrl.text.trim(),
                         'dosage': dosageCtrl.text.trim(),
+                        'schedule_times': scheduleStrs,
                       });
                       if (res.statusCode == 200 && mounted) {
                         Navigator.pop(ctx);
-                        _loadMedicines();
+                        _loadData();
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              context.t('ওষুধ সফলভাবে যুক্ত করা হয়েছে', 'Medicine added successfully'),
+                              context.t('ওষুধ ও সময়সূচি সফলভাবে যুক্ত করা হয়েছে', 'Medicine & schedule saved successfully'),
                             ),
                             backgroundColor: AppTheme.success,
                           ),
                         );
                       } else {
-                        setDialogState(() => isSaving = false);
+                        setDialogState(() {
+                          isSaving = false;
+                          dialogError = context.t('সংরক্ষণ করতে সমস্যা হয়েছে', 'Failed to save medicine');
+                        });
                       }
                     },
             ),
@@ -171,7 +316,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                 IconButton(
                   icon: const Icon(Iconsax.refresh),
                   tooltip: context.t('রিফ্রেশ', 'Refresh'),
-                  onPressed: _loadMedicines,
+                  onPressed: _loadData,
                 ),
               ],
             ),
@@ -181,7 +326,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : RefreshIndicator(
-                  onRefresh: _loadMedicines,
+                  onRefresh: _loadData,
                   child: _medicines.isEmpty
                       ? Center(
                           child: SingleChildScrollView(
@@ -203,7 +348,7 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                                   context.t('কোনো ওষুধ তালিকাভুক্ত নেই', 'No medicines listed'),
                                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
                                 ),
-                                 const SizedBox(height: 6),
+                                const SizedBox(height: 6),
                                 Text(
                                   context.t(
                                     'নতুন প্রেসক্রিপশনের ওষুধ যোগ করতে নিচের বাটনে চাপ দিন।',
@@ -217,10 +362,14 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                           ),
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 88),
                           itemCount: _medicines.length,
                           itemBuilder: (ctx, index) {
                             final m = _medicines[index];
+                            final schedules = (m['schedules'] as List?) ?? [];
+                            final elderlyName = '${m['elderly_first_name'] ?? ''} ${m['elderly_last_name'] ?? ''}'.trim();
+                            final medId = m['id'] is int ? m['id'] as int : int.tryParse('${m['id']}') ?? 0;
+
                             return Container(
                               margin: const EdgeInsets.only(bottom: 12),
                               padding: const EdgeInsets.all(16),
@@ -230,13 +379,14 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                                 border: Border.all(color: const Color(0xFFE2E8F0)),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.02),
+                                    color: Colors.black.withValues(alpha: 0.02),
                                     blurRadius: 8,
                                     offset: const Offset(0, 3),
                                   ),
                                 ],
                               ),
                               child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.all(10),
@@ -264,19 +414,45 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(fontSize: 13.5, color: Color(0xFF64748B)),
                                         ),
+                                        if (elderlyName.isNotEmpty || schedules.isNotEmpty) ...[
+                                          const SizedBox(height: 8),
+                                          Wrap(
+                                            spacing: 6,
+                                            runSpacing: 4,
+                                            children: [
+                                              if (elderlyName.isNotEmpty)
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                  decoration: BoxDecoration(
+                                                    color: const Color(0xFFEEF2FF),
+                                                    borderRadius: BorderRadius.circular(6),
+                                                  ),
+                                                  child: Text(
+                                                    elderlyName,
+                                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF4F46E5)),
+                                                  ),
+                                                ),
+                                              ...schedules.map((s) => Container(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                    decoration: BoxDecoration(
+                                                      color: AppTheme.primaryLight,
+                                                      borderRadius: BorderRadius.circular(6),
+                                                    ),
+                                                    child: Text(
+                                                      _formatTimeStr(context, s['time_of_day']?.toString() ?? ''),
+                                                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primaryDark),
+                                                    ),
+                                                  )),
+                                            ],
+                                          ),
+                                        ],
                                       ],
                                     ),
                                   ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF1F5F9),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      context.t('সক্রিয়', 'Active'),
-                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF059669)),
-                                    ),
+                                  IconButton(
+                                    icon: const Icon(Iconsax.trash, size: 19, color: AppTheme.dangerSOS),
+                                    tooltip: context.t('মুছে ফেলুন', 'Delete'),
+                                    onPressed: medId > 0 ? () => _deleteMedicine(medId) : null,
                                   ),
                                 ],
                               ),

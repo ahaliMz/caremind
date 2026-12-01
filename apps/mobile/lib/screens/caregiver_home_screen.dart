@@ -33,6 +33,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   int _currentIndex = 0;
   int _dosesTaken = 0, _dosesPending = 0;
   int _activeAlerts = 0;
+  int _totalMemoriesCount = 0;
   List _latestMemories = [];
   List _members = [];
   Map<String, dynamic>? _careSpace;
@@ -277,6 +278,8 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
       // Memories
       if (memRes.statusCode == 200) {
         _latestMemories = jsonDecode(memRes.body);
+        final headerCount = memRes.headers['x-total-count'];
+        _totalMemoriesCount = headerCount != null ? (int.tryParse(headerCount) ?? _latestMemories.length) : _latestMemories.length;
       }
 
       // Members
@@ -445,9 +448,15 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   Widget _buildCurrentTab(BuildContext context, AuthState auth, String caregiverName) {
     switch (_currentIndex) {
       case 1:
-        return const CaregiverMedicineManagerScreen(isTab: true);
+        return CaregiverMedicineManagerScreen(
+          isTab: true,
+          initialElderlyId: _selectedElderly?['id'],
+        );
       case 2:
-        return const CaregiverMemoryBankScreen(isTab: true);
+        return CaregiverMemoryBankScreen(
+          isTab: true,
+          initialElderlyId: _selectedElderly?['id'],
+        );
       case 3:
         return _buildMoreTab(context, auth, caregiverName);
       default:
@@ -859,7 +868,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                           Expanded(
                             child: _buildMetricCard(
                               title: context.t('মেমরি সংখ্যা', 'Total Memories'),
-                              value: '${_latestMemories.length}',
+                              value: '$_totalMemoriesCount',
                               subtitle: context.t('সংরক্ষিত স্মৃতি', 'Saved memories'),
                               color: const Color(0xFF4F46E5),
                               icon: Iconsax.gallery,
@@ -1169,7 +1178,14 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
               iconBg: const Color(0xFFCCFBF1),
               title: context.t('বয়োজ্যেষ্ঠ প্রোফাইল', 'Elderly Profile'),
               subtitle: context.t('সংযুক্ত বয়োজ্যেষ্ঠের বিবরণ ও স্বাস্থ্য তথ্য', 'Elderly health & profile details'),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverElderlyDetailScreen())),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CaregiverElderlyDetailScreen(
+                    elderlyId: _selectedElderly?['id'],
+                  ),
+                ),
+              ),
             ),
             _buildMoreDivider(),
             _buildMoreTile(

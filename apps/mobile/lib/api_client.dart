@@ -51,7 +51,19 @@ class ApiClient {
     await _storage.delete(key: 'cached_role');
   }
 
-  static Future<bool> _refreshToken() async {
+  static Future<bool>? _refreshInFlight;
+
+  static Future<bool> _refreshToken() {
+    if (_refreshInFlight != null) {
+      return _refreshInFlight!;
+    }
+    _refreshInFlight = _performTokenRefresh().whenComplete(() {
+      _refreshInFlight = null;
+    });
+    return _refreshInFlight!;
+  }
+
+  static Future<bool> _performTokenRefresh() async {
     final refresh = await _storage.read(key: 'refreshToken');
     if (refresh == null) return false;
 
@@ -59,7 +71,7 @@ class ApiClient {
       Uri.parse('${AppConfig.apiBase}/auth/refresh'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'refreshToken': refresh}),
-    );
+    ).timeout(requestTimeout);
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
@@ -98,7 +110,7 @@ class ApiClient {
   }
 
 
-  static const Duration requestTimeout = Duration(seconds: 10);
+  static const Duration requestTimeout = Duration(seconds: 30);
 
   static Future<http.Response> _request(String endpoint, Future<http.Response> Function(Map<String, String>) requestFunc) async {
     try {

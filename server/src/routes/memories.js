@@ -163,6 +163,16 @@ router.get('/', auth, async (req, res) => {
 
     query += ` ORDER BY m.id DESC LIMIT ${safeLimit}`;
 
+    let countQuery = 'SELECT COUNT(*) as total FROM memories WHERE care_space_id = ?';
+    const countParams = [careSpaceId];
+    if (elderlyIdFilter) {
+      countQuery += ' AND (elderly_id = ? OR elderly_id IS NULL)';
+      countParams.push(elderlyIdFilter);
+    }
+    const [countRows] = await pool.execute(countQuery, countParams);
+    res.setHeader('X-Total-Count', String(countRows[0]?.total ?? 0));
+    res.setHeader('Access-Control-Expose-Headers', 'X-Total-Count');
+
     const [memories] = await pool.query(query, params);
     res.json(memories);
   } catch (err) {

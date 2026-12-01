@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'api_client.dart';
+import 'services/notification_service.dart';
+import 'services/emergency_alarm_service.dart';
 import 'dart:convert';
 
 class AuthState extends ChangeNotifier {
@@ -190,8 +193,16 @@ class AuthState extends ChangeNotifier {
 
   Future<void> logout() async {
     try {
-      await ApiClient.post('/auth/logout', {});
+      String? fcmToken;
+      try {
+        fcmToken = await FirebaseMessaging.instance.getToken();
+      } catch (_) {}
+      await ApiClient.post('/auth/logout', {
+        if (fcmToken != null && fcmToken.isNotEmpty) 'fcm_token': fcmToken,
+      });
     } catch (_) {}
+    await NotificationService().cancelAll();
+    EmergencyAlarmService().stopAlarm();
     await ApiClient.clearTokens();
     _isAuthenticated = false;
     _role = null;

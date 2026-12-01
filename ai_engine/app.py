@@ -88,11 +88,12 @@ def ask():
     question = data.get('question', '').strip()
     care_space_id = data.get('care_space_id')
     memories_snapshot = data.get('memories_snapshot', [])
+    templates = data.get('templates')
 
     if not question:
         return jsonify({"error": "question is required"}), 400
 
-    result = manager.answer_question(question, memories_snapshot)
+    result = manager.answer_question(question, memories_snapshot, templates=templates)
     return jsonify({
         "success": True,
         **result
@@ -171,11 +172,12 @@ def detect_confusion_route():
     data = request.get_json(force=True, silent=True) or {}
     question = data.get('question', '').strip()
     recent_questions = data.get('recent_questions', [])
+    tz_offset_minutes = data.get('tz_offset_minutes', 360)
 
     if not question:
         return jsonify({"error": "question is required"}), 400
 
-    result = manager.detect_confusion(question, recent_questions)
+    result = manager.detect_confusion(question, recent_questions, tz_offset_minutes=tz_offset_minutes)
     return jsonify({
         "success": True,
         **result

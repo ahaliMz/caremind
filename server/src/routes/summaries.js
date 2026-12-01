@@ -34,12 +34,12 @@ async function generateSummaryForElderly(careSpaceId, elderlyId) {
   `, [careSpaceId, elderlyId]);
   const confusionCount = confusions.length;
 
-  // 4. Fetch today's SOS alerts
+  // 4. Fetch today's SOS alerts scoped to this elderly member
   const [alerts] = await pool.execute(`
     SELECT COUNT(*) as count
     FROM emergency_alerts
-    WHERE care_space_id = ? AND DATE(created_at) = CURDATE()
-  `, [careSpaceId]);
+    WHERE care_space_id = ? AND triggered_by = ? AND DATE(created_at) = CURDATE()
+  `, [careSpaceId, elderlyId]);
   const sosCount = alerts[0].count;
 
   // 5. Fetch today's new memories

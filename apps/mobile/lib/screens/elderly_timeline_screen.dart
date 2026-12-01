@@ -8,7 +8,7 @@ import '../locale_state.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
 import 'elderly_record_memory_screen.dart';
-
+import '../widgets/memory_image_view.dart';
 import '../services/offline_cache_service.dart';
 
 class ElderlyTimelineScreen extends StatefulWidget {
@@ -36,7 +36,16 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
       if (response.statusCode == 200 && mounted) {
         final dynamic decoded = jsonDecode(response.body);
         final List list = decoded is List ? decoded : [];
-        await OfflineCacheService.cacheMemories(list);
+        // Strip heavy image_data before persisting to secure storage cache
+        final lightCache = list.map((item) {
+          if (item is Map) {
+            final copy = Map<String, dynamic>.from(item);
+            copy.remove('image_data');
+            return copy;
+          }
+          return item;
+        }).toList();
+        await OfflineCacheService.cacheMemories(lightCache);
         if (mounted) {
           setState(() {
             _memories = list;
@@ -73,12 +82,10 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
         child: Stack(
           alignment: Alignment.topRight,
           children: [
-            ClipRRect(
+            MemoryImageView(
+              base64Data: base64Str,
+              fit: BoxFit.contain,
               borderRadius: BorderRadius.circular(16),
-              child: Image.memory(
-                base64Decode(base64Str),
-                fit: BoxFit.contain,
-              ),
             ),
             Positioned(
               top: 8,
@@ -207,7 +214,7 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
                           itemBuilder: (context, index) {
                             final mem = _memories[index];
                             final dateStr = mem['created_at'];
-                            final date = dateStr != null ? DateTime.tryParse(dateStr) ?? DateTime.now() : DateTime.now();
+                            final date = (dateStr != null ? DateTime.tryParse(dateStr.toString()) : null)?.toLocal() ?? DateTime.now();
                             final formattedDate = DateFormat('dd MMMM yyyy, hh:mm a').format(date);
 
                             return Container(
@@ -265,15 +272,12 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
                                     const SizedBox(height: 12),
                                     GestureDetector(
                                       onTap: () => _showFullImage(context, mem['image_data']),
-                                      child: ClipRRect(
+                                      child: MemoryImageView(
+                                        base64Data: mem['image_data'],
+                                        height: 190,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
                                         borderRadius: BorderRadius.circular(14),
-                                        child: Image.memory(
-                                          base64Decode(mem['image_data']),
-                                          height: 190,
-                                          width: double.infinity,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) => const SizedBox(),
-                                        ),
                                       ),
                                     ),
                                   ],
