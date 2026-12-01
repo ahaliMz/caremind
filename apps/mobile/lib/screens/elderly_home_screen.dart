@@ -17,6 +17,7 @@ import 'elderly_timeline_screen.dart';
 import 'my_profile_screen.dart';
 import '../services/notification_service.dart';
 import '../services/offline_cache_service.dart';
+import '../services/fcm_service.dart';
 import '../widgets/emergency_medical_card_dialog.dart';
 import '../locale_state.dart';
 
@@ -29,6 +30,7 @@ class ElderlyHomeScreen extends StatefulWidget {
 
 class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
   Map<String, dynamic>? _nextMedicine;
+  List _healthReminders = [];
   bool _speakAnswers = true;
   bool _loading = true;
   bool _isOffline = false;
@@ -48,6 +50,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
     super.initState();
     _loadNextMedicine();
     _initTts();
+    FcmService().init();
   }
 
   @override
@@ -114,17 +117,59 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
     }
   }
 
+  void _scheduleHealthReminders(List reminders) {
+    final isBn = mounted ? context.isBn : true;
+    for (final rem in reminders) {
+      try {
+        final id = rem['id'] is int ? rem['id'] as int : int.tryParse('${rem['id']}') ?? 0;
+        if (id <= 0) continue;
+        final parsed = NotificationService.parseTimeOfDay(rem['time_of_day']?.toString());
+        if (parsed == null) continue;
+        NotificationService().scheduleHealthReminder(
+          reminderId: id,
+          title: rem['title']?.toString() ?? (isBn ? 'স্বাস্থ্য রিমাইন্ডার' : 'Health Reminder'),
+          hour: parsed.hour,
+          minute: parsed.minute,
+          repeatType: rem['repeat_type']?.toString() ?? 'daily',
+          isBn: isBn,
+        );
+      } catch (_) {}
+    }
+  }
+
   Future<void> _loadNextMedicine() async {
     try {
-      final response = await ApiClient.get('/medicines/today');
-      if (response.statusCode == 200) {
-        final List logs = jsonDecode(response.body);
+      final results = await Future.wait([
+        ApiClient.get('/medicines/today'),
+        ApiClient.get('/care-spaces/current/reminders'),
+      ]);
+
+      final medResponse = results[0];
+      final remResponse = results[1];
+
+      List logs = [];
+      List reminders = [];
+
+      if (medResponse.statusCode == 200) {
+        logs = jsonDecode(medResponse.body);
         await OfflineCacheService.cacheTodayMedicines(logs);
         _scheduleRemindersForMedicines(logs);
+      }
+
+      if (remResponse.statusCode == 200) {
+        reminders = jsonDecode(remResponse.body);
+        await OfflineCacheService.cacheHealthReminders(reminders);
+        _scheduleHealthReminders(reminders);
+      }
+
+      if (medResponse.statusCode == 200 || remResponse.statusCode == 200) {
         final pending = logs.where((l) => l['status'] == 'Pending').toList();
         if (mounted) {
           setState(() {
             _nextMedicine = pending.isNotEmpty ? pending.first : null;
+            if (remResponse.statusCode == 200) {
+              _healthReminders = reminders;
+            }
             _isOffline = false;
             _loading = false;
           });
@@ -132,13 +177,17 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
         return;
       }
     } catch (_) {
-      // Offline fallback: load cached medicines from local storage
+      // Offline fallback: load cached medicines & reminders from local storage
       final cachedLogs = await OfflineCacheService.getCachedTodayMedicines();
-      if (cachedLogs.isNotEmpty) {
+      final cachedReminders = await OfflineCacheService.getCachedHealthReminders();
+      if (cachedLogs.isNotEmpty || cachedReminders.isNotEmpty) {
+        if (cachedLogs.isNotEmpty) _scheduleRemindersForMedicines(cachedLogs);
+        if (cachedReminders.isNotEmpty) _scheduleHealthReminders(cachedReminders);
         final pending = cachedLogs.where((l) => l['status'] == 'Pending').toList();
         if (mounted) {
           setState(() {
             _nextMedicine = pending.isNotEmpty ? pending.first : null;
+            _healthReminders = cachedReminders;
             _isOffline = true;
             _loading = false;
           });
@@ -152,7 +201,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
   void _markNextMedicineTaken() async {
     if (_nextMedicine == null) return;
     final logId = _nextMedicine!['log_id'] ?? _nextMedicine!['id'];
-    final res = await ApiClient.post('/medicines/$logId/taken', {});
+    final res = await ApiClient.post('/medicines/logs/$logId/confirm', {'status': 'Taken'});
     if (res.statusCode == 200 && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -555,9 +604,9 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
       final res = await ApiClient.get('/me');
       if (res.statusCode == 200 && mounted) {
         final data = jsonDecode(res.body);
-        final u = data['user'] ?? {};
-        final ep = data['elderly_profile'] ?? {};
-        final merged = {
+        final Map<String, dynamic> u = (data['user'] as Map?)?.cast<String, dynamic>() ?? {};
+        final Map<String, dynamic> ep = (data['elderly_profile'] as Map?)?.cast<String, dynamic>() ?? {};
+        final Map<String, dynamic> merged = {
           ...u,
           ...ep,
           'care_space_name': data['care_space_name'],
@@ -569,7 +618,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
     } catch (_) {}
     if (mounted) {
       final auth = context.read<AuthState>();
-      EmergencyMedicalCardDialog.show(context, auth.user ?? {});
+      EmergencyMedicalCardDialog.show(context, (auth.user as Map?)?.cast<String, dynamic>() ?? {});
     }
   }
 
@@ -635,23 +684,34 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
+        titleSpacing: 0,
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.all(5),
+              decoration: const BoxDecoration(
                 color: AppTheme.primaryLight,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.health_and_safety_rounded, color: AppTheme.primaryDark, size: 22),
+              child: const Icon(Icons.health_and_safety_rounded, color: AppTheme.primaryDark, size: 19),
             ),
-            const SizedBox(width: 10),
-            const Text('CareMind', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+            const SizedBox(width: 7),
+            const Flexible(
+              child: Text(
+                'CareMind',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+              ),
+            ),
           ],
         ),
         actions: [
           const LanguageToggle(),
           IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            iconSize: 20,
             icon: Icon(
               _speakAnswers ? Iconsax.volume_high : Iconsax.volume_cross,
               color: _speakAnswers ? AppTheme.primary : const Color(0xFF94A3B8),
@@ -672,17 +732,24 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
             },
           ),
           IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            iconSize: 20,
             icon: const Icon(Icons.medical_services_rounded, color: Color(0xFFDC2626)),
             tooltip: context.t('জরুরি মেডিকেল আইডি (ICE)', 'Emergency Medical ID (ICE)'),
             onPressed: _openMedicalId,
           ),
           IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            iconSize: 20,
             icon: const Icon(Iconsax.user, color: AppTheme.primaryDark),
             tooltip: context.t('আমার প্রোফাইল', 'My Profile'),
             onPressed: () {
               Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
             },
           ),
+          const SizedBox(width: 4),
         ],
       ),
       drawer: Drawer(
@@ -1177,6 +1244,69 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                   const SizedBox(height: 18),
                 ],
 
+                if (_healthReminders.isNotEmpty) ...[
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFEF3C7),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(Iconsax.notification_bing, color: Color(0xFFD97706), size: 18),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                context.t('দৈনিক স্বাস্থ্য রিমাইন্ডার', 'Daily Health Reminders'),
+                                style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        ..._healthReminders.take(4).map((rem) => Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Row(
+                                children: [
+                                  const Icon(Iconsax.clock, size: 16, color: AppTheme.primary),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      rem['title'] ?? '',
+                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF1F5F9),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      rem['time_of_day'] ?? '',
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF0F766E)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                ],
+
                 // Action Hero Cards
                 _buildActionCard(
                   context,
@@ -1278,7 +1408,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 82),
               ],
             ),
           ),

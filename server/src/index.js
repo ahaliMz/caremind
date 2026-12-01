@@ -12,13 +12,16 @@ app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use(morgan('dev'));
 
 const { runMigrations } = require('./migrations');
-runMigrations().catch(err => console.error('[Startup Migration Error]:', err.message));
+const { startBackgroundScheduler } = require('./scheduler');
+runMigrations()
+  .then(() => startBackgroundScheduler())
+  .catch(err => console.error('[Startup Migration Error]:', err.message));
 
 const authRoutes = require('./routes/auth');
 const meRoutes = require('./routes/me');
 const careSpacesRoutes = require('./routes/careSpaces');
 const memoriesRoutes = require('./routes/memories');
-const medicinesRoutes = require('./routes/medicines');
+const { router: medicinesRoutes } = require('./routes/medicines');
 const alertsRoutes = require('./routes/alerts');
 const askRoutes = require('./routes/ask');
 const summariesRoutes = require('./routes/summaries');

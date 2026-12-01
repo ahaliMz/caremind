@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
@@ -11,7 +12,15 @@ import '../locale_state.dart';
 
 class CaregiverMemoryBankScreen extends StatefulWidget {
   final bool isTab;
-  const CaregiverMemoryBankScreen({super.key, this.isTab = false});
+  final int? initialElderlyId;
+  final bool openAddOnStart;
+
+  const CaregiverMemoryBankScreen({
+    super.key,
+    this.isTab = false,
+    this.initialElderlyId,
+    this.openAddOnStart = false,
+  });
 
   @override
   State<CaregiverMemoryBankScreen> createState() => _CaregiverMemoryBankScreenState();
@@ -19,7 +28,10 @@ class CaregiverMemoryBankScreen extends StatefulWidget {
 
 class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
   List _memories = [];
+  List _elderlyList = [];
   bool _loading = true;
+  bool _hasChanges = false;
+  bool _didOpenInitialSheet = false;
   String _selectedCategoryFilter = 'All';
 
   final List<String> _categories = [
@@ -38,11 +50,42 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
   @override
   void initState() {
     super.initState();
-    _loadMemories();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    setState(() => _loading = true);
+    try {
+      final results = await Future.wait([
+        ApiClient.get('/memories'),
+        ApiClient.get('/care-spaces/current/elderly-list'),
+      ]);
+
+      if (!mounted) return;
+      final memRes = results[0];
+      final eldRes = results[1];
+
+      setState(() {
+        if (memRes.statusCode == 200) {
+          _memories = jsonDecode(memRes.body);
+        }
+        if (eldRes.statusCode == 200) {
+          _elderlyList = jsonDecode(eldRes.body);
+        }
+      });
+
+      if (widget.openAddOnStart && !_didOpenInitialSheet && mounted) {
+        _didOpenInitialSheet = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _showAddMemorySheet();
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   Future<void> _loadMemories() async {
-    setState(() => _loading = true);
     try {
       final res = await ApiClient.get('/memories');
       if (res.statusCode == 200 && mounted) {
@@ -50,9 +93,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
           _memories = jsonDecode(res.body);
         });
       }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
+    } catch (_) {}
   }
 
   void _confirmDelete(int id) {
@@ -88,6 +129,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
               Navigator.pop(ctx);
               final res = await ApiClient.delete('/memories/$id');
               if (res.statusCode == 200 && mounted) {
+                _hasChanges = true;
                 _loadMemories();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -170,6 +212,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
               if (selectedCategory != null) {
                 final res = await ApiClient.patch('/memories/${memory['id']}', {'category': selectedCategory});
                 if (res.statusCode == 200 && mounted) {
+                  _hasChanges = true;
                   Navigator.pop(ctx);
                   _loadMemories();
                 }
@@ -220,9 +263,14 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
 
   void _showAddMemorySheet() {
     final textCtrl = TextEditingController();
+    final speech = stt.SpeechToText();
     File? pickedFile;
     String? base64Img;
     bool saving = false;
+    bool isListening = false;
+    int? selectedElderlyId = widget.initialElderlyId ?? (_elderlyList.isNotEmpty ? _elderlyList.first['id'] as int? : null);
+    String selectedCategory = 'Auto';
+    String? sheetError;
 
     showModalBottomSheet(
       context: context,
@@ -232,150 +280,281 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetCtx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    context.t('নতুন স্মৃতি যোগ করুন', 'Add New Memory'),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        builder: (ctx, setSheetState) {
+          Future<void> toggleVoice() async {
+            final isBn = ctx.isBn;
+            if (!isListening) {
+              final available = await speech.initialize(
+                onError: (_) => setSheetState(() => isListening = false),
+                onStatus: (s) {
+                  if (s == 'done' || s == 'notListening') {
+                    setSheetState(() => isListening = false);
+                  }
+                },
+              );
+              if (available) {
+                setSheetState(() => isListening = true);
+                speech.listen(
+                  localeId: isBn ? 'bn_BD' : 'en_US',
+                  onResult: (val) {
+                    setSheetState(() {
+                      textCtrl.text = val.recognizedWords;
+                    });
+                  },
+                );
+              }
+            } else {
+              await speech.stop();
+              setSheetState(() => isListening = false);
+            }
+          }
+
+          return SingleChildScrollView(
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryLight,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Iconsax.book_saved, color: AppTheme.primaryDark, size: 20),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.t('বয়োজ্যেষ্ঠের জন্য স্মৃতি যোগ করুন', 'Add Memory for Elderly'),
+                            style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            context.t('এআই এই তথ্য প্রবীণকে মনে করিয়ে দেবে', 'AI will recall this to help elderly'),
+                            style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        speech.stop();
+                        Navigator.pop(sheetCtx);
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+
+                if (_elderlyList.isNotEmpty) ...[
+                  DropdownButtonFormField<int?>(
+                    initialValue: _elderlyList.any((e) => e['id'] == selectedElderlyId) ? selectedElderlyId : null,
+                    decoration: InputDecoration(
+                      labelText: context.t('কোন বয়োজ্যেষ্ঠের জন্য', 'Select Elderly Member'),
+                      prefixIcon: const Icon(Iconsax.user, size: 18),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    ),
+                    items: [
+                      ..._elderlyList.map((e) => DropdownMenuItem<int?>(
+                            value: e['id'] as int?,
+                            child: Text('${e['first_name'] ?? ''} ${e['last_name'] ?? ''}'.trim()),
+                          )),
+                      DropdownMenuItem<int?>(
+                        value: null,
+                        child: Text(context.t('সবাই (পুরো পরিবার)', 'Everyone (Care Space)')),
+                      ),
+                    ],
+                    onChanged: (val) => setSheetState(() => selectedElderlyId = val),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(sheetCtx),
-                  ),
+                  const SizedBox(height: 12),
                 ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: textCtrl,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  hintText: context.t(
-                    'স্মৃতির বিবরণ লিখুন (যেমন: ড্রয়ারে প্রেসারের প্রেসক্রিপশন রাখা আছে)',
-                    'Enter memory details (e.g. Prescription kept in drawer)',
+
+                DropdownButtonFormField<String>(
+                  initialValue: selectedCategory,
+                  decoration: InputDecoration(
+                    labelText: context.t('ক্যাটাগরি', 'Category'),
+                    prefixIcon: const Icon(Iconsax.category, size: 18),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   ),
-                  filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'Auto',
+                      child: Text(context.t('স্বয়ংক্রিয় (এআই নির্ধারণ করবে)', 'Auto (AI Detect)')),
+                    ),
+                    ..._categories.map((c) => DropdownMenuItem(value: c, child: Text(_getCategoryName(ctx, c)))),
+                  ],
+                  onChanged: (val) {
+                    if (val != null) setSheetState(() => selectedCategory = val);
+                  },
+                ),
+                const SizedBox(height: 12),
+
+                TextField(
+                  controller: textCtrl,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    hintText: context.t(
+                      'স্মৃতির বিবরণ লিখুন (যেমন: আলমারির দ্বিতীয় ড্রয়ারে আপনার চশমা ও পাসপোর্ট রাখা আছে)',
+                      'Enter details (e.g. Glasses and keys are in the second drawer)',
+                    ),
+                    filled: true,
+                    fillColor: const Color(0xFFF8FAFC),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        isListening ? Icons.stop_circle_rounded : Iconsax.microphone,
+                        color: isListening ? AppTheme.dangerSOS : AppTheme.primary,
+                      ),
+                      tooltip: context.t('ভয়েস দিয়ে লিখুন', 'Voice Input'),
+                      onPressed: toggleVoice,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              if (pickedFile != null) ...[
-                Stack(
+
+                if (sheetError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(sheetError!, style: const TextStyle(color: AppTheme.dangerSOS, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                ],
+
+                const SizedBox(height: 12),
+                if (pickedFile != null) ...[
+                  Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.file(pickedFile!, height: 140, width: double.infinity, fit: BoxFit.cover),
+                      ),
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: GestureDetector(
+                          onTap: () => setSheetState(() {
+                            pickedFile = null;
+                            base64Img = null;
+                          }),
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                            child: const Icon(Icons.close, color: Colors.white, size: 16),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                Row(
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.file(pickedFile!, height: 140, width: double.infinity, fit: BoxFit.cover),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          try {
+                            final picker = ImagePicker();
+                            final f = await picker.pickImage(source: ImageSource.camera, maxWidth: 720, maxHeight: 720, imageQuality: 75);
+                            if (f != null) {
+                              final bytes = await f.readAsBytes();
+                              setSheetState(() {
+                                pickedFile = File(f.path);
+                                base64Img = base64Encode(bytes);
+                              });
+                            }
+                          } catch (_) {}
+                        },
+                        icon: const Icon(Iconsax.camera, size: 18, color: AppTheme.primary),
+                        label: Text(context.t('ছবি তুলুন', 'Camera'), style: const TextStyle(fontSize: 12.5, color: AppTheme.primary)),
+                        style: OutlinedButton.styleFrom(
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
                     ),
-                    Positioned(
-                      top: 6,
-                      right: 6,
-                      child: GestureDetector(
-                        onTap: () => setSheetState(() {
-                          pickedFile = null;
-                          base64Img = null;
-                        }),
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                          child: const Icon(Icons.close, color: Colors.white, size: 16),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          try {
+                            final picker = ImagePicker();
+                            final f = await picker.pickImage(source: ImageSource.gallery, maxWidth: 720, maxHeight: 720, imageQuality: 75);
+                            if (f != null) {
+                              final bytes = await f.readAsBytes();
+                              setSheetState(() {
+                                pickedFile = File(f.path);
+                                base64Img = base64Encode(bytes);
+                              });
+                            }
+                          } catch (_) {}
+                        },
+                        icon: const Icon(Iconsax.gallery, size: 18, color: AppTheme.primary),
+                        label: Text(context.t('গ্যালারি', 'Gallery'), style: const TextStyle(fontSize: 12.5, color: AppTheme.primary)),
+                        style: OutlinedButton.styleFrom(
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
+                AppButton(
+                  text: context.t('মেমরিতে সংরক্ষণ করুন', 'Save to Memory Bank'),
+                  icon: const Icon(Iconsax.tick_circle, color: Colors.white, size: 20),
+                  isLoading: saving,
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          final txt = textCtrl.text.trim();
+                          if (txt.isEmpty && base64Img == null) {
+                            setSheetState(() => sheetError = context.t('দয়া করে কিছু লিখুন বা ছবি যোগ করুন', 'Please enter text or attach a photo'));
+                            return;
+                          }
+                          setSheetState(() {
+                            saving = true;
+                            sheetError = null;
+                          });
+                          final payload = <String, dynamic>{
+                            'raw_text': txt.isNotEmpty ? txt : (context.isBn ? 'সংরক্ষিত ছবি' : 'Saved Photo'),
+                            if (base64Img != null) 'image_data': base64Img,
+                            if (selectedElderlyId != null) 'elderly_id': selectedElderlyId,
+                            if (selectedCategory != 'Auto') 'category': selectedCategory,
+                          };
+                          final res = await ApiClient.post('/memories', payload);
+                          if ((res.statusCode == 200 || res.statusCode == 201) && mounted) {
+                            _hasChanges = true;
+                            speech.stop();
+                            Navigator.pop(sheetCtx);
+                            await _loadMemories();
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(context.t('বয়োজ্যেষ্ঠের জন্য স্মৃতি সংরক্ষিত হয়েছে!', 'Memory saved for elderly!')),
+                                  backgroundColor: AppTheme.success,
+                                ),
+                              );
+                            }
+                          } else {
+                            setSheetState(() {
+                              saving = false;
+                              sheetError = context.t('সংরক্ষণ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।', 'Failed to save memory. Try again.');
+                            });
+                          }
+                        },
+                ),
               ],
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        try {
-                          final picker = ImagePicker();
-                          final f = await picker.pickImage(source: ImageSource.camera, maxWidth: 720, maxHeight: 720, imageQuality: 75);
-                          if (f != null) {
-                            final bytes = await f.readAsBytes();
-                            setSheetState(() {
-                              pickedFile = File(f.path);
-                              base64Img = base64Encode(bytes);
-                            });
-                          }
-                        } catch (_) {}
-                      },
-                      icon: const Icon(Iconsax.camera, size: 18, color: AppTheme.primary),
-                      label: Text(context.t('ছবি তুলুন', 'Camera'), style: const TextStyle(fontSize: 12.5, color: AppTheme.primary)),
-                      style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        try {
-                          final picker = ImagePicker();
-                          final f = await picker.pickImage(source: ImageSource.gallery, maxWidth: 720, maxHeight: 720, imageQuality: 75);
-                          if (f != null) {
-                            final bytes = await f.readAsBytes();
-                            setSheetState(() {
-                              pickedFile = File(f.path);
-                              base64Img = base64Encode(bytes);
-                            });
-                          }
-                        } catch (_) {}
-                      },
-                      icon: const Icon(Iconsax.gallery, size: 18, color: AppTheme.primary),
-                      label: Text(context.t('গ্যালারি', 'Gallery'), style: const TextStyle(fontSize: 12.5, color: AppTheme.primary)),
-                      style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              AppButton(
-                text: context.t('মেমরিতে সংরক্ষণ করুন', 'Save to Memory Bank'),
-                icon: const Icon(Iconsax.tick_circle, color: Colors.white, size: 20),
-                isLoading: saving,
-                onPressed: saving
-                    ? null
-                    : () async {
-                        final txt = textCtrl.text.trim();
-                        if (txt.isEmpty && base64Img == null) return;
-                        setSheetState(() => saving = true);
-                        final payload = {
-                          'raw_text': txt.isNotEmpty ? txt : (context.isBn ? 'সংরক্ষিত ছবি' : 'Saved Photo'),
-                          if (base64Img != null) 'image_data': base64Img,
-                        };
-                        final res = await ApiClient.post('/memories', payload);
-                        if (res.statusCode == 200 && mounted) {
-                          Navigator.pop(sheetCtx);
-                          _loadMemories();
-                        } else {
-                          setSheetState(() => saving = false);
-                        }
-                      },
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -403,11 +582,15 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
         ? _memories
         : _memories.where((m) => m['category'] == _selectedCategoryFilter).toList();
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: widget.isTab
           ? null
           : AppBar(
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: () => Navigator.pop(context, _hasChanges),
+              ),
               title: Text(
                 context.t('স্মৃতি ব্যাংক', 'Memory Bank'),
                 style: const TextStyle(fontWeight: FontWeight.w700),
@@ -417,7 +600,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                 IconButton(
                   icon: const Icon(Iconsax.refresh),
                   tooltip: context.t('রিফ্রেশ', 'Refresh'),
-                  onPressed: _loadMemories,
+                  onPressed: _loadData,
                 ),
               ],
             ),
@@ -447,7 +630,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
                     : RefreshIndicator(
-                        onRefresh: _loadMemories,
+                        onRefresh: _loadData,
                         child: filteredMemories.isEmpty
                             ? Center(
                                 child: SingleChildScrollView(
@@ -474,8 +657,8 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                       const SizedBox(height: 6),
                                       Text(
                                         context.t(
-                                          'বয়োজ্যেষ্ঠরা কথা বললে বা তথ্য দিলে তা এখানে জমা হবে।',
-                                          'Memories will appear here when elderly speak or save notes.',
+                                          'বয়োজ্যেষ্ঠরা কথা বললে বা আপনি নিচের বাটন থেকে নতুন স্মৃতি যোগ করলে তা এখানে জমা হবে।',
+                                          'Memories appear here when elderly speak or when you add them using the button below.',
                                         ),
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
@@ -485,11 +668,13 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                 ),
                               )
                             : ListView.builder(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                padding: const EdgeInsets.fromLTRB(20, 12, 20, 88),
                                 itemCount: filteredMemories.length,
                                 itemBuilder: (ctx, index) {
                                   final m = filteredMemories[index];
                                   final catColor = _getCategoryColor(m['category']);
+                                  final elderlyName = '${m['elderly_first_name'] ?? ''} ${m['elderly_last_name'] ?? ''}'.trim();
+                                  final isByCaregiver = m['creator_role'] == 'Caregiver';
 
                                   return Container(
                                     margin: const EdgeInsets.only(bottom: 12),
@@ -500,7 +685,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                       border: Border.all(color: const Color(0xFFE2E8F0)),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.black.withOpacity(0.02),
+                                          color: Colors.black.withValues(alpha: 0.02),
                                           blurRadius: 10,
                                           offset: const Offset(0, 4),
                                         ),
@@ -514,7 +699,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                               decoration: BoxDecoration(
-                                                color: catColor.withOpacity(0.12),
+                                                color: catColor.withValues(alpha: 0.12),
                                                 borderRadius: BorderRadius.circular(8),
                                               ),
                                               child: Text(
@@ -522,6 +707,23 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: catColor),
                                               ),
                                             ),
+                                            if (isByCaregiver) ...[
+                                              const SizedBox(width: 6),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFFF0FDFA),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                  border: Border.all(color: const Color(0xFF99F6E4)),
+                                                ),
+                                                child: Text(
+                                                  elderlyName.isNotEmpty
+                                                      ? '${context.t("জন্য:", "For:")} $elderlyName'
+                                                      : context.t('সেবাকারী যোগ করেছেন', 'By Caregiver'),
+                                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.primaryDark),
+                                                ),
+                                              ),
+                                            ],
                                             const Spacer(),
                                             IconButton(
                                               icon: const Icon(Iconsax.edit, size: 19, color: Color(0xFF64748B)),
@@ -584,6 +786,17 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
         label: Text(context.t('নতুন স্মৃতি যোগ করুন', 'Add Memory')),
         onPressed: _showAddMemorySheet,
       ),
+    );
+
+    if (widget.isTab) return scaffold;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        Navigator.pop(context, _hasChanges);
+      },
+      child: scaffold,
     );
   }
 

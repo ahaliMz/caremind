@@ -70,11 +70,11 @@ class LanguageToggle extends StatelessWidget {
     final isBn = localeState.isBengali;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      padding: const EdgeInsets.all(2.5),
+      margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFCBD5E1), width: 1),
       ),
       child: Row(
@@ -86,12 +86,12 @@ class LanguageToggle extends StatelessWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 4,
+                horizontal: 7,
+                vertical: 3.5,
               ),
               decoration: BoxDecoration(
                 color: isBn ? AppTheme.primary : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
                 boxShadow: isBn
                     ? [
                         BoxShadow(
@@ -105,7 +105,7 @@ class LanguageToggle extends StatelessWidget {
               child: Text(
                 'বাং',
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: isBn ? Colors.white : const Color(0xFF475569),
                 ),
@@ -119,12 +119,12 @@ class LanguageToggle extends StatelessWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 4,
+                horizontal: 7,
+                vertical: 3.5,
               ),
               decoration: BoxDecoration(
                 color: !isBn ? AppTheme.primary : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
                 boxShadow: !isBn
                     ? [
                         BoxShadow(
@@ -138,7 +138,7 @@ class LanguageToggle extends StatelessWidget {
               child: Text(
                 'EN',
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: !isBn ? Colors.white : const Color(0xFF475569),
                 ),

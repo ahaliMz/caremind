@@ -31,11 +31,54 @@ class AppTheme {
       primaryColor: primary,
       colorScheme: ColorScheme.light(
         primary: primary,
-        secondary: accent,
+        primaryContainer: primaryLight,
+        onPrimaryContainer: primaryDark,
+        secondary: primaryDark,
+        secondaryContainer: primaryLight,
+        onSecondaryContainer: primaryDark,
+        tertiary: primary,
+        tertiaryContainer: primaryLight,
+        onTertiaryContainer: primaryDark,
         error: dangerSOS,
         surface: surface,
         onPrimary: Colors.white,
         onSurface: textDark,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        dialBackgroundColor: const Color(0xFFF1F5F9),
+        dialHandColor: primary,
+        dialTextColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? Colors.white : textDark,
+        ),
+        hourMinuteColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? primary : const Color(0xFFF1F5F9),
+        ),
+        hourMinuteTextColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? Colors.white : textDark,
+        ),
+        dayPeriodColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? primary : Colors.white,
+        ),
+        dayPeriodTextColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? Colors.white : textDark,
+        ),
+        dayPeriodBorderSide: const BorderSide(color: border, width: 1.2),
+        entryModeIconColor: primaryDark,
+        helpTextStyle: GoogleFonts.hindSiliguri(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: textMuted,
+        ),
+        confirmButtonStyle: TextButton.styleFrom(
+          foregroundColor: primaryDark,
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        cancelButtonStyle: TextButton.styleFrom(
+          foregroundColor: textMuted,
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
       ),
       textTheme: baseTextTheme.copyWith(
         displayLarge: GoogleFonts.hindSiliguri(

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -5,29 +6,72 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'notification_service.dart';
 import 'emergency_alarm_service.dart';
 import '../api_client.dart';
+import '../app_navigator.dart';
+import '../screens/caregiver_alerts_screen.dart';
+import '../screens/elderly_medicines_today_screen.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // Wakes up device and triggers instant high priority siren notification
-  // even when app is closed / killed or phone is locked!
+  // Runs in Background & Terminated/Killed state!
   try {
     WidgetsFlutterBinding.ensureInitialized();
     await Firebase.initializeApp();
     await NotificationService().init();
 
     final data = message.data;
-    final isSos = data['type'] == 'EMERGENCY_SOS_ALARM';
-    final patientName = data['patient_name'] ?? 'প্রবীণ সদস্য';
+    final type = data['type'] ?? '';
 
-    final title = message.notification?.title ?? (isSos ? '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!' : 'CareMind Alert');
-    final body = message.notification?.body ?? (isSos ? '$patientName সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!' : 'New alert received.');
+    if (type == 'EMERGENCY_SOS_ALARM') {
+      final patientName = data['patient_name'] ?? 'প্রবীণ সদস্য';
+      final title = message.notification?.title ?? '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!';
+      final body = message.notification?.body ?? '$patientName সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!';
 
-    await NotificationService().showInstantNotification(
-      id: 9991,
-      title: title,
-      body: body,
-      payload: message.data.toString(),
-    );
+      await NotificationService().showEmergencyAlarmNotification(
+        id: 9991,
+        title: title,
+        body: body,
+        data: data,
+      );
+      return;
+    }
+
+    if (type == 'SYNC_REMINDERS') {
+      final action = data['action'] ?? 'ADD';
+      final remId = int.tryParse('${data['reminder_id'] ?? 0}') ?? 0;
+      if (remId > 0) {
+        if (action == 'CANCEL') {
+          await NotificationService().cancelNotification(100000 + remId);
+        } else {
+          final parsed = NotificationService.parseTimeOfDay(data['time_of_day']?.toString());
+          if (parsed != null) {
+            await NotificationService().scheduleHealthReminder(
+              reminderId: remId,
+              title: data['title']?.toString() ?? 'Health Reminder',
+              hour: parsed.hour,
+              minute: parsed.minute,
+              repeatType: data['repeat_type']?.toString() ?? 'daily',
+            );
+          }
+        }
+      }
+      return;
+    }
+
+    // If FCM already carried a `notification` block, Android OS displays it automatically
+    // in Background/Terminated states. Only show a local notification for data-only pushes.
+    if (message.notification == null) {
+      final title = data['title'] ?? 'CareMind Alert';
+      final body = data['body'] ?? 'New notification received.';
+      final isReminder = type == 'HEALTH_REMINDER_DUE' || type == 'MEDICINE_REMINDER_DUE';
+      await NotificationService().showInstantNotification(
+        id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        title: title,
+        body: body,
+        payload: jsonEncode(data),
+        channelId: isReminder ? 'caremind_reminders_channel' : 'caremind_alerts_channel',
+        channelName: isReminder ? 'CareMind Health Reminders' : 'CareMind Caregiver Alerts',
+      );
+    }
   } catch (e) {
     debugPrint('[FCM Background Error]: $e');
   }
@@ -40,8 +84,11 @@ class FcmService {
 
   bool _initialized = false;
 
-  Future<void> init(BuildContext? context) async {
-    if (_initialized) return;
+  Future<void> init([BuildContext? _]) async {
+    if (_initialized) {
+      await syncDeviceToken();
+      return;
+    }
 
     try {
       await Firebase.initializeApp();
@@ -65,33 +112,48 @@ class FcmService {
 
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
+      // 1. FOREGROUND handler
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint('[FCM Foreground]: ${message.data}');
-        final isSos = message.data['type'] == 'EMERGENCY_SOS_ALARM';
-        if (isSos && context != null) {
-          EmergencyAlarmService().triggerAlarm(
-            context: context,
-            alert: {
-              'id': message.data['alert_id'] ?? 0,
-              'first_name': message.data['patient_name'] ?? 'প্রবীণ সদস্য',
-              'last_name': '',
-            },
-            onAcknowledge: (alertId) async {
-              try {
-                await ApiClient.post('/alerts/$alertId/ack', {});
-              } catch (_) {}
-            },
-          );
-        } else {
-          final title = message.notification?.title ?? message.data['title'] ?? '🚨 জরুরি সতর্কতা!';
-          final body = message.notification?.body ?? message.data['body'] ?? '';
-          NotificationService().showInstantNotification(
-            id: 9992,
-            title: title,
-            body: body,
-          );
-        }
+        _handleForegroundMessage(message);
       });
+
+      // 2. BACKGROUND -> Opened via Notification Tap
+      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        debugPrint('[FCM Opened from Background]: ${message.data}');
+        _handleNotificationNavigation(message.data);
+      });
+
+      // 3. TERMINATED / KILLED -> Launched via Notification Tap
+      final initialMsg = await FirebaseMessaging.instance.getInitialMessage();
+      if (initialMsg != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _handleNotificationNavigation(initialMsg.data);
+        });
+      }
+
+      // Also handle local notification taps (from Terminated or Foreground/Background)
+      NotificationService().onNotificationTap = (payload) {
+        if (payload == null || payload.isEmpty) return;
+        try {
+          final decoded = jsonDecode(payload);
+          if (decoded is Map<String, dynamic>) {
+            _handleNotificationNavigation(decoded);
+          }
+        } catch (_) {}
+      };
+
+      final localLaunchPayload = await NotificationService().getLaunchPayload();
+      if (localLaunchPayload != null && localLaunchPayload.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          try {
+            final decoded = jsonDecode(localLaunchPayload);
+            if (decoded is Map<String, dynamic>) {
+              _handleNotificationNavigation(decoded);
+            }
+          } catch (_) {}
+        });
+      }
 
       await syncDeviceToken();
 
@@ -105,8 +167,105 @@ class FcmService {
     }
   }
 
+  void _handleForegroundMessage(RemoteMessage message) {
+    final data = message.data;
+    final type = data['type'] ?? '';
+    final navCtx = rootNavigatorKey.currentContext;
+
+    if (type == 'SYNC_REMINDERS') {
+      final action = data['action'] ?? 'ADD';
+      final remId = int.tryParse('${data['reminder_id'] ?? 0}') ?? 0;
+      if (remId > 0) {
+        if (action == 'CANCEL') {
+          NotificationService().cancelNotification(100000 + remId);
+        } else {
+          final parsed = NotificationService.parseTimeOfDay(data['time_of_day']?.toString());
+          if (parsed != null) {
+            NotificationService().scheduleHealthReminder(
+              reminderId: remId,
+              title: data['title']?.toString() ?? 'Health Reminder',
+              hour: parsed.hour,
+              minute: parsed.minute,
+              repeatType: data['repeat_type']?.toString() ?? 'daily',
+            );
+          }
+        }
+      }
+      return;
+    }
+
+    if (type == 'EMERGENCY_SOS_ALARM') {
+      if (navCtx != null && navCtx.mounted) {
+        EmergencyAlarmService().triggerAlarm(
+          context: navCtx,
+          alert: {
+            'id': data['alert_id'] ?? 0,
+            'first_name': data['patient_name'] ?? 'প্রবীণ সদস্য',
+            'last_name': '',
+          },
+          onAcknowledge: (alertId) async {
+            try {
+              await ApiClient.post('/alerts/$alertId/ack', {});
+            } catch (_) {}
+          },
+        );
+      } else {
+        NotificationService().showEmergencyAlarmNotification(
+          id: 9991,
+          title: message.notification?.title ?? '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!',
+          body: message.notification?.body ?? 'সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!',
+          data: data,
+        );
+      }
+      return;
+    }
+
+    final title = message.notification?.title ?? data['title'] ?? '🚨 CareMind Alert';
+    final body = message.notification?.body ?? data['body'] ?? '';
+    final isReminder = type == 'HEALTH_REMINDER_DUE' || type == 'MEDICINE_REMINDER_DUE';
+
+    NotificationService().showInstantNotification(
+      id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      title: title,
+      body: body,
+      payload: jsonEncode(data),
+      channelId: isReminder ? 'caremind_reminders_channel' : 'caremind_alerts_channel',
+      channelName: isReminder ? 'CareMind Health Reminders' : 'CareMind Caregiver Alerts',
+    );
+  }
+
+  void _handleNotificationNavigation(Map<String, dynamic> data) {
+    final nav = rootNavigatorKey.currentState;
+    final ctx = rootNavigatorKey.currentContext;
+    if (nav == null || ctx == null) return;
+
+    final type = data['type']?.toString() ?? '';
+    if (type == 'EMERGENCY_SOS_ALARM') {
+      EmergencyAlarmService().triggerAlarm(
+        context: ctx,
+        alert: {
+          'id': data['alert_id'] ?? 0,
+          'first_name': data['patient_name'] ?? 'প্রবীণ সদস্য',
+          'last_name': '',
+        },
+        onAcknowledge: (alertId) async {
+          try {
+            await ApiClient.post('/alerts/$alertId/ack', {});
+          } catch (_) {}
+        },
+      );
+    } else if (type == 'CONFUSION_ALERT' || type == 'MISSED_DOSE_ALERT' || type == 'CAREGIVER_ALERT') {
+      nav.push(MaterialPageRoute(builder: (_) => const CaregiverAlertsScreen()));
+    } else if (type == 'MEDICINE_REMINDER_DUE') {
+      nav.push(MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()));
+    }
+  }
+
   Future<void> syncDeviceToken() async {
     try {
+      final accessToken = await ApiClient.getAccessToken();
+      if (accessToken == null || accessToken.isEmpty) return;
+
       final token = await FirebaseMessaging.instance.getToken();
       if (token != null) {
         debugPrint('[FCM Token]: $token');

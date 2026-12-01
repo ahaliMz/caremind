@@ -5,14 +5,14 @@ import '../theme.dart';
 import '../locale_state.dart';
 
 class EmergencyMedicalCardDialog extends StatelessWidget {
-  final Map<String, dynamic> elderlyData;
+  final Map<dynamic, dynamic> elderlyData;
 
   const EmergencyMedicalCardDialog({
     super.key,
     required this.elderlyData,
   });
 
-  static void show(BuildContext context, Map<String, dynamic> elderlyData) {
+  static void show(BuildContext context, Map<dynamic, dynamic> elderlyData) {
     showDialog(
       context: context,
       barrierDismissible: true,

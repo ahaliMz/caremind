@@ -3,6 +3,7 @@ const pool = require('../db');
 const auth = require('../middleware/auth');
 const requireRole = require('../middleware/requireRole');
 const requireOwned = require('../middleware/requireOwned');
+const { sendAlertPushToCaregivers } = require('../firebase');
 
 const router = express.Router();
 
@@ -76,6 +77,14 @@ async function autoEscalateMissedDoses(careSpaceId, targetElderlyId = null) {
           [cg.user_id, notifTitle, notifBody]
         );
       }
+
+      // Send FCM push so caregiver gets notified in Background & Terminated states too
+      sendAlertPushToCaregivers(careSpaceId, {
+        type: 'MISSED_DOSE_ALERT',
+        title: notifTitle,
+        body: notifBody,
+        data: { log_id: log.id },
+      }).catch(() => {});
     }
 
     return overdueLogs.length;
@@ -147,4 +156,4 @@ router.post('/logs/:id/confirm', auth, requireRole(['Elderly', 'Caregiver', 'Adm
   }
 });
 
-module.exports = router;
+module.exports = { router, autoEscalateMissedDoses };

@@ -104,6 +104,9 @@ class EmergencyAlarmService {
     try {
       _tts.stop();
     } catch (_) {}
+    try {
+      NotificationService().cancelNotification(9991);
+    } catch (_) {}
   }
 
   void _showEmergencyModal(

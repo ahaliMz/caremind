@@ -322,19 +322,26 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        titleSpacing: 16,
         title: _currentIndex == 1
             ? Text(
                 context.t('ওষুধ ব্যবস্থাপনা', 'Medicine Manager'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
               )
             : _currentIndex == 2
                 ? Text(
                     context.t('স্মৃতি ব্যাংক', 'Memory Bank'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
                   )
                 : _currentIndex == 3
                     ? Text(
                         context.t('আরও অপশন', 'More Options'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
                       )
                     : Column(
@@ -342,10 +349,14 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                         children: [
                           Text(
                             context.t('কেয়ারগিভার ড্যাশবোর্ড', 'Caregiver Dashboard'),
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
                           ),
                           Text(
                             context.t('স্বাগতম, $caregiverName', 'Welcome, $caregiverName'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                           ),
                         ],
@@ -353,13 +364,16 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
         actions: [
           const LanguageToggle(),
           IconButton(
-            icon: const Icon(Iconsax.refresh),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+            icon: const Icon(Iconsax.refresh, size: 21),
             tooltip: context.t('রিফ্রেশ', 'Refresh'),
             onPressed: () {
               setState(() => _loading = true);
               _loadDashboard();
             },
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(
@@ -590,6 +604,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                         ),
                         child: const Icon(Iconsax.notification_bing, color: Color(0xFF16A34A), size: 18),
                       ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           context.t('দৈনিক স্বাস্থ্য রিমাইন্ডার', 'Daily Health Reminders'),
@@ -599,9 +614,34 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        '${_healthReminders.length} ${context.t("টি সক্রিয়", "Active")}',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF16A34A)),
+                      InkWell(
+                        onTap: () async {
+                          final updated = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => CaregiverAddReminderScreen(
+                                initialElderlyId: _selectedElderly?['id'],
+                                elderlyList: _elderlyList,
+                              ),
+                            ),
+                          );
+                          if (updated == true && mounted) {
+                            _loadDashboard();
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFA7F3D0)),
+                          ),
+                          child: Text(
+                            '${_healthReminders.length} ${context.t("টি • পরিচালনা", "Active • Manage")}',
+                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF059669)),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -904,12 +944,46 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  context.t('সাম্প্রতিক স্মৃতিসমূহ', 'Latest Memories'),
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                                Expanded(
+                                  child: Text(
+                                    context.t('সাম্প্রতিক স্মৃতিসমূহ', 'Latest Memories'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () async {
+                                    final changed = await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => CaregiverMemoryBankScreen(
+                                          initialElderlyId: _selectedElderly?['id'],
+                                          openAddOnStart: true,
+                                        ),
+                                      ),
+                                    );
+                                    if (changed == true && mounted) {
+                                      _loadDashboard();
+                                    }
+                                  },
+                                  icon: const Icon(Iconsax.add_circle, size: 16, color: AppTheme.primary),
+                                  label: Text(context.t('যোগ করুন', 'Add'), style: const TextStyle(fontWeight: FontWeight.w700)),
                                 ),
                                 TextButton(
-                                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverMemoryBankScreen())),
+                                  onPressed: () async {
+                                    final changed = await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => CaregiverMemoryBankScreen(
+                                          initialElderlyId: _selectedElderly?['id'],
+                                        ),
+                                      ),
+                                    );
+                                    if (changed == true && mounted) {
+                                      _loadDashboard();
+                                    }
+                                  },
                                   child: Text(context.t('সব দেখুন', 'View All')),
                                 ),
                               ],
@@ -1124,12 +1198,47 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
           const SizedBox(height: 8),
           _buildMoreCard([
             _buildMoreTile(
+              icon: Iconsax.book_saved,
+              iconColor: const Color(0xFF4F46E5),
+              iconBg: const Color(0xFFEEF2FF),
+              title: context.t('বয়োজ্যেষ্ঠের জন্য স্মৃতি যোগ করুন', 'Add Memory for Elderly'),
+              subtitle: context.t('গুরুত্বপূর্ণ তথ্য, ছবি ও নোট সংরক্ষণ করুন', 'Save helpful info, photos & notes'),
+              onTap: () async {
+                final changed = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CaregiverMemoryBankScreen(
+                      initialElderlyId: _selectedElderly?['id'],
+                      openAddOnStart: true,
+                    ),
+                  ),
+                );
+                if (changed == true && mounted) {
+                  _loadDashboard();
+                }
+              },
+            ),
+            _buildMoreDivider(),
+            _buildMoreTile(
               icon: Iconsax.clock,
               iconColor: const Color(0xFFD97706),
               iconBg: const Color(0xFFFEF3C7),
-              title: context.t('রিমাইন্ডার যোগ করুন', 'Add Reminder'),
-              subtitle: context.t('নতুন শিডিউল ও অ্যালার্ম তৈরি করুন', 'Create new alarms & reminders'),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverAddReminderScreen())),
+              title: context.t('স্বাস্থ্য রিমাইন্ডার ও অ্যালার্ম', 'Health Reminders & Alarms'),
+              subtitle: context.t('রিমাইন্ডার দেখুন, যোগ করুন ও পরিচালনা করুন', 'View, create & manage alarms'),
+              onTap: () async {
+                final updated = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CaregiverAddReminderScreen(
+                      initialElderlyId: _selectedElderly?['id'],
+                      elderlyList: _elderlyList,
+                    ),
+                  ),
+                );
+                if (updated == true && mounted) {
+                  _loadDashboard();
+                }
+              },
             ),
             _buildMoreDivider(),
             _buildMoreTile(

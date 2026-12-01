@@ -9,11 +9,12 @@ import 'screens/admin_home_screen.dart';
 import 'services/notification_service.dart';
 import 'services/fcm_service.dart';
 import 'locale_state.dart';
+import 'app_navigator.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  NotificationService().init();
-  FcmService().init(null);
+  await NotificationService().init();
+  FcmService().init();
   runApp(
     MultiProvider(
       providers: [
@@ -31,6 +32,7 @@ class CareMindApp extends StatelessWidget {
     return Consumer<LocaleState>(
       builder: (context, localeState, _) {
         return MaterialApp(
+          navigatorKey: rootNavigatorKey,
           title: 'CareMind',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,

@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../db');
 const auth = require('../middleware/auth');
+const { sendReminderSyncToElderly } = require('../firebase');
 
 const router = express.Router();
 
@@ -326,13 +327,16 @@ router.get('/current/reminders', auth, async (req, res) => {
   }
   const elderlyId = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
   try {
-    let query = 'SELECT * FROM care_space_reminders WHERE care_space_id = ? AND is_active = TRUE';
+    let query = `SELECT r.*, u.first_name as elderly_first_name, u.last_name as elderly_last_name
+                 FROM care_space_reminders r
+                 LEFT JOIN users u ON r.elderly_id = u.id
+                 WHERE r.care_space_id = ? AND r.is_active = TRUE`;
     const params = [req.user.care_space_id];
     if (elderlyId) {
-      query += ' AND (elderly_id = ? OR elderly_id IS NULL)';
+      query += ' AND (r.elderly_id = ? OR r.elderly_id IS NULL)';
       params.push(elderlyId);
     }
-    query += ' ORDER BY id DESC';
+    query += ' ORDER BY r.id DESC';
     const [rows] = await pool.execute(query, params);
     res.json(rows);
   } catch (err) {
@@ -345,15 +349,44 @@ router.post('/current/reminders', auth, async (req, res) => {
   if (!req.user.care_space_id) {
     return res.status(404).json({ error: 'No care space assigned' });
   }
-  const { title, time_of_day, repeat_type, elderly_id } = req.body;
+  const { title, time_of_day, repeat_type, elderly_id, tz_offset_minutes } = req.body;
   if (!title) return res.status(400).json({ error: 'Title required' });
+
+  const parsedElderlyId = elderly_id ? parseInt(elderly_id, 10) : null;
+  const parsedTime = time_of_day || '09:00';
+  const parsedRepeat = repeat_type || 'daily';
+  const parsedOffset = Number.isFinite(Number(tz_offset_minutes)) ? parseInt(tz_offset_minutes, 10) : 360;
 
   try {
     const [result] = await pool.execute(
-      'INSERT INTO care_space_reminders (care_space_id, title, time_of_day, repeat_type, elderly_id, created_by) VALUES (?, ?, ?, ?, ?, ?)',
-      [req.user.care_space_id, title, time_of_day || '09:00 AM', repeat_type || 'daily', elderly_id || null, req.user.id]
+      'INSERT INTO care_space_reminders (care_space_id, title, time_of_day, repeat_type, elderly_id, created_by, tz_offset_minutes) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [req.user.care_space_id, title, parsedTime, parsedRepeat, parsedElderlyId, req.user.id, parsedOffset]
     );
-    res.json({ success: true, id: result.insertId });
+    const reminderId = result.insertId;
+
+    // Push silent background sync to Elderly device(s) so AlarmManager schedules it even when killed
+    sendReminderSyncToElderly(req.user.care_space_id, parsedElderlyId, {
+      action: 'ADD',
+      reminder_id: reminderId,
+      title,
+      time_of_day: parsedTime,
+      repeat_type: parsedRepeat,
+    }).catch(() => {});
+
+    res.json({
+      success: true,
+      id: reminderId,
+      reminder: {
+        id: reminderId,
+        care_space_id: req.user.care_space_id,
+        title,
+        time_of_day: parsedTime,
+        repeat_type: parsedRepeat,
+        elderly_id: parsedElderlyId,
+        created_by: req.user.id,
+        is_active: 1,
+      },
+    });
   } catch (err) {
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -366,6 +399,12 @@ router.delete('/current/reminders/:id', auth, async (req, res) => {
       'UPDATE care_space_reminders SET is_active = FALSE WHERE id = ? AND care_space_id = ?',
       [req.params.id, req.user.care_space_id]
     );
+
+    sendReminderSyncToElderly(req.user.care_space_id, null, {
+      action: 'CANCEL',
+      reminder_id: req.params.id,
+    }).catch(() => {});
+
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: 'Internal server error' });

@@ -9,7 +9,7 @@ const router = express.Router();
 const aiClient = require('../aiClient');
 
 router.post('/', auth, async (req, res) => {
-  const { raw_text, image_data } = req.body;
+  const { raw_text, image_data, elderly_id, category: providedCategory } = req.body;
   if (!raw_text && !image_data) return res.status(400).json({ error: 'raw_text or image_data required' });
 
   // Cap image size to 7MB base64 string (~5MB binary) to prevent server OOM
@@ -30,11 +30,19 @@ router.post('/', auth, async (req, res) => {
     req.user.care_space_id = careSpaceId;
   }
 
-  const contentText = raw_text || 'সংরক্ষিত ছবি মেমোরি';
+  let targetElderlyId = elderly_id ? parseInt(elderly_id, 10) : null;
+  if (!targetElderlyId && req.user.role === 'Elderly') {
+    targetElderlyId = req.user.id;
+  }
+
+  const validCategories = ['Medicine', 'Object Location', 'Document Location', 'Appointment', 'Person', 'Instruction', 'Health', 'Family', 'Personal Event', 'Other'];
+  const initialCategory = (providedCategory && validCategories.includes(providedCategory)) ? providedCategory : 'Other';
+
+  const contentText = (raw_text && String(raw_text).trim()) ? String(raw_text).trim() : 'সংরক্ষিত ছবি মেমোরি';
   try {
     const [result] = await pool.execute(
-      'INSERT INTO memories (care_space_id, created_by, raw_text, image_data, extraction_status) VALUES (?, ?, ?, ?, ?)',
-      [careSpaceId, req.user.id, contentText, image_data || null, 'pending']
+      'INSERT INTO memories (care_space_id, created_by, elderly_id, raw_text, category, image_data, extraction_status) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [careSpaceId, req.user.id, targetElderlyId, contentText, initialCategory, image_data || null, 'pending']
     );
     const memoryId = result.insertId;
 
@@ -42,17 +50,15 @@ router.post('/', auth, async (req, res) => {
     (async () => {
       try {
         const [understandRes, embedRes] = await Promise.all([
-          aiClient.understand(raw_text),
-          aiClient.embed(raw_text)
+          aiClient.understand(contentText),
+          aiClient.embed(contentText)
         ]);
 
-        let category = 'Other';
         let status = 'pending';
 
         if (understandRes.success) {
-          if (understandRes.category) {
-            category = understandRes.category;
-            await pool.execute('UPDATE memories SET category = ? WHERE id = ?', [category, memoryId]);
+          if (!providedCategory && understandRes.category && validCategories.includes(understandRes.category)) {
+            await pool.execute('UPDATE memories SET category = ? WHERE id = ?', [understandRes.category, memoryId]);
           }
           if (Array.isArray(understandRes.entities)) {
             for (const ent of understandRes.entities) {
@@ -128,24 +134,34 @@ router.get('/', auth, async (req, res) => {
     }
 
     const safeLimit = Math.max(1, Math.min(50, limit));
+    const elderlyIdFilter = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
     const selectCols = excludeImage 
-      ? 'id, care_space_id, created_by, raw_text, category, extraction_status, created_at, (CASE WHEN image_data IS NOT NULL AND image_data != "" THEN 1 ELSE 0 END) as has_image'
-      : 'id, care_space_id, created_by, raw_text, category, image_data, extraction_status, created_at';
+      ? 'm.id, m.care_space_id, m.created_by, m.elderly_id, m.raw_text, m.category, m.extraction_status, m.created_at, (CASE WHEN m.image_data IS NOT NULL AND m.image_data != "" THEN 1 ELSE 0 END) as has_image, cu.first_name as creator_first_name, cu.last_name as creator_last_name, cu.role as creator_role, eu.first_name as elderly_first_name, eu.last_name as elderly_last_name'
+      : 'm.id, m.care_space_id, m.created_by, m.elderly_id, m.raw_text, m.category, m.image_data, m.extraction_status, m.created_at, cu.first_name as creator_first_name, cu.last_name as creator_last_name, cu.role as creator_role, eu.first_name as elderly_first_name, eu.last_name as elderly_last_name';
 
-    let query = `SELECT ${selectCols} FROM memories WHERE care_space_id = ?`;
+    let query = `SELECT ${selectCols}
+                 FROM memories m
+                 LEFT JOIN users cu ON m.created_by = cu.id
+                 LEFT JOIN users eu ON m.elderly_id = eu.id
+                 WHERE m.care_space_id = ?`;
     let params = [careSpaceId];
 
+    if (elderlyIdFilter) {
+      query += ' AND (m.elderly_id = ? OR m.elderly_id IS NULL)';
+      params.push(elderlyIdFilter);
+    }
+
     if (before) {
-      query += ' AND id < ?';
+      query += ' AND m.id < ?';
       params.push(before);
     }
     
     if (search) {
-      query += ' AND raw_text LIKE ?';
+      query += ' AND m.raw_text LIKE ?';
       params.push(`%${search}%`);
     }
 
-    query += ` ORDER BY id DESC LIMIT ${safeLimit}`;
+    query += ` ORDER BY m.id DESC LIMIT ${safeLimit}`;
 
     const [memories] = await pool.query(query, params);
     res.json(memories);

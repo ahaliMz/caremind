@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const auth = require('../middleware/auth');
 const aiClient = require('../aiClient');
+const { sendAlertPushToCaregivers } = require('../firebase');
 
 const router = express.Router();
 
@@ -199,6 +200,17 @@ router.post('/', auth, async (req, res) => {
               ]
             );
           }
+
+          // Push FCM notification to Caregivers across Foreground, Background & Killed states
+          sendAlertPushToCaregivers(careSpaceId, {
+            type: 'CONFUSION_ALERT',
+            title: notifTitle,
+            body: notifBody,
+            data: {
+              topic: confusionRes.topic,
+              is_sundowning: confusionRes.is_sundowning ? '1' : '0',
+            },
+          }).catch(() => {});
         }
       }
     } catch (confErr) {

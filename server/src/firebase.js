@@ -13,7 +13,14 @@ try {
       credential: admin.credential.cert(serviceAccount)
     });
     firebaseInitialized = true;
-    console.log('[Firebase Admin] Successfully initialized with service account.');
+    console.log('[Firebase Admin] Successfully initialized with service account file.');
+  } else if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+    admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount)
+    });
+    firebaseInitialized = true;
+    console.log('[Firebase Admin] Successfully initialized from environment variable.');
   } else {
     console.warn('[Firebase Admin] Service account file not found. Push notifications will be mocked.');
   }
@@ -41,52 +48,123 @@ async function registerDeviceToken(userId, fcmToken, deviceType = 'android') {
 }
 
 /**
+ * Fetch device FCM tokens for members matching roles (and optionally a specific user_id) in a Care Space
+ */
+async function getTokensForCareSpace(careSpaceId, roles = ['Caregiver'], targetUserId = null) {
+  if (!careSpaceId || !Array.isArray(roles) || roles.length === 0) return [];
+  const rolePlaceholders = roles.map(() => '?').join(',');
+  let query = `SELECT DISTINCT t.fcm_token
+               FROM care_space_members m
+               JOIN users u ON m.user_id = u.id
+               JOIN user_device_tokens t ON t.user_id = u.id
+               WHERE m.care_space_id = ? AND u.role IN (${rolePlaceholders})`;
+  const params = [careSpaceId, ...roles];
+
+  if (targetUserId) {
+    query += ` AND u.id = ?`;
+    params.push(targetUserId);
+  }
+
+  const [rows] = await pool.execute(query, params);
+  return rows.map(r => r.fcm_token).filter(Boolean);
+}
+
+/**
+ * Generic multicast FCM dispatcher supporting notification+data and data-only pushes
+ */
+async function dispatchMulticast(tokens, { title, body, data = {}, channelId = 'caremind_alerts_channel', dataOnly = false, isCritical = false }) {
+  if (!tokens || tokens.length === 0) {
+    return { success: false, reason: 'No registered devices' };
+  }
+
+  // Ensure all data values are strings as required by FCM
+  const stringData = {};
+  for (const [k, v] of Object.entries(data)) {
+    if (v !== undefined && v !== null) {
+      stringData[k] = String(v);
+    }
+  }
+
+  const message = {
+    tokens,
+    data: stringData,
+    android: {
+      priority: 'high',
+      ttl: 60 * 60,
+    },
+  };
+
+  if (!dataOnly && title) {
+    message.notification = { title, body: body || '' };
+    message.android.notification = {
+      channelId,
+      sound: 'default',
+      priority: isCritical ? 'max' : 'high',
+      visibility: 'public',
+      defaultVibrateTimings: true,
+      defaultSound: true,
+      clickAction: 'FLUTTER_NOTIFICATION_CLICK',
+    };
+    message.apns = {
+      payload: {
+        aps: {
+          alert: { title, body: body || '' },
+          sound: 'default',
+          ...(isCritical ? { 'interruption-level': 'critical' } : {}),
+        },
+      },
+    };
+  } else {
+    message.apns = {
+      headers: { 'apns-priority': '10' },
+      payload: {
+        aps: { 'content-available': 1 },
+      },
+    };
+  }
+
+  if (!firebaseInitialized) {
+    console.log(`[Firebase Mock] (${stringData.type || 'PUSH'}) -> ${tokens.length} device(s):`, title || stringData);
+    return { success: true, mock: true };
+  }
+
+  try {
+    const response = await admin.messaging().sendEachForMulticast(message);
+    console.log(`[Firebase Push] (${stringData.type || 'PUSH'}) Sent: ${response.successCount} ok, ${response.failureCount} failed`);
+
+    if (response.failureCount > 0) {
+      response.responses.forEach(async (resp, idx) => {
+        if (!resp.success) {
+          const errCode = resp.error?.code;
+          if (errCode === 'messaging/invalid-registration-token' || errCode === 'messaging/registration-token-not-registered') {
+            const badToken = tokens[idx];
+            await pool.execute('DELETE FROM user_device_tokens WHERE fcm_token = ?', [badToken]).catch(() => {});
+          }
+        }
+      });
+    }
+
+    return { success: true, count: response.successCount };
+  } catch (err) {
+    console.error('[Firebase Dispatch Error]:', err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
  * Send High-Priority Emergency SOS Alarm to all Caregivers & Doctors in the Care Space
  */
 async function sendSosAlarmToCaregivers(careSpaceId, alertData = {}) {
   try {
-    // 1. Get all Caregiver and Doctor user IDs in this care space
-    const [recipients] = await pool.execute(
-      `SELECT m.user_id 
-       FROM care_space_members m
-       JOIN users u ON m.user_id = u.id
-       WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
-      [careSpaceId]
-    );
-
-    if (recipients.length === 0) {
-      console.log(`[Firebase SOS] No caregivers found for care space ${careSpaceId}`);
-      return { success: false, reason: 'No caregivers found' };
-    }
-
-    const userIds = recipients.map(r => r.user_id);
-    const placeholders = userIds.map(() => '?').join(',');
-
-    // 2. Fetch device FCM tokens for those users
-    const [tokenRows] = await pool.execute(
-      `SELECT user_id, fcm_token FROM user_device_tokens WHERE user_id IN (${placeholders})`,
-      userIds
-    );
-
-    if (tokenRows.length === 0) {
-      console.log(`[Firebase SOS] No device tokens registered yet for caregivers in care space ${careSpaceId}`);
-      return { success: false, reason: 'No registered devices' };
-    }
-
-    const tokens = tokenRows.map(r => r.fcm_token);
+    const tokens = await getTokensForCareSpace(careSpaceId, ['Caregiver', 'Doctor']);
     const patientName = alertData.patientName || 'প্রবীণ সদস্য';
     const alertId = String(alertData.alertId || '');
 
-    const title = '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!';
-    const body = `${patientName} সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!`;
-
-    // 3. Build High-Priority Emergency Full-Screen Intent Payload
-    const message = {
-      tokens: tokens,
-      notification: {
-        title: title,
-        body: body,
-      },
+    return await dispatchMulticast(tokens, {
+      title: '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!',
+      body: `${patientName} সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!`,
+      channelId: 'caremind_emergency_channel',
+      isCritical: true,
       data: {
         type: 'EMERGENCY_SOS_ALARM',
         alert_id: alertId,
@@ -95,57 +173,82 @@ async function sendSosAlarmToCaregivers(careSpaceId, alertData = {}) {
         click_action: 'FLUTTER_NOTIFICATION_CLICK',
         priority: 'high',
       },
-      android: {
-        priority: 'high',
-        ttl: 60 * 60, // 1 hour
-        notification: {
-          channelId: 'caremind_emergency_channel',
-          sound: 'default',
-          priority: 'max',
-          visibility: 'public',
-          defaultVibrateTimings: true,
-          defaultSound: true,
-          clickAction: 'FLUTTER_NOTIFICATION_CLICK',
-        },
-      },
-      apns: {
-        payload: {
-          aps: {
-            alert: {
-              title: title,
-              body: body,
-            },
-            sound: 'default',
-            'interruption-level': 'critical',
-          },
-        },
-      },
-    };
-
-    if (firebaseInitialized) {
-      const response = await admin.messaging().sendEachForMulticast(message);
-      console.log(`[Firebase SOS] Sent: ${response.successCount} success, ${response.failureCount} failed`);
-
-      // Clean up invalid or expired tokens
-      if (response.failureCount > 0) {
-        response.responses.forEach(async (resp, idx) => {
-          if (!resp.success) {
-            const errCode = resp.error?.code;
-            if (errCode === 'messaging/invalid-registration-token' || errCode === 'messaging/registration-token-not-registered') {
-              const badToken = tokens[idx];
-              await pool.execute('DELETE FROM user_device_tokens WHERE fcm_token = ?', [badToken]).catch(() => {});
-            }
-          }
-        });
-      }
-
-      return { success: true, count: response.successCount };
-    } else {
-      console.log('[Firebase SOS Mock] Mock notification dispatched to tokens:', tokens.length);
-      return { success: true, mock: true };
-    }
+    });
   } catch (err) {
     console.error('[Firebase SOS Dispatch Error]:', err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Send Alert Push (Confusion / Sundowning / Missed Dose) to Caregivers in Care Space
+ */
+async function sendAlertPushToCaregivers(careSpaceId, { type = 'CAREGIVER_ALERT', title, body, data = {} }) {
+  try {
+    const tokens = await getTokensForCareSpace(careSpaceId, ['Caregiver', 'Doctor']);
+    return await dispatchMulticast(tokens, {
+      title,
+      body,
+      channelId: 'caremind_alerts_channel',
+      isCritical: false,
+      data: {
+        type,
+        title,
+        body,
+        care_space_id: String(careSpaceId),
+        click_action: 'FLUTTER_NOTIFICATION_CLICK',
+        ...data,
+      },
+    });
+  } catch (err) {
+    console.error('[Firebase Alert Push Error]:', err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Send silent data-only reminder sync to Elderly device(s) so AlarmManager schedules/cancels
+ * even when app is in Background or Terminated state.
+ */
+async function sendReminderSyncToElderly(careSpaceId, elderlyId = null, payload = {}) {
+  try {
+    const tokens = await getTokensForCareSpace(careSpaceId, ['Elderly'], elderlyId || null);
+    return await dispatchMulticast(tokens, {
+      dataOnly: true,
+      data: {
+        type: 'SYNC_REMINDERS',
+        care_space_id: String(careSpaceId),
+        ...payload,
+      },
+    });
+  } catch (err) {
+    console.error('[Firebase Reminder Sync Error]:', err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Send high-priority due reminder / medicine push directly to Elderly device(s)
+ */
+async function sendReminderDueToElderly(careSpaceId, elderlyId = null, { type = 'HEALTH_REMINDER_DUE', title, body, channelId = 'caremind_reminders_channel', data = {} }) {
+  try {
+    const tokens = await getTokensForCareSpace(careSpaceId, ['Elderly'], elderlyId || null);
+    return await dispatchMulticast(tokens, {
+      title,
+      body,
+      channelId,
+      isCritical: true,
+      data: {
+        type,
+        title,
+        body,
+        care_space_id: String(careSpaceId),
+        click_action: 'FLUTTER_NOTIFICATION_CLICK',
+        ...data,
+      },
+    });
+  } catch (err) {
+    console.error('[Firebase Due Reminder Error]:', err.message);
     return { success: false, error: err.message };
   }
 }
@@ -154,4 +257,7 @@ module.exports = {
   firebaseInitialized,
   registerDeviceToken,
   sendSosAlarmToCaregivers,
+  sendAlertPushToCaregivers,
+  sendReminderSyncToElderly,
+  sendReminderDueToElderly,
 };
