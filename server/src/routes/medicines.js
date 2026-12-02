@@ -3,9 +3,34 @@ const pool = require('../db');
 const auth = require('../middleware/auth');
 const requireRole = require('../middleware/requireRole');
 const requireOwned = require('../middleware/requireOwned');
-const { sendAlertPushToCaregivers } = require('../firebase');
+const { sendAlertPushToCaregivers, sendReminderSyncToElderly } = require('../firebase');
 
 const router = express.Router();
+
+function parseTzOffset(raw, fallback = 360) {
+  const n = Number(raw);
+  return Number.isFinite(n) ? parseInt(raw, 10) : fallback;
+}
+
+function getLocalDayBounds(tzOffsetMinutes = 360) {
+  const offsetMs = tzOffsetMinutes * 60 * 1000;
+  const localNow = new Date(Date.now() + offsetMs);
+  const y = localNow.getUTCFullYear();
+  const m = localNow.getUTCMonth();
+  const d = localNow.getUTCDate();
+  const localDateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const startUtcMs = Date.UTC(y, m, d, 0, 0, 0) - offsetMs;
+  const endUtcMs = startUtcMs + 24 * 60 * 60 * 1000;
+  const fmt = (ms) => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+  return { localDateStr, startUtcSql: fmt(startUtcMs), endUtcSql: fmt(endUtcMs) };
+}
+
+function toUtcDateTimeSql(localDateStr, timeSql, tzOffsetMinutes = 360) {
+  const [y, m, d] = localDateStr.split('-').map(Number);
+  const [hh, mm, ss = 0] = String(timeSql).split(':').map(Number);
+  const utcMs = Date.UTC(y, m - 1, d, hh, mm, ss) - tzOffsetMinutes * 60 * 1000;
+  return new Date(utcMs).toISOString().slice(0, 19).replace('T', ' ');
+}
 
 router.get('/', auth, async (req, res) => {
   try {
@@ -45,20 +70,16 @@ router.get('/', auth, async (req, res) => {
 });
 
 /**
- * Ensures every medicine_schedule for a care space / elderly has a medicine_logs row for today
+ * Ensures every medicine_schedule for a care space / elderly has a medicine_logs row for today (in local timezone)
  */
-async function ensureTodayMedicineLogs(careSpaceId, targetElderlyId = null) {
+async function ensureTodayMedicineLogs(careSpaceId, targetElderlyId = null, overrideTzOffset = null) {
   try {
     let query = `
-      SELECT ms.id as schedule_id, ms.time_of_day, m.care_space_id, m.elderly_id
+      SELECT ms.id as schedule_id, ms.time_of_day, m.care_space_id, m.elderly_id,
+             COALESCE(m.tz_offset_minutes, 360) as tz_offset_minutes
       FROM medicine_schedules ms
       JOIN medicines m ON ms.medicine_id = m.id
       WHERE m.care_space_id = ?
-        AND NOT EXISTS (
-          SELECT 1 FROM medicine_logs ml
-          WHERE ml.schedule_id = ms.id
-            AND DATE(ml.scheduled_for) = CURDATE()
-        )
     `;
     const params = [careSpaceId];
     if (targetElderlyId) {
@@ -66,13 +87,33 @@ async function ensureTodayMedicineLogs(careSpaceId, targetElderlyId = null) {
       params.push(targetElderlyId);
     }
 
-    const [missing] = await pool.execute(query, params);
-    for (const row of missing) {
-      await pool.execute(
-        `INSERT INTO medicine_logs (care_space_id, schedule_id, scheduled_for, status)
-         VALUES (?, ?, TIMESTAMP(CURDATE(), ?), 'Pending')`,
-        [row.care_space_id, row.schedule_id, row.time_of_day]
+    const [schedules] = await pool.execute(query, params);
+    if (schedules.length === 0) return;
+
+    const [recentLogs] = await pool.execute(
+      `SELECT schedule_id, DATE_FORMAT(scheduled_for, '%Y-%m-%d %H:%i:%s') as scheduled_str
+       FROM medicine_logs
+       WHERE care_space_id = ?
+         AND scheduled_for >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 36 HOUR)`,
+      [careSpaceId]
+    );
+
+    for (const row of schedules) {
+      const tz = overrideTzOffset !== null ? overrideTzOffset : parseTzOffset(row.tz_offset_minutes, 360);
+      const bounds = getLocalDayBounds(tz);
+      const exists = recentLogs.some(
+        l => l.schedule_id === row.schedule_id &&
+             l.scheduled_str >= bounds.startUtcSql &&
+             l.scheduled_str < bounds.endUtcSql
       );
+      if (!exists) {
+        const scheduledForUtc = toUtcDateTimeSql(bounds.localDateStr, row.time_of_day, tz);
+        await pool.execute(
+          `INSERT INTO medicine_logs (care_space_id, schedule_id, scheduled_for, status)
+           VALUES (?, ?, ?, 'Pending')`,
+          [row.care_space_id, row.schedule_id, scheduledForUtc]
+        );
+      }
     }
   } catch (err) {
     console.warn('[Ensure Today Med Logs Error]:', err.message);
@@ -80,13 +121,14 @@ async function ensureTodayMedicineLogs(careSpaceId, targetElderlyId = null) {
 }
 
 router.post('/', auth, requireRole(['Caregiver', 'Admin']), async (req, res) => {
-  const { name, dosage, instructions, elderly_id, schedule_times, time_of_day } = req.body;
+  const { name, dosage, instructions, elderly_id, schedule_times, time_of_day, tz_offset_minutes } = req.body;
   if (!name || !elderly_id) return res.status(400).json({ error: 'name and elderly_id required' });
 
   const parsedElderlyId = parseInt(elderly_id, 10);
   if (!Number.isFinite(parsedElderlyId)) {
     return res.status(400).json({ error: 'Valid elderly_id required' });
   }
+  const tzOffset = parseTzOffset(tz_offset_minutes, 360);
 
   // Normalize schedule times array ("HH:mm" or "HH:mm:ss")
   let times = [];
@@ -130,24 +172,42 @@ router.post('/', auth, requireRole(['Caregiver', 'Admin']), async (req, res) => 
     await connection.beginTransaction();
 
     const [result] = await connection.execute(
-      'INSERT INTO medicines (care_space_id, elderly_id, name, dosage, instructions) VALUES (?, ?, ?, ?, ?)',
-      [req.user.care_space_id, parsedElderlyId, String(name).trim(), dosage || '', instructions || '']
+      'INSERT INTO medicines (care_space_id, elderly_id, name, dosage, instructions, tz_offset_minutes) VALUES (?, ?, ?, ?, ?, ?)',
+      [req.user.care_space_id, parsedElderlyId, String(name).trim(), dosage || '', instructions || '', tzOffset]
     );
     const medicineId = result.insertId;
+    const { localDateStr } = getLocalDayBounds(tzOffset);
 
+    const createdSchedules = [];
     for (const timeSql of normalizedTimes) {
       const [schedRes] = await connection.execute(
         'INSERT INTO medicine_schedules (medicine_id, time_of_day) VALUES (?, ?)',
         [medicineId, timeSql]
       );
-      await connection.execute(
+      const scheduledForUtc = toUtcDateTimeSql(localDateStr, timeSql, tzOffset);
+      const [logRes] = await connection.execute(
         `INSERT INTO medicine_logs (care_space_id, schedule_id, scheduled_for, status)
-         VALUES (?, ?, TIMESTAMP(CURDATE(), ?), 'Pending')`,
-        [req.user.care_space_id, schedRes.insertId, timeSql]
+         VALUES (?, ?, ?, 'Pending')`,
+        [req.user.care_space_id, schedRes.insertId, scheduledForUtc]
       );
+      createdSchedules.push({
+        schedule_id: schedRes.insertId,
+        log_id: logRes.insertId,
+        time_of_day: timeSql.slice(0, 5),
+      });
     }
 
     await connection.commit();
+
+    // Sync newly scheduled medicine alarms silently to Elderly device(s)
+    sendReminderSyncToElderly(req.user.care_space_id, parsedElderlyId, {
+      action: 'MEDICINE_ADD',
+      medicine_id: medicineId,
+      medicine_name: String(name).trim(),
+      dosage: dosage || '',
+      schedules: JSON.stringify(createdSchedules),
+    }).catch(() => {});
+
     res.json({ success: true, id: medicineId, schedules: normalizedTimes });
   } catch (err) {
     try { await connection.rollback(); } catch (_) {}
@@ -160,7 +220,19 @@ router.post('/', auth, requireRole(['Caregiver', 'Admin']), async (req, res) => 
 
 router.delete('/:id', auth, requireRole(['Caregiver', 'Admin']), requireOwned('medicines'), async (req, res) => {
   try {
+    const [schedsToCancel] = await pool.execute(
+      'SELECT id as schedule_id FROM medicine_schedules WHERE medicine_id = ?',
+      [req.row.id]
+    );
     await pool.execute('DELETE FROM medicines WHERE id = ?', [req.row.id]);
+
+    if (schedsToCancel.length > 0) {
+      sendReminderSyncToElderly(req.user.care_space_id, req.row.elderly_id || null, {
+        action: 'MEDICINE_CANCEL',
+        schedule_ids: JSON.stringify(schedsToCancel.map(r => r.schedule_id)),
+      }).catch(() => {});
+    }
+
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: 'Internal error' });
@@ -181,8 +253,8 @@ async function autoEscalateMissedDoses(careSpaceId, targetElderlyId = null) {
       JOIN users u ON m.elderly_id = u.id
       WHERE ml.care_space_id = ?
         AND ml.status = 'Pending'
-        AND ml.scheduled_for < DATE_SUB(NOW(), INTERVAL 45 MINUTE)
-        AND DATE(ml.scheduled_for) = CURDATE()
+        AND ml.scheduled_for < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 45 MINUTE)
+        AND ml.scheduled_for >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)
     `;
     const params = [careSpaceId];
     if (targetElderlyId) {
@@ -248,18 +320,21 @@ router.get('/today', auth, async (req, res) => {
   }
 
   try {
+    const tzOffset = parseTzOffset(req.query.tz_offset_minutes, 360);
     // Generate today's missing schedule logs & escalate missed doses
-    await ensureTodayMedicineLogs(req.user.care_space_id, targetElderlyId);
+    await ensureTodayMedicineLogs(req.user.care_space_id, targetElderlyId, req.query.tz_offset_minutes !== undefined ? tzOffset : null);
     await autoEscalateMissedDoses(req.user.care_space_id, targetElderlyId);
 
+    const { startUtcSql, endUtcSql } = getLocalDayBounds(tzOffset);
     const [logs] = await pool.execute(`
       SELECT ml.*, m.name as medicine_name, m.dosage, TIME_FORMAT(ms.time_of_day, '%H:%i') as time_of_day
       FROM medicine_logs ml
       JOIN medicine_schedules ms ON ml.schedule_id = ms.id
       JOIN medicines m ON ms.medicine_id = m.id
-      WHERE ml.care_space_id = ? AND m.elderly_id = ? AND DATE(ml.scheduled_for) = CURDATE()
+      WHERE ml.care_space_id = ? AND m.elderly_id = ?
+        AND ml.scheduled_for >= ? AND ml.scheduled_for < ?
       ORDER BY ms.time_of_day ASC
-    `, [req.user.care_space_id, targetElderlyId]);
+    `, [req.user.care_space_id, targetElderlyId, startUtcSql, endUtcSql]);
     res.json(logs);
   } catch (err) {
     res.status(500).json({ error: 'Internal error' });

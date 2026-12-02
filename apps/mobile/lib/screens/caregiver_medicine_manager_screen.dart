@@ -274,18 +274,22 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                         'name': nameCtrl.text.trim(),
                         'dosage': dosageCtrl.text.trim(),
                         'schedule_times': scheduleStrs,
+                        'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
                       });
-                      if (res.statusCode == 200 && mounted) {
+                      if (!ctx.mounted) return;
+                      if (res.statusCode == 200) {
                         Navigator.pop(ctx);
-                        _loadData();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              context.t('ওষুধ ও সময়সূচি সফলভাবে যুক্ত করা হয়েছে', 'Medicine & schedule saved successfully'),
+                        if (mounted) {
+                          _loadData();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                context.t('ওষুধ ও সময়সূচি সফলভাবে যুক্ত করা হয়েছে', 'Medicine & schedule saved successfully'),
+                              ),
+                              backgroundColor: AppTheme.success,
                             ),
-                            backgroundColor: AppTheme.success,
-                          ),
-                        );
+                          );
+                        }
                       } else {
                         setDialogState(() {
                           isSaving = false;

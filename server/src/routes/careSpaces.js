@@ -378,6 +378,18 @@ router.post('/current/reminders', auth, async (req, res) => {
   const parsedOffset = Number.isFinite(Number(tz_offset_minutes)) ? parseInt(tz_offset_minutes, 10) : 360;
 
   try {
+    if (parsedElderlyId) {
+      const [memberCheck] = await pool.execute(
+        `SELECT u.id FROM care_space_members m
+         JOIN users u ON m.user_id = u.id
+         WHERE m.care_space_id = ? AND u.id = ? AND u.role = 'Elderly'`,
+        [req.user.care_space_id, parsedElderlyId]
+      );
+      if (memberCheck.length === 0) {
+        return res.status(403).json({ error: 'Elderly member does not belong to your care space' });
+      }
+    }
+
     const [result] = await pool.execute(
       'INSERT INTO care_space_reminders (care_space_id, title, time_of_day, repeat_type, elderly_id, created_by, tz_offset_minutes) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [req.user.care_space_id, title, parsedTime, parsedRepeat, parsedElderlyId, req.user.id, parsedOffset]

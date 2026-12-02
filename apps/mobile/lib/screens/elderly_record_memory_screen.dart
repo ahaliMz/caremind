@@ -40,6 +40,13 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
     _initSpeech();
   }
 
+  @override
+  void dispose() {
+    _speech.stop();
+    _textCtrl.dispose();
+    super.dispose();
+  }
+
   void _initSpeech() async {
     try {
       await _speech.initialize();

@@ -102,9 +102,12 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
           if (timeParts.length >= 2) {
             final hour = int.parse(timeParts[0]);
             final minute = int.parse(timeParts[1]);
-            final id = (med['id'] ?? med['log_id'] ?? 1) as int;
+            final schedRaw = med['schedule_id'];
+            final schedId = schedRaw is int ? schedRaw : int.tryParse('${schedRaw ?? ''}');
+            final fallbackId = (med['id'] ?? med['log_id'] ?? 1) as int;
+            final notifId = schedId != null ? (200000 + schedId) : fallbackId;
             NotificationService().scheduleMedicineReminder(
-              id: id,
+              id: notifId,
               medicineName: med['name'] ?? med['medicine_name'] ?? (mounted ? context.t('ওষুধ', 'Medicine') : 'Medicine'),
               dosage: med['dosage'] ?? (mounted ? context.t('১টি', '1 dose') : '1 dose'),
               hour: hour,
@@ -140,7 +143,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
   Future<void> _loadNextMedicine() async {
     try {
       final results = await Future.wait([
-        ApiClient.get('/medicines/today'),
+        ApiClient.get('/medicines/today?tz_offset_minutes=${DateTime.now().timeZoneOffset.inMinutes}'),
         ApiClient.get('/care-spaces/current/reminders'),
       ]);
 
@@ -213,6 +216,13 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
     }
   }
 
+  void _submitSpokenQuestion() {
+    final q = _lastSpokenQuestion.trim();
+    if (q.isEmpty || _isAiAsking || !mounted) return;
+    _lastSpokenQuestion = '';
+    _askAi(q);
+  }
+
   void _toggleListening() async {
     final isBn = context.isBn;
     if (!_isListening) {
@@ -224,15 +234,11 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
         onStatus: (status) {
           if (status == 'done' || status == 'notListening') {
             if (mounted) setState(() { _isListening = false; _soundLevel = 0.0; });
-            if (_lastSpokenQuestion.trim().isNotEmpty) {
-              final q = _lastSpokenQuestion.trim();
-              _lastSpokenQuestion = '';
-              _askAi(q);
-            }
+            _submitSpokenQuestion();
           }
         },
       );
-      if (available) {
+      if (available && mounted) {
         setState(() {
           _isListening = true;
           _soundLevel = 0.0;
@@ -244,9 +250,11 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
             if (mounted) setState(() => _soundLevel = level);
           },
           onResult: (val) {
-            setState(() {
-              _lastSpokenQuestion = val.recognizedWords;
-            });
+            if (mounted) {
+              setState(() {
+                _lastSpokenQuestion = val.recognizedWords;
+              });
+            }
           },
         );
       }
@@ -255,17 +263,13 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
         _isListening = false;
         _soundLevel = 0.0;
       });
-      _speech.stop();
-      if (_lastSpokenQuestion.trim().isNotEmpty) {
-        final q = _lastSpokenQuestion.trim();
-        _lastSpokenQuestion = '';
-        _askAi(q);
-      }
+      await _speech.stop();
+      _submitSpokenQuestion();
     }
   }
 
   void _askAi(String question) async {
-    if (question.trim().isEmpty) return;
+    if (question.trim().isEmpty || _isAiAsking) return;
     _stopTts();
 
     setState(() {

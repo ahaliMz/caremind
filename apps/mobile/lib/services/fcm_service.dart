@@ -10,13 +10,81 @@ import '../app_navigator.dart';
 import '../screens/caregiver_alerts_screen.dart';
 import '../screens/elderly_medicines_today_screen.dart';
 
+Future<void> _handleSyncRemindersPayload(Map<String, dynamic> data) async {
+  final action = data['action']?.toString() ?? 'ADD';
+  if (action == 'MEDICINE_ADD') {
+    final medName = data['medicine_name']?.toString() ?? 'Medicine';
+    final dosage = data['dosage']?.toString() ?? '1 dose';
+    try {
+      final rawScheds = data['schedules'];
+      final List scheds = rawScheds is String ? jsonDecode(rawScheds) : (rawScheds as List? ?? []);
+      for (final s in scheds) {
+        final schedId = int.tryParse('${s['schedule_id'] ?? 0}') ?? 0;
+        final parsed = NotificationService.parseTimeOfDay(s['time_of_day']?.toString());
+        if (schedId > 0 && parsed != null) {
+          await NotificationService().scheduleMedicineReminder(
+            id: 200000 + schedId,
+            medicineName: medName,
+            dosage: dosage,
+            hour: parsed.hour,
+            minute: parsed.minute,
+          );
+        }
+      }
+    } catch (_) {}
+    return;
+  }
+
+  if (action == 'MEDICINE_CANCEL') {
+    try {
+      final rawIds = data['schedule_ids'];
+      final List ids = rawIds is String ? jsonDecode(rawIds) : (rawIds as List? ?? []);
+      for (final rawId in ids) {
+        final schedId = int.tryParse('$rawId') ?? 0;
+        if (schedId > 0) {
+          await NotificationService().cancelNotification(200000 + schedId);
+        }
+      }
+    } catch (_) {}
+    return;
+  }
+
+  final remId = int.tryParse('${data['reminder_id'] ?? 0}') ?? 0;
+  if (remId > 0) {
+    if (action == 'CANCEL') {
+      await NotificationService().cancelNotification(100000 + remId);
+    } else {
+      final parsed = NotificationService.parseTimeOfDay(data['time_of_day']?.toString());
+      if (parsed != null) {
+        await NotificationService().scheduleHealthReminder(
+          reminderId: remId,
+          title: data['title']?.toString() ?? 'Health Reminder',
+          hour: parsed.hour,
+          minute: parsed.minute,
+          repeatType: data['repeat_type']?.toString() ?? 'daily',
+        );
+      }
+    }
+  }
+}
+
+({String channelId, String channelName}) _resolveAlertChannel(String type) {
+  if (type == 'MEDICINE_REMINDER_DUE') {
+    return (channelId: 'caremind_medicines_channel', channelName: 'CareMind Medicine Reminders');
+  }
+  if (type == 'HEALTH_REMINDER_DUE') {
+    return (channelId: 'caremind_reminders_channel', channelName: 'CareMind Health Reminders');
+  }
+  return (channelId: 'caremind_alerts_channel', channelName: 'CareMind Caregiver Alerts');
+}
+
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // Runs in Background & Terminated/Killed state!
   try {
     WidgetsFlutterBinding.ensureInitialized();
     await Firebase.initializeApp();
-    await NotificationService().init();
+    await NotificationService().init(requestPermissions: false);
 
     final data = message.data;
     final type = data['type'] ?? '';
@@ -36,24 +104,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     }
 
     if (type == 'SYNC_REMINDERS') {
-      final action = data['action'] ?? 'ADD';
-      final remId = int.tryParse('${data['reminder_id'] ?? 0}') ?? 0;
-      if (remId > 0) {
-        if (action == 'CANCEL') {
-          await NotificationService().cancelNotification(100000 + remId);
-        } else {
-          final parsed = NotificationService.parseTimeOfDay(data['time_of_day']?.toString());
-          if (parsed != null) {
-            await NotificationService().scheduleHealthReminder(
-              reminderId: remId,
-              title: data['title']?.toString() ?? 'Health Reminder',
-              hour: parsed.hour,
-              minute: parsed.minute,
-              repeatType: data['repeat_type']?.toString() ?? 'daily',
-            );
-          }
-        }
-      }
+      await _handleSyncRemindersPayload(data);
       return;
     }
 
@@ -62,14 +113,14 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     if (message.notification == null) {
       final title = data['title'] ?? 'CareMind Alert';
       final body = data['body'] ?? 'New notification received.';
-      final isReminder = type == 'HEALTH_REMINDER_DUE' || type == 'MEDICINE_REMINDER_DUE';
+      final channel = _resolveAlertChannel(type.toString());
       await NotificationService().showInstantNotification(
         id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
         title: title,
         body: body,
         payload: jsonEncode(data),
-        channelId: isReminder ? 'caremind_reminders_channel' : 'caremind_alerts_channel',
-        channelName: isReminder ? 'CareMind Health Reminders' : 'CareMind Caregiver Alerts',
+        channelId: channel.channelId,
+        channelName: channel.channelName,
       );
     }
   } catch (e) {
@@ -173,24 +224,7 @@ class FcmService {
     final navCtx = rootNavigatorKey.currentContext;
 
     if (type == 'SYNC_REMINDERS') {
-      final action = data['action'] ?? 'ADD';
-      final remId = int.tryParse('${data['reminder_id'] ?? 0}') ?? 0;
-      if (remId > 0) {
-        if (action == 'CANCEL') {
-          NotificationService().cancelNotification(100000 + remId);
-        } else {
-          final parsed = NotificationService.parseTimeOfDay(data['time_of_day']?.toString());
-          if (parsed != null) {
-            NotificationService().scheduleHealthReminder(
-              reminderId: remId,
-              title: data['title']?.toString() ?? 'Health Reminder',
-              hour: parsed.hour,
-              minute: parsed.minute,
-              repeatType: data['repeat_type']?.toString() ?? 'daily',
-            );
-          }
-        }
-      }
+      _handleSyncRemindersPayload(data);
       return;
     }
 
@@ -222,15 +256,15 @@ class FcmService {
 
     final title = message.notification?.title ?? data['title'] ?? '🚨 CareMind Alert';
     final body = message.notification?.body ?? data['body'] ?? '';
-    final isReminder = type == 'HEALTH_REMINDER_DUE' || type == 'MEDICINE_REMINDER_DUE';
+    final channel = _resolveAlertChannel(type.toString());
 
     NotificationService().showInstantNotification(
       id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       title: title,
       body: body,
       payload: jsonEncode(data),
-      channelId: isReminder ? 'caremind_reminders_channel' : 'caremind_alerts_channel',
-      channelName: isReminder ? 'CareMind Health Reminders' : 'CareMind Caregiver Alerts',
+      channelId: channel.channelId,
+      channelName: channel.channelName,
     );
   }
 

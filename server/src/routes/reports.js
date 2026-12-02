@@ -31,8 +31,8 @@ async function getAdherenceData(careSpaceId, targetElderlyId) {
      JOIN medicine_schedules ms ON ml.schedule_id = ms.id
      JOIN medicines m ON ms.medicine_id = m.id
      WHERE ml.care_space_id = ?
-       AND ml.scheduled_for >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
-       AND ml.scheduled_for <= NOW()`;
+       AND ml.scheduled_for >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)
+       AND ml.scheduled_for <= UTC_TIMESTAMP()`;
   let logsParams = [careSpaceId];
   if (targetElderlyId) {
     logsQuery += ` AND m.elderly_id = ?`;

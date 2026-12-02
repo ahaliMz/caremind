@@ -128,8 +128,8 @@ router.post('/register', async (req, res) => {
 
     // If family_code is provided, connect to that existing care space
     if (family_code && String(family_code).trim().length > 0) {
-      const match = String(family_code).match(/\d+/);
-      const parsedSpaceId = match ? parseInt(match[0], 10) : null;
+      const match = String(family_code).trim().toUpperCase().match(/^CARE-(\d+)$/);
+      const parsedSpaceId = match ? parseInt(match[1], 10) : null;
       if (parsedSpaceId) {
         const [existingSpace] = await connection.execute(
           'SELECT id, name FROM care_spaces WHERE id = ?',

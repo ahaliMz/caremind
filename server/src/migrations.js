@@ -101,6 +101,7 @@ async function runMigrations() {
 
     // 6. Ensure memories supports elderly_id attribution & reminders support timezone + dedup
     await ensureColumn('memories', 'elderly_id', 'BIGINT NULL');
+    await ensureColumn('medicines', 'tz_offset_minutes', 'INT DEFAULT 360');
     await ensureColumn('care_space_reminders', 'tz_offset_minutes', 'INT DEFAULT 360');
     await ensureColumn('care_space_reminders', 'last_triggered_date', 'VARCHAR(20) NULL');
     await ensureColumn('medicine_logs', 'reminder_sent', 'TINYINT DEFAULT 0');

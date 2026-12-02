@@ -14,7 +14,7 @@ class NotificationService {
   bool _initialized = false;
   void Function(String? payload)? onNotificationTap;
 
-  Future<void> init({void Function(String? payload)? onTap}) async {
+  Future<void> init({void Function(String? payload)? onTap, bool requestPermissions = true}) async {
     if (onTap != null) {
       onNotificationTap = onTap;
     }
@@ -49,12 +49,14 @@ class NotificationService {
           AndroidFlutterLocalNotificationsPlugin>();
       if (androidPlatform != null) {
         await _createChannels(androidPlatform);
-        try {
-          await androidPlatform.requestNotificationsPermission();
-        } catch (_) {}
-        try {
-          await androidPlatform.requestExactAlarmsPermission();
-        } catch (_) {}
+        if (requestPermissions) {
+          try {
+            await androidPlatform.requestNotificationsPermission();
+          } catch (_) {}
+          try {
+            await androidPlatform.requestExactAlarmsPermission();
+          } catch (_) {}
+        }
       }
 
       _initialized = true;

@@ -270,6 +270,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
     int? selectedElderlyId = widget.initialElderlyId ?? (_elderlyList.isNotEmpty ? _elderlyList.first['id'] as int? : null);
     String selectedCategory = 'Auto';
     String? sheetError;
+    bool sheetAlive = true;
 
     showModalBottomSheet(
       context: context,
@@ -284,27 +285,31 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
             final isBn = ctx.isBn;
             if (!isListening) {
               final available = await speech.initialize(
-                onError: (_) => setSheetState(() => isListening = false),
+                onError: (_) {
+                  if (sheetAlive && sheetCtx.mounted) setSheetState(() => isListening = false);
+                },
                 onStatus: (s) {
-                  if (s == 'done' || s == 'notListening') {
+                  if ((s == 'done' || s == 'notListening') && sheetAlive && sheetCtx.mounted) {
                     setSheetState(() => isListening = false);
                   }
                 },
               );
-              if (available) {
+              if (available && sheetAlive && sheetCtx.mounted) {
                 setSheetState(() => isListening = true);
                 speech.listen(
                   localeId: isBn ? 'bn_BD' : 'en_US',
                   onResult: (val) {
-                    setSheetState(() {
-                      textCtrl.text = val.recognizedWords;
-                    });
+                    if (sheetAlive && sheetCtx.mounted) {
+                      setSheetState(() {
+                        textCtrl.text = val.recognizedWords;
+                      });
+                    }
                   },
                 );
               }
             } else {
               await speech.stop();
-              setSheetState(() => isListening = false);
+              if (sheetAlive && sheetCtx.mounted) setSheetState(() => isListening = false);
             }
           }
 
@@ -555,7 +560,10 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      sheetAlive = false;
+      speech.stop();
+    });
   }
 
   Color _getCategoryColor(String? cat) {

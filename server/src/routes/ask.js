@@ -132,8 +132,9 @@ router.post('/', auth, async (req, res) => {
       console.error('[DB Log Error] Failed logging AI question:', dbErr.message);
     }
 
-    // 5. Confusion Detection (Module 5)
+    // 5. Confusion Detection (Module 5 — only monitor Elderly accounts)
     let confusionInfo = { detected: false };
+    if (req.user.role === 'Elderly') {
     try {
       const [pastQuestions] = await pool.execute(
         'SELECT question_text FROM ai_questions WHERE care_space_id = ? AND user_id = ? ' +
@@ -234,6 +235,7 @@ router.post('/', auth, async (req, res) => {
       }
     } catch (confErr) {
       console.error('[Confusion Detection Error]:', confErr.message);
+    }
     }
 
     return res.json({

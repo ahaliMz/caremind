@@ -99,8 +99,8 @@ async function processDueMedicineReminders() {
        JOIN medicines m ON ms.medicine_id = m.id
        WHERE ml.status = 'Pending'
          AND (ml.reminder_sent IS NULL OR ml.reminder_sent = 0)
-         AND DATE(ml.scheduled_for) = CURDATE()
-         AND TIMESTAMPDIFF(MINUTE, ml.scheduled_for, NOW()) BETWEEN 0 AND 2`
+         AND ml.scheduled_for >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)
+         AND TIMESTAMPDIFF(MINUTE, ml.scheduled_for, UTC_TIMESTAMP()) BETWEEN 0 AND 2`
     );
 
     for (const log of dueLogs) {
@@ -127,8 +127,8 @@ async function processMissedDosesAcrossSpaces() {
       `SELECT DISTINCT care_space_id
        FROM medicine_logs
        WHERE status = 'Pending'
-         AND scheduled_for < DATE_SUB(NOW(), INTERVAL 45 MINUTE)
-         AND DATE(scheduled_for) = CURDATE()`
+         AND scheduled_for < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 45 MINUTE)
+         AND scheduled_for >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)`
     );
 
     for (const row of spaces) {
