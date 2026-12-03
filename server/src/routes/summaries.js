@@ -1,10 +1,13 @@
 const express = require('express');
 const pool = require('../db');
 const auth = require('../middleware/auth');
+const { parseTzOffset, getLocalDayBounds } = require('../utils/timeUtils');
 
 const router = express.Router();
 
-async function generateSummaryForElderly(careSpaceId, elderlyId) {
+async function generateSummaryForElderly(careSpaceId, elderlyId, tzOffsetMinutes = 360) {
+  const { localDateStr, startUtcSql, endUtcSql } = getLocalDayBounds(tzOffsetMinutes);
+
   // 1. Fetch elderly user details
   const [userRows] = await pool.execute(
     'SELECT first_name FROM users WHERE id = ?',
@@ -12,14 +15,15 @@ async function generateSummaryForElderly(careSpaceId, elderlyId) {
   );
   const elderlyName = (userRows[0] && userRows[0].first_name) || 'প্রবীণ সদস্য';
 
-  // 2. Fetch today's medicine logs
+  // 2. Fetch today's medicine logs (local calendar bounds in UTC)
   const [logs] = await pool.execute(`
     SELECT ml.status, ml.scheduled_for, ml.action_time, m.name as medicine_name
     FROM medicine_logs ml
     JOIN medicine_schedules ms ON ml.schedule_id = ms.id
     JOIN medicines m ON ms.medicine_id = m.id
-    WHERE ml.care_space_id = ? AND m.elderly_id = ? AND DATE(ml.scheduled_for) = CURDATE()
-  `, [careSpaceId, elderlyId]);
+    WHERE ml.care_space_id = ? AND m.elderly_id = ?
+      AND ml.scheduled_for >= ? AND ml.scheduled_for < ?
+  `, [careSpaceId, elderlyId, startUtcSql, endUtcSql]);
 
   const totalDoses = logs.length;
   const takenDoses = logs.filter(l => l.status === 'Taken' || l.status === 'Taken Late').length;
@@ -30,24 +34,27 @@ async function generateSummaryForElderly(careSpaceId, elderlyId) {
   const [confusions] = await pool.execute(`
     SELECT topic_name, question_count
     FROM confusion_events
-    WHERE care_space_id = ? AND elderly_id = ? AND DATE(created_at) = CURDATE()
-  `, [careSpaceId, elderlyId]);
+    WHERE care_space_id = ? AND elderly_id = ?
+      AND created_at >= ? AND created_at < ?
+  `, [careSpaceId, elderlyId, startUtcSql, endUtcSql]);
   const confusionCount = confusions.length;
 
   // 4. Fetch today's SOS alerts scoped to this elderly member
   const [alerts] = await pool.execute(`
     SELECT COUNT(*) as count
     FROM emergency_alerts
-    WHERE care_space_id = ? AND triggered_by = ? AND DATE(created_at) = CURDATE()
-  `, [careSpaceId, elderlyId]);
+    WHERE care_space_id = ? AND triggered_by = ?
+      AND created_at >= ? AND created_at < ?
+  `, [careSpaceId, elderlyId, startUtcSql, endUtcSql]);
   const sosCount = alerts[0].count;
 
-  // 5. Fetch today's new memories
+  // 5. Fetch today's new memories (created by elderly OR attributed to them by caregiver)
   const [memories] = await pool.execute(`
     SELECT COUNT(*) as count
     FROM memories
-    WHERE care_space_id = ? AND created_by = ? AND DATE(created_at) = CURDATE()
-  `, [careSpaceId, elderlyId]);
+    WHERE care_space_id = ? AND COALESCE(elderly_id, created_by) = ?
+      AND created_at >= ? AND created_at < ?
+  `, [careSpaceId, elderlyId, startUtcSql, endUtcSql]);
   const memoryCount = memories[0].count;
 
   // 6. Template NLG (Bangla) - Zero Hallucination, completely grounded in DB records
@@ -88,10 +95,10 @@ async function generateSummaryForElderly(careSpaceId, elderlyId) {
 
   const summaryText = sentences.join(' ');
 
-  // 7. Store / Update in daily_summaries table
+  // 7. Store / Update in daily_summaries table (using local calendar date)
   await pool.execute(`
     INSERT INTO daily_summaries (care_space_id, elderly_id, summary_date, summary_text, doses_taken, doses_total, doses_late, confusion_count, sos_count)
-    VALUES (?, ?, CURDATE(), ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON DUPLICATE KEY UPDATE 
       summary_text = VALUES(summary_text),
       doses_taken = VALUES(doses_taken),
@@ -100,12 +107,12 @@ async function generateSummaryForElderly(careSpaceId, elderlyId) {
       confusion_count = VALUES(confusion_count),
       sos_count = VALUES(sos_count),
       updated_at = NOW()
-  `, [careSpaceId, elderlyId, summaryText, takenDoses, totalDoses, lateDoses, confusionCount, sosCount]);
+  `, [careSpaceId, elderlyId, localDateStr, summaryText, takenDoses, totalDoses, lateDoses, confusionCount, sosCount]);
 
   return {
     care_space_id: careSpaceId,
     elderly_id: elderlyId,
-    summary_date: new Date().toISOString().split('T')[0],
+    summary_date: localDateStr,
     summary_text: summaryText,
     doses_taken: takenDoses,
     doses_total: totalDoses,
@@ -118,12 +125,26 @@ async function generateSummaryForElderly(careSpaceId, elderlyId) {
 // GET /api/summaries/today
 router.get('/today', auth, async (req, res) => {
   const careSpaceId = req.user.care_space_id;
+  const tzOffset = parseTzOffset(req.query.tz_offset_minutes, 360);
   try {
     // Find target elderly in this care space
     let targetElderlyId = req.user.id;
     if (req.user.role !== 'Elderly') {
       if (req.query.elderly_id) {
-        targetElderlyId = parseInt(req.query.elderly_id, 10);
+        const parsedId = parseInt(req.query.elderly_id, 10);
+        if (!Number.isFinite(parsedId)) {
+          return res.status(400).json({ error: 'Invalid elderly_id' });
+        }
+        const [memberCheck] = await pool.execute(
+          `SELECT u.id FROM care_space_members m
+           JOIN users u ON m.user_id = u.id
+           WHERE m.care_space_id = ? AND u.id = ? AND u.role = 'Elderly'`,
+          [careSpaceId, parsedId]
+        );
+        if (memberCheck.length === 0) {
+          return res.status(403).json({ error: 'Elderly member does not belong to your care space' });
+        }
+        targetElderlyId = parsedId;
       } else {
         const [members] = await pool.execute(`
           SELECT u.id FROM care_space_members m
@@ -136,18 +157,8 @@ router.get('/today', auth, async (req, res) => {
       }
     }
 
-    // Check if summary already exists for today
-    const [rows] = await pool.execute(`
-      SELECT * FROM daily_summaries 
-      WHERE care_space_id = ? AND elderly_id = ? AND summary_date = CURDATE()
-    `, [careSpaceId, targetElderlyId]);
-
-    if (rows.length > 0) {
-      return res.json({ success: true, summary: rows[0] });
-    }
-
-    // Generate fresh summary
-    const freshSummary = await generateSummaryForElderly(careSpaceId, targetElderlyId);
+    // Always compute fresh summary so doses/alerts/memories updated moments ago are reflected immediately
+    const freshSummary = await generateSummaryForElderly(careSpaceId, targetElderlyId, tzOffset);
     res.json({ success: true, summary: freshSummary });
   } catch (err) {
     console.error('[Summary Route Error]:', err);
@@ -159,7 +170,7 @@ router.get('/today', auth, async (req, res) => {
 router.post('/cron/daily-summary', async (req, res) => {
   const cronSecret = req.headers['x-cron-secret'] || req.query.secret;
   const expectedSecret = process.env.CRON_SECRET || 'caremind_cron_secret';
-  if (cronSecret !== expectedSecret && !req.headers.authorization) {
+  if (cronSecret !== expectedSecret && req.headers.authorization !== `Bearer ${expectedSecret}`) {
     return res.status(401).json({ error: 'Unauthorized cron request' });
   }
 

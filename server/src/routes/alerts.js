@@ -106,7 +106,7 @@ router.get('/', auth, async (req, res) => {
        JOIN users u ON m.elderly_id = u.id
        WHERE ml.care_space_id = ?
          AND ml.status = 'Missed'
-         AND ml.scheduled_for >= DATE_SUB(NOW(), INTERVAL 7 DAY)`;
+         AND ml.scheduled_for >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)`;
     const missedParams = [req.user.care_space_id];
     if (elderlyId) {
       missedQuery += ` AND m.elderly_id = ?`;

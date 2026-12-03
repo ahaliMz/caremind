@@ -9,6 +9,8 @@ import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
 import '../locale_state.dart';
+import '../services/notification_service.dart';
+import '../services/offline_cache_service.dart';
 
 class MyProfileScreen extends StatefulWidget {
   const MyProfileScreen({super.key});
@@ -324,9 +326,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                           try {
                             final res = await ApiClient.post('/care-spaces/join', {'family_code': code});
                             if (res.statusCode == 200 && ctx.mounted) {
+                              await NotificationService().cancelAll();
+                              await OfflineCacheService.clearAll();
+                              if (!ctx.mounted) return;
                               Navigator.pop(ctx);
                               _fetchProfile();
-                              if (context.mounted) {
+                              if (mounted) {
+                                context.read<AuthState>().init();
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(successMsg),

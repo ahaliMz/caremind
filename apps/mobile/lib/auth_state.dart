@@ -3,6 +3,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'api_client.dart';
 import 'services/notification_service.dart';
 import 'services/emergency_alarm_service.dart';
+import 'services/offline_cache_service.dart';
 import 'dart:convert';
 
 class AuthState extends ChangeNotifier {
@@ -16,7 +17,21 @@ class AuthState extends ChangeNotifier {
   String? get role => _role;
   Map<String, dynamic>? get user => _user;
 
+  Future<void> _handleSessionExpired() async {
+    await NotificationService().cancelAll();
+    EmergencyAlarmService().stopAlarm();
+    await OfflineCacheService.clearAll();
+    _isAuthenticated = false;
+    _role = null;
+    _user = null;
+    _isLoading = false;
+    notifyListeners();
+  }
+
   Future<void> init() async {
+    ApiClient.onSessionExpired = () {
+      _handleSessionExpired();
+    };
     // 1. Instantly restore session from local secure storage with zero network delay
     try {
       final token = await ApiClient.getAccessToken();
@@ -203,6 +218,7 @@ class AuthState extends ChangeNotifier {
     } catch (_) {}
     await NotificationService().cancelAll();
     EmergencyAlarmService().stopAlarm();
+    await OfflineCacheService.clearAll();
     await ApiClient.clearTokens();
     _isAuthenticated = false;
     _role = null;

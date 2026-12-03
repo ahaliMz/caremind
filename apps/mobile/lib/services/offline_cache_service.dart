@@ -80,4 +80,13 @@ class OfflineCacheService {
     } catch (_) {}
     return [];
   }
+
+  static Future<void> clearAll() async {
+    try {
+      await _storage.delete(key: _keyTodayMedicines);
+      await _storage.delete(key: _keyMemories);
+      await _storage.delete(key: _keyReminders);
+      await _storage.delete(key: _keyElderlyProfiles);
+    } catch (_) {}
+  }
 }

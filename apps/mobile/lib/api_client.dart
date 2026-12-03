@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'config.dart';
 
 class ApiClient {
   static const _storage = FlutterSecureStorage();
+  static VoidCallback? onSessionExpired;
 
   static Future<Map<String, String>> _getHeaders() async {
     final token = await _storage.read(key: 'accessToken');
@@ -75,10 +77,13 @@ class ApiClient {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      await _storage.write(key: 'accessToken', value: data['accessToken']);
-      return true;
+      if (data['accessToken'] != null) {
+        await _storage.write(key: 'accessToken', value: data['accessToken']);
+        return true;
+      }
     }
     await clearTokens();
+    onSessionExpired?.call();
     return false;
   }
 
