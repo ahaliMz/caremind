@@ -282,17 +282,22 @@ class AIModelManager:
         # Fallback 384-dim dummy vector if model unavailable
         return [0.0] * 384
 
-    def answer_question(self, question, memories, templates=None):
+    def answer_question(self, question, memories, templates=None, lang='bn'):
         """
         Grounded Q&A:
-        1. BM25 score
-        2. Cosine score using MiniLM embeddings
-        3. Hybrid score
-        4. Strict threshold: if not confident -> Abstain (Never hallucinate)
-        5. Template NLG
+        1. BM25 score (with Bengali suffix normalization)
+        2. Cosine score using MiniLM / LightBengaliEmbedder
+        3. Direct normalized token overlap + entity overlap
+        4. Honest grounding threshold (works even on unseen vocabulary when BM25 + tokens match)
+        5. Bilingual Template NLG
         """
         tpl = templates if isinstance(templates, dict) else {}
-        abstain_text = tpl.get("location_abstain") or "এই তথ্য আমার কাছে নেই। নতুন করে বলে রাখুন।"
+        is_en = str(lang).lower().startswith('en')
+        abstain_text = (
+            "I don't have that information saved yet. You can tell me to remember it anytime."
+            if is_en
+            else (tpl.get("location_abstain") or "এই তথ্য আমার কাছে নেই। আপনি চাইলে আমাকে এখনই বলে সেভ করে রাখতে পারেন।")
+        )
 
         intent, _ = self.predict_intent(question)
         if not memories or len(memories) == 0:
@@ -303,20 +308,33 @@ class AIModelManager:
                 "matches": []
             }
 
-        # Tokenize for BM25 with Bengali suffix normalization
+        # Tokenize for BM25 with Bengali suffix normalization & stop-word removal
+        stop_words = {
+            'আমার', 'আমি', 'আপনার', 'আপনি', 'কি', 'কী', 'কোথায়', 'কোথায়', 'কখন', 'কবে',
+            'কে', 'কার', 'কোন', 'কেমন', 'কেন', 'বলো', 'বলুন', 'জানাও', 'আছে', 'ছিল', 'হবে',
+            'রেখেছি', 'রাখা', 'হয়েছে', 'করেছি', 'where', 'what', 'when', 'who', 'is', 'are',
+            'the', 'my', 'did', 'do', 'in', 'on', 'at', 'to', 'a', 'an', 'of', 'for'
+        }
         tokenized_corpus = []
         memory_texts = []
+        corpus_token_sets = []
         for m in memories:
             raw = m.get('raw_text', '')
             memory_texts.append(raw)
             tokens = [_normalize_bn_token(w) for w in re.findall(r'[\w\u0980-\u09FF]+', raw) if len(w) > 1]
             tokenized_corpus.append(tokens if tokens else ['none'])
+            corpus_token_sets.append({t for t in tokens if t not in stop_words})
 
         q_tokens = [_normalize_bn_token(w) for w in re.findall(r'[\w\u0980-\u09FF]+', question) if len(w) > 1]
+        q_content_tokens = {t for t in q_tokens if t not in stop_words}
+        if not q_content_tokens:
+            q_content_tokens = set(q_tokens)
+
         bm25 = BM25Okapi(tokenized_corpus)
         bm25_scores = bm25.get_scores(q_tokens if q_tokens else ['none'])
-        max_bm25 = max(bm25_scores) if max(bm25_scores) > 0 else 1.0
-        norm_bm25 = [s / max_bm25 for s in bm25_scores]
+        max_raw_bm25 = float(max(bm25_scores)) if len(bm25_scores) > 0 else 0.0
+        max_bm25 = max_raw_bm25 if max_raw_bm25 > 0 else 1.0
+        norm_bm25 = [float(s) / max_bm25 for s in bm25_scores]
 
         # Dense Cosine Similarity
         cosine_scores = [0.0] * len(memories)
@@ -329,18 +347,23 @@ class AIModelManager:
             except Exception as e:
                 print(f"[Embedding similarity error]: {e}")
 
-        # Combine into Hybrid Score
+        # Combine BM25, Token Overlap, and Dense Cosine into Hybrid Score
         ranked_matches = []
         for i, m in enumerate(memories):
             c_score = float(cosine_scores[i])
             b_score = float(norm_bm25[i])
-            h_score = 0.5 * b_score + 0.5 * max(0.0, c_score)
+            overlap_count = len(q_content_tokens.intersection(corpus_token_sets[i]))
+            overlap_ratio = (overlap_count / max(1, len(q_content_tokens))) if q_content_tokens else 0.0
+            h_score = 0.45 * b_score + 0.35 * max(0.0, c_score) + 0.20 * overlap_ratio
             retrieved_by = 'Both' if (b_score > 0.2 and c_score > 0.3) else ('FAISS' if c_score > b_score else 'BM25')
-            
+
             ranked_matches.append({
                 "memory_id": m.get('id'),
                 "raw_text": m.get('raw_text', ''),
                 "bm25_score": round(b_score, 4),
+                "raw_bm25": round(float(bm25_scores[i]), 4),
+                "overlap_count": overlap_count,
+                "overlap_ratio": round(overlap_ratio, 4),
                 "cosine_score": round(c_score, 4),
                 "hybrid_score": round(h_score, 4),
                 "retrieved_by": retrieved_by
@@ -349,21 +372,17 @@ class AIModelManager:
         ranked_matches.sort(key=lambda x: x['hybrid_score'], reverse=True)
         best = ranked_matches[0]
 
-        # Strict grounding threshold (Abstain if no grounded support)
+        # Grounding check (supports both MiniLM dense match AND unseen Bengali/English BM25 keyword match)
         q_entities = self.extract_entities(question)
         mem_entities = self.extract_entities(best['raw_text'])
         q_names = {e['name'].lower() for e in q_entities}
         mem_names = {e['name'].lower() for e in mem_entities}
         has_entity_match = bool(q_names.intersection(mem_names))
 
-        # Grounding condition:
-        # 1. High semantic similarity (> 0.65)
-        # 2. Or entity match (e.g. asking for glasses and glasses in memory) + moderate cosine >= 0.45
-        # 3. Or significant BM25 keyword overlap + cosine >= 0.40
         threshold_met = (
-            (best['cosine_score'] >= 0.65) or
-            (has_entity_match and best['cosine_score'] >= 0.45) or
-            (best['bm25_score'] >= 0.4 and best['cosine_score'] >= 0.40)
+            (best['cosine_score'] >= 0.58) or
+            (has_entity_match and (best['overlap_count'] >= 1 or best['cosine_score'] >= 0.25)) or
+            (best['raw_bm25'] > 0 and best['overlap_count'] >= 1 and (best['overlap_ratio'] >= 0.34 or best['bm25_score'] >= 0.65))
         )
 
         if not threshold_met:
@@ -374,35 +393,37 @@ class AIModelManager:
                 "matches": ranked_matches[:3]
             }
 
-        # Template NLG with Bengali Locative Inflection & Relational Understanding
+        # Template NLG with Bengali Locative Inflection & Bilingual output
         matched_text = best['raw_text']
-        extracted = self.extract_entities(matched_text)
-        
-        objects = [e['name'] for e in extracted if e['type'] == 'OBJECT']
-        locations = [e['name'] for e in extracted if e['type'] == 'LOCATION']
-        people = [e['name'] for e in extracted if e['type'] == 'PERSON']
-        relations = [e['name'] for e in extracted if e['type'] == 'RELATION']
+        if is_en:
+            answer = f"From your saved memories: {matched_text}"
+        else:
+            extracted = self.extract_entities(matched_text)
+            objects = [e['name'] for e in extracted if e['type'] == 'OBJECT']
+            locations = [e['name'] for e in extracted if e['type'] == 'LOCATION']
+            people = [e['name'] for e in extracted if e['type'] == 'PERSON']
+            relations = [e['name'] for e in extracted if e['type'] == 'RELATION']
 
-        if objects and locations:
-            obj_name = objects[0]
-            loc_inflected = inflect_bengali_locative(locations[0])
-            if people:
-                loc_tpl = tpl.get("location_found")
-                if loc_tpl and "{object}" in loc_tpl and "{location}" in loc_tpl:
-                    try:
-                        answer = loc_tpl.format(object=obj_name, location=loc_inflected, person=people[0]).replace("-এ", "")
-                    except Exception:
+            if objects and locations:
+                obj_name = objects[0]
+                loc_inflected = inflect_bengali_locative(locations[0])
+                if people:
+                    loc_tpl = tpl.get("location_found")
+                    if loc_tpl and "{object}" in loc_tpl and "{location}" in loc_tpl:
+                        try:
+                            answer = loc_tpl.format(object=obj_name, location=loc_inflected, person=people[0]).replace("-এ", "")
+                        except Exception:
+                            answer = f"{obj_name} রাখা আছে {loc_inflected}। {people[0]} রেখেছিলেন।"
+                    else:
                         answer = f"{obj_name} রাখা আছে {loc_inflected}। {people[0]} রেখেছিলেন।"
                 else:
-                    answer = f"{obj_name} রাখা আছে {loc_inflected}। {people[0]} রেখেছিলেন।"
+                    answer = f"{obj_name} রাখা আছে {loc_inflected}।"
+            elif relations and people:
+                rel_name = relations[0]
+                person_name = people[0]
+                answer = f"আপনার {rel_name}-এর নাম {person_name}।"
             else:
-                answer = f"{obj_name} রাখা আছে {loc_inflected}।"
-        elif relations and people:
-            rel_name = relations[0]
-            person_name = people[0]
-            answer = f"আপনার {rel_name}-এর নাম {person_name}।"
-        else:
-            answer = f"সংরক্ষিত তথ্য অনুযায়ী: {matched_text}"
+                answer = f"সংরক্ষিত তথ্য অনুযায়ী: {matched_text}"
 
         return {
             "answer": answer,

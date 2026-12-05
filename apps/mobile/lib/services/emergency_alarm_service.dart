@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../locale_state.dart';
 import 'notification_service.dart';
 
@@ -185,6 +186,7 @@ class _EmergencyAlarmModalState extends State<_EmergencyAlarmModal> with SingleT
   @override
   Widget build(BuildContext context) {
     final isBn = widget.isBn;
+    final patientPhone = (widget.alert['patient_phone'] ?? '').toString().trim();
 
     return PopScope(
       canPop: false, // Prevent dismissing by back button without acknowledging
@@ -286,7 +288,40 @@ class _EmergencyAlarmModalState extends State<_EmergencyAlarmModal> with SingleT
                       height: 1.4,
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 24),
+
+                  if (patientPhone.isNotEmpty) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF0F766E),
+                          side: const BorderSide(color: Color(0xFF0D9488), width: 1.8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: _submitting
+                            ? null
+                            : () async {
+                                final clean = patientPhone.replaceAll(RegExp(r'[^0-9+]'), '');
+                                final uri = Uri.parse('tel:$clean');
+                                setState(() => _submitting = true);
+                                await widget.onAcknowledge();
+                                if (await canLaunchUrl(uri)) {
+                                  await launchUrl(uri);
+                                }
+                              },
+                        icon: const Icon(Iconsax.call, size: 20),
+                        label: Text(
+                          isBn ? 'সরাসরি কল করুন ($patientPhone)' : 'Call Patient ($patientPhone)',
+                          style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
 
                   // Big Acknowledge & Stop Alarm Button
                   SizedBox(

@@ -89,11 +89,12 @@ def ask():
     care_space_id = data.get('care_space_id')
     memories_snapshot = data.get('memories_snapshot', [])
     templates = data.get('templates')
+    lang = data.get('lang', 'bn')
 
     if not question:
         return jsonify({"error": "question is required"}), 400
 
-    result = manager.answer_question(question, memories_snapshot, templates=templates)
+    result = manager.answer_question(question, memories_snapshot, templates=templates, lang=lang)
     return jsonify({
         "success": True,
         **result
@@ -121,7 +122,10 @@ def remind_parse():
     if not text:
         return jsonify({"error": "text is required"}), 400
 
-    text_lower = text.lower()
+    # Convert Bengali digits (০-৯) to ASCII digits (0-9) for time parsing
+    bn_digits = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
+    text_norm = text.translate(bn_digits)
+    text_lower = text_norm.lower()
     title = text
     now = datetime.now()
     target_time = now + timedelta(hours=1)
@@ -133,12 +137,12 @@ def remind_parse():
         hour = 8
     elif "দুপুর" in text_lower:
         hour = 13
-    elif "বিকাল" in text_lower:
+    elif "বিকাল" in text_lower or "সন্ধ্যা" in text_lower:
         hour = 17
     elif "রাত" in text_lower:
         hour = 21
 
-    match = re.search(r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টা)?', text_lower)
+    match = re.search(r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টা)?', text_lower)
     if match:
         h = int(match.group(1))
         m = int(match.group(2)) if match.group(2) else 0
@@ -147,12 +151,13 @@ def remind_parse():
             h += 12
         elif ampm == 'am' and h == 12:
             h = 0
-        elif 'রাত' in text_lower and h < 12:
+        elif ('বিকাল' in text_lower or 'সন্ধ্যা' in text_lower or 'রাত' in text_lower) and h < 12:
             h += 12
-        elif 'দুপুর' in text_lower and h < 12 and h != 12:
+        elif 'দুপুর' in text_lower and h < 6:
             h += 12
-        hour = h
-        minute = m
+        if 0 <= h <= 23 and 0 <= m <= 59:
+            hour = h
+            minute = m
 
     target_time = target_time.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if target_time < now:

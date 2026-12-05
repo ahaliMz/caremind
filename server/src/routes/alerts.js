@@ -26,11 +26,12 @@ router.post('/sos', auth, async (req, res) => {
     );
     const alertId = alertRes.insertId;
 
-    // Fetch patient name
-    const [elderlyUser] = await connection.execute('SELECT first_name, last_name FROM users WHERE id = ?', [req.user.id]);
+    // Fetch patient name & phone
+    const [elderlyUser] = await connection.execute('SELECT first_name, last_name, phone FROM users WHERE id = ?', [req.user.id]);
     const patientName = elderlyUser.length > 0 
       ? `${elderlyUser[0].first_name} ${elderlyUser[0].last_name}`.trim() 
       : 'প্রবীণ সদস্য';
+    const patientPhone = elderlyUser.length > 0 ? (elderlyUser[0].phone || '') : '';
 
     const [recipients] = await connection.execute(
       `SELECT m.user_id FROM care_space_members m
@@ -56,6 +57,7 @@ router.post('/sos', auth, async (req, res) => {
     const pushResult = await sendSosAlarmToCaregivers(req.user.care_space_id, {
       alertId,
       patientName,
+      patientPhone,
     }).catch(err => ({ success: false, error: err.message }));
 
     res.json({ success: true, id: alertId, push: pushResult });
@@ -71,7 +73,7 @@ router.get('/', auth, async (req, res) => {
   const elderlyId = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
   try {
     let sosQuery = `SELECT ea.id, ea.care_space_id, ea.status, ea.created_at, 'SOS' as alert_type, 
-              u.first_name, u.last_name, NULL as topic_name, NULL as question_count
+              u.first_name, u.last_name, u.phone as patient_phone, NULL as topic_name, NULL as question_count
        FROM emergency_alerts ea
        JOIN users u ON ea.triggered_by = u.id
        WHERE ea.care_space_id = ?`;
@@ -84,7 +86,7 @@ router.get('/', auth, async (req, res) => {
     const [sosAlerts] = await pool.execute(sosQuery, sosParams);
 
     let confQuery = `SELECT ce.id, ce.care_space_id, ce.status, ce.created_at, 'Confusion' as alert_type,
-              u.first_name, u.last_name, ce.topic_name, ce.question_count
+              u.first_name, u.last_name, u.phone as patient_phone, ce.topic_name, ce.question_count
        FROM confusion_events ce
        JOIN users u ON ce.elderly_id = u.id
        WHERE ce.care_space_id = ?`;
@@ -99,7 +101,7 @@ router.get('/', auth, async (req, res) => {
     let missedQuery = `SELECT ml.id, ml.care_space_id,
               CASE WHEN ml.action_by IS NOT NULL THEN 'Acknowledged' ELSE 'Active' END as status,
               ml.scheduled_for as created_at, 'MissedDose' as alert_type,
-              u.first_name, u.last_name, m.name as topic_name, m.dosage, NULL as question_count
+              u.first_name, u.last_name, u.phone as patient_phone, m.name as topic_name, m.dosage, NULL as question_count
        FROM medicine_logs ml
        JOIN medicine_schedules ms ON ml.schedule_id = ms.id
        JOIN medicines m ON ms.medicine_id = m.id

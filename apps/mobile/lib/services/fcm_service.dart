@@ -238,6 +238,7 @@ class FcmService {
             'id': data['alert_id'] ?? 0,
             'first_name': data['patient_name'] ?? 'প্রবীণ সদস্য',
             'last_name': '',
+            'patient_phone': data['patient_phone'] ?? '',
           },
           onAcknowledge: (aid) async {
             try {
@@ -293,6 +294,7 @@ class FcmService {
           'id': data['alert_id'] ?? 0,
           'first_name': data['patient_name'] ?? 'প্রবীণ সদস্য',
           'last_name': '',
+          'patient_phone': data['patient_phone'] ?? '',
         },
         onAcknowledge: (aid) async {
           try {

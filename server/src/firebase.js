@@ -173,6 +173,7 @@ async function sendSosAlarmToCaregivers(careSpaceId, alertData = {}) {
         body: `${patientName} সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!`,
         alert_id: alertId,
         patient_name: patientName,
+        patient_phone: String(alertData.patientPhone || ''),
         care_space_id: String(careSpaceId),
         click_action: 'FLUTTER_NOTIFICATION_CLICK',
         priority: 'high',

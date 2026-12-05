@@ -6,6 +6,7 @@ import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
 import '../locale_state.dart';
 import '../services/emergency_alarm_service.dart';
+import '../services/offline_ai_assistant.dart';
 import 'dart:convert';
 
 class CaregiverAlertsScreen extends StatefulWidget {
@@ -345,12 +346,34 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                   ],
                                   if (isActive) ...[
                                     const SizedBox(height: 14),
-                                    AppButton(
-                                      text: context.t('ব্যবস্থা গ্রহণ করুন', 'Acknowledge & Take Action'),
-                                      icon: const Icon(Iconsax.tick_circle, size: 18, color: Colors.white),
-                                      isLoading: _acknowledgingIds.contains(a['id']),
-                                      type: (isConfusion || isMissedDose) ? AppButtonType.warning : AppButtonType.danger,
-                                      onPressed: () => _ackAlert(a['id'], alertType: alertType),
+                                    Row(
+                                      children: [
+                                        if ((a['patient_phone'] ?? '').toString().trim().isNotEmpty) ...[
+                                          OutlinedButton.icon(
+                                            onPressed: () => OfflineAiAssistant.dialPhone(a['patient_phone']?.toString()),
+                                            icon: const Icon(Iconsax.call, size: 18, color: Color(0xFF0F766E)),
+                                            label: Text(
+                                              context.t('কল', 'Call'),
+                                              style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0F766E)),
+                                            ),
+                                            style: OutlinedButton.styleFrom(
+                                              side: const BorderSide(color: Color(0xFF0D9488)),
+                                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                        ],
+                                        Expanded(
+                                          child: AppButton(
+                                            text: context.t('ব্যবস্থা গ্রহণ করুন', 'Acknowledge & Take Action'),
+                                            icon: const Icon(Iconsax.tick_circle, size: 18, color: Colors.white),
+                                            isLoading: _acknowledgingIds.contains(a['id']),
+                                            type: (isConfusion || isMissedDose) ? AppButtonType.warning : AppButtonType.danger,
+                                            onPressed: () => _ackAlert(a['id'], alertType: alertType),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ],

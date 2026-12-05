@@ -17,8 +17,10 @@ import 'elderly_timeline_screen.dart';
 import 'my_profile_screen.dart';
 import '../services/notification_service.dart';
 import '../services/offline_cache_service.dart';
+import '../services/offline_ai_assistant.dart';
 import '../services/fcm_service.dart';
 import '../widgets/emergency_medical_card_dialog.dart';
+import '../widgets/memory_image_view.dart';
 import '../locale_state.dart';
 
 class ElderlyHomeScreen extends StatefulWidget {
@@ -43,6 +45,10 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
   bool _isAiSpeaking = false;
   String _lastSpokenQuestion = '';
   String? _currentAiAnswer;
+  String? _aiActionTaken;
+  String? _aiMatchedImageBase64;
+  List _aiContacts = [];
+  List _careContacts = [];
   StateSetter? _modalSetState;
 
   @override
@@ -50,14 +56,88 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadNextMedicine();
+    _syncOfflineAndCache();
     _initTts();
     FcmService().init();
+  }
+
+  Future<void> _syncOfflineAndCache() async {
+    try {
+      // 1. Flush any memories recorded while offline
+      final pending = await OfflineCacheService.getPendingMemories();
+      if (pending.isNotEmpty) {
+        bool allSynced = true;
+        for (final item in pending) {
+          final txt = (item['raw_text'] ?? '').toString().trim();
+          if (txt.isNotEmpty) {
+            final res = await ApiClient.post('/memories', {'raw_text': txt});
+            if (res.statusCode != 200 && res.statusCode != 201) {
+              allSynced = false;
+              break;
+            }
+          }
+        }
+        if (allSynced) {
+          await OfflineCacheService.clearPendingMemories();
+        }
+      }
+
+      // 2. Cache recent memories (text-only) + caregiver/doctor contacts for offline fallback
+      final memRes = await ApiClient.get('/memories?limit=100&exclude_image=1');
+      if (memRes.statusCode == 200) {
+        final decoded = jsonDecode(memRes.body);
+        if (decoded is List) {
+          await OfflineCacheService.cacheMemories(decoded);
+        }
+      }
+
+      final contacts = <Map<String, String>>[];
+      final seen = <String>{};
+      void addContact(dynamic name, String role, dynamic phone) {
+        final p = (phone ?? '').toString().trim();
+        if (p.isEmpty || seen.contains(p)) return;
+        seen.add(p);
+        contacts.add({'name': (name ?? role).toString(), 'role': role, 'phone': p});
+      }
+
+      final membersRes = await ApiClient.get('/care-spaces/current/members');
+      if (membersRes.statusCode == 200) {
+        final members = jsonDecode(membersRes.body);
+        if (members is List) {
+          for (final m in members) {
+            if (m['role'] == 'Caregiver') {
+              addContact('${m['first_name'] ?? ''} ${m['last_name'] ?? ''}'.trim(), 'Caregiver', m['phone']);
+            }
+          }
+        }
+      }
+
+      final meRes = await ApiClient.get('/me');
+      if (meRes.statusCode == 200) {
+        final me = jsonDecode(meRes.body);
+        final ep = me['elderly_profile'] as Map?;
+        if (ep != null) {
+          addContact(ep['emergency_contact_name'] ?? 'Emergency', 'Emergency', ep['emergency_contact_phone']);
+          addContact(ep['primary_doctor_name'] ?? 'Doctor', 'Doctor', ep['primary_doctor_phone']);
+        }
+      }
+
+      if (contacts.isNotEmpty) {
+        _careContacts = contacts;
+        await OfflineCacheService.cacheCareContacts(contacts);
+      } else {
+        _careContacts = await OfflineCacheService.getCachedCareContacts();
+      }
+    } catch (_) {
+      _careContacts = await OfflineCacheService.getCachedCareContacts();
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
       _loadNextMedicine();
+      _syncOfflineAndCache();
     }
   }
 
@@ -280,11 +360,15 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
   void _askAi(String question) async {
     if (question.trim().isEmpty || _isAiAsking) return;
     _stopTts();
+    final isBn = context.isBn;
 
     setState(() {
       _lastSpokenQuestion = question;
       _isAiAsking = true;
       _currentAiAnswer = null;
+      _aiActionTaken = null;
+      _aiMatchedImageBase64 = null;
+      _aiContacts = [];
     });
 
     _showAiAnswerBottomSheet(question);
@@ -292,36 +376,62 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
     try {
       final response = await ApiClient.post('/ask', {
         'question': question,
+        'lang': isBn ? 'bn' : 'en',
         'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
       });
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final answer = data['answer'] ?? (mounted ? context.t('কোনো উত্তর পাওয়া যায়নি', 'No answer found') : 'No answer found');
+        final actionTaken = data['action_taken']?.toString();
+        final matchedImg = data['matched_image_data']?.toString();
+        final contacts = (data['contacts'] is List) ? List.from(data['contacts']) : [];
+
+        if (actionTaken == 'reminder_created' && data['created_reminder'] is Map) {
+          final rem = Map<String, dynamic>.from(data['created_reminder']);
+          final parsed = NotificationService.parseTimeOfDay(rem['time_of_day']?.toString());
+          final remId = rem['id'] is int ? rem['id'] as int : int.tryParse('${rem['id']}') ?? 0;
+          if (parsed != null && remId > 0) {
+            NotificationService().scheduleHealthReminder(
+              reminderId: remId,
+              title: rem['title']?.toString() ?? 'Health Reminder',
+              hour: parsed.hour,
+              minute: parsed.minute,
+              repeatType: rem['repeat_type']?.toString() ?? 'daily',
+              isBn: isBn,
+            );
+          }
+          _loadNextMedicine();
+        } else if (actionTaken == 'memory_saved') {
+          _syncOfflineAndCache();
+        }
+
         if (mounted) {
           setState(() {
             _currentAiAnswer = answer;
+            _aiActionTaken = actionTaken;
+            _aiMatchedImageBase64 = (matchedImg != null && matchedImg.isNotEmpty) ? matchedImg : null;
+            _aiContacts = contacts;
             _isAiAsking = false;
           });
           _modalSetState?.call(() {});
           _speakAnswer(answer);
         }
-      } else {
-        if (mounted) {
-          setState(() {
-            _currentAiAnswer = context.t('সার্ভারের সাথে যোগাযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।', 'Could not reach server. Please try again.');
-            _isAiAsking = false;
-          });
-          _modalSetState?.call(() {});
-        }
+        return;
       }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _currentAiAnswer = context.t('সার্ভার পাওয়া যায়নি। নেটওয়ার্ক চেক করুন।', 'Server unavailable. Check connection.');
-          _isAiAsking = false;
-        });
-        _modalSetState?.call(() {});
-      }
+    } catch (_) {}
+
+    // Offline / Server unavailable fallback using local cached AI assistant
+    final offlineResult = await OfflineAiAssistant.handleQuery(question, isBn: isBn);
+    if (mounted) {
+      final answer = offlineResult['answer']?.toString() ?? '';
+      setState(() {
+        _currentAiAnswer = answer;
+        _aiActionTaken = offlineResult['action_taken']?.toString();
+        _aiContacts = (offlineResult['contacts'] is List) ? List.from(offlineResult['contacts']) : [];
+        _isAiAsking = false;
+      });
+      _modalSetState?.call(() {});
+      _speakAnswer(answer);
     }
   }
 
@@ -455,7 +565,13 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                                 const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 22),
                                 const SizedBox(width: 8),
                                 Text(
-                                  context.t('স্মৃতি ভান্ডার থেকে উত্তর:', 'Answer from memory:'),
+                                  _aiActionTaken == 'memory_saved'
+                                      ? context.t('স্মৃতি স্বয়ংক্রিয়ভাবে সেভ হয়েছে:', 'Saved to your memories:')
+                                      : _aiActionTaken == 'reminder_created'
+                                          ? context.t('রিমাইন্ডার সেট করা হয়েছে:', 'Reminder scheduled:')
+                                          : _aiActionTaken == 'offer_call'
+                                              ? context.t('জরুরি যোগাযোগ:', 'Quick Call:')
+                                              : context.t('স্মৃতি ভান্ডার থেকে উত্তর:', 'Answer from memory:'),
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -474,6 +590,40 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                                 height: 1.5,
                               ),
                             ),
+                            if (_aiMatchedImageBase64 != null) ...[
+                              const SizedBox(height: 12),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: MemoryImageView(
+                                  base64Data: _aiMatchedImageBase64!,
+                                  height: 150,
+                                  width: double.infinity,
+                                ),
+                              ),
+                            ],
+                            if (_aiContacts.isNotEmpty) ...[
+                              const SizedBox(height: 12),
+                              ..._aiContacts.take(2).map((c) => Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: SizedBox(
+                                      width: double.infinity,
+                                      child: ElevatedButton.icon(
+                                        onPressed: () => OfflineAiAssistant.dialPhone(c['phone']?.toString()),
+                                        icon: const Icon(Iconsax.call, size: 18),
+                                        label: Text(
+                                          '${context.t('কল করুন:', 'Call')} ${c['name']} (${c['phone']})',
+                                          style: const TextStyle(fontWeight: FontWeight.w700),
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: const Color(0xFF0F766E),
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(vertical: 11),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        ),
+                                      ),
+                                    ),
+                                  )),
+                            ],
                           ],
                         ),
                       ),
@@ -584,6 +734,21 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
               type: AppButtonType.danger,
               onPressed: () => Navigator.pop(context, true),
             ),
+            if (_careContacts.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              AppButton(
+                text: context.t(
+                  'সরাসরি কল করুন (${_careContacts.first['phone']})',
+                  'Call ${_careContacts.first['name']} Directly',
+                ),
+                icon: const Icon(Iconsax.call, color: Color(0xFF0F766E), size: 20),
+                type: AppButtonType.secondary,
+                onPressed: () {
+                  Navigator.pop(context, false);
+                  OfflineAiAssistant.dialPhone(_careContacts.first['phone']?.toString());
+                },
+              ),
+            ],
             const SizedBox(height: 12),
             AppButton(
               text: context.t('না, বাতিল করুন', 'No, Cancel'),
@@ -612,13 +777,43 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.t('ইন্টারনেট সংযোগ না থাকায় জরুরি অ্যালার্ট পাঠানো যায়নি! অনুগ্রহ করে সরাসরি ফোন করুন।', 'Could not send SOS alert. Check internet or call emergency contact directly!')),
-            backgroundColor: AppTheme.dangerSOS,
-            duration: const Duration(seconds: 5),
-          ),
-        );
+        final fallbackPhone = _careContacts.isNotEmpty ? _careContacts.first['phone']?.toString() : null;
+        if (fallbackPhone != null && fallbackPhone.isNotEmpty) {
+          showDialog(
+            context: context,
+            builder: (dCtx) => AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: Text(dCtx.t('ইন্টারনেট সংযোগ নেই!', 'No Internet Connection!'), style: const TextStyle(color: AppTheme.dangerSOS, fontWeight: FontWeight.w800)),
+              content: Text(dCtx.t(
+                'ইন্টারনেট না থাকায় অনলাইন অ্যালার্ট পাঠানো যায়নি। নিচের বাটনে চাপ দিয়ে সরাসরি ফোন কল করুন।',
+                'Could not send online SOS without internet. Tap below to call your caregiver directly via cellular network.',
+              )),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dCtx),
+                  child: Text(dCtx.t('বন্ধ করুন', 'Close')),
+                ),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(dCtx);
+                    OfflineAiAssistant.dialPhone(fallbackPhone);
+                  },
+                  icon: const Icon(Iconsax.call),
+                  label: Text(dCtx.t('কল করুন ($fallbackPhone)', 'Call ($fallbackPhone)')),
+                  style: ElevatedButton.styleFrom(backgroundColor: AppTheme.dangerSOS, foregroundColor: Colors.white),
+                ),
+              ],
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(context.t('ইন্টারনেট সংযোগ না থাকায় জরুরি অ্যালার্ট পাঠানো যায়নি! অনুগ্রহ করে সরাসরি ফোন করুন।', 'Could not send SOS alert. Check internet or call emergency contact directly!')),
+              backgroundColor: AppTheme.dangerSOS,
+              duration: const Duration(seconds: 5),
+            ),
+          );
+        }
       }
     }
   }

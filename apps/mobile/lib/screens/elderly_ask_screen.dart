@@ -8,6 +8,9 @@ import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
 import '../widgets/voice_spectrum_visualizer.dart';
+import '../widgets/memory_image_view.dart';
+import '../services/offline_ai_assistant.dart';
+import '../services/notification_service.dart';
 import '../locale_state.dart';
 
 class ElderlyAskScreen extends StatefulWidget {
@@ -26,15 +29,18 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
   bool _isListening = false;
   double _soundLevel = 0.0;
   String _answer = '';
+  String? _actionTaken;
+  String? _matchedImageBase64;
+  List _contacts = [];
   bool _isSpeaking = false;
   bool _isLoading = false;
   bool _submittedForSpeech = false;
 
   List<String> _getSuggestedQuestions(BuildContext context) => [
     context.t('আমার চশমা কোথায়?', 'Where are my glasses?'),
-    context.t('আমার চাবি কোথায় রেখেছি?', 'Where did I keep my keys?'),
-    context.t('সকালের ওষুধ কখন খেতে হবে?', 'When do I take morning medicine?'),
-    context.t('আমার রক্তের প্রেশার মেপেছি কখন?', 'When did I check my blood pressure?'),
+    context.t('আমার ছেলে গতকাল এসেছিল, এটা সেভ কর', 'Remember my son visited yesterday'),
+    context.t('বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও', 'Remind me to walk at 5 PM'),
+    context.t('আমার পরের ওষুধ কোনটা?', 'What is my next medicine?'),
   ];
 
   @override
@@ -136,29 +142,57 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
   void _ask() async {
     final q = _textCtrl.text.trim();
     if (q.isEmpty) return;
+    final isBn = context.isBn;
 
     setState(() {
       _isLoading = true;
       _answer = '';
+      _actionTaken = null;
+      _matchedImageBase64 = null;
+      _contacts = [];
     });
 
     if (widget.speakAnswer) {
-      _flutterTts.speak(context.isBn
-          ? 'একটু অপেক্ষা করুন, আমি আপনার জন্য খুঁজে দেখছি...'
-          : 'Please wait, searching for you...');
+      _flutterTts.speak(isBn
+          ? 'একটু অপেক্ষা করুন, আমি আপনার জন্য দেখছি...'
+          : 'Please wait, checking for you...');
     }
 
     try {
       final response = await ApiClient.post('/ask', {
         'question': q,
+        'lang': isBn ? 'bn' : 'en',
         'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
       });
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final receivedAnswer = data['answer'] ?? (mounted ? context.t('কোনো উত্তর পাওয়া যায়নি', 'No answer found') : 'No answer found');
+        final actionTaken = data['action_taken']?.toString();
+        final matchedImg = data['matched_image_data']?.toString();
+        final contacts = (data['contacts'] is List) ? List.from(data['contacts']) : [];
+
+        if (actionTaken == 'reminder_created' && data['created_reminder'] is Map) {
+          final rem = Map<String, dynamic>.from(data['created_reminder']);
+          final parsed = NotificationService.parseTimeOfDay(rem['time_of_day']?.toString());
+          final remId = rem['id'] is int ? rem['id'] as int : int.tryParse('${rem['id']}') ?? 0;
+          if (parsed != null && remId > 0) {
+            NotificationService().scheduleHealthReminder(
+              reminderId: remId,
+              title: rem['title']?.toString() ?? 'Health Reminder',
+              hour: parsed.hour,
+              minute: parsed.minute,
+              repeatType: rem['repeat_type']?.toString() ?? 'daily',
+              isBn: isBn,
+            );
+          }
+        }
+
         if (mounted) {
           setState(() {
             _answer = receivedAnswer;
+            _actionTaken = actionTaken;
+            _matchedImageBase64 = (matchedImg != null && matchedImg.isNotEmpty) ? matchedImg : null;
+            _contacts = contacts;
             _isLoading = false;
           });
 
@@ -166,20 +200,21 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
             _speakCurrentAnswer();
           }
         }
-      } else {
-        if (mounted) {
-          setState(() {
-            _answer = context.t('সার্ভারের সাথে যোগাযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।', 'Could not reach server. Please try again.');
-            _isLoading = false;
-          });
-        }
+        return;
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _answer = context.t('সার্ভার পাওয়া যায়নি। নেটওয়ার্ক চেক করুন।', 'Server unavailable. Check connection.');
-          _isLoading = false;
-        });
+    } catch (_) {}
+
+    // Offline fallback
+    final offlineResult = await OfflineAiAssistant.handleQuery(q, isBn: isBn);
+    if (mounted) {
+      setState(() {
+        _answer = offlineResult['answer']?.toString() ?? '';
+        _actionTaken = offlineResult['action_taken']?.toString();
+        _contacts = (offlineResult['contacts'] is List) ? List.from(offlineResult['contacts']) : [];
+        _isLoading = false;
+      });
+      if (widget.speakAnswer && _answer.isNotEmpty) {
+        _speakCurrentAnswer();
       }
     }
   }
@@ -340,7 +375,13 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                                   const Icon(Iconsax.lamp_on, size: 16, color: AppTheme.primaryDark),
                                   const SizedBox(width: 6),
                                   Text(
-                                    context.t('এআই উত্তর', 'AI Answer'),
+                                    _actionTaken == 'memory_saved'
+                                        ? context.t('স্মৃতি সেভ হয়েছে', 'Memory Saved')
+                                        : _actionTaken == 'reminder_created'
+                                            ? context.t('রিমাইন্ডার সেট হয়েছে', 'Reminder Set')
+                                            : _actionTaken == 'offer_call'
+                                                ? context.t('জরুরি কল', 'Quick Call')
+                                                : context.t('এআই উত্তর', 'AI Answer'),
                                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.primaryDark),
                                   ),
                                 ],
@@ -368,6 +409,40 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                             height: 1.5,
                           ),
                         ),
+                        if (_matchedImageBase64 != null) ...[
+                          const SizedBox(height: 14),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: MemoryImageView(
+                              base64Data: _matchedImageBase64!,
+                              height: 170,
+                              width: double.infinity,
+                            ),
+                          ),
+                        ],
+                        if (_contacts.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          ..._contacts.take(2).map((c) => Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton.icon(
+                                    onPressed: () => OfflineAiAssistant.dialPhone(c['phone']?.toString()),
+                                    icon: const Icon(Iconsax.call, size: 18),
+                                    label: Text(
+                                      '${context.t('কল করুন:', 'Call')} ${c['name']} (${c['phone']})',
+                                      style: const TextStyle(fontWeight: FontWeight.w700),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppTheme.primaryDark,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    ),
+                                  ),
+                                ),
+                              )),
+                        ],
                       ],
                     ),
                   ),
