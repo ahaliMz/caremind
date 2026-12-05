@@ -44,7 +44,11 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
     if (_acknowledgingIds.contains(id)) return;
 
     // 1. Instantaneous optimistic update (0ms delay)
-    EmergencyAlarmService().stopAlarm();
+    if (alertType == 'SOS') {
+      EmergencyAlarmService().markAcknowledged(id);
+    } else {
+      EmergencyAlarmService().stopAlarm();
+    }
     setState(() {
       _acknowledgingIds.add(id);
       final index = _alerts.indexWhere((a) => a['id'] == id && a['alert_type'] == alertType);

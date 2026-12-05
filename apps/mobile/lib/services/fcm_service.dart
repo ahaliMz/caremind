@@ -229,6 +229,8 @@ class FcmService {
     }
 
     if (type == 'EMERGENCY_SOS_ALARM') {
+      final alertId = int.tryParse('${data['alert_id'] ?? 0}') ?? 0;
+      if (EmergencyAlarmService().isAcknowledged(alertId)) return;
       if (navCtx != null && navCtx.mounted) {
         EmergencyAlarmService().triggerAlarm(
           context: navCtx,
@@ -237,17 +239,17 @@ class FcmService {
             'first_name': data['patient_name'] ?? 'প্রবীণ সদস্য',
             'last_name': '',
           },
-          onAcknowledge: (alertId) async {
+          onAcknowledge: (aid) async {
             try {
-              await ApiClient.post('/alerts/$alertId/ack', {});
+              await ApiClient.post('/alerts/$aid/ack', {});
             } catch (_) {}
           },
         );
       } else {
         NotificationService().showEmergencyAlarmNotification(
           id: 9991,
-          title: message.notification?.title ?? '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!',
-          body: message.notification?.body ?? 'সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!',
+          title: message.notification?.title ?? data['title'] ?? '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!',
+          body: message.notification?.body ?? data['body'] ?? 'সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!',
           data: data,
         );
       }
@@ -282,16 +284,19 @@ class FcmService {
 
     final type = data['type']?.toString() ?? '';
     if (type == 'EMERGENCY_SOS_ALARM') {
+      final alertId = int.tryParse('${data['alert_id'] ?? 0}') ?? 0;
+      if (EmergencyAlarmService().isAcknowledged(alertId)) return;
       EmergencyAlarmService().triggerAlarm(
         context: ctx,
+        triggerNotification: false,
         alert: {
           'id': data['alert_id'] ?? 0,
           'first_name': data['patient_name'] ?? 'প্রবীণ সদস্য',
           'last_name': '',
         },
-        onAcknowledge: (alertId) async {
+        onAcknowledge: (aid) async {
           try {
-            await ApiClient.post('/alerts/$alertId/ack', {});
+            await ApiClient.post('/alerts/$aid/ack', {});
           } catch (_) {}
         },
       );

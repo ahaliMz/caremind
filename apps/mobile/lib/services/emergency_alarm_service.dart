@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:iconsax/iconsax.dart';
 import '../locale_state.dart';
 import 'notification_service.dart';
@@ -19,32 +18,40 @@ class EmergencyAlarmService {
     } catch (_) {}
   }
 
-  final FlutterTts _tts = FlutterTts();
-  Timer? _alarmLoopTimer;
   Timer? _vibrationTimer;
   bool _isAlarmPlaying = false;
   int? _activeAlertId;
   bool _isShowingDialog = false;
+  final Set<int> _acknowledgedAlertIds = {};
 
   bool get isAlarmPlaying => _isAlarmPlaying;
   int? get activeAlertId => _activeAlertId;
 
-  Future<void> init() async {
-    try {
-      await _tts.setPitch(1.2);
-      await _tts.setSpeechRate(0.85);
-      await _tts.setVolume(1.0);
-    } catch (_) {}
+  bool isAcknowledged(dynamic rawId) {
+    final id = rawId is int ? rawId : int.tryParse('${rawId ?? 0}') ?? 0;
+    return id > 0 && _acknowledgedAlertIds.contains(id);
   }
 
-  /// Trigger full emergency siren, voice alarm, vibration, and alert modal
+  void markAcknowledged(dynamic rawId) {
+    final id = rawId is int ? rawId : int.tryParse('${rawId ?? 0}') ?? 0;
+    if (id > 0) {
+      _acknowledgedAlertIds.add(id);
+    }
+    stopAlarm();
+  }
+
+  Future<void> init() async {}
+
+  /// Trigger emergency alarm ringtone, vibration, and alert modal (without TTS voice)
   Future<void> triggerAlarm({
     required BuildContext context,
     required Map<String, dynamic> alert,
     required Future<void> Function(int alertId) onAcknowledge,
+    bool triggerNotification = true,
   }) async {
     final alertId = alert['id'] is int ? alert['id'] as int : int.tryParse(alert['id'].toString()) ?? 0;
-    if (_isAlarmPlaying && _activeAlertId == alertId) return;
+    if (alertId > 0 && _acknowledgedAlertIds.contains(alertId)) return;
+    if (_isAlarmPlaying && (_activeAlertId == alertId || _isShowingDialog)) return;
 
     _isAlarmPlaying = true;
     _activeAlertId = alertId;
@@ -54,30 +61,23 @@ class EmergencyAlarmService {
     final patientName = '${alert['first_name'] ?? ''} ${alert['last_name'] ?? ''}'.trim();
     final displayName = patientName.isNotEmpty ? patientName : (isBn ? 'প্রবীণ সদস্য' : 'Patient');
 
-    final speechText = isBn
-        ? 'জরুরি সতর্কবার্তা! $displayName সাহায্য চেয়েছেন! দ্রুত ব্যবস্থা নিন!'
-        : 'Emergency warning! $displayName needs immediate assistance!';
+    final alertBody = isBn
+        ? '$displayName জরুরি সাহায্য চেয়েছেন! দ্রুত ব্যবস্থা নিন।'
+        : '$displayName needs immediate assistance!';
 
-    // 1. Show Insistent Full-Screen Alarm Notification (plays sos_alarm.wav on Alarm stream even if TTS/Media is muted)
-    try {
-      NotificationService().showEmergencyAlarmNotification(
-        id: 9991,
-        title: isBn ? '🚨 জরুরি SOS সতর্কতা!' : '🚨 Emergency SOS Alert!',
-        body: speechText,
-        data: {'type': 'EMERGENCY_SOS_ALARM', 'alert_id': alertId, 'patient_name': displayName},
-      );
-    } catch (_) {}
+    // 1. Play Insistent Full-Screen Alarm Ringtone (sos_alarm.wav on Alarm stream)
+    if (triggerNotification) {
+      try {
+        NotificationService().showEmergencyAlarmNotification(
+          id: 9991,
+          title: isBn ? '🚨 জরুরি SOS সতর্কতা!' : '🚨 Emergency SOS Alert!',
+          body: alertBody,
+          data: {'type': 'EMERGENCY_SOS_ALARM', 'alert_id': alertId, 'patient_name': displayName},
+        );
+      } catch (_) {}
+    }
 
-    // 2. Continuous Voice Alarm Loop
-    _alarmLoopTimer?.cancel();
-    _playVoiceAlarm(speechText, isBn);
-    _alarmLoopTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (_isAlarmPlaying) {
-        _playVoiceAlarm(speechText, isBn);
-      }
-    });
-
-    // 3. Continuous Haptic Vibration Loop
+    // 2. Continuous Haptic Vibration Loop
     _vibrationTimer?.cancel();
     _vibrationTimer = Timer.periodic(const Duration(milliseconds: 600), (_) {
       if (_isAlarmPlaying) {
@@ -85,34 +85,19 @@ class EmergencyAlarmService {
       }
     });
 
-    // 4. Show Full-Screen Emergency Modal if not already visible
+    // 3. Show Full-Screen Emergency Modal if not already visible
     if (!_isShowingDialog) {
       _isShowingDialog = true;
       _showEmergencyModal(context, alert, displayName, isBn, onAcknowledge);
     }
   }
 
-  void _playVoiceAlarm(String text, bool isBn) async {
-    try {
-      await _tts.stop();
-      await _tts.setLanguage(isBn ? "bn-BD" : "en-US");
-      await _tts.setVolume(1.0);
-      await _tts.setPitch(1.2);
-      await _tts.speak(text);
-    } catch (_) {}
-  }
-
   void stopAlarm() {
     _isAlarmPlaying = false;
     _activeAlertId = null;
     _setLockScreenMode(false);
-    _alarmLoopTimer?.cancel();
-    _alarmLoopTimer = null;
     _vibrationTimer?.cancel();
     _vibrationTimer = null;
-    try {
-      _tts.stop();
-    } catch (_) {}
     try {
       NotificationService().cancelNotification(9991);
     } catch (_) {}
@@ -136,10 +121,10 @@ class EmergencyAlarmService {
           displayName: displayName,
           isBn: isBn,
           onAcknowledge: () async {
-            stopAlarm();
+            final alertId = alert['id'] is int ? alert['id'] as int : int.tryParse(alert['id'].toString()) ?? 0;
+            markAcknowledged(alertId);
             _isShowingDialog = false;
             Navigator.of(ctx, rootNavigator: true).pop();
-            final alertId = alert['id'] is int ? alert['id'] as int : int.tryParse(alert['id'].toString()) ?? 0;
             await onAcknowledge(alertId);
           },
         );

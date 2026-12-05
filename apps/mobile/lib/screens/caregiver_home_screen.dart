@@ -133,15 +133,25 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
     });
   }
 
+  bool _isPollingSos = false;
+
   Future<void> _checkActiveSosAlerts() async {
-    if (!mounted) return;
+    if (!mounted || _isPollingSos) return;
+    _isPollingSos = true;
     try {
       final res = await ApiClient.get('/alerts');
       if (res.statusCode == 200 && mounted) {
         final List alerts = jsonDecode(res.body);
-        final activeSos = alerts.where((a) => a['status'] == 'Active' && a['alert_type'] == 'SOS').toList();
+        final activeSos = alerts
+            .where((a) =>
+                a['status'] == 'Active' &&
+                a['alert_type'] == 'SOS' &&
+                !EmergencyAlarmService().isAcknowledged(a['id']))
+            .toList();
 
-        final totalActive = alerts.where((a) => a['status'] == 'Active').length;
+        final totalActive = alerts
+            .where((a) => a['status'] == 'Active' && !EmergencyAlarmService().isAcknowledged(a['id']))
+            .length;
         if (totalActive != _activeAlerts) {
           setState(() {
             _activeAlerts = totalActive;
@@ -164,7 +174,10 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
           );
         }
       }
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      _isPollingSos = false;
+    }
   }
 
   Future<void> _fetchElderlyDashboardData(int elderlyId) async {
@@ -266,8 +279,15 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
       // Alerts
       if (alertRes.statusCode == 200) {
         final List alerts = jsonDecode(alertRes.body);
-        _activeAlerts = alerts.where((a) => a['status'] == 'Active').length;
-        final activeSos = alerts.where((a) => a['status'] == 'Active' && a['alert_type'] == 'SOS').toList();
+        _activeAlerts = alerts
+            .where((a) => a['status'] == 'Active' && !EmergencyAlarmService().isAcknowledged(a['id']))
+            .length;
+        final activeSos = alerts
+            .where((a) =>
+                a['status'] == 'Active' &&
+                a['alert_type'] == 'SOS' &&
+                !EmergencyAlarmService().isAcknowledged(a['id']))
+            .toList();
         if (activeSos.isNotEmpty) {
           final latestSos = activeSos.first;
           EmergencyAlarmService().triggerAlarm(

@@ -230,6 +230,7 @@ class NotificationService {
         enableLights: true,
         ongoing: true,
         autoCancel: false,
+        onlyAlertOnce: true,
         additionalFlags: insistentFlag,
       );
 
