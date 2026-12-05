@@ -423,13 +423,14 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
   }
 
   Widget _buildUsersTab() {
+    final currentUserId = context.read<AuthState>().user?['id'];
     return ListView.builder(
       padding: const EdgeInsets.all(20),
       itemCount: _users.length,
       itemBuilder: (context, index) {
         final u = _users[index];
         final isActive = u['is_active'] == 1 || u['is_active'] == true;
-        final isSelf = u['email'] == 'admin@caremind.app';
+        final isSelf = currentUserId != null && u['id'] == currentUserId;
         final role = u['role'] ?? 'User';
         final roleColor = _getRoleColor(role);
 

@@ -126,8 +126,8 @@ async function dispatchMulticast(tokens, { title, body, data = {}, channelId = '
   }
 
   if (!firebaseInitialized) {
-    console.log(`[Firebase Mock] (${stringData.type || 'PUSH'}) -> ${tokens.length} device(s):`, title || stringData);
-    return { success: true, mock: true };
+    console.warn(`[Firebase Unavailable] (${stringData.type || 'PUSH'}) -> ${tokens.length} device(s) skipped (credentials missing)`);
+    return { success: false, error: 'Firebase credentials not configured' };
   }
 
   try {
