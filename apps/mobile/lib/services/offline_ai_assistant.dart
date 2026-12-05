@@ -30,7 +30,12 @@ class OfflineAiAssistant {
     }
   }
 
-  static Future<void> applyAiResponseActions(Map<String, dynamic> data, {bool isBn = true}) async {
+  static Future<void> applyAiResponseActions(
+    Map<String, dynamic> data, {
+    bool isBn = true,
+    bool scheduleOnDevice = true,
+  }) async {
+    if (!scheduleOnDevice) return;
     final action = data['action_taken']?.toString();
     if (action == 'reminder_created' && data['created_reminder'] is Map) {
       final rem = Map<String, dynamic>.from(data['created_reminder']);

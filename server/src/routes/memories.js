@@ -133,8 +133,11 @@ router.get('/', auth, async (req, res) => {
       return res.json([]);
     }
 
-    const safeLimit = Math.max(1, Math.min(50, limit));
-    const elderlyIdFilter = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
+    const safeLimit = Math.max(1, Math.min(100, limit));
+    let elderlyIdFilter = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
+    if (!elderlyIdFilter && req.user.role === 'Elderly') {
+      elderlyIdFilter = req.user.id;
+    }
     const selectCols = excludeImage 
       ? 'm.id, m.care_space_id, m.created_by, m.elderly_id, m.raw_text, m.category, m.extraction_status, m.created_at, (CASE WHEN m.image_data IS NOT NULL AND m.image_data != "" THEN 1 ELSE 0 END) as has_image, cu.first_name as creator_first_name, cu.last_name as creator_last_name, cu.role as creator_role, eu.first_name as elderly_first_name, eu.last_name as elderly_last_name'
       : 'm.id, m.care_space_id, m.created_by, m.elderly_id, m.raw_text, m.category, m.image_data, m.extraction_status, m.created_at, cu.first_name as creator_first_name, cu.last_name as creator_last_name, cu.role as creator_role, eu.first_name as elderly_first_name, eu.last_name as elderly_last_name';

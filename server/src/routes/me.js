@@ -156,6 +156,13 @@ router.patch('/me', auth, async (req, res) => {
       }
 
       if (epUpdates.length > 0) {
+        const [existingEp] = await pool.execute('SELECT id FROM elderly_profiles WHERE user_id = ? LIMIT 1', [req.user.id]);
+        if (existingEp.length === 0) {
+          await pool.execute(
+            'INSERT INTO elderly_profiles (user_id, care_space_id) VALUES (?, ?)',
+            [req.user.id, req.user.care_space_id || 1]
+          );
+        }
         epValues.push(req.user.id);
         await pool.execute(
           `UPDATE elderly_profiles SET ${epUpdates.join(', ')} WHERE user_id = ?`,

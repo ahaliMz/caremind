@@ -13,11 +13,12 @@ const LOCK_TIME_MINUTES = 15;
 const MAX_ATTEMPTS = 5;
 
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
+  const { email: rawEmail, password } = req.body;
   
-  if (!email || !password) {
+  if (!rawEmail || !String(rawEmail).trim() || !password) {
     return res.status(400).json({ error: 'Email and password required' });
   }
+  const email = String(rawEmail).trim().toLowerCase();
 
   try {
     // Check login_attempts

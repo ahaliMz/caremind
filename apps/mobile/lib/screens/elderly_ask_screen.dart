@@ -13,6 +13,10 @@ import '../services/offline_ai_assistant.dart';
 import '../locale_state.dart';
 import 'elderly_timeline_screen.dart';
 import 'elderly_medicines_today_screen.dart';
+import 'caregiver_alerts_screen.dart';
+import 'caregiver_memory_bank_screen.dart';
+import 'caregiver_medicine_manager_screen.dart';
+import 'caregiver_adherence_report_screen.dart';
 import 'my_profile_screen.dart';
 
 class ElderlyAskScreen extends StatefulWidget {
@@ -145,6 +149,8 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
 
   void _speakCurrentAnswer() async {
     if (_answer.isNotEmpty) {
+      final isBn = mounted ? context.isBn : true;
+      await _flutterTts.setLanguage(isBn ? "bn-BD" : "en-US");
       await _flutterTts.stop();
       await _flutterTts.speak(_answer);
     }
@@ -169,6 +175,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
     });
 
     if (widget.speakAnswer) {
+      await _flutterTts.setLanguage(isBn ? "bn-BD" : "en-US");
       _flutterTts.speak(isBn
           ? 'একটু অপেক্ষা করুন, আমি আপনার জন্য দেখছি...'
           : 'Please wait, checking for you...');
@@ -189,7 +196,11 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
         final contacts = (data['contacts'] is List) ? List.from(data['contacts']) : [];
         final navTarget = data['navigate_to']?.toString();
 
-        await OfflineAiAssistant.applyAiResponseActions(data, isBn: isBn);
+        await OfflineAiAssistant.applyAiResponseActions(
+          data,
+          isBn: isBn,
+          scheduleOnDevice: !widget.isCaregiverMode,
+        );
 
         if (mounted) {
           setState(() {
@@ -207,10 +218,33 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
             Future.delayed(const Duration(milliseconds: 900), () {
               if (!mounted) return;
               if (navTarget == 'timeline') {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => widget.isCaregiverMode
+                        ? CaregiverMemoryBankScreen(initialElderlyId: widget.elderlyId)
+                        : const ElderlyTimelineScreen(),
+                  ),
+                );
               } else if (navTarget == 'medicines') {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()));
-              } else if (navTarget == 'profile') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => widget.isCaregiverMode
+                        ? CaregiverMedicineManagerScreen(initialElderlyId: widget.elderlyId)
+                        : const ElderlyMedicinesTodayScreen(),
+                  ),
+                );
+              } else if (navTarget == 'alerts') {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverAlertsScreen()));
+              } else if (navTarget == 'report') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CaregiverAdherenceReportScreen(elderlyId: widget.elderlyId),
+                  ),
+                );
+              } else if (navTarget == 'profile' || navTarget == 'medical_card') {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
               }
             });

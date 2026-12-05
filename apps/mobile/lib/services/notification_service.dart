@@ -427,6 +427,31 @@ class NotificationService {
     } catch (_) {}
   }
 
+  /// Cancel stale local alarms that were deleted on the server while offline
+  Future<void> syncScheduledAlarms({
+    Set<int>? activeMedicineScheduleIds,
+    Set<int>? activeReminderIds,
+  }) async {
+    try {
+      if (!_initialized) await init(requestPermissions: false);
+      final pending = await _notificationsPlugin.pendingNotificationRequests();
+      for (final req in pending) {
+        final id = req.id;
+        if (activeReminderIds != null && id >= 100000 && id < 200000) {
+          final remId = id - 100000;
+          if (!activeReminderIds.contains(remId)) {
+            await cancelNotification(id);
+          }
+        } else if (activeMedicineScheduleIds != null && id >= 200000 && id < 300000) {
+          final schedId = id - 200000;
+          if (!activeMedicineScheduleIds.contains(schedId)) {
+            await cancelNotification(id);
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
   /// Cancel all scheduled reminders
   Future<void> cancelAll() async {
     try {

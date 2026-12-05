@@ -97,7 +97,7 @@ router.get('/current/elderly', auth, async (req, res) => {
 
     const elderly = rows[0];
 
-    let age = 72;
+    let age = null;
     if (elderly.date_of_birth) {
       const birth = new Date(elderly.date_of_birth);
       const diff = Date.now() - birth.getTime();
@@ -136,7 +136,7 @@ router.get('/current/elderly', auth, async (req, res) => {
         primary_doctor_phone: elderly.primary_doctor_phone || '',
         caregivers: caregivers.map(c => ({
           name: `${c.first_name} ${c.last_name}`.trim(),
-          phone: c.phone || '01700000000',
+          phone: c.phone || '',
           role: 'সেবাকারী (Caregiver)'
         }))
       }

@@ -43,6 +43,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
   double _soundLevel = 0.0;
   bool _isAiAsking = false;
   bool _isAiSpeaking = false;
+  bool _isSyncingOffline = false;
   String _lastSpokenQuestion = '';
   String? _currentAiAnswer;
   String? _aiActionTaken;
@@ -62,6 +63,8 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
   }
 
   Future<void> _syncOfflineAndCache() async {
+    if (_isSyncingOffline) return;
+    _isSyncingOffline = true;
     try {
       // 1. Flush any memories recorded while offline
       final pending = await OfflineCacheService.getPendingMemories();
@@ -130,6 +133,8 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
       }
     } catch (_) {
       _careContacts = await OfflineCacheService.getCachedCareContacts();
+    } finally {
+      _isSyncingOffline = false;
     }
   }
 
@@ -169,6 +174,8 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
   void _speakAnswer(String text) async {
     if (_speakAnswers && text.isNotEmpty) {
       try {
+        final isBn = mounted ? context.isBn : true;
+        await _flutterTts.setLanguage(isBn ? "bn-BD" : "en-US");
         await _flutterTts.stop();
         await _flutterTts.speak(text);
       } catch (_) {}
@@ -252,6 +259,25 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
         reminders = jsonDecode(remResponse.body);
         await OfflineCacheService.cacheHealthReminders(reminders);
         _scheduleHealthReminders(reminders);
+      }
+
+      if (medResponse.statusCode == 200 || remResponse.statusCode == 200) {
+        final activeSchedIds = medResponse.statusCode == 200
+            ? logs
+                .map((m) => int.tryParse('${m['schedule_id'] ?? ''}'))
+                .whereType<int>()
+                .toSet()
+            : null;
+        final activeRemIds = remResponse.statusCode == 200
+            ? reminders
+                .map((r) => r['id'] is int ? r['id'] as int : int.tryParse('${r['id']}') ?? 0)
+                .where((id) => id > 0)
+                .toSet()
+            : null;
+        NotificationService().syncScheduledAlarms(
+          activeMedicineScheduleIds: activeSchedIds,
+          activeReminderIds: activeRemIds,
+        );
       }
 
       if (medResponse.statusCode == 200 || remResponse.statusCode == 200) {

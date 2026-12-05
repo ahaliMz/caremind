@@ -217,7 +217,8 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
 
   Widget _buildElderlyProfileView(BuildContext context) {
     final fullName = _elderlyData?['full_name'] ?? context.t('বয়োজ্যেষ্ঠ সদস্য', 'Elderly Member');
-    final age = _elderlyData?['age'] ?? 72;
+    final ageVal = _elderlyData?['age'];
+    final ageLabel = ageVal != null ? context.t('$ageVal বছর', '$ageVal years') : context.t('বয়স সংরক্ষিত নয়', 'Age not set');
     final careLevel = _elderlyData?['care_level'] ?? 'Needs Reminder';
     final medicalNotes = _elderlyData?['medical_notes'] ?? context.t('স্মৃতিভ্রম', 'Memory Loss');
     final elderlyPhone = _elderlyData?['phone'] as String?;
@@ -277,7 +278,7 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
               ),
               const SizedBox(height: 4),
               Text(
-                context.t('বয়স: $age বছর • কেয়ার স্পেস: ${_careSpaceName ?? "পরিবার"}', 'Age: $age years • Space: ${_careSpaceName ?? "Family"}'),
+                context.t('$ageLabel • কেয়ার স্পেস: ${_careSpaceName ?? "পরিবার"}', '$ageLabel • Space: ${_careSpaceName ?? "Family"}'),
                 style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
               ),
               const SizedBox(height: 14),
@@ -405,9 +406,11 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
                 const SizedBox(height: 10),
               ],
               // Caregiver emergency tiles
-              ...caregivers.map((cg) {
+              ...caregivers
+                  .where((cg) => (cg['phone'] ?? '').toString().trim().isNotEmpty)
+                  .map((cg) {
                 final cgName = cg['name'] ?? context.t('সেবাকারী', 'Caregiver');
-                final cgPhone = cg['phone'] ?? '01700000000';
+                final cgPhone = cg['phone'].toString().trim();
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _buildContactTile(

@@ -21,6 +21,8 @@ class ElderlyTimelineScreen extends StatefulWidget {
 class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
   List _memories = [];
   bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = true;
   bool _isOffline = false;
 
   @override
@@ -49,6 +51,7 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
         if (mounted) {
           setState(() {
             _memories = list;
+            _hasMore = list.length >= 20;
             _isOffline = false;
             _loading = false;
           });
@@ -71,6 +74,28 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
     } catch (_) {}
 
     if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _loadMoreMemories() async {
+    if (_loadingMore || !_hasMore || _memories.isEmpty) return;
+    final lastId = _memories.last['id'];
+    if (lastId == null) return;
+
+    setState(() => _loadingMore = true);
+    try {
+      final response = await ApiClient.get('/memories?limit=20&before=$lastId');
+      if (response.statusCode == 200 && mounted) {
+        final dynamic decoded = jsonDecode(response.body);
+        final List more = decoded is List ? decoded : [];
+        setState(() {
+          _memories.addAll(more);
+          _hasMore = more.length >= 20;
+        });
+      }
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
+    }
   }
 
   void _showFullImage(BuildContext context, String base64Str) {
@@ -210,8 +235,19 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
                         )
                       : ListView.builder(
                           padding: const EdgeInsets.all(20),
-                          itemCount: _memories.length,
+                          itemCount: _memories.length + (_hasMore && !_isOffline ? 1 : 0),
                           itemBuilder: (context, index) {
+                            if (index == _memories.length) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                child: AppButton(
+                                  text: context.t('আরও স্মৃতি দেখুন', 'Load More Memories'),
+                                  type: AppButtonType.secondary,
+                                  isLoading: _loadingMore,
+                                  onPressed: _loadingMore ? null : _loadMoreMemories,
+                                ),
+                              );
+                            }
                             final mem = _memories[index];
                             final dateStr = mem['created_at'];
                             final date = (dateStr != null ? DateTime.tryParse(dateStr.toString()) : null)?.toLocal() ?? DateTime.now();

@@ -40,8 +40,10 @@ const MEDICINE_TAKEN_PHRASES = [
 
 const REMINDER_PHRASES = [
   'মনে করিয়ে দাও', 'মনে করিয়ে দাও', 'মনে করিয়ে দিও', 'মনে করিয়ে দিও',
-  'মনে করে দিও', 'রিমাইন্ডার দাও', 'রিমাইন্ডার সেট', 'অ্যালার্ম দাও', 'অ্যালার্ম সেট',
-  'remind me', 'set a reminder', 'set reminder', 'add reminder', 'set an alarm'
+  'মনে করে দিও', 'রিমাইন্ডার দাও', 'রিমাইন্ডার সেট', 'রিমাইন্ডার যোগ',
+  'রিমাইন্ডার অ্যাড', 'রিমাইন্ডার সেভ', 'অ্যালার্ম দাও', 'অ্যালার্ম সেট',
+  'অ্যালার্ম যোগ', 'অ্যালার্ম সেভ',
+  'remind me', 'set a reminder', 'set reminder', 'add reminder', 'save reminder', 'set an alarm'
 ];
 
 const REMINDER_CANCEL_PHRASES = [
@@ -140,15 +142,23 @@ function parseMedicineVoiceCommand(raw) {
   const times = extractTimesFromText(norm);
   if (times.length === 0) times.push('09:00:00');
 
+  // Remove time phrases BEFORE matching dosage so "৯টা" never gets mistaken for a unit counter
+  const withoutTimes = norm.replace(
+    /(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত|morning|noon|afternoon|evening|night)?\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|টায়|টা)/gi,
+    ' '
+  );
+
   let dosage = '';
-  const doseMatch = norm.match(/(\d+(?:\.\d+)?\s*(?:mg|ml|mcg|gm|g|টি|টা|ট্যাবলেট|চামচ))/i);
+  const doseMatch = withoutTimes.match(
+    /(\d+(?:\.\d+)?\s*(?:mg|ml|mcg|gm|g|ট্যাবলেট|ক্যাপসুল|চামচ|ফোঁটা)|[০-৯0-9]+\s*(?:টি|টা)\s*(?:ট্যাবলেট|ক্যাপসুল|চামচ|পিল|ওষুধ)?)/i
+  );
   if (doseMatch) {
     dosage = doseMatch[1].trim();
   }
 
-  let name = norm
-    .replace(/(\d+(?:\.\d+)?\s*(?:mg|ml|mcg|gm|g|টি|টা|ট্যাবলেট|চামচ))/gi, ' ')
-    .replace(/(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত|morning|noon|afternoon|evening|night)?\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|টায়|টা)?/gi, ' ')
+  let name = withoutTimes
+    .replace(/(\d+(?:\.\d+)?\s*(?:mg|ml|mcg|gm|g|টি|টা|ট্যাবলেট|ক্যাপসুল|চামচ|ফোঁটা))/gi, ' ')
+    .replace(/(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত|morning|noon|afternoon|evening|night)/gi, ' ')
     .replace(/(?:দয়া করে|আমার|রোগীর|জন্য|প্রতিদিন|রোজ|নতুন|একটা|একটি|নামের|ওষুধ(?:টা|টি)?|মেডিসিন(?:টা|টি)?|ট্যাবলেট|ক্যাপসুল|খাওয়ার|খাবার|সেবনের|সেভ করে রাখ(?:ো|ুন)?|সেভ করে দাও|সেভ কর(?:ো|ুন)?|সংরক্ষণ কর(?:ো|ুন)?|যোগ কর(?:ো|ুন)?|অ্যাড কর(?:ো|ুন)?|add medicine|save medicine|schedule medicine|medicine|at|and|ও|এবং|সময়|দিকে)/gi, ' ')
     .replace(/[,।.!?:-]+/g, ' ')
     .replace(/\s+/g, ' ')

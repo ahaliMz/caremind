@@ -143,7 +143,6 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
       final res = await ApiClient.delete('/care-spaces/current/reminders/$id');
       if (res.statusCode == 200 && mounted) {
         _hasChanges = true;
-        await NotificationService().cancelNotification(100000 + id);
         await _loadReminders();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -183,20 +182,6 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
       });
 
       if ((res.statusCode == 200 || res.statusCode == 201) && mounted) {
-        final data = jsonDecode(res.body);
-        final reminderId = (data['id'] is int)
-            ? data['id'] as int
-            : (DateTime.now().millisecondsSinceEpoch ~/ 1000);
-
-        await NotificationService().scheduleHealthReminder(
-          reminderId: reminderId,
-          title: title,
-          hour: _selectedTime.hour,
-          minute: _selectedTime.minute,
-          repeatType: _repeat,
-          isBn: context.isBn,
-        );
-
         _titleCtrl.clear();
         _hasChanges = true;
         await _loadReminders();
