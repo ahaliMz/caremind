@@ -10,13 +10,22 @@ import '../widgets/app_button.dart';
 import '../widgets/voice_spectrum_visualizer.dart';
 import '../widgets/memory_image_view.dart';
 import '../services/offline_ai_assistant.dart';
-import '../services/notification_service.dart';
 import '../locale_state.dart';
+import 'elderly_timeline_screen.dart';
+import 'elderly_medicines_today_screen.dart';
+import 'my_profile_screen.dart';
 
 class ElderlyAskScreen extends StatefulWidget {
   final bool speakAnswer;
+  final int? elderlyId;
+  final bool isCaregiverMode;
 
-  const ElderlyAskScreen({super.key, this.speakAnswer = true});
+  const ElderlyAskScreen({
+    super.key,
+    this.speakAnswer = true,
+    this.elderlyId,
+    this.isCaregiverMode = false,
+  });
 
   @override
   State<ElderlyAskScreen> createState() => _ElderlyAskScreenState();
@@ -36,12 +45,19 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
   bool _isLoading = false;
   bool _submittedForSpeech = false;
 
-  List<String> _getSuggestedQuestions(BuildContext context) => [
-    context.t('আমার চশমা কোথায়?', 'Where are my glasses?'),
-    context.t('আমার ছেলে গতকাল এসেছিল, এটা সেভ কর', 'Remember my son visited yesterday'),
-    context.t('বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও', 'Remind me to walk at 5 PM'),
-    context.t('আমার পরের ওষুধ কোনটা?', 'What is my next medicine?'),
-  ];
+  List<String> _getSuggestedQuestions(BuildContext context) => widget.isCaregiverMode
+      ? [
+          context.t('রাত ৯টায় নাপা ৫০০mg ওষুধ সেভ কর', 'Add Napa 500mg medicine at 9 PM'),
+          context.t('বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও', 'Remind to walk at 5 PM'),
+          context.t('আলমারির দ্বিতীয় ড্রয়ারে চশমা আছে, সেভ কর', 'Save glasses are in second drawer'),
+          context.t('আজকের ওষুধের অবস্থা কী?', "What is today's medicine status?"),
+        ]
+      : [
+          context.t('আমার চশমা কোথায়?', 'Where are my glasses?'),
+          context.t('আমার ছেলে গতকাল এসেছিল, এটা সেভ কর', 'Remember my son visited yesterday'),
+          context.t('সকাল ৯টায় নাপা ওষুধ সেভ কর', 'Save Napa medicine at 9 AM'),
+          context.t('বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও', 'Remind me to walk at 5 PM'),
+        ];
 
   @override
   void initState() {
@@ -163,6 +179,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
         'question': q,
         'lang': isBn ? 'bn' : 'en',
         'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
+        if (widget.elderlyId != null) 'elderly_id': widget.elderlyId,
       });
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -170,22 +187,9 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
         final actionTaken = data['action_taken']?.toString();
         final matchedImg = data['matched_image_data']?.toString();
         final contacts = (data['contacts'] is List) ? List.from(data['contacts']) : [];
+        final navTarget = data['navigate_to']?.toString();
 
-        if (actionTaken == 'reminder_created' && data['created_reminder'] is Map) {
-          final rem = Map<String, dynamic>.from(data['created_reminder']);
-          final parsed = NotificationService.parseTimeOfDay(rem['time_of_day']?.toString());
-          final remId = rem['id'] is int ? rem['id'] as int : int.tryParse('${rem['id']}') ?? 0;
-          if (parsed != null && remId > 0) {
-            NotificationService().scheduleHealthReminder(
-              reminderId: remId,
-              title: rem['title']?.toString() ?? 'Health Reminder',
-              hour: parsed.hour,
-              minute: parsed.minute,
-              repeatType: rem['repeat_type']?.toString() ?? 'daily',
-              isBn: isBn,
-            );
-          }
-        }
+        await OfflineAiAssistant.applyAiResponseActions(data, isBn: isBn);
 
         if (mounted) {
           setState(() {
@@ -198,6 +202,18 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
 
           if (widget.speakAnswer && _answer.isNotEmpty) {
             _speakCurrentAnswer();
+          }
+          if (actionTaken == 'navigate' && navTarget != null) {
+            Future.delayed(const Duration(milliseconds: 900), () {
+              if (!mounted) return;
+              if (navTarget == 'timeline') {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
+              } else if (navTarget == 'medicines') {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()));
+              } else if (navTarget == 'profile') {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
+              }
+            });
           }
         }
         return;
@@ -375,13 +391,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                                   const Icon(Iconsax.lamp_on, size: 16, color: AppTheme.primaryDark),
                                   const SizedBox(width: 6),
                                   Text(
-                                    _actionTaken == 'memory_saved'
-                                        ? context.t('স্মৃতি সেভ হয়েছে', 'Memory Saved')
-                                        : _actionTaken == 'reminder_created'
-                                            ? context.t('রিমাইন্ডার সেট হয়েছে', 'Reminder Set')
-                                            : _actionTaken == 'offer_call'
-                                                ? context.t('জরুরি কল', 'Quick Call')
-                                                : context.t('এআই উত্তর', 'AI Answer'),
+                                    OfflineAiAssistant.actionLabel(_actionTaken, isBn: context.isBn),
                                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.primaryDark),
                                   ),
                                 ],

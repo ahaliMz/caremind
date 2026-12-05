@@ -1,10 +1,78 @@
 import 'package:url_launcher/url_launcher.dart';
 import 'offline_cache_service.dart';
+import 'notification_service.dart';
 
-/// On-device offline fallback assistant so Elderly users still get answers,
-/// emergency contacts, medicine schedules, and offline memory capture when
-/// internet connectivity is unavailable.
+/// On-device offline fallback assistant + shared AI side-effect helpers
+/// so Elderly & Caregiver users get local answers, voice scheduling,
+/// and direct SOS calls seamlessly.
 class OfflineAiAssistant {
+  static String actionLabel(String? action, {bool isBn = true}) {
+    switch (action) {
+      case 'memory_saved':
+        return isBn ? 'স্মৃতি সেভ হয়েছে' : 'Memory Saved';
+      case 'medicine_added':
+        return isBn ? 'নতুন ওষুধ সেভ হয়েছে' : 'Medicine Saved';
+      case 'medicine_taken':
+      case 'no_pending_medicine':
+        return isBn ? 'ওষুধ আপডেট' : 'Medicine Updated';
+      case 'reminder_created':
+        return isBn ? 'রিমাইন্ডার সেট হয়েছে' : 'Reminder Scheduled';
+      case 'reminder_cancelled':
+        return isBn ? 'রিমাইন্ডার বন্ধ হয়েছে' : 'Reminder Cancelled';
+      case 'sos_triggered':
+        return isBn ? 'জরুরি অ্যালার্ট পাঠানো হয়েছে' : 'SOS Alert Sent';
+      case 'offer_call':
+        return isBn ? 'জরুরি কল' : 'Quick Call';
+      case 'navigate':
+        return isBn ? 'নেভিগেশন' : 'Opening Screen';
+      default:
+        return isBn ? 'এআই উত্তর' : 'AI Answer';
+    }
+  }
+
+  static Future<void> applyAiResponseActions(Map<String, dynamic> data, {bool isBn = true}) async {
+    final action = data['action_taken']?.toString();
+    if (action == 'reminder_created' && data['created_reminder'] is Map) {
+      final rem = Map<String, dynamic>.from(data['created_reminder']);
+      final parsed = NotificationService.parseTimeOfDay(rem['time_of_day']?.toString());
+      final remId = rem['id'] is int ? rem['id'] as int : int.tryParse('${rem['id']}') ?? 0;
+      if (parsed != null && remId > 0) {
+        await NotificationService().scheduleHealthReminder(
+          reminderId: remId,
+          title: rem['title']?.toString() ?? 'Health Reminder',
+          hour: parsed.hour,
+          minute: parsed.minute,
+          repeatType: rem['repeat_type']?.toString() ?? 'daily',
+          isBn: isBn,
+        );
+      }
+    } else if (action == 'reminder_cancelled') {
+      final remId = int.tryParse('${data['cancelled_reminder_id'] ?? 0}') ?? 0;
+      if (remId > 0) {
+        await NotificationService().cancelNotification(100000 + remId);
+      }
+    } else if (action == 'medicine_added' && data['created_medicine'] is Map) {
+      final med = Map<String, dynamic>.from(data['created_medicine']);
+      final medName = med['name']?.toString() ?? 'Medicine';
+      final dosage = med['dosage']?.toString() ?? '1 dose';
+      final scheds = (med['schedules'] is List) ? List.from(med['schedules']) : [];
+      for (final s in scheds) {
+        final schedId = int.tryParse('${s['schedule_id'] ?? 0}') ?? 0;
+        final parsed = NotificationService.parseTimeOfDay(s['time_of_day']?.toString());
+        if (schedId > 0 && parsed != null) {
+          await NotificationService().scheduleMedicineReminder(
+            id: 200000 + schedId,
+            medicineName: medName,
+            dosage: dosage,
+            hour: parsed.hour,
+            minute: parsed.minute,
+            isBn: isBn,
+          );
+        }
+      }
+    }
+  }
+
   static Future<void> dialPhone(String? rawPhone) async {
     if (rawPhone == null || rawPhone.trim().isEmpty) return;
     final clean = rawPhone.replaceAll(RegExp(r'[^0-9+]'), '');

@@ -386,25 +386,17 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
         final matchedImg = data['matched_image_data']?.toString();
         final contacts = (data['contacts'] is List) ? List.from(data['contacts']) : [];
 
-        if (actionTaken == 'reminder_created' && data['created_reminder'] is Map) {
-          final rem = Map<String, dynamic>.from(data['created_reminder']);
-          final parsed = NotificationService.parseTimeOfDay(rem['time_of_day']?.toString());
-          final remId = rem['id'] is int ? rem['id'] as int : int.tryParse('${rem['id']}') ?? 0;
-          if (parsed != null && remId > 0) {
-            NotificationService().scheduleHealthReminder(
-              reminderId: remId,
-              title: rem['title']?.toString() ?? 'Health Reminder',
-              hour: parsed.hour,
-              minute: parsed.minute,
-              repeatType: rem['repeat_type']?.toString() ?? 'daily',
-              isBn: isBn,
-            );
-          }
+        await OfflineAiAssistant.applyAiResponseActions(data, isBn: isBn);
+        if (actionTaken == 'reminder_created' ||
+            actionTaken == 'reminder_cancelled' ||
+            actionTaken == 'medicine_added' ||
+            actionTaken == 'medicine_taken') {
           _loadNextMedicine();
         } else if (actionTaken == 'memory_saved') {
           _syncOfflineAndCache();
         }
 
+        final navTarget = data['navigate_to']?.toString();
         if (mounted) {
           setState(() {
             _currentAiAnswer = answer;
@@ -415,6 +407,21 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
           });
           _modalSetState?.call(() {});
           _speakAnswer(answer);
+          if (actionTaken == 'navigate' && navTarget != null) {
+            Future.delayed(const Duration(milliseconds: 900), () {
+              if (!mounted) return;
+              if (Navigator.canPop(context)) Navigator.pop(context);
+              if (navTarget == 'timeline') {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
+              } else if (navTarget == 'medicines') {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()));
+              } else if (navTarget == 'profile') {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
+              } else if (navTarget == 'medical_card') {
+                _openMedicalId();
+              }
+            });
+          }
         }
         return;
       }
@@ -565,13 +572,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                                 const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 22),
                                 const SizedBox(width: 8),
                                 Text(
-                                  _aiActionTaken == 'memory_saved'
-                                      ? context.t('স্মৃতি স্বয়ংক্রিয়ভাবে সেভ হয়েছে:', 'Saved to your memories:')
-                                      : _aiActionTaken == 'reminder_created'
-                                          ? context.t('রিমাইন্ডার সেট করা হয়েছে:', 'Reminder scheduled:')
-                                          : _aiActionTaken == 'offer_call'
-                                              ? context.t('জরুরি যোগাযোগ:', 'Quick Call:')
-                                              : context.t('স্মৃতি ভান্ডার থেকে উত্তর:', 'Answer from memory:'),
+                                  OfflineAiAssistant.actionLabel(_aiActionTaken, isBn: context.isBn),
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,

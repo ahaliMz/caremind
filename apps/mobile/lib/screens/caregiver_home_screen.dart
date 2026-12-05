@@ -19,6 +19,7 @@ import 'caregiver_members_screen.dart';
 import 'caregiver_elderly_detail_screen.dart';
 import 'caregiver_add_reminder_screen.dart';
 import 'caregiver_adherence_report_screen.dart';
+import 'elderly_ask_screen.dart';
 import 'my_profile_screen.dart';
 import '../widgets/emergency_medical_card_dialog.dart';
 
@@ -396,6 +397,23 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
                       ),
         actions: [
           const LanguageToggle(),
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            icon: const Icon(Iconsax.magicpen, size: 20, color: AppTheme.primaryDark),
+            tooltip: context.t('ভয়েস AI সহকারী', 'Voice AI Assistant'),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ElderlyAskScreen(
+                    elderlyId: _selectedElderly?['id'],
+                    isCaregiverMode: true,
+                  ),
+                ),
+              ).then((_) => _loadDashboard());
+            },
+          ),
           IconButton(
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
