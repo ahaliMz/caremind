@@ -11,6 +11,14 @@ class EmergencyAlarmService {
   factory EmergencyAlarmService() => _instance;
   EmergencyAlarmService._internal();
 
+  static const MethodChannel _lockScreenChannel = MethodChannel('app.caremind.caremind/lockscreen');
+
+  Future<void> _setLockScreenMode(bool enabled) async {
+    try {
+      await _lockScreenChannel.invokeMethod('setShowWhenLocked', {'enabled': enabled});
+    } catch (_) {}
+  }
+
   final FlutterTts _tts = FlutterTts();
   Timer? _alarmLoopTimer;
   Timer? _vibrationTimer;
@@ -40,6 +48,7 @@ class EmergencyAlarmService {
 
     _isAlarmPlaying = true;
     _activeAlertId = alertId;
+    _setLockScreenMode(true);
 
     final isBn = context.isBn;
     final patientName = '${alert['first_name'] ?? ''} ${alert['last_name'] ?? ''}'.trim();
@@ -96,6 +105,7 @@ class EmergencyAlarmService {
   void stopAlarm() {
     _isAlarmPlaying = false;
     _activeAlertId = null;
+    _setLockScreenMode(false);
     _alarmLoopTimer?.cancel();
     _alarmLoopTimer = null;
     _vibrationTimer?.cancel();
