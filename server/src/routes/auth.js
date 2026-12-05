@@ -1,9 +1,11 @@
 const express = require('express');
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../db');
 const config = require('../config');
 const auth = require('../middleware/auth');
+const { sendAlertPushToCaregivers } = require('../firebase');
 
 const router = express.Router();
 
@@ -271,6 +273,218 @@ router.post('/logout', auth, async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: 'Internal error' });
+  }
+});
+
+// POST /api/auth/forgot-password
+router.post('/forgot-password', async (req, res) => {
+  const rawEmail = req.body?.email;
+  if (!rawEmail || !String(rawEmail).trim()) {
+    return res.status(400).json({ error: 'ইমেইল প্রদান করুন (Email required)' });
+  }
+  const email = String(rawEmail).trim().toLowerCase();
+
+  try {
+    const [attempts] = await pool.execute(
+      `SELECT COUNT(*) as count FROM login_attempts
+       WHERE email = ? AND attempt_time > DATE_SUB(NOW(), INTERVAL ? MINUTE)`,
+      [`reset:${email}`, LOCK_TIME_MINUTES]
+    );
+    if (attempts[0].count >= MAX_ATTEMPTS) {
+      return res.status(429).json({
+        error: 'অতিরিক্ত রিসেট চেষ্টার কারণে সাময়িকভাবে ব্লক করা হয়েছে। ১৫ মিনিট পর চেষ্টা করুন। (Too many reset attempts. Try again in 15 min.)',
+      });
+    }
+
+    const [users] = await pool.execute(
+      'SELECT id, email, first_name, role, phone, is_active FROM users WHERE email = ?',
+      [email]
+    );
+
+    const hasResend = Boolean(process.env.RESEND_API_KEY);
+    if (users.length === 0 || users[0].is_active === 0 || users[0].is_active === false) {
+      await pool.execute('INSERT INTO login_attempts (email, ip_address) VALUES (?, ?)', [`reset:${email}`, req.ip || '']);
+      return res.json({
+        success: true,
+        email_sent: hasResend,
+        has_phone: true,
+        caregiver_notified: false,
+      });
+    }
+
+    const user = users[0];
+    const otp = String(crypto.randomInt(100000, 999999));
+    const otpHash = await bcrypt.hash(otp, 10);
+
+    await pool.execute('UPDATE password_reset_otps SET used = 1 WHERE user_id = ? AND used = 0', [user.id]);
+    await pool.execute(
+      `INSERT INTO password_reset_otps (user_id, otp_hash, expires_at)
+       VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 15 MINUTE))`,
+      [user.id, otpHash]
+    );
+
+    let emailSent = false;
+    if (hasResend) {
+      try {
+        const fromEmail = process.env.RESEND_FROM_EMAIL || 'CareMind <onboarding@resend.dev>';
+        const mailRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: fromEmail,
+            to: [user.email],
+            subject: 'CareMind Password Reset Code',
+            html: `<p>Your CareMind password reset code is: <strong style="font-size:20px;">${otp}</strong></p><p>This code expires in 15 minutes.</p>`,
+          }),
+        });
+        emailSent = mailRes.ok;
+      } catch (_) {}
+    }
+
+    let caregiverNotified = false;
+    if (user.role === 'Elderly') {
+      try {
+        const [spaces] = await pool.execute(
+          'SELECT care_space_id FROM care_space_members WHERE user_id = ? LIMIT 1',
+          [user.id]
+        );
+        if (spaces.length > 0) {
+          const spaceId = spaces[0].care_space_id;
+          const [caregivers] = await pool.execute(
+            `SELECT m.user_id FROM care_space_members m
+             JOIN users u ON m.user_id = u.id
+             WHERE m.care_space_id = ? AND u.role = 'Caregiver'`,
+            [spaceId]
+          );
+          const title = '🔑 পাসওয়ার্ড রিসেট কোড (Password Reset OTP)';
+          const body = `${user.first_name || 'প্রবীণ সদস্য'}-এর পাসওয়ার্ড রিসেট কোড: ${otp} (১৫ মিনিট মেয়াদ)`;
+          for (const cg of caregivers) {
+            await pool.execute(
+              'INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)',
+              [cg.user_id, title, body]
+            );
+          }
+          if (caregivers.length > 0) {
+            await sendAlertPushToCaregivers(spaceId, {
+              type: 'PASSWORD_RESET_OTP',
+              title,
+              body,
+            }).catch(() => {});
+            caregiverNotified = true;
+          }
+        }
+      } catch (_) {}
+    }
+
+    return res.json({
+      success: true,
+      email_sent: emailSent,
+      has_phone: Boolean(user.phone && user.phone.trim().length >= 6),
+      caregiver_notified: caregiverNotified,
+    });
+  } catch (err) {
+    console.error('[Forgot Password Error]:', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/auth/reset-password
+router.post('/reset-password', async (req, res) => {
+  const { email: rawEmail, new_password, otp_code, phone, family_code } = req.body || {};
+  if (!rawEmail || !new_password) {
+    return res.status(400).json({ error: 'ইমেইল এবং নতুন পাসওয়ার্ড প্রয়োজন (Email and new password required)' });
+  }
+  if (String(new_password).length < 6) {
+    return res.status(400).json({ error: 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে (Password must be at least 6 characters)' });
+  }
+
+  const email = String(rawEmail).trim().toLowerCase();
+  const attemptKey = `reset:${email}`;
+
+  try {
+    const [attempts] = await pool.execute(
+      `SELECT COUNT(*) as count FROM login_attempts
+       WHERE email = ? AND attempt_time > DATE_SUB(NOW(), INTERVAL ? MINUTE)`,
+      [attemptKey, LOCK_TIME_MINUTES]
+    );
+    if (attempts[0].count >= MAX_ATTEMPTS) {
+      return res.status(429).json({
+        error: 'অতিরিক্ত ভুল চেষ্টার কারণে সাময়িকভাবে ব্লক করা হয়েছে। ১৫ মিনিট পর চেষ্টা করুন। (Too many failed attempts. Wait 15 min.)',
+      });
+    }
+
+    const [users] = await pool.execute('SELECT * FROM users WHERE email = ?', [email]);
+    if (users.length === 0) {
+      await pool.execute('INSERT INTO login_attempts (email, ip_address) VALUES (?, ?)', [attemptKey, req.ip || '']);
+      return res.status(401).json({ error: 'যাচাইকরণ তথ্য সঠিক নয় (Verification failed)' });
+    }
+    const user = users[0];
+
+    let verified = false;
+
+    // Mode A: 6-digit OTP verification (Email or Caregiver notification)
+    if (otp_code && String(otp_code).trim().length > 0) {
+      const cleanOtp = String(otp_code).trim();
+      const [otpRows] = await pool.execute(
+        `SELECT * FROM password_reset_otps
+         WHERE user_id = ? AND used = 0 AND expires_at > UTC_TIMESTAMP()
+         ORDER BY id DESC LIMIT 1`,
+        [user.id]
+      );
+      if (otpRows.length > 0 && otpRows[0].attempts < 5) {
+        const match = await bcrypt.compare(cleanOtp, otpRows[0].otp_hash);
+        if (match) {
+          verified = true;
+        } else {
+          await pool.execute('UPDATE password_reset_otps SET attempts = attempts + 1 WHERE id = ?', [otpRows[0].id]);
+        }
+      }
+    }
+
+    // Mode B: Registered Phone + Family Connect Code verification (CareMind self-service recovery)
+    if (!verified && phone && family_code) {
+      const normalizeDigits = (val) => String(val || '').replace(/\D/g, '');
+      const userPhoneDigits = normalizeDigits(user.phone);
+      const inputPhoneDigits = normalizeDigits(phone);
+      const codeMatch = String(family_code).trim().toUpperCase().match(/^CARE-(\d+)$/);
+
+      if (userPhoneDigits.length >= 6 && inputPhoneDigits.length >= 6 && codeMatch) {
+        const suffixLen = Math.min(10, userPhoneDigits.length, inputPhoneDigits.length);
+        const phoneMatched = userPhoneDigits.slice(-suffixLen) === inputPhoneDigits.slice(-suffixLen);
+        const targetSpaceId = parseInt(codeMatch[1], 10);
+
+        if (phoneMatched && targetSpaceId) {
+          const [memberRows] = await pool.execute(
+            'SELECT id FROM care_space_members WHERE user_id = ? AND care_space_id = ? LIMIT 1',
+            [user.id, targetSpaceId]
+          );
+          if (memberRows.length > 0) {
+            verified = true;
+          }
+        }
+      }
+    }
+
+    if (!verified) {
+      await pool.execute('INSERT INTO login_attempts (email, ip_address) VALUES (?, ?)', [attemptKey, req.ip || '']);
+      return res.status(401).json({
+        error: 'ভুল OTP কোড অথবা ফোন নম্বর ও ফ্যামিলি কোড মিলেনি (Invalid OTP code or phone/family code mismatch)',
+      });
+    }
+
+    const newHash = await bcrypt.hash(String(new_password), 10);
+    await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, user.id]);
+    await pool.execute('UPDATE password_reset_otps SET used = 1 WHERE user_id = ?', [user.id]);
+    await pool.execute('DELETE FROM refresh_tokens WHERE user_id = ?', [user.id]);
+    await pool.execute('DELETE FROM login_attempts WHERE email IN (?, ?)', [email, attemptKey]);
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[Reset Password Error]:', err.message);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 

@@ -29,6 +29,7 @@ const doctorRoutes = require('./routes/doctor');
 const adminRoutes = require('./routes/admin');
 const reportsRoutes = require('./routes/reports');
 const aiClient = require('./aiClient');
+const { isFirebaseInitialized } = require('./firebase');
 
 app.use('/api/auth', authRoutes);
 app.use('/api', meRoutes);
@@ -80,6 +81,7 @@ app.get(['/health', '/api/health'], async (req, res) => {
   const aiHealth = await aiClient.health();
   res.json({
     ok: true,
+    firebase: isFirebaseInitialized(),
     ai: aiHealth.ok ? (aiHealth.model_loaded ? "ready" : "starting") : "offline",
     debug: {
       ai_url: config.aiEngineUrl ? config.aiEngineUrl.replace(/\/+$/, '') : 'default_localhost',

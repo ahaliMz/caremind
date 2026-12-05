@@ -122,7 +122,12 @@ class ApiClient {
       var headers = await _getHeaders();
       var response = await requestFunc(headers).timeout(requestTimeout);
       
-      if (response.statusCode == 401 && !endpoint.startsWith('/auth/login') && !endpoint.startsWith('/auth/refresh') && !endpoint.startsWith('/auth/register')) {
+      if (response.statusCode == 401 &&
+          !endpoint.startsWith('/auth/login') &&
+          !endpoint.startsWith('/auth/refresh') &&
+          !endpoint.startsWith('/auth/register') &&
+          !endpoint.startsWith('/auth/forgot-password') &&
+          !endpoint.startsWith('/auth/reset-password')) {
         final refreshed = await _refreshToken();
         if (refreshed) {
           headers = await _getHeaders();

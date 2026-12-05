@@ -29,7 +29,7 @@ class CaregiverHomeScreen extends StatefulWidget {
   State<CaregiverHomeScreen> createState() => _CaregiverHomeScreenState();
 }
 
-class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
+class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsBindingObserver {
   int _currentIndex = 0;
   int _dosesTaken = 0, _dosesPending = 0;
   int _activeAlerts = 0;
@@ -102,13 +102,23 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadDashboard();
     _startSosPolling();
     FcmService().init(context);
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _checkActiveSosAlerts();
+      _loadDashboard();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _sosPollTimer?.cancel();
     _sosPollTimer = null;
     EmergencyAlarmService().stopAlarm();

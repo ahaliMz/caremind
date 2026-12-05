@@ -54,7 +54,13 @@ class NotificationService {
             await androidPlatform.requestNotificationsPermission();
           } catch (_) {}
           try {
-            await androidPlatform.requestExactAlarmsPermission();
+            final canExact = await androidPlatform.canScheduleExactNotifications();
+            if (canExact != true) {
+              await androidPlatform.requestExactAlarmsPermission();
+            }
+          } catch (_) {}
+          try {
+            await androidPlatform.requestFullScreenIntentPermission();
           } catch (_) {}
         }
       }
@@ -84,48 +90,59 @@ class NotificationService {
   }
 
   /// Explicitly register all high-priority channels on Android 8+
-  /// so Background/Terminated FCM & scheduled alarms always ring properly.
+  /// so Background/Terminated FCM & scheduled alarms always ring loudly.
   Future<void> _createChannels(AndroidFlutterLocalNotificationsPlugin androidPlatform) async {
-    const emergencyChannel = AndroidNotificationChannel(
-      'caremind_emergency_channel',
+    final Int64List sosVib = Int64List.fromList(<int>[0, 600, 250, 600, 250, 800]);
+    final Int64List remVib = Int64List.fromList(<int>[0, 350, 200, 350]);
+
+    final emergencyChannel = AndroidNotificationChannel(
+      'caremind_emergency_alarm_v2',
       'CareMind Emergency & SOS Alarm',
-      description: 'Critical SOS emergency alarms that ring even when screen is locked or app is closed',
+      description: 'Critical SOS emergency alarms that ring loudly even when screen is locked or app is closed',
       importance: Importance.max,
       playSound: true,
+      sound: const RawResourceAndroidNotificationSound('sos_alarm'),
       enableVibration: true,
+      vibrationPattern: sosVib,
       enableLights: true,
       audioAttributesUsage: AudioAttributesUsage.alarm,
     );
 
-    const medicineChannel = AndroidNotificationChannel(
-      'caremind_medicines_channel',
+    final medicineChannel = AndroidNotificationChannel(
+      'caremind_medicines_channel_v2',
       'CareMind Medicine Reminders',
       description: 'Timely alarm reminders for scheduled medicines',
       importance: Importance.max,
       playSound: true,
+      sound: const RawResourceAndroidNotificationSound('reminder_chime'),
       enableVibration: true,
+      vibrationPattern: remVib,
       enableLights: true,
       audioAttributesUsage: AudioAttributesUsage.alarm,
     );
 
-    const reminderChannel = AndroidNotificationChannel(
-      'caremind_reminders_channel',
+    final reminderChannel = AndroidNotificationChannel(
+      'caremind_reminders_channel_v2',
       'CareMind Health Reminders',
       description: 'Daily and scheduled health care reminders',
       importance: Importance.max,
       playSound: true,
+      sound: const RawResourceAndroidNotificationSound('reminder_chime'),
       enableVibration: true,
+      vibrationPattern: remVib,
       enableLights: true,
       audioAttributesUsage: AudioAttributesUsage.alarm,
     );
 
-    const alertsChannel = AndroidNotificationChannel(
-      'caremind_alerts_channel',
+    final alertsChannel = AndroidNotificationChannel(
+      'caremind_alerts_channel_v2',
       'CareMind Caregiver Alerts',
       description: 'Missed medication and confusion alerts for caregivers',
-      importance: Importance.high,
+      importance: Importance.max,
       playSound: true,
+      sound: const RawResourceAndroidNotificationSound('reminder_chime'),
       enableVibration: true,
+      vibrationPattern: remVib,
     );
 
     try {
@@ -152,18 +169,19 @@ class NotificationService {
     required String title,
     required String body,
     String? payload,
-    String channelId = 'caremind_alerts_channel',
+    String channelId = 'caremind_alerts_channel_v2',
     String channelName = 'CareMind Caregiver Alerts',
   }) async {
     try {
-      if (!_initialized) await init();
+      if (!_initialized) await init(requestPermissions: false);
       final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
         channelId,
         channelName,
         channelDescription: 'Urgent notifications from CareMind',
         importance: Importance.max,
-        priority: Priority.high,
+        priority: Priority.max,
         playSound: true,
+        sound: const RawResourceAndroidNotificationSound('reminder_chime'),
         enableVibration: true,
         visibility: NotificationVisibility.public,
       );
@@ -191,11 +209,12 @@ class NotificationService {
     Map<String, dynamic>? data,
   }) async {
     try {
-      if (!_initialized) await init();
+      if (!_initialized) await init(requestPermissions: false);
       final Int32List insistentFlag = Int32List.fromList(<int>[4]); // FLAG_INSISTENT
+      final Int64List sosVib = Int64List.fromList(<int>[0, 600, 250, 600, 250, 800]);
 
       final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        'caremind_emergency_channel',
+        'caremind_emergency_alarm_v2',
         'CareMind Emergency & SOS Alarm',
         channelDescription: 'Critical SOS emergency alarms',
         importance: Importance.max,
@@ -205,7 +224,9 @@ class NotificationService {
         audioAttributesUsage: AudioAttributesUsage.alarm,
         visibility: NotificationVisibility.public,
         playSound: true,
+        sound: const RawResourceAndroidNotificationSound('sos_alarm'),
         enableVibration: true,
+        vibrationPattern: sosVib,
         enableLights: true,
         ongoing: true,
         autoCancel: false,
@@ -299,12 +320,13 @@ class NotificationService {
       if (!_initialized) await init();
 
       const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        'caremind_medicines_channel',
+        'caremind_medicines_channel_v2',
         'CareMind Medicine Reminders',
         channelDescription: 'Timely alarm reminders for scheduled medicines',
         importance: Importance.max,
         priority: Priority.max,
         playSound: true,
+        sound: RawResourceAndroidNotificationSound('reminder_chime'),
         enableVibration: true,
         fullScreenIntent: true,
         category: AndroidNotificationCategory.alarm,
@@ -350,12 +372,13 @@ class NotificationService {
       if (!_initialized) await init();
 
       const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        'caremind_reminders_channel',
+        'caremind_reminders_channel_v2',
         'CareMind Health Reminders',
         channelDescription: 'Daily and scheduled health care reminders',
         importance: Importance.max,
         priority: Priority.max,
         playSound: true,
+        sound: RawResourceAndroidNotificationSound('reminder_chime'),
         enableVibration: true,
         fullScreenIntent: true,
         category: AndroidNotificationCategory.alarm,

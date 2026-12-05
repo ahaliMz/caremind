@@ -70,12 +70,12 @@ Future<void> _handleSyncRemindersPayload(Map<String, dynamic> data) async {
 
 ({String channelId, String channelName}) _resolveAlertChannel(String type) {
   if (type == 'MEDICINE_REMINDER_DUE') {
-    return (channelId: 'caremind_medicines_channel', channelName: 'CareMind Medicine Reminders');
+    return (channelId: 'caremind_medicines_channel_v2', channelName: 'CareMind Medicine Reminders');
   }
   if (type == 'HEALTH_REMINDER_DUE') {
-    return (channelId: 'caremind_reminders_channel', channelName: 'CareMind Health Reminders');
+    return (channelId: 'caremind_reminders_channel_v2', channelName: 'CareMind Health Reminders');
   }
-  return (channelId: 'caremind_alerts_channel', channelName: 'CareMind Caregiver Alerts');
+  return (channelId: 'caremind_alerts_channel_v2', channelName: 'CareMind Caregiver Alerts');
 }
 
 @pragma('vm:entry-point')
@@ -91,8 +91,8 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
     if (type == 'EMERGENCY_SOS_ALARM') {
       final patientName = data['patient_name'] ?? 'প্রবীণ সদস্য';
-      final title = message.notification?.title ?? '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!';
-      final body = message.notification?.body ?? '$patientName সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!';
+      final title = message.notification?.title ?? data['title'] ?? '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!';
+      final body = message.notification?.body ?? data['body'] ?? '$patientName সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!';
 
       await NotificationService().showEmergencyAlarmNotification(
         id: 9991,
@@ -268,10 +268,17 @@ class FcmService {
     );
   }
 
-  void _handleNotificationNavigation(Map<String, dynamic> data) {
+  void _handleNotificationNavigation(Map<String, dynamic> data, {int retry = 0}) {
     final nav = rootNavigatorKey.currentState;
     final ctx = rootNavigatorKey.currentContext;
-    if (nav == null || ctx == null) return;
+    if (nav == null || ctx == null) {
+      if (retry < 6) {
+        Future.delayed(const Duration(milliseconds: 500), () {
+          _handleNotificationNavigation(data, retry: retry + 1);
+        });
+      }
+      return;
+    }
 
     final type = data['type']?.toString() ?? '';
     if (type == 'EMERGENCY_SOS_ALARM') {

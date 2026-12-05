@@ -28,7 +28,7 @@ class ElderlyHomeScreen extends StatefulWidget {
   State<ElderlyHomeScreen> createState() => _ElderlyHomeScreenState();
 }
 
-class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
+class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindingObserver {
   Map<String, dynamic>? _nextMedicine;
   List _healthReminders = [];
   bool _speakAnswers = true;
@@ -48,13 +48,22 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadNextMedicine();
     _initTts();
     FcmService().init();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _loadNextMedicine();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _flutterTts.stop();
     _speech.stop();
     super.dispose();
@@ -589,17 +598,25 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> {
     if (confirm == true) {
       final response = await ApiClient.post('/alerts/sos', {});
       if (!mounted) return;
-      NotificationService().showInstantNotification(
-        id: 999,
-        title: context.t('জরুরি সহায়তা', 'Emergency Help'),
-        body: context.t('আপনার পরিবার ও সেবাকারীকে জরুরি অ্যালার্ট পাঠানো হয়েছে!', 'Emergency alert sent to your family & caregivers!'),
-      );
       if (response.statusCode == 200) {
+        NotificationService().showInstantNotification(
+          id: 999,
+          title: context.t('জরুরি সহায়তা', 'Emergency Help'),
+          body: context.t('আপনার পরিবার ও সেবাকারীকে জরুরি অ্যালার্ট পাঠানো হয়েছে!', 'Emergency alert sent to your family & caregivers!'),
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(context.t('আপনার পরিবার ও সেবাকারীকে জরুরি অ্যালার্ট পাঠানো হয়েছে!', 'Emergency alert sent to your family & caregivers!')),
             backgroundColor: AppTheme.dangerSOS,
             duration: const Duration(seconds: 4),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.t('ইন্টারনেট সংযোগ না থাকায় জরুরি অ্যালার্ট পাঠানো যায়নি! অনুগ্রহ করে সরাসরি ফোন করুন।', 'Could not send SOS alert. Check internet or call emergency contact directly!')),
+            backgroundColor: AppTheme.dangerSOS,
+            duration: const Duration(seconds: 5),
           ),
         );
       }

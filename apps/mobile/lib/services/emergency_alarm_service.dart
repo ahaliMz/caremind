@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:iconsax/iconsax.dart';
-import '../api_client.dart';
-import '../theme.dart';
 import '../locale_state.dart';
 import 'notification_service.dart';
 
@@ -51,12 +49,13 @@ class EmergencyAlarmService {
         ? 'জরুরি সতর্কবার্তা! $displayName সাহায্য চেয়েছেন! দ্রুত ব্যবস্থা নিন!'
         : 'Emergency warning! $displayName needs immediate assistance!';
 
-    // 1. Show Heads-Up Notification on device
+    // 1. Show Insistent Full-Screen Alarm Notification (plays sos_alarm.wav on Alarm stream even if TTS/Media is muted)
     try {
-      NotificationService().showInstantNotification(
+      NotificationService().showEmergencyAlarmNotification(
         id: 9991,
         title: isBn ? '🚨 জরুরি SOS সতর্কতা!' : '🚨 Emergency SOS Alert!',
         body: speechText,
+        data: {'type': 'EMERGENCY_SOS_ALARM', 'alert_id': alertId, 'patient_name': displayName},
       );
     } catch (_) {}
 

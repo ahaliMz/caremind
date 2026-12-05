@@ -72,7 +72,7 @@ async function getTokensForCareSpace(careSpaceId, roles = ['Caregiver'], targetU
 /**
  * Generic multicast FCM dispatcher supporting notification+data and data-only pushes
  */
-async function dispatchMulticast(tokens, { title, body, data = {}, channelId = 'caremind_alerts_channel', dataOnly = false, isCritical = false }) {
+async function dispatchMulticast(tokens, { title, body, data = {}, channelId = 'caremind_alerts_channel_v2', sound = 'reminder_chime', dataOnly = false, isCritical = false }) {
   if (!tokens || tokens.length === 0) {
     return { success: false, reason: 'No registered devices' };
   }
@@ -90,7 +90,7 @@ async function dispatchMulticast(tokens, { title, body, data = {}, channelId = '
     data: stringData,
     android: {
       priority: 'high',
-      ttl: 60 * 60,
+      ttl: isCritical ? 300 : 60 * 60,
     },
   };
 
@@ -98,11 +98,11 @@ async function dispatchMulticast(tokens, { title, body, data = {}, channelId = '
     message.notification = { title, body: body || '' };
     message.android.notification = {
       channelId,
-      sound: 'default',
+      sound,
       priority: isCritical ? 'max' : 'high',
       visibility: 'public',
       defaultVibrateTimings: true,
-      defaultSound: true,
+      defaultSound: false,
       clickAction: 'FLUTTER_NOTIFICATION_CLICK',
     };
     message.apns = {
@@ -118,7 +118,9 @@ async function dispatchMulticast(tokens, { title, body, data = {}, channelId = '
     message.apns = {
       headers: { 'apns-priority': '10' },
       payload: {
-        aps: { 'content-available': 1 },
+        aps: isCritical
+          ? { 'content-available': 1, sound: 'default', 'interruption-level': 'critical' }
+          : { 'content-available': 1 },
       },
     };
   }
@@ -160,13 +162,15 @@ async function sendSosAlarmToCaregivers(careSpaceId, alertData = {}) {
     const patientName = alertData.patientName || 'প্রবীণ সদস্য';
     const alertId = String(alertData.alertId || '');
 
+    // Send high-priority data-only push so Android wakes our background handler in Terminated/Background
+    // and triggers FLAG_INSISTENT looping siren + fullScreenIntent lockscreen alarm directly.
     return await dispatchMulticast(tokens, {
-      title: '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!',
-      body: `${patientName} সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!`,
-      channelId: 'caremind_emergency_channel',
+      dataOnly: true,
       isCritical: true,
       data: {
         type: 'EMERGENCY_SOS_ALARM',
+        title: '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!',
+        body: `${patientName} সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!`,
         alert_id: alertId,
         patient_name: patientName,
         care_space_id: String(careSpaceId),
@@ -189,7 +193,8 @@ async function sendAlertPushToCaregivers(careSpaceId, { type = 'CAREGIVER_ALERT'
     return await dispatchMulticast(tokens, {
       title,
       body,
-      channelId: 'caremind_alerts_channel',
+      channelId: 'caremind_alerts_channel_v2',
+      sound: 'reminder_chime',
       isCritical: false,
       data: {
         type,
@@ -230,13 +235,14 @@ async function sendReminderSyncToElderly(careSpaceId, elderlyId = null, payload 
 /**
  * Send high-priority due reminder / medicine push directly to Elderly device(s)
  */
-async function sendReminderDueToElderly(careSpaceId, elderlyId = null, { type = 'HEALTH_REMINDER_DUE', title, body, channelId = 'caremind_reminders_channel', data = {} }) {
+async function sendReminderDueToElderly(careSpaceId, elderlyId = null, { type = 'HEALTH_REMINDER_DUE', title, body, channelId = 'caremind_reminders_channel_v2', data = {} }) {
   try {
     const tokens = await getTokensForCareSpace(careSpaceId, ['Elderly'], elderlyId || null);
     return await dispatchMulticast(tokens, {
       title,
       body,
       channelId,
+      sound: 'reminder_chime',
       isCritical: true,
       data: {
         type,
@@ -253,8 +259,13 @@ async function sendReminderDueToElderly(careSpaceId, elderlyId = null, { type = 
   }
 }
 
+function isFirebaseInitialized() {
+  return firebaseInitialized;
+}
+
 module.exports = {
   firebaseInitialized,
+  isFirebaseInitialized,
   registerDeviceToken,
   sendSosAlarmToCaregivers,
   sendAlertPushToCaregivers,

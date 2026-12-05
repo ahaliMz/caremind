@@ -4,6 +4,7 @@ import 'api_client.dart';
 import 'services/notification_service.dart';
 import 'services/emergency_alarm_service.dart';
 import 'services/offline_cache_service.dart';
+import 'services/fcm_service.dart';
 import 'dart:convert';
 
 class AuthState extends ChangeNotifier {
@@ -66,6 +67,7 @@ class AuthState extends ChangeNotifier {
         if (_user != null) {
           await ApiClient.saveUserSession(_user!);
         }
+        FcmService().syncDeviceToken();
       } else if (response.statusCode == 401) {
         // Session was explicitly terminated / invalidated on server
         await ApiClient.clearTokens();
@@ -98,6 +100,7 @@ class AuthState extends ChangeNotifier {
         _isAuthenticated = true;
         _isLoading = false;
         notifyListeners();
+        FcmService().syncDeviceToken();
         return null;
       } else if (response.statusCode == 429) {
         return isBn
@@ -166,6 +169,7 @@ class AuthState extends ChangeNotifier {
           _isAuthenticated = true;
           _isLoading = false;
           notifyListeners();
+          FcmService().syncDeviceToken();
           return null;
         } else {
           return await login(email, password, isBn: isBn);
@@ -204,6 +208,49 @@ class AuthState extends ChangeNotifier {
     }
     ApiClient.saveUserSession(_user!);
     notifyListeners();
+  }
+
+  Future<Map<String, dynamic>> requestPasswordReset(String email, {bool isBn = true}) async {
+    try {
+      final response = await ApiClient.post('/auth/forgot-password', {'email': email.trim()});
+      final data = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        return {'success': true, ...data};
+      }
+      return {
+        'success': false,
+        'error': _cleanError(data['error'], isBn, isBn ? 'অনুরোধ ব্যর্থ হয়েছে' : 'Request failed'),
+      };
+    } catch (_) {
+      return {
+        'success': false,
+        'error': isBn ? 'সার্ভারের সাথে সংযোগ করা যাচ্ছে না' : 'Unable to reach server',
+      };
+    }
+  }
+
+  Future<String?> resetPassword({
+    required String email,
+    required String newPassword,
+    String? otpCode,
+    String? phone,
+    String? familyCode,
+    bool isBn = true,
+  }) async {
+    try {
+      final response = await ApiClient.post('/auth/reset-password', {
+        'email': email.trim(),
+        'new_password': newPassword,
+        if (otpCode != null && otpCode.trim().isNotEmpty) 'otp_code': otpCode.trim(),
+        if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
+        if (familyCode != null && familyCode.trim().isNotEmpty) 'family_code': familyCode.trim(),
+      });
+      if (response.statusCode == 200) return null;
+      final data = jsonDecode(response.body);
+      return _cleanError(data['error'], isBn, isBn ? 'পাসওয়ার্ড পরিবর্তন ব্যর্থ হয়েছে' : 'Password reset failed');
+    } catch (_) {
+      return isBn ? 'সার্ভারের সাথে সংযোগ করা যাচ্ছে না' : 'Unable to reach server';
+    }
   }
 
   Future<void> logout() async {

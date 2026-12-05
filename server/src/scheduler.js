@@ -70,7 +70,7 @@ async function processDueHealthReminders() {
           type: 'HEALTH_REMINDER_DUE',
           title: '⏰ স্বাস্থ্য রিমাইন্ডার (Health Reminder)',
           body: r.title,
-          channelId: 'caremind_reminders_channel',
+          channelId: 'caremind_reminders_channel_v2',
           data: {
             reminder_id: r.id,
             title: r.title,
@@ -109,7 +109,7 @@ async function processDueMedicineReminders() {
         type: 'MEDICINE_REMINDER_DUE',
         title: `💊 ওষুধ খাবার সময়: ${log.medicine_name}`,
         body: `দয়া করে আপনার নির্ধারিত ডোজ (${log.dosage || '১টি'}) গ্রহণ করুন।`,
-        channelId: 'caremind_medicines_channel',
+        channelId: 'caremind_medicines_channel_v2',
         data: {
           log_id: log.id,
           medicine_name: log.medicine_name,

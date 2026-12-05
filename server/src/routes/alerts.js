@@ -53,12 +53,12 @@ router.post('/sos', auth, async (req, res) => {
     await connection.commit();
 
     // Trigger Cloud Push High-Priority Alarm to Caregivers
-    sendSosAlarmToCaregivers(req.user.care_space_id, {
+    const pushResult = await sendSosAlarmToCaregivers(req.user.care_space_id, {
       alertId,
       patientName,
-    }).catch(err => console.error('[FCM Async Trigger Error]:', err.message));
+    }).catch(err => ({ success: false, error: err.message }));
 
-    res.json({ success: true, id: alertId });
+    res.json({ success: true, id: alertId, push: pushResult });
   } catch (err) {
     await connection.rollback();
     res.status(500).json({ error: 'Internal error' });

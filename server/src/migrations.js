@@ -106,6 +106,20 @@ async function runMigrations() {
     await ensureColumn('care_space_reminders', 'last_triggered_date', 'VARCHAR(20) NULL');
     await ensureColumn('medicine_logs', 'reminder_sent', 'TINYINT DEFAULT 0');
 
+    // 7. Ensure password_reset_otps table exists for Forgot Password
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS password_reset_otps (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        user_id BIGINT NOT NULL,
+        otp_hash VARCHAR(255) NOT NULL,
+        attempts INT DEFAULT 0,
+        used TINYINT DEFAULT 0,
+        expires_at DATETIME NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_reset_user_exp (user_id, expires_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     console.log('[Migration] Schema migrations & index verification complete.');
     return true;
   } catch (err) {

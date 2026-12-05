@@ -90,6 +90,303 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _showForgotPasswordDialog() {
+    final emailCtrl = TextEditingController(text: _emailCtrl.text.trim());
+    final otpCtrl = TextEditingController();
+    final phoneCtrl = TextEditingController();
+    final familyCodeCtrl = TextEditingController();
+    final newPassCtrl = TextEditingController();
+    final confirmPassCtrl = TextEditingController();
+
+    int step = 1;
+    bool useOtpMode = true;
+    bool emailSent = false;
+    bool caregiverNotified = false;
+    bool busy = false;
+    bool obscureNew = true;
+    String? dialogError;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (dCtx, setDialogState) {
+          final isBn = dCtx.isBn;
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+            titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+            actionsPadding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryLight,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Iconsax.lock_1, color: AppTheme.primaryDark, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    dCtx.t('পাসওয়ার্ড পুনরুদ্ধার', 'Reset Password'),
+                    style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (step == 1) ...[
+                    Text(
+                      dCtx.t(
+                        'আপনার নিবন্ধিত ইমেইল অ্যাড্রেস লিখুন। এরপর OTP কোড অথবা ফোন ও ফ্যামিলি কোড দিয়ে পাসওয়ার্ড রিসেট করতে পারবেন।',
+                        'Enter your registered email address to receive an OTP or verify with phone & family code.',
+                      ),
+                      style: const TextStyle(fontSize: 13, color: Color(0xFF64748B), height: 1.4),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: emailCtrl,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        labelText: dCtx.t('ইমেইল অ্যাড্রেস', 'Email Address'),
+                        hintText: 'name@caremind.app',
+                        prefixIcon: const Icon(Iconsax.sms, size: 18),
+                      ),
+                    ),
+                  ] else ...[
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0FDFA),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFF99F6E4)),
+                      ),
+                      child: Text(
+                        emailSent
+                            ? dCtx.t(
+                                'আপনার ইমেইলে ৬-অঙ্কের ভেরিফিকেশন কোড পাঠানো হয়েছে।',
+                                'A 6-digit verification code has been sent to your email.',
+                              )
+                            : caregiverNotified
+                                ? dCtx.t(
+                                    'আপনার কেয়ারগিভারের অ্যাপে ৬-অঙ্কের কোড পাঠানো হয়েছে, অথবা নিবন্ধিত ফোন ও ফ্যামিলি কোড দিয়ে রিসেট করুন।',
+                                    'A 6-digit code was sent to your caregiver app, or verify using your phone & family code.',
+                                  )
+                                : dCtx.t(
+                                    'আপনার নিবন্ধিত ফোন নম্বর ও ফ্যামিলি কোড (CARE-X) দিয়ে পরিচয় যাচাই করুন।',
+                                    'Verify your identity using your registered phone number and Family Code (CARE-X).',
+                                  ),
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF0F766E), height: 1.35),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (emailSent || caregiverNotified) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ChoiceChip(
+                              selected: useOtpMode,
+                              label: Text(dCtx.t('OTP কোড', 'OTP Code'), style: const TextStyle(fontSize: 12)),
+                              selectedColor: AppTheme.primaryLight,
+                              onSelected: (_) => setDialogState(() => useOtpMode = true),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: ChoiceChip(
+                              selected: !useOtpMode,
+                              label: Text(dCtx.t('ফোন + কোড', 'Phone + Code'), style: const TextStyle(fontSize: 12)),
+                              selectedColor: AppTheme.primaryLight,
+                              onSelected: (_) => setDialogState(() => useOtpMode = false),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (useOtpMode && (emailSent || caregiverNotified)) ...[
+                      TextField(
+                        controller: otpCtrl,
+                        keyboardType: TextInputType.number,
+                        maxLength: 6,
+                        decoration: InputDecoration(
+                          counterText: '',
+                          labelText: dCtx.t('৬-অঙ্কের OTP কোড *', '6-Digit OTP Code *'),
+                          hintText: '123456',
+                          prefixIcon: const Icon(Iconsax.password_check, size: 18),
+                        ),
+                      ),
+                    ] else ...[
+                      TextField(
+                        controller: phoneCtrl,
+                        keyboardType: TextInputType.phone,
+                        decoration: InputDecoration(
+                          labelText: dCtx.t('নিবন্ধিত ফোন নম্বর *', 'Registered Phone *'),
+                          hintText: '017XXXXXXXX',
+                          prefixIcon: const Icon(Iconsax.call, size: 18),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: familyCodeCtrl,
+                        textCapitalization: TextCapitalization.characters,
+                        decoration: InputDecoration(
+                          labelText: dCtx.t('ফ্যামিলি কানেক্ট কোড *', 'Family Connect Code *'),
+                          hintText: 'CARE-1',
+                          prefixIcon: const Icon(Iconsax.key, size: 18),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: newPassCtrl,
+                      obscureText: obscureNew,
+                      decoration: InputDecoration(
+                        labelText: dCtx.t('নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *', 'New Password (min 6 chars) *'),
+                        prefixIcon: const Icon(Iconsax.lock, size: 18),
+                        suffixIcon: IconButton(
+                          icon: Icon(obscureNew ? Iconsax.eye_slash : Iconsax.eye, size: 18),
+                          onPressed: () => setDialogState(() => obscureNew = !obscureNew),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: confirmPassCtrl,
+                      obscureText: obscureNew,
+                      decoration: InputDecoration(
+                        labelText: dCtx.t('নতুন পাসওয়ার্ড নিশ্চিত করুন *', 'Confirm New Password *'),
+                        prefixIcon: const Icon(Iconsax.lock_1, size: 18),
+                      ),
+                    ),
+                  ],
+                  if (dialogError != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      dialogError!,
+                      style: const TextStyle(color: AppTheme.dangerSOS, fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: busy ? null : () => Navigator.pop(ctx),
+                child: Text(dCtx.t('বাতিল', 'Cancel'), style: const TextStyle(color: Color(0xFF64748B))),
+              ),
+              AppButton(
+                text: step == 1
+                    ? dCtx.t('পরবর্তী ধাপ', 'Continue')
+                    : dCtx.t('পাসওয়ার্ড পরিবর্তন', 'Reset Password'),
+                isLoading: busy,
+                isFullWidth: false,
+                minHeight: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                onPressed: busy
+                    ? null
+                    : () async {
+                        final auth = context.read<AuthState>();
+                        if (step == 1) {
+                          final em = emailCtrl.text.trim();
+                          if (em.isEmpty || !em.contains('@')) {
+                            setDialogState(() => dialogError = dCtx.t('সঠিক ইমেইল লিখুন', 'Enter a valid email'));
+                            return;
+                          }
+                          setDialogState(() {
+                            busy = true;
+                            dialogError = null;
+                          });
+                          final res = await auth.requestPasswordReset(em, isBn: isBn);
+                          if (!ctx.mounted) return;
+                          if (res['success'] == true) {
+                            setDialogState(() {
+                              busy = false;
+                              step = 2;
+                              emailSent = res['email_sent'] == true;
+                              caregiverNotified = res['caregiver_notified'] == true;
+                              useOtpMode = emailSent || caregiverNotified;
+                            });
+                          } else {
+                            setDialogState(() {
+                              busy = false;
+                              dialogError = res['error']?.toString();
+                            });
+                          }
+                        } else {
+                          final p1 = newPassCtrl.text;
+                          final p2 = confirmPassCtrl.text;
+                          if (p1.length < 6) {
+                            setDialogState(() => dialogError = dCtx.t('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে', 'Password must be at least 6 characters'));
+                            return;
+                          }
+                          if (p1 != p2) {
+                            setDialogState(() => dialogError = dCtx.t('দুটি পাসওয়ার্ড মেলেনি', 'Passwords do not match'));
+                            return;
+                          }
+                          if (useOtpMode && (emailSent || caregiverNotified)) {
+                            if (otpCtrl.text.trim().length < 4) {
+                              setDialogState(() => dialogError = dCtx.t('OTP কোড প্রদান করুন', 'Enter OTP code'));
+                              return;
+                            }
+                          } else if (phoneCtrl.text.trim().isEmpty || familyCodeCtrl.text.trim().isEmpty) {
+                            setDialogState(() => dialogError = dCtx.t('ফোন নম্বর ও ফ্যামিলি কোড উভয়ই দিন', 'Enter both phone number and family code'));
+                            return;
+                          }
+
+                          setDialogState(() {
+                            busy = true;
+                            dialogError = null;
+                          });
+                          final err = await auth.resetPassword(
+                            email: emailCtrl.text.trim(),
+                            newPassword: p1,
+                            otpCode: (useOtpMode && (emailSent || caregiverNotified)) ? otpCtrl.text.trim() : null,
+                            phone: (!useOtpMode || (!emailSent && !caregiverNotified)) ? phoneCtrl.text.trim() : null,
+                            familyCode: (!useOtpMode || (!emailSent && !caregiverNotified)) ? familyCodeCtrl.text.trim() : null,
+                            isBn: isBn,
+                          );
+                          if (!ctx.mounted) return;
+                          if (err == null) {
+                            final resetEmail = emailCtrl.text.trim();
+                            Navigator.pop(ctx);
+                            if (mounted) {
+                              setState(() {
+                                _emailCtrl.text = resetEmail;
+                                _passCtrl.clear();
+                                _error = null;
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(context.t(
+                                    'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে! নতুন পাসওয়ার্ড দিয়ে লগইন করুন।',
+                                    'Password reset successfully! Please log in with your new password.',
+                                  )),
+                                  backgroundColor: AppTheme.success,
+                                ),
+                              );
+                            }
+                          } else {
+                            setDialogState(() {
+                              busy = false;
+                              dialogError = err;
+                            });
+                          }
+                        }
+                      },
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   void _register() async {
     final email = _regEmailCtrl.text.trim();
     final pass = _regPassCtrl.text;
@@ -510,7 +807,26 @@ class _LoginScreenState extends State<LoginScreen> {
             fillColor: const Color(0xFFF8FAFC),
           ),
         ),
-        const SizedBox(height: 24),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: _loading ? null : _showForgotPasswordDialog,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              context.t('পাসওয়ার্ড ভুলে গেছেন?', 'Forgot Password?'),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.primaryDark,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
 
         // Submit Button
         AppButton(
