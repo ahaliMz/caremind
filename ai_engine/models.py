@@ -407,6 +407,10 @@ class AIModelManager:
             people = [e['name'] for e in extracted if e['type'] == 'PERSON']
             relations = [e['name'] for e in extracted if e['type'] == 'RELATION']
 
+            rel_set = {r.lower() for r in self.gazetteer.get("relations", [])}
+            proper_people = [p for p in people if p.lower() not in rel_set and p not in relations]
+            is_name_query = bool(re.search(r'(?<![\w\u0980-\u09FF])(?:নাম|কে|পরিচয়|পরিচয়|name|who)(?:টা|টি)?(?![\w\u0980-\u09FF])', question.lower()))
+
             if objects and locations:
                 obj_name = objects[0]
                 loc_inflected = inflect_bengali_locative(locations[0])
@@ -421,9 +425,9 @@ class AIModelManager:
                         answer = f"{obj_name} রাখা আছে {loc_inflected}। {people[0]} রেখেছিলেন।"
                 else:
                     answer = f"{obj_name} রাখা আছে {loc_inflected}।"
-            elif relations and people:
+            elif relations and proper_people and is_name_query:
                 rel_name = relations[0]
-                person_name = people[0]
+                person_name = proper_people[0]
                 answer = f"আপনার {rel_name}-এর নাম {person_name}।"
             else:
                 answer = f"সংরক্ষিত তথ্য অনুযায়ী: {matched_text}"
