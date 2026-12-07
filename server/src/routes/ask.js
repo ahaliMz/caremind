@@ -10,25 +10,33 @@ const router = express.Router();
 const QUESTION_MARKERS = [
   '?', 'কি ', ' কি', 'কী', 'কোথায়', 'কোথায়', 'কবে', 'কখন', 'কে ', ' কে',
   'কার ', 'কোন ', 'কত', 'কেন', 'কীভাবে', 'কিভাবে', 'কেমন', 'বলো', 'বলুন',
-  'জানাও', 'জানতে চাই', 'দেখাও', 'বলেন', 'where', 'what', 'when', 'who',
+  'জানাও', 'জানতে চাই', 'দেখাও', 'বলেন', 'আছে কি', 'where', 'what', 'when', 'who',
   'whose', 'which', 'how', 'why', 'tell me', 'show me', 'find', 'is my', 'are my', 'do i'
 ];
 
 const SAVE_PHRASES = [
   'সেভ করে রাখ', 'সেভ করে দাও', 'সেভ কর', 'সেভ রাখ', 'সেভ দাও', 'সংরক্ষণ কর',
   'সংরক্ষণ করে রাখ', 'মনে রাখ', 'মনে রেখো', 'লিখে রাখ', 'নোট কর', 'নোট করে রাখ',
-  'মেমোরিতে রাখ', 'মেমোরি সেভ', 'যোগ কর', 'অ্যাড কর', 'save this', 'save memory',
-  'remember this', 'remember that', 'note this', 'keep this in memory', 'write this down'
+  'মেমোরিতে রাখ', 'মেমোরি সেভ', 'মেমোরি অ্যাড', 'মেমোরি যোগ', 'মেমোরি সেট',
+  'স্মৃতি সেভ', 'স্মৃতি অ্যাড', 'স্মৃতি যোগ', 'স্মৃতি রাখ', 'স্মৃতি সেট',
+  'save this', 'save memory', 'add memory', 'remember this', 'remember that',
+  'note this', 'keep this in memory', 'write this down'
 ];
 
 const MEDICINE_KEYWORDS = [
-  'ওষুধ', 'মেডিসিন', 'ট্যাবলেট', 'ক্যাপসুল', 'সিরাপ', 'ডোজ', 'ইনসুলিন',
+  'ওষুধ', 'ঔষধ', 'মেডিসিন', 'ট্যাবলেট', 'ক্যাপসুল', 'সিরাপ', 'ডোজ', 'ইনসুলিন',
   'medicine', 'tablet', 'capsule', 'pill', 'syrup', 'insulin', 'dose', 'mg', 'ml'
 ];
 
 const MEDICINE_ADD_VERBS = [
-  'সেভ', 'সংরক্ষণ', 'যোগ', 'রাখ', 'অ্যাড', 'লিখ', 'শিডিউল', 'নতুন',
-  'add', 'save', 'create', 'schedule', 'new'
+  'সেভ', 'সেট', 'সেটিং', 'সংরক্ষণ', 'যোগ', 'রাখ', 'অ্যাড', 'লিখ', 'শিডিউল',
+  'নতুন', 'চালু', 'বসাও', 'ঠিক', 'অ্যালার্ম', 'দাও', 'চাই', 'করতে চাই', 'করো', 'কর',
+  'add', 'save', 'set', 'setup', 'configure', 'create', 'schedule', 'new', 'put'
+];
+
+const MEDICINE_QUERY_MARKERS = [
+  'কি কি', 'কী কী', 'কয়টা', 'কখন', 'কোন ওষুধ', 'কোনটা', 'আছে কি', 'দেখাও', 'বলো',
+  'বাকি', 'লিস্ট', 'তালিকা', 'what medicine', 'which medicine', 'when is', 'list', 'today'
 ];
 
 const MEDICINE_TAKEN_PHRASES = [
@@ -40,27 +48,33 @@ const MEDICINE_TAKEN_PHRASES = [
 
 const REMINDER_PHRASES = [
   'মনে করিয়ে দাও', 'মনে করিয়ে দাও', 'মনে করিয়ে দিও', 'মনে করিয়ে দিও',
-  'মনে করে দিও', 'রিমাইন্ডার দাও', 'রিমাইন্ডার সেট', 'রিমাইন্ডার যোগ',
-  'রিমাইন্ডার অ্যাড', 'রিমাইন্ডার সেভ', 'অ্যালার্ম দাও', 'অ্যালার্ম সেট',
-  'অ্যালার্ম যোগ', 'অ্যালার্ম সেভ',
+  'মনে করে দিও', 'মনে করাও', 'জানিয়ে দিও', 'জানিয়ে দিও',
+  'রিমাইন্ডার দাও', 'রিমাইন্ডার সেট', 'রিমাইন্ডার যোগ', 'রিমাইন্ডার অ্যাড',
+  'রিমাইন্ডার সেভ', 'রিমাইন্ডার চাই', 'রিমাইন্ডার বানাও', 'রিমাইন্ডার করো', 'রিমাইন্ডার কর',
+  'অ্যালার্ম দাও', 'অ্যালার্ম সেট', 'অ্যালার্ম যোগ', 'অ্যালার্ম সেভ', 'অ্যালার্ম বাজাও',
   'remind me', 'set a reminder', 'set reminder', 'add reminder', 'save reminder', 'set an alarm'
 ];
 
 const REMINDER_CANCEL_PHRASES = [
   'রিমাইন্ডার বন্ধ', 'রিমাইন্ডার মুছে', 'রিমাইন্ডার ডিলিট', 'রিমাইন্ডার বাদ',
-  'cancel reminder', 'delete reminder', 'remove reminder', 'stop reminder'
+  'অ্যালার্ম বন্ধ', 'cancel reminder', 'delete reminder', 'remove reminder', 'stop reminder'
 ];
 
 const SOS_TRIGGER_PHRASES = [
   'জরুরি অ্যালার্ট পাঠাও', 'ইমারজেন্সি অ্যালার্ট', 'এসওএস পাঠাও', 'সাহায্য পাঠাও',
-  'বাঁচাও', 'অসুস্থ লাগছে', 'পড়ে গেছি', 'পড়ে গেছি',
+  'বাঁচাও', 'পড়ে গেছি', 'পড়ে গেছি', 'বুকে ব্যথা', 'শ্বাসকষ্ট',
   'send sos', 'send emergency alert', 'trigger sos', 'emergency alert'
 ];
 
 const CALL_PHRASES = [
-  'কল দাও', 'কল কর', 'ফোন দাও', 'ফোন কর', 'কল লাগাও', 'ডেকে দাও',
+  'কল দাও', 'কল কর', 'ফোন দাও', 'ফোন কর', 'কল লাগাও', 'ডেকে দাও', 'কথা বলিয়ে দাও',
   'call caregiver', 'call my caregiver', 'call doctor', 'call my doctor',
   'call son', 'call my son', 'call daughter', 'call family'
+];
+
+const CANCEL_PENDING_PHRASES = [
+  'বাদ দাও', 'থাক', 'দরকার নেই', 'লাগবে না', 'বাতিল', 'না থাক',
+  'cancel', 'never mind', 'nevermind', 'forget it', 'stop'
 ];
 
 function bnToAsciiDigits(str) {
@@ -88,20 +102,25 @@ function hasQuestionForm(text) {
 
 function stripMemoryCommand(raw) {
   let clean = String(raw || '').trim();
-  const trailingPatterns = [
-    /[,\s।-]*(?:এই\s*)?(?:মেমোরি(?:টা|টি)?|তথ্য(?:টা|টি)?|কথা(?:টা|টি)?|এটা|এটি)?\s*(?:দয়া করে\s*)?(?:সেভ করে রাখ(?:ো|ুন)?|সেভ করে দাও|সেভ কর(?:ো|ুন)?|সংরক্ষণ কর(?:ো|ুন)?|মনে রাখ(?:ো|ুন)?|লিখে রাখ(?:ো|ুন)?|নোট কর(?:ো|ুন)?|যোগ কর(?:ো|ুন)?|save (?:this|it|memory)|remember (?:this|it))[\s।.!]*$/i,
-    /^(?:দয়া করে\s*)?(?:সেভ কর(?:ো|ুন)?|মনে রাখ(?:ো|ুন)?|লিখে রাখ(?:ো|ুন)?|remember that|note that|save that)\s*[:,-]?\s*/i,
+  const bnVerbTail = '(?:করতে চাই|করতে চাচ্ছি|করে রাখ(?:ো|ুন)?|করে দাও|করব(?:ো)?|কর(?:ো|ুন)?|রাখ(?:ো|ুন)?|দাও)';
+  const patterns = [
+    new RegExp(`[,\\s।-]*(?:এই\\s*)?(?:স্মৃতি(?:টা|টি)?|মেমোরি(?:টা|টি)?|তথ্য(?:টা|টি)?|কথা(?:টা|টি)?|এটা|এটি)?\\s*(?:দয়া করে\\s*|দয়া করে\\s*|তুমি\\s*)?(?:(?:সেভ|সেট|সংরক্ষণ|মনে|লিখে|নোট|যোগ|অ্যাড)\\s*${bnVerbTail}|save (?:this|it|memory)|remember (?:this|it)|add memory)[\\s।.!]*$`, 'i'),
+    new RegExp(`^(?:দয়া করে\\s*|দয়া করে\\s*|তুমি\\s*)?(?:একটা\\s*|একটি\\s*|নতুন\\s*)?(?:স্মৃতি(?:টা|টি)?|মেমোরি(?:টা|টি)?|তথ্য(?:টা|টি)?|কথা(?:টা|টি)?)?\\s*(?:(?:সেভ|সেট|সংরক্ষণ|মনে|লিখে|নোট|যোগ|অ্যাড)\\s*${bnVerbTail}|remember that|note that|save that|add memory)(?=\\s|$|[:,-।.!])\\s*[:,-]?\\s*`, 'i'),
   ];
-  for (const re of trailingPatterns) {
+  for (const re of patterns) {
     clean = clean.replace(re, '').trim();
   }
-  return clean.length >= 3 ? clean : String(raw || '').trim();
+  const residual = clean
+    .replace(/(?:একটা|একটি|নতুন|আমার|তুমি|দয়া করে|দয়া করে|করতে চাই|করতে চাচ্ছি|চাই|দাও|করো|করুন|কর|স্মৃতি(?:টা|টি)?|মেমোরি(?:টা|টি)?|তথ্য(?:টা|টি)?|কথা(?:টা|টি)?|এটা|এটি|memory|something|this|that|please)/gi, ' ')
+    .replace(/[,।.!?\s-]+/g, ' ')
+    .trim();
+  return residual.length >= 2 ? clean : '';
 }
 
 function extractTimesFromText(raw) {
   const norm = bnToAsciiDigits(raw).toLowerCase();
   const times = [];
-  const regex = /(?:(সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত|morning|noon|afternoon|evening|night)\s*)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টা)?/gi;
+  const regex = /(?:(সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত|morning|noon|afternoon|evening|night)\s*)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টায়|টা)?/gi;
   let match;
   while ((match = regex.exec(norm)) !== null) {
     const period = match[1] ? match[1].toLowerCase() : '';
@@ -110,7 +129,6 @@ function extractTimesFromText(raw) {
     const ampm = match[4] ? match[4].toLowerCase() : '';
     const hasTimeSignal = Boolean(period || match[3] || ampm);
     if (!hasTimeSignal) continue;
-    // Skip numbers obviously belonging to mg/ml dosage like "500mg"
     const afterIdx = match.index + match[0].length;
     const tail = norm.slice(afterIdx, afterIdx + 4);
     if (/^(mg|ml|g|gm|mcg)/.test(tail.trim())) continue;
@@ -140,11 +158,11 @@ function extractTimesFromText(raw) {
 function parseMedicineVoiceCommand(raw) {
   const norm = bnToAsciiDigits(raw);
   const times = extractTimesFromText(norm);
+  const hasExplicitTime = times.length > 0;
   if (times.length === 0) times.push('09:00:00');
 
-  // Remove time phrases BEFORE matching dosage so "৯টা" never gets mistaken for a unit counter
   const withoutTimes = norm.replace(
-    /(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত|morning|noon|afternoon|evening|night)?\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|টায়|টা)/gi,
+    /(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত|morning|noon|afternoon|evening|night)?\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|টায়|টায়|টা)/gi,
     ' '
   );
 
@@ -159,16 +177,18 @@ function parseMedicineVoiceCommand(raw) {
   let name = withoutTimes
     .replace(/(\d+(?:\.\d+)?\s*(?:mg|ml|mcg|gm|g|টি|টা|ট্যাবলেট|ক্যাপসুল|চামচ|ফোঁটা))/gi, ' ')
     .replace(/(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত|morning|noon|afternoon|evening|night)/gi, ' ')
-    .replace(/(?:দয়া করে|আমার|রোগীর|জন্য|প্রতিদিন|রোজ|নতুন|একটা|একটি|নামের|ওষুধ(?:টা|টি)?|মেডিসিন(?:টা|টি)?|ট্যাবলেট|ক্যাপসুল|খাওয়ার|খাবার|সেবনের|সেভ করে রাখ(?:ো|ুন)?|সেভ করে দাও|সেভ কর(?:ো|ুন)?|সংরক্ষণ কর(?:ো|ুন)?|যোগ কর(?:ো|ুন)?|অ্যাড কর(?:ো|ুন)?|add medicine|save medicine|schedule medicine|medicine|at|and|ও|এবং|সময়|দিকে)/gi, ' ')
+    .replace(/(?:দয়া করে|দয়া করে|আমার|আমাদের|রোগীর|জন্য|প্রতিদিন|রোজ|নতুন|একটা|একটি|নামের|তুমি|আপনি|প্লিজ|ওষুধ(?:টা|টি|গুলো|গুলি)?|ঔষধ(?:টা|টি)?|মেডিসিন(?:টা|টি)?|ট্যাবলেট(?:টা|টি)?|ক্যাপসুল(?:টা|টি)?|খাওয়ার|খাবার|খাওয়া|খেতে হবে|সেবনের|সেভ করে রাখ(?:ো|ুন)?|সেভ করে দাও|সেভ কর(?:ো|ুন)?|সেট করে দাও|সেট কর(?:ো|ুন)?|সেট|সংরক্ষণ কর(?:ো|ুন)?|যোগ কর(?:ো|ুন)?|অ্যাড কর(?:ো|ুন)?|চালু কর(?:ো|ুন)?|ঠিক কর(?:ো|ুন)?|বসাও|অ্যালার্ম|করতে চাই|চাই|দাও|করো|করুন|কর|add medicine|save medicine|set medicine|schedule medicine|medicine|tablet|capsule|please|want to add|at|for|my|and|ও|এবং|সময়|সময়ে|দিকে)/gi, ' ')
     .replace(/[,।.!?:-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
-  if (name.length < 2) name = 'Prescribed Medicine';
+  const hasValidName = name.length >= 2;
   return {
-    name: name.slice(0, 100),
+    name: hasValidName ? name.slice(0, 100) : '',
     dosage: dosage || '১টি ডোজ',
     times,
+    hasExplicitTime,
+    hasValidName,
   };
 }
 
@@ -176,44 +196,290 @@ function parseReminderFallback(raw) {
   const norm = bnToAsciiDigits(raw);
   const lower = norm.toLowerCase();
   const times = extractTimesFromText(norm);
+  const hasExplicitTime = times.length > 0;
   const timeStr = (times[0] || '09:00:00').slice(0, 5);
   const repeatType = (lower.includes('প্রতিদিন') || lower.includes('রোজ') || lower.includes('daily') || lower.includes('every day'))
     ? 'daily'
     : 'daily';
 
-  let title = String(raw || '').trim()
-    .replace(/(?:দয়া করে\s*)?(?:আমাকে\s*)?(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত)?\s*[০-৯0-9]{1,2}(?::[০-৯0-9]{2})?\s*(?:am|pm|টায়|টা)?\s*(?:সময়|দিকে|নাগাদ)?/gi, ' ')
+  const title = String(raw || '').trim()
+    .replace(/(?:দয়া করে\s*|দয়া করে\s*)?(?:আমাকে\s*|তুমি\s*)?(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত)?\s*[০-৯0-9]{1,2}(?::[০-৯0-9]{2})?\s*(?:am|pm|টায়|টায়|টা)?\s*(?:সময়|সময়ে|দিকে|নাগাদ)?/gi, ' ')
     .replace(/(?:প্রতিদিন|রোজ|daily|every day)/gi, ' ')
-    .replace(/(?:মনে করিয়ে দাও|মনে করিয়ে দাও|মনে করিয়ে দিও|মনে করে দিও|রিমাইন্ডার দাও|রিমাইন্ডার সেট কর(?:ো|ুন)?|অ্যালার্ম দাও|remind me(?: to)?|set (?:a )?reminder(?: to)?)/gi, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/(?:একটা|একটি|নতুন|আমার|মনে করিয়ে দাও|মনে করিয়ে দাও|মনে করিয়ে দিও|মনে করিয়ে দিও|মনে করে দিও|মনে করাও|রিমাইন্ডার দাও|রিমাইন্ডার সেট কর(?:ো|ুন)?|রিমাইন্ডার সেট|রিমাইন্ডার অ্যাড কর(?:ো|ুন)?|রিমাইন্ডার যোগ কর(?:ো|ুন)?|রিমাইন্ডার বানাও|রিমাইন্ডার চাই|রিমাইন্ডার|অ্যালার্ম দাও|অ্যালার্ম সেট|অ্যালার্ম|করতে চাই|চাই|সেট কর(?:ো|ুন)?|দাও|করো|remind me(?: to)?|set (?:a )?reminder(?: to)?|add reminder)/gi, ' ')
+    .replace(/[,।.!?\s-]+/g, ' ')
     .trim();
-  if (title.length < 3) title = String(raw || '').trim();
 
-  return { title: title.slice(0, 120), time_of_day: timeStr, repeat_type: repeatType };
+  return {
+    title: title.length >= 2 ? title.slice(0, 120) : '',
+    hasValidTitle: title.length >= 2,
+    time_of_day: timeStr,
+    hasExplicitTime,
+    repeat_type: repeatType,
+  };
 }
 
 function detectNavigationTarget(raw) {
   const lower = raw.toLowerCase();
-  const showWords = ['দেখাও', 'খোলো', 'যাও', 'ওপেন', 'নিয়ে যাও', 'নিয়ে যাও', 'open', 'show', 'go to', 'view'];
+  const showWords = ['দেখাও', 'খোলো', 'খুলুন', 'যাও', 'ওপেন', 'নিয়ে যাও', 'নিয়ে যাও', 'open', 'show', 'go to', 'view'];
   if (!showWords.some(w => lower.includes(w))) return null;
-  if (lower.includes('টাইমলাইন') || lower.includes('স্মৃতি') || lower.includes('মেমোরি') || lower.includes('timeline') || lower.includes('memories')) {
+  if (lower.includes('টাইমলাইন') || lower.includes('timeline')) return 'timeline';
+  if ((lower.includes('স্মৃতি') || lower.includes('মেমোরি') || lower.includes('memories')) && (lower.includes('খোলো') || lower.includes('ওপেন') || lower.includes('যাও') || lower.includes('open'))) {
     return 'timeline';
   }
-  if (lower.includes('ওষুধ') || lower.includes('মেডিসিন') || lower.includes('medicine')) {
-    return 'medicines';
+  if (lower.includes('ওষুধ') || lower.includes('মেডিসিন') || lower.includes('medicine')) return 'medicines';
+  if (lower.includes('মেডিকেল কার্ড') || lower.includes('হেলথ কার্ড') || lower.includes('medical card') || lower.includes('medical id')) return 'medical_card';
+  if (lower.includes('অ্যালার্ট') || lower.includes('alert')) return 'alerts';
+  if (lower.includes('প্রোফাইল') || lower.includes('profile')) return 'profile';
+  if (lower.includes('রিপোর্ট') || lower.includes('report')) return 'report';
+  return null;
+}
+
+function detectSmallTalk(raw, isEn, tzOffset, contacts) {
+  const lower = String(raw || '').toLowerCase().trim();
+
+  // 1. How are you
+  if (['কেমন আছো', 'কেমন আছেন', 'কেমন আছ', 'কি অবস্থা', 'কী অবস্থা', 'সব কেমন', 'ভালো আছো', 'how are you', 'how r u', 'how are u'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_greeting',
+      action_taken: 'chat',
+      answer: isEn
+        ? "I'm doing great, thank you! How are you feeling today? Tell me if you need to add a medicine, save a memory, or check anything."
+        : 'আমি ভালো আছি, ধন্যবাদ! আপনি কেমন আছেন? আপনার কোনো ওষুধ সেট করতে, স্মৃতি সেভ করতে বা কিছু জানতে চাইলে আমাকে বলুন।',
+    };
   }
-  if (lower.includes('মেডিকেল কার্ড') || lower.includes('হেলথ কার্ড') || lower.includes('medical card') || lower.includes('medical id')) {
-    return 'medical_card';
+
+  // 2. User unwell / sad / pain
+  if (['ভালো নেই', 'ভাল নেই', 'শরীর খারাপ', 'মন খারাপ', 'অসুস্থ', 'কষ্ট হচ্ছে', 'একাকী', 'মাথা ঘুরছে', 'not feeling well', 'i am sick', 'feeling sad', 'unwell'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_care',
+      action_taken: contacts.length > 0 ? 'offer_call' : 'chat',
+      contacts,
+      answer: isEn
+        ? 'I am sorry to hear that. Please rest and drink some water. If you need help, tap Call below to reach your caregiver or doctor.'
+        : 'শুনে মন খারাপ হলো — দয়া করে একটু বিশ্রাম নিন ও পানি খান। বেশি খারাপ লাগলে নিচের বাটনে চাপ দিয়ে পরিবার বা ডাক্তারকে কল করুন, অথবা লাল SOS বাটনে চাপ দিন।',
+    };
   }
-  if (lower.includes('অ্যালার্ট') || lower.includes('alert')) {
-    return 'alerts';
+
+  // 3. User says they are good
+  if (['আমি ভালো আছি', 'আমি ভাল আছি', 'ভালো আছি', 'ভাল আছি', 'আলহামদুলিল্লাহ', 'সব ঠিক আছে', 'ভালো লাগছে', 'i am fine', 'i am good', 'doing good'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_well',
+      action_taken: 'chat',
+      answer: isEn
+        ? 'Wonderful to hear that! May you stay healthy and peaceful. Let me know whenever you need help.'
+        : 'শুনে খুব ভালো লাগলো! দোয়া করি সবসময় সুস্থ ও শান্তিতে থাকুন। কোনো সাহায্য লাগলে আমাকে বলবেন।',
+    };
   }
-  if (lower.includes('প্রোফাইল') || lower.includes('profile')) {
-    return 'profile';
+
+  // 4. Greetings
+  if (/^(?:হ্যালো|হাই|সালাম|আসসালামু\s*আলাইকুম|ওয়ালাইকুম|ওহে|নমস্কার|শুভ\s*সকাল|শুভ\s*দুপুর|শুভ\s*বিকাল|শুভ\s*সন্ধ্যা|শুভ\s*রাত্রি|hello|hi|hey|good morning|good afternoon|good evening)[\s!.,?।]*$/i.test(lower)) {
+    return {
+      intent: 'small_talk_greeting',
+      action_taken: 'chat',
+      answer: isEn
+        ? 'Hello! Welcome to CareMind. How can I help you today — medicines, memories, reminders, or calling family?'
+        : 'আসসালামু আলাইকুম / হ্যালো! আমি CareMind সহকারী। আজ কীভাবে সাহায্য করতে পারি? ওষুধ সেট, স্মৃতি সেভ, রিমাইন্ডার বা যেকোনো কথা আমাকে বলতে পারেন।',
+    };
   }
-  if (lower.includes('রিপোর্ট') || lower.includes('report')) {
-    return 'report';
+
+  // 5. Who are you
+  if (['তুমি কে', 'আপনি কে', 'তোমার নাম কি', 'তোমার নাম কী', 'কে কথা বলছ', 'who are you', 'what is your name'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_identity',
+      action_taken: 'chat',
+      answer: isEn
+        ? 'I am CareMind AI, your personal health and memory assistant. I help you track medicines, save important memories, set reminders, and contact your family.'
+        : 'আমি CareMind AI — আপনার ব্যক্তিগত স্মৃতি ও স্বাস্থ্য সহকারী। আমি আপনার ওষুধের সময় মনে রাখা, জরুরি স্মৃতি সেভ করা, রিমাইন্ডার সেট করা এবং প্রয়োজনে পরিবারকে জানানোর কাজ করি।',
+    };
   }
+
+  // 6. Help / What can you do
+  if (['কি করতে পার', 'কী করতে পার', 'কিভাবে ব্যবহার', 'কীভাবে ব্যবহার', 'হেল্প', 'সাহায্য চাই', 'আমাকে সাহায্য', 'help me', 'what can you do', 'how do you work'].some(p => lower.includes(p)) && !lower.includes('সাহায্য পাঠাও')) {
+    return {
+      intent: 'small_talk_help',
+      action_taken: 'chat',
+      contacts,
+      answer: isEn
+        ? 'Here is how I can help you:\n• Add Medicine: "Save Napa 500mg at 9 AM"\n• Save Memory: "My son visited yesterday, save this"\n• Set Reminder: "Remind me to walk at 5 PM"\n• Ask Anything: "Where are my glasses?" or "What are my medicines today?"\n• Call Family / SOS: "Call my caregiver" or "Send SOS"'
+        : 'আমি আপনার জন্য যেসব কাজ করতে পারি:\n• ওষুধ সেট করা: বলুন "সকাল ৯টায় নাপা ৫০০mg সেট কর"\n• স্মৃতি সেভ করা: বলুন "আমার ছেলে গতকাল এসেছিল, এটা সেভ কর"\n• রিমাইন্ডার সেট করা: বলুন "বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও"\n• প্রশ্ন করা: "আমার চশমা কোথায়?" বা "আজ কি ওষুধ খাব?"\n• জরুরি কল/SOS: "কেয়ারগিভারকে কল দাও" বা "জরুরি অ্যালার্ট পাঠাও"',
+    };
+  }
+
+  // 7. Thanks / Bye
+  if (['ধন্যবাদ', 'থ্যাংক ইউ', 'থ্যাংকস', 'শুক্রিয়া', 'জাযাকাল্লাহ', 'thanks', 'thank you'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_thanks',
+      action_taken: 'chat',
+      answer: isEn
+        ? "You're very welcome! I'm always here whenever you need me."
+        : 'আপনাকেও অনেক ধন্যবাদ! যেকোনো প্রয়োজনে আমাকে ডাকলেই পাশে পাবেন।',
+    };
+  }
+  if (['বিদায়', 'আল্লাহ হাফেজ', 'ভালো থেকো', 'বাই', 'bye', 'goodbye'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_bye',
+      action_taken: 'chat',
+      answer: isEn
+        ? 'Take care and stay well! Remember to take your medicines on time.'
+        : 'ভালো থাকবেন, আল্লাহ হাফেজ! সময়মতো ওষুধ খাবেন ও বিশ্রাম নেবেন।',
+    };
+  }
+
+  // 8. Date / Day / Time
+  if (['কয়টা বাজে', 'সময় কত', 'আজ কি বার', 'আজ কী বার', 'আজকে কি বার', 'আজ কয় তারিখ', 'আজকে কত তারিখ', 'তারিখ কত', 'what time', 'what date', 'what day'].some(p => lower.includes(p))) {
+    const local = new Date(Date.now() + tzOffset * 60000);
+    const daysBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+    const daysEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const dayIdx = local.getUTCDay();
+    const hh = local.getUTCHours();
+    const mm = String(local.getUTCMinutes()).padStart(2, '0');
+    const dd = String(local.getUTCDate()).padStart(2, '0');
+    const mo = String(local.getUTCMonth() + 1).padStart(2, '0');
+    const yyyy = local.getUTCFullYear();
+    const hour12 = hh % 12 || 12;
+    const ampmEn = hh >= 12 ? 'PM' : 'AM';
+    let periodBn = 'সকাল';
+    if (hh >= 12 && hh < 16) periodBn = 'দুপুর';
+    else if (hh >= 16 && hh < 18) periodBn = 'বিকাল';
+    else if (hh >= 18 && hh < 20) periodBn = 'সন্ধ্যা';
+    else if (hh >= 20 || hh < 5) periodBn = 'রাত';
+
+    return {
+      intent: 'date_time_query',
+      action_taken: 'chat',
+      answer: isEn
+        ? `Today is ${daysEn[dayIdx]}, ${dd}/${mo}/${yyyy}, and the current time is ${hour12}:${mm} ${ampmEn}.`
+        : `আজ ${daysBn[dayIdx]}, তারিখ ${dd}/${mo}/${yyyy} এবং এখন সময় ${periodBn} ${hour12}:${mm}।`,
+    };
+  }
+
+  return null;
+}
+
+function detectHealthWellnessAnswer(raw, isEn, contacts) {
+  const lower = String(raw || '').toLowerCase();
+  const entries = [
+    {
+      keys: ['জ্বর', 'fever', 'গা গরম'],
+      bn: 'জ্বর হলে প্রচুর পানি ও তরল খাবার খান, কপালে জলপট্টি দিন এবং ডাক্তারের পরামর্শ ছাড়া নিজে থেকে অ্যান্টিবায়োটিক খাবেন না। জ্বর ১০২°F-এর বেশি হলে বা না কমলে ডাক্তার বা কেয়ারগিভারকে কল করুন।',
+      en: 'For fever, drink plenty of fluids, rest, use a cool damp cloth on your forehead, and contact your doctor or caregiver if fever stays high.',
+      includeContacts: true,
+    },
+    {
+      keys: ['মাথা ব্যথা', 'মাথাব্যথা', 'headache'],
+      bn: 'মাথা ব্যথা করলে শান্ত অন্ধকার ঘরে কিছুক্ষণ চোখ বন্ধ করে বিশ্রাম নিন, এক গ্লাস পানি পান করুন এবং প্রেসার পরীক্ষা করে দেখুন। ব্যথা তীব্র হলে ডাক্তারকে জানান।',
+      en: 'For a headache, rest quietly in a dim room, drink a glass of water, and check your blood pressure. Call your doctor if severe.',
+      includeContacts: true,
+    },
+    {
+      keys: ['প্রেসার', 'রক্তচাপ', 'blood pressure', 'bp'],
+      bn: 'উচ্চ বা নিম্ন রক্তচাপ নিয়ন্ত্রণে রাখতে সময়মতো প্রেসারের ওষুধ খান, লবণ ও অতিরিক্ত তৈলাক্ত খাবার কম খান, নিয়মিত পানি পান করুন এবং দিনে অন্তত একবার প্রেসার মাপুন।',
+      en: 'To manage blood pressure, take your prescribed BP medicine on time, limit salt and oily foods, stay hydrated, and monitor readings regularly.',
+    },
+    {
+      keys: ['ডায়াবেটিস', 'ডায়াবেটিস', 'সুগার', 'diabetes', 'blood sugar', 'ইনসুলিন'],
+      bn: 'ডায়াবেটিস নিয়ন্ত্রণে চিনি ও মিষ্টিজাতীয় খাবার এড়িয়ে চলুন, সময়মতো খাবার ও ওষুধ/ইনসুলিন নিন, শাকসবজি বেশি খান এবং প্রতিদিন হালকা ২০–৩০ মিনিট হাঁটুন।',
+      en: 'For diabetes care, avoid sugary foods, take meals and medicines/insulin on schedule, eat high-fiber vegetables, and walk gently for 20-30 minutes daily.',
+    },
+    {
+      keys: ['ঘুম', 'অনিদ্রা', 'ঘুম আসে না', 'sleep', 'insomnia'],
+      bn: 'ভালো ঘুমের জন্য ঘুমানোর ১ ঘণ্টা আগে মোবাইল/টিভি দেখা বন্ধ করুন, রাতে চা-কফি এড়িয়ে চলুন, হালকা গরম দুধ বা পানি পান করুন এবং প্রতিদিন একই সময়ে ঘুমাতে যান।',
+      en: 'For better sleep, avoid screens and caffeine before bedtime, keep your room calm and dark, and stick to a regular sleep schedule.',
+    },
+    {
+      keys: ['পানি', 'তৃষ্ণা', 'water', 'hydration'],
+      bn: 'প্রতিদিন পরিমিত (প্রায় ৬–৮ গ্লাস, ডাক্তারের বিশেষ নিষেধ না থাকলে) বিশুদ্ধ পানি পান করা জরুরি। হাতের কাছে সবসময় পানির বোতল রাখুন।',
+      en: 'Drink about 6-8 glasses of clean water daily unless your doctor advised a fluid limit. Keep a water bottle nearby.',
+    },
+    {
+      keys: ['দুর্বল', 'ক্লান্ত', 'মাথা ঘোর', 'weak', 'tired', 'dizzy'],
+      bn: 'দুর্বল বা মাথা ঘোরার মতো লাগলে সাথে সাথে কোথাও বসে পড়ুন, এক গ্লাস পানি বা খাবার স্যালাইন/ফল খান। মাথা ঘোরা না কমলে পরিবারকে জানান।',
+      en: 'If you feel weak or dizzy, sit or lie down safely right away, sip water or a light snack, and call your caregiver if it continues.',
+      includeContacts: true,
+    },
+    {
+      keys: ['ব্যায়াম', 'হাঁট', 'খেলা', 'স্মৃতিশক্তি', 'exercise', 'walk', 'memory tip'],
+      bn: 'প্রতিদিন সকাল বা বিকালে ১৫–৩০ মিনিট হালকা হাঁটা, গভীর শ্বাস নেওয়া এবং পরিবারের সাথে গল্প করা বা বই পড়া শরীর ও স্মৃতিশক্তি দুটোই ভালো রাখে।',
+      en: 'A daily 15-30 minute gentle walk, deep breathing, reading, and talking with family help keep both body and memory sharp.',
+    },
+  ];
+
+  for (const item of entries) {
+    if (item.keys.some(k => lower.includes(k))) {
+      return {
+        intent: 'health_guidance',
+        action_taken: item.includeContacts && contacts.length > 0 ? 'offer_call' : 'chat',
+        contacts: item.includeContacts ? contacts : [],
+        answer: isEn ? item.en : item.bn,
+      };
+    }
+  }
+  return null;
+}
+
+async function tryOptionalLlmAnswer(question, { isEn, patientName, memories, medicines, reminders }) {
+  const geminiKey = process.env.GEMINI_API_KEY;
+  const openaiKey = process.env.OPENAI_API_KEY;
+  const groqKey = process.env.GROQ_API_KEY;
+  if (!geminiKey && !openaiKey && !groqKey) return null;
+
+  const memContext = memories.slice(0, 12).map(m => `- ${m.raw_text}`).join('\n') || 'None';
+  const medContext = medicines.slice(0, 8).map(m => `- ${m.name} (${m.dosage || ''})`).join('\n') || 'None';
+  const remContext = reminders.slice(0, 6).map(r => `- ${r.title} (${r.time_of_day})`).join('\n') || 'None';
+
+  const sysPrompt =
+    `You are CareMind AI, a warm, empathetic assistant for elderly person "${patientName}" and their caregiver.\n` +
+    `Respond concisely in ${isEn ? 'English' : 'Bengali (বাংলা)'}. Be friendly, clear, and polite.\n` +
+    `Saved memories:\n${memContext}\nMedicines:\n${medContext}\nReminders:\n${remContext}\n` +
+    `If asked about something personal not in the saved records above, honestly say it is not recorded yet and offer to save it; otherwise answer helpfully.`;
+
+  try {
+    if (geminiKey) {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: question }] }],
+            generationConfig: { temperature: 0.4, maxOutputTokens: 280 },
+          }),
+          signal: AbortSignal.timeout(10000),
+        }
+      );
+      if (resp.ok) {
+        const data = await resp.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (text) return text;
+      }
+    }
+
+    const endpoint = groqKey
+      ? 'https://api.groq.com/openai/v1/chat/completions'
+      : 'https://api.openai.com/v1/chat/completions';
+    const key = groqKey || openaiKey;
+    const model = groqKey ? 'llama-3.1-8b-instant' : 'gpt-4o-mini';
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: sysPrompt },
+          { role: 'user', content: question },
+        ],
+        temperature: 0.4,
+        max_tokens: 280,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      const text = data?.choices?.[0]?.message?.content?.trim();
+      if (text) return text;
+    }
+  } catch (_) {}
   return null;
 }
 
@@ -236,10 +502,12 @@ function classifyUtterance(raw) {
     return 'mark_medicine_taken';
   }
 
-  // 4. Add/Save a new medicine schedule by voice
+  // 4. Add/Set/Save a new medicine schedule by voice
   const hasMedWord = MEDICINE_KEYWORDS.some(k => lower.includes(k));
   const hasAddVerb = MEDICINE_ADD_VERBS.some(v => lower.includes(v));
-  if (hasMedWord && hasAddVerb) {
+  const isMedQuery = MEDICINE_QUERY_MARKERS.some(q => lower.includes(q));
+  const hasTimeOrDose = extractTimesFromText(raw).length > 0 || /\d+\s*(?:mg|ml|mcg|gm|g|টি|টা)/i.test(bnToAsciiDigits(raw));
+  if (hasMedWord && !isMedQuery && (hasAddVerb || (!isQ && hasTimeOrDose))) {
     return 'add_medicine';
   }
 
@@ -259,7 +527,7 @@ function classifyUtterance(raw) {
   }
 
   // 8. Save memory (explicit OR natural declarative statement)
-  if (SAVE_PHRASES.some(p => lower.includes(p))) {
+  if (SAVE_PHRASES.some(p => lower.includes(p)) && !(isQ && lower.includes('আছে'))) {
     return 'save_memory';
   }
   const declarativeMarkers = [
@@ -304,7 +572,14 @@ async function fetchCareContacts(careSpaceId, elderlyId) {
     contacts.push({ name: name || roleLabel, role: roleLabel, phone: clean });
   };
 
+  let patientName = 'সদস্য';
+  let patientPhone = '';
   try {
+    const [uRows] = await pool.execute('SELECT first_name, last_name, phone FROM users WHERE id = ? LIMIT 1', [elderlyId]);
+    if (uRows.length > 0) {
+      patientName = `${uRows[0].first_name || ''} ${uRows[0].last_name || ''}`.trim() || patientName;
+      patientPhone = uRows[0].phone || '';
+    }
     const [profiles] = await pool.execute(
       `SELECT emergency_contact_name, emergency_contact_phone, primary_doctor_name, primary_doctor_phone,
               blood_group, allergies, chronic_conditions, medical_notes
@@ -318,17 +593,43 @@ async function fetchCareContacts(careSpaceId, elderlyId) {
        WHERE m.care_space_id = ? AND u.role = 'Caregiver'`,
       [careSpaceId]
     );
+    const caregiverNames = [];
     for (const cg of caregivers) {
-      pushContact(`${cg.first_name || ''} ${cg.last_name || ''}`.trim() || 'Caregiver', 'Caregiver', cg.phone);
+      const fullName = `${cg.first_name || ''} ${cg.last_name || ''}`.trim() || 'Caregiver';
+      caregiverNames.push(fullName);
+      pushContact(fullName, 'Caregiver', cg.phone);
     }
     const profile = profiles[0] || null;
     if (profile) {
       pushContact(profile.emergency_contact_name || 'Emergency Contact', 'Emergency', profile.emergency_contact_phone);
       pushContact(profile.primary_doctor_name || 'Doctor', 'Doctor', profile.primary_doctor_phone);
     }
-    return { contacts, profile };
+    return { contacts, profile, patientName, patientPhone, caregiverNames };
   } catch (_) {
-    return { contacts, profile: null };
+    return { contacts, profile: null, patientName, patientPhone, caregiverNames: [] };
+  }
+}
+
+async function logAiTurn({ careSpaceId, userId, rawText, intent, answer, isGrounded = true, matches = [] }) {
+  try {
+    const [qRes] = await pool.execute(
+      'INSERT INTO ai_questions (care_space_id, user_id, question_text, intent, answer_text, is_grounded) VALUES (?, ?, ?, ?, ?, ?)',
+      [careSpaceId, userId, rawText, intent || 'question', answer, isGrounded ? 1 : 0]
+    );
+    const questionId = qRes.insertId;
+    for (let i = 0; i < matches.length; i++) {
+      const match = matches[i];
+      if (match && match.memory_id) {
+        await pool.execute(
+          'INSERT INTO ai_question_matches (question_id, memory_id, bm25_score, cosine_score, retrieved_by, hybrid_score, rank_position) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [questionId, match.memory_id, match.bm25_score || 0, match.cosine_score || 0, match.retrieved_by || 'BM25', match.hybrid_score || 0, i + 1]
+        );
+      }
+    }
+    return questionId;
+  } catch (err) {
+    console.error('[DB Log Error] Failed logging AI question:', err.message);
+    return null;
   }
 }
 
@@ -346,7 +647,43 @@ router.post('/', auth, async (req, res) => {
 
   try {
     const targetElderlyId = await resolveTargetElderlyId(req);
-    const commandType = classifyUtterance(rawText);
+    const { contacts, profile, patientName, patientPhone, caregiverNames } = await fetchCareContacts(careSpaceId, targetElderlyId);
+
+    // Check recent pending multi-turn prompt within last 5 minutes
+    let pendingIntent = null;
+    try {
+      const [lastRows] = await pool.execute(
+        `SELECT intent FROM ai_questions
+         WHERE care_space_id = ? AND user_id = ? AND created_at >= NOW() - INTERVAL 5 MINUTE
+         ORDER BY id DESC LIMIT 1`,
+        [careSpaceId, userId]
+      );
+      if (lastRows.length > 0 && String(lastRows[0].intent || '').startsWith('awaiting_')) {
+        pendingIntent = lastRows[0].intent;
+      }
+    } catch (_) {}
+
+    const lowerRaw = rawText.toLowerCase();
+    if (pendingIntent && CANCEL_PENDING_PHRASES.some(p => lowerRaw.includes(p))) {
+      const answer = isEn ? 'Okay, cancelled. Tell me if you need anything else.' : 'ঠিক আছে, বাতিল করলাম। আর কোনো সাহায্য লাগলে বলুন।';
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'cancelled', answer });
+      return res.json({ success: true, intent: 'cancelled', action_taken: 'chat', answer, is_grounded: true });
+    }
+
+    let commandType = classifyUtterance(rawText);
+    const smallTalkPreview = detectSmallTalk(rawText, isEn, tzOffset, contacts);
+
+    // Override pending slot only for non-question replies that don't invoke another explicit command
+    if (
+      pendingIntent &&
+      !hasQuestionForm(rawText) &&
+      !smallTalkPreview &&
+      ['question', 'save_memory'].includes(commandType)
+    ) {
+      if (pendingIntent === 'awaiting_medicine_details') commandType = 'add_medicine';
+      else if (pendingIntent === 'awaiting_memory_details') commandType = 'save_memory';
+      else if (pendingIntent === 'awaiting_reminder_details') commandType = 'create_reminder';
+    }
 
     // =========================================================================
     // 1. VOICE SOS TRIGGER
@@ -354,8 +691,6 @@ router.post('/', auth, async (req, res) => {
     if (commandType === 'trigger_sos') {
       const connection = await pool.getConnection();
       let alertId = null;
-      let patientName = 'প্রবীণ সদস্য';
-      let patientPhone = '';
       try {
         await connection.beginTransaction();
         const [aRes] = await connection.execute(
@@ -363,11 +698,6 @@ router.post('/', auth, async (req, res) => {
           [careSpaceId, targetElderlyId, 'Active']
         );
         alertId = aRes.insertId;
-        const [uRows] = await connection.execute('SELECT first_name, last_name, phone FROM users WHERE id = ?', [targetElderlyId]);
-        if (uRows.length > 0) {
-          patientName = `${uRows[0].first_name || ''} ${uRows[0].last_name || ''}`.trim() || patientName;
-          patientPhone = uRows[0].phone || '';
-        }
         const [recipients] = await connection.execute(
           `SELECT m.user_id FROM care_space_members m JOIN users u ON m.user_id = u.id
            WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
@@ -388,11 +718,11 @@ router.post('/', auth, async (req, res) => {
         connection.release();
       }
 
-      const { contacts } = await fetchCareContacts(careSpaceId, targetElderlyId);
       const answer = isEn
         ? 'Emergency SOS alert has been sent to your caregiver and family! You can also tap Call below.'
         : 'আপনার পরিবার ও কেয়ারগিভারের কাছে জরুরি SOS অ্যালার্ট পাঠানো হয়েছে! চাইলে নিচের বাটনে চাপ দিয়ে সরাসরি কলও করতে পারেন।';
 
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'trigger_sos', answer });
       return res.json({
         success: true,
         intent: 'trigger_sos',
@@ -405,10 +735,24 @@ router.post('/', auth, async (req, res) => {
     }
 
     // =========================================================================
-    // 2. VOICE ADD MEDICINE SCHEDULE (Elderly or Caregiver by voice!)
+    // 2. VOICE ADD / SET MEDICINE SCHEDULE (Multi-turn slot support!)
     // =========================================================================
     if (commandType === 'add_medicine') {
       const parsedMed = parseMedicineVoiceCommand(rawText);
+      if (!parsedMed.hasValidName) {
+        const answer = isEn
+          ? "Sure! Please tell me the medicine name and what time to take it — for example: 'Save Napa 500mg at 9 AM'."
+          : "অবশ্যই! কোন ওষুধ, কতটুকু ডোজ এবং কয়টায় খাবেন বলুন — যেমন: 'সকাল ৯টায় নাপা ৫০০mg সেট কর'।";
+        await logAiTurn({ careSpaceId, userId, rawText, intent: 'awaiting_medicine_details', answer });
+        return res.json({
+          success: true,
+          intent: 'awaiting_medicine_details',
+          action_taken: 'ask_medicine_details',
+          answer,
+          is_grounded: true,
+        });
+      }
+
       const connection = await pool.getConnection();
       try {
         await connection.beginTransaction();
@@ -446,6 +790,7 @@ router.post('/', auth, async (req, res) => {
           ? `Medicine "${parsedMed.name}" (${parsedMed.dosage}) has been saved for ${timesLabel}.`
           : `ওষুধ "${parsedMed.name}" (${parsedMed.dosage}) প্রতিদিন ${timesLabel} সময়ের জন্য সেভ ও অ্যালার্ম সেট করা হয়েছে।`;
 
+        await logAiTurn({ careSpaceId, userId, rawText, intent: 'add_medicine', answer });
         return res.json({
           success: true,
           intent: 'add_medicine',
@@ -484,13 +829,15 @@ router.post('/', auth, async (req, res) => {
       );
 
       if (pendingLogs.length === 0) {
+        const answer = isEn
+          ? 'All scheduled medicines for today are already marked as taken!'
+          : 'আজকের নির্ধারিত সবগুলো ওষুধ আগেই খাওয়া সম্পন্ন হয়েছে।';
+        await logAiTurn({ careSpaceId, userId, rawText, intent: 'mark_medicine_taken', answer });
         return res.json({
           success: true,
           intent: 'mark_medicine_taken',
           action_taken: 'no_pending_medicine',
-          answer: isEn
-            ? 'All scheduled medicines for today are already marked as taken!'
-            : 'আজকের নির্ধারিত সবগুলো ওষুধ আগেই খাওয়া সম্পন্ন হয়েছে।',
+          answer,
           is_grounded: true,
         });
       }
@@ -506,6 +853,7 @@ router.post('/', auth, async (req, res) => {
         ? `Great! Marked "${matchedLog.name}" (${matchedLog.time_of_day}) as taken.`
         : `দারুণ! "${matchedLog.name}" (${matchedLog.time_of_day}) ওষুধ খাওয়া সম্পন্ন হিসেবে রেকর্ড করেছি।`;
 
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'mark_medicine_taken', answer });
       return res.json({
         success: true,
         intent: 'mark_medicine_taken',
@@ -517,10 +865,24 @@ router.post('/', auth, async (req, res) => {
     }
 
     // =========================================================================
-    // 4. VOICE SAVE MEMORY (Auto-save without manual form)
+    // 4. VOICE SAVE MEMORY (Auto-save or ask content if user only asked to add)
     // =========================================================================
     if (commandType === 'save_memory') {
-      const cleanMemory = stripMemoryCommand(rawText);
+      const cleanMemory = pendingIntent === 'awaiting_memory_details' ? rawText : stripMemoryCommand(rawText);
+      if (!cleanMemory || cleanMemory.length < 2) {
+        const answer = isEn
+          ? "Sure! Please tell me what memory or detail you want to save — for example: 'My son Rahim visited yesterday'."
+          : "অবশ্যই! কোন কথা বা স্মৃতি সেভ করতে চান তা বলুন — যেমন: 'আমার ছেলে রহিম গতকাল এসেছিল'।";
+        await logAiTurn({ careSpaceId, userId, rawText, intent: 'awaiting_memory_details', answer });
+        return res.json({
+          success: true,
+          intent: 'awaiting_memory_details',
+          action_taken: 'ask_memory_details',
+          answer,
+          is_grounded: true,
+        });
+      }
+
       const [ins] = await pool.execute(
         'INSERT INTO memories (care_space_id, created_by, elderly_id, raw_text, category, extraction_status) VALUES (?, ?, ?, ?, ?, ?)',
         [careSpaceId, userId, targetElderlyId, cleanMemory, 'Other', 'pending']
@@ -548,6 +910,7 @@ router.post('/', auth, async (req, res) => {
         ? `Got it! I have saved this memory: "${cleanMemory}"`
         : `ঠিক আছে, আমি আপনার এই কথাটি স্মৃতি হিসেবে সেভ করে রেখেছি: "${cleanMemory}"`;
 
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'save_memory', answer });
       return res.json({
         success: true,
         intent: 'save_memory',
@@ -574,24 +937,43 @@ router.post('/', auth, async (req, res) => {
         const match = rems.find(r => qTokens.some(t => String(r.title || '').toLowerCase().includes(t))) || rems[0];
         await pool.execute('UPDATE care_space_reminders SET is_active = FALSE WHERE id = ?', [match.id]);
         sendReminderSyncToElderly(careSpaceId, targetElderlyId, { action: 'CANCEL', reminder_id: match.id }).catch(() => {});
+        const answer = isEn
+          ? `Cancelled reminder "${match.title}".`
+          : `"${match.title}" রিমাইন্ডারটি বন্ধ করে দেওয়া হয়েছে।`;
+        await logAiTurn({ careSpaceId, userId, rawText, intent: 'cancel_reminder', answer });
         return res.json({
           success: true,
           intent: 'cancel_reminder',
           action_taken: 'reminder_cancelled',
           cancelled_reminder_id: match.id,
-          answer: isEn
-            ? `Cancelled reminder "${match.title}".`
-            : `"${match.title}" রিমাইন্ডারটি বন্ধ করে দেওয়া হয়েছে।`,
+          answer,
           is_grounded: true,
         });
       }
+      const answer = isEn ? 'You have no active reminders to cancel.' : 'বন্ধ করার মতো কোনো সক্রিয় রিমাইন্ডার নেই।';
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'cancel_reminder', answer });
+      return res.json({ success: true, intent: 'cancel_reminder', action_taken: 'chat', answer, is_grounded: true });
     }
 
     // =========================================================================
-    // 6. VOICE REMINDER CREATION
+    // 6. VOICE REMINDER CREATION (Multi-turn slot support!)
     // =========================================================================
     if (commandType === 'create_reminder') {
       const fallbackParsed = parseReminderFallback(rawText);
+      if (!fallbackParsed.hasValidTitle) {
+        const answer = isEn
+          ? "Sure! What reminder should I set and at what time? For example: 'Remind me to walk at 5 PM'."
+          : "অবশ্যই! কী বিষয়ে এবং কয়টায় রিমাইন্ডার সেট করবো? যেমন: 'বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও'।";
+        await logAiTurn({ careSpaceId, userId, rawText, intent: 'awaiting_reminder_details', answer });
+        return res.json({
+          success: true,
+          intent: 'awaiting_reminder_details',
+          action_taken: 'ask_reminder_details',
+          answer,
+          is_grounded: true,
+        });
+      }
+
       const title = fallbackParsed.title;
       let timeStr = fallbackParsed.time_of_day;
       let repeatType = fallbackParsed.repeat_type;
@@ -625,6 +1007,7 @@ router.post('/', auth, async (req, res) => {
         ? `Done! I scheduled a daily reminder "${title}" for ${timeStr}.`
         : `ঠিক আছে! আমি ${timeStr} সময়ের জন্য "${title}" রিমাইন্ডার সেট করে দিয়েছি।`;
 
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'create_reminder', answer });
       return res.json({
         success: true,
         intent: 'create_reminder',
@@ -648,12 +1031,14 @@ router.post('/', auth, async (req, res) => {
         profile: 'প্রোফাইল পাতা খুলে দিচ্ছি।',
         report: 'ক্লিনিক্যাল অ্যাডহেরেন্স রিপোর্ট খুলে দিচ্ছি।',
       };
+      const answer = isEn ? `Opening ${target} for you.` : (labelsBn[target] || 'পাতাটি খুলে দিচ্ছি।');
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'navigate_screen', answer });
       return res.json({
         success: true,
         intent: 'navigate_screen',
         action_taken: 'navigate',
         navigate_to: target,
-        answer: isEn ? `Opening ${target} for you.` : (labelsBn[target] || 'পাতাটি খুলে দিচ্ছি।'),
+        answer,
         is_grounded: true,
       });
     }
@@ -661,7 +1046,6 @@ router.post('/', auth, async (req, res) => {
     // =========================================================================
     // 8. VOICE CALL CAREGIVER / DOCTOR
     // =========================================================================
-    const { contacts, profile } = await fetchCareContacts(careSpaceId, targetElderlyId);
     if (commandType === 'call_help') {
       const answer = contacts.length > 0
         ? (isEn
@@ -671,6 +1055,7 @@ router.post('/', auth, async (req, res) => {
             ? 'No emergency phone number is saved yet. Please tap the red SOS button on your home screen.'
             : 'জরুরি ফোন নম্বর এখনো সেভ করা নেই। হোম স্ক্রিনের লাল SOS বাটনে চাপ দিন।');
 
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'call_help', answer });
       return res.json({
         success: true,
         intent: 'call_help',
@@ -682,23 +1067,48 @@ router.post('/', auth, async (req, res) => {
     }
 
     // =========================================================================
-    // 9. STRUCTURED CARE Q&A (Medicines, Reminders, Summary, Doctor/Profile)
+    // 9. SMALL TALK, GREETINGS, WELL-BEING, HELP, DATE/TIME
+    // =========================================================================
+    if (smallTalkPreview) {
+      await logAiTurn({ careSpaceId, userId, rawText, intent: smallTalkPreview.intent, answer: smallTalkPreview.answer });
+      return res.json({
+        success: true,
+        intent: smallTalkPreview.intent,
+        action_taken: smallTalkPreview.action_taken,
+        contacts: smallTalkPreview.contacts || [],
+        answer: smallTalkPreview.answer,
+        is_grounded: true,
+      });
+    }
+
+    // =========================================================================
+    // 10. STRUCTURED CARE Q&A (Identity, Summary, Medicines, Reminders, Memories, Profile)
     // =========================================================================
     const qLower = rawText.toLowerCase();
 
-    // 9A. Daily Summary Query
+    // 10A. User Identity ("আমার নাম কি", "আমি কে")
+    if (['আমার নাম', 'আমি কে', 'আমার পরিচয়', 'আমার পরিচয়', 'my name', 'who am i'].some(k => qLower.includes(k))) {
+      const answer = isEn
+        ? `Your name is ${patientName}${patientPhone ? ` (${patientPhone})` : ''}.`
+        : `আপনার নাম ${patientName}${patientPhone ? ` এবং আপনার ফোন নম্বর ${patientPhone}` : ''}।`;
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'user_identity', answer });
+      return res.json({ success: true, intent: 'user_identity', action_taken: 'chat', answer, is_grounded: true });
+    }
+
+    // 10B. Daily Summary Query
     if (['সামারি', 'সারাংশ', 'সারাদিন', 'আজকের অবস্থা', 'summary', 'today status'].some(k => qLower.includes(k))) {
       const [sumRows] = await pool.execute(
         'SELECT summary_text FROM daily_summaries WHERE care_space_id = ? AND elderly_id = ? ORDER BY summary_date DESC LIMIT 1',
         [careSpaceId, targetElderlyId]
       );
       if (sumRows.length > 0 && sumRows[0].summary_text) {
+        await logAiTurn({ careSpaceId, userId, rawText, intent: 'daily_summary', answer: sumRows[0].summary_text });
         return res.json({ success: true, intent: 'daily_summary', answer: sumRows[0].summary_text, is_grounded: true });
       }
     }
 
-    // 9B. Medicines Query
-    if (['ওষুধ', 'মেডিসিন', 'ট্যাবলেট', 'ডোজ', 'ক্যাপসুল', 'medicine', 'tablet', 'dose', 'pill'].some(k => qLower.includes(k))) {
+    // 10C. Medicines Query (checks today's logs AND active medicines+schedules!)
+    if (MEDICINE_KEYWORDS.some(k => qLower.includes(k))) {
       const { startUtcSql, endUtcSql } = getLocalDayBounds(tzOffset);
       const [medLogs] = await pool.execute(
         `SELECT ml.status, m.name, m.dosage, TIME_FORMAT(ms.time_of_day, '%H:%i') as time_of_day
@@ -710,41 +1120,69 @@ router.post('/', auth, async (req, res) => {
          ORDER BY ms.time_of_day ASC`,
         [careSpaceId, targetElderlyId, startUtcSql, endUtcSql]
       );
+
+      let answer;
       if (medLogs.length > 0) {
         const pending = medLogs.filter(l => l.status === 'Pending');
-        let answer;
         if (pending.length > 0) {
           const listStr = pending.slice(0, 4).map(p => `${p.name} (${p.dosage || '১টি'} - ${p.time_of_day})`).join(', ');
-          answer = isEn
-            ? `Upcoming medicines today: ${listStr}.`
-            : `আজকের বাকি থাকা ওষুধগুলো হলো: ${listStr}।`;
+          answer = isEn ? `Upcoming medicines today: ${listStr}.` : `আজকের বাকি থাকা ওষুধগুলো হলো: ${listStr}।`;
         } else {
           answer = isEn
             ? `All ${medLogs.length} scheduled medicines for today have already been taken.`
             : `আজকের নির্ধারিত সবগুলো (${medLogs.length}টি) ওষুধ খাওয়া সম্পন্ন হয়েছে।`;
         }
-        return res.json({ success: true, intent: 'medication', answer, is_grounded: true });
+      } else {
+        const [meds] = await pool.execute(
+          `SELECT m.id, m.name, m.dosage,
+                  GROUP_CONCAT(TIME_FORMAT(ms.time_of_day, '%H:%i') ORDER BY ms.time_of_day SEPARATOR ', ') as times
+           FROM medicines m
+           LEFT JOIN medicine_schedules ms ON ms.medicine_id = m.id
+           WHERE m.care_space_id = ? AND m.elderly_id = ?
+           GROUP BY m.id
+           ORDER BY m.id DESC LIMIT 5`,
+          [careSpaceId, targetElderlyId]
+        );
+        if (meds.length > 0) {
+          const listStr = meds.map(m => `${m.name}${m.dosage ? ` (${m.dosage})` : ''}${m.times ? ` — ${m.times}` : ''}`).join(', ');
+          answer = isEn ? `Your saved medicines: ${listStr}.` : `আপনার সেভ করা ওষুধগুলো হলো: ${listStr}।`;
+        } else {
+          answer = isEn
+            ? "No medicines are saved yet. Tell me something like 'Save Napa 500mg at 9 AM' to add one."
+            : "আপনার এখনো কোনো ওষুধ সেভ করা নেই। নতুন ওষুধ যোগ করতে চাইলে বলুন, যেমন: 'সকাল ৯টায় নাপা ৫০০mg সেট কর'।";
+        }
       }
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'medication', answer });
+      return res.json({ success: true, intent: 'medication', answer, is_grounded: true });
     }
 
-    // 9C. Reminders Query
-    if (['রিমাইন্ডার', 'রুটিন', 'reminder', 'routine'].some(k => qLower.includes(k))) {
+    // 10D. Reminders Query
+    if (['রিমাইন্ডার', 'রুটিন', 'অ্যালার্ম', 'reminder', 'routine', 'alarm'].some(k => qLower.includes(k))) {
       const [rems] = await pool.execute(
         `SELECT title, time_of_day FROM care_space_reminders
          WHERE care_space_id = ? AND is_active = TRUE AND (elderly_id = ? OR elderly_id IS NULL)
          ORDER BY time_of_day ASC LIMIT 5`,
         [careSpaceId, targetElderlyId]
       );
-      if (rems.length > 0) {
-        const listStr = rems.map(r => `${r.title} (${r.time_of_day})`).join(', ');
-        const answer = isEn ? `Active reminders: ${listStr}.` : `আজকের রিমাইন্ডারগুলো হলো: ${listStr}।`;
-        return res.json({ success: true, intent: 'reminder_query', answer, is_grounded: true });
-      }
+      const answer = rems.length > 0
+        ? (isEn
+            ? `Active reminders: ${rems.map(r => `${r.title} (${r.time_of_day})`).join(', ')}.`
+            : `আপনার সক্রিয় রিমাইন্ডারগুলো হলো: ${rems.map(r => `${r.title} (${r.time_of_day})`).join(', ')}।`)
+        : (isEn
+            ? "No active reminders right now. Tell me 'Remind me to walk at 5 PM' to set one."
+            : "আপনার এখনো কোনো সক্রিয় রিমাইন্ডার নেই। নতুন রিমাইন্ডার দিতে চাইলে বলুন, যেমন: 'বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও'।");
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'reminder_query', answer });
+      return res.json({ success: true, intent: 'reminder_query', answer, is_grounded: true });
     }
 
-    // 9D. Profile / Doctor / Blood Group / Emergency Contact Query
-    if (['ডাক্তার', 'ব্লাড', 'রক্ত', 'অ্যালার্জি', 'জরুরি', 'ফোন', 'নম্বর', 'নাম্বার', 'কেয়ারগিভার', 'doctor', 'blood', 'allergy', 'phone', 'contact', 'caregiver'].some(k => qLower.includes(k))) {
+    // 10E. Profile / Doctor / Blood Group / Caregiver / Emergency Contact Query
+    if (['ডাক্তার', 'ব্লাড', 'রক্ত', 'অ্যালার্জি', 'জরুরি', 'ফোন', 'নম্বর', 'নাম্বার', 'কেয়ারগিভার', 'কেয়ারগিভার', 'doctor', 'blood', 'allergy', 'phone', 'contact', 'caregiver'].some(k => qLower.includes(k))) {
       const parts = [];
+      if (qLower.includes('কেয়ারগিভার') || qLower.includes('কেয়ারগিভার') || qLower.includes('caregiver')) {
+        if (caregiverNames.length > 0) {
+          parts.push(isEn ? `Caregiver(s): ${caregiverNames.join(', ')}.` : `আপনার কেয়ারগিভার হলেন: ${caregiverNames.join(', ')}।`);
+        }
+      }
       if (qLower.includes('ডাক্তার') || qLower.includes('doctor')) {
         if (profile?.primary_doctor_name || profile?.primary_doctor_phone) {
           parts.push(isEn
@@ -767,19 +1205,13 @@ router.post('/', auth, async (req, res) => {
         parts.push(isEn ? `${c.name} (${c.role}): ${c.phone}` : `${c.name}-এর নম্বর: ${c.phone}।`);
       }
       if (parts.length > 0) {
-        return res.json({
-          success: true,
-          intent: 'care_profile',
-          answer: parts.join(' '),
-          contacts,
-          is_grounded: true,
-        });
+        const answer = parts.join(' ');
+        await logAiTurn({ careSpaceId, userId, rawText, intent: 'care_profile', answer });
+        return res.json({ success: true, intent: 'care_profile', answer, contacts, is_grounded: true });
       }
     }
 
-    // =========================================================================
-    // 10. GROUNDED MEMORY Q&A + PHOTO + CONFUSION DETECTION
-    // =========================================================================
+    // 10F. Memory Overview Query ("আমার কি কি স্মৃতি আছে")
     const [memories] = await pool.execute(
       `SELECT id, raw_text, category, created_at
        FROM memories
@@ -788,6 +1220,21 @@ router.post('/', auth, async (req, res) => {
       [careSpaceId, targetElderlyId]
     );
 
+    if (['কি কি স্মৃতি', 'কী কী স্মৃতি', 'সব স্মৃতি', 'স্মৃতির তালিকা', 'শেষ স্মৃতি', 'my memories', 'saved memories'].some(k => qLower.includes(k))) {
+      const answer = memories.length > 0
+        ? (isEn
+            ? `Your latest saved memories:\n${memories.slice(0, 5).map(m => `• ${m.raw_text}`).join('\n')}`
+            : `আপনার সাম্প্রতিক সেভ করা স্মৃতিগুলো:\n${memories.slice(0, 5).map(m => `• ${m.raw_text}`).join('\n')}`)
+        : (isEn
+            ? 'No memories saved yet. Tell me something and say save to store it.'
+            : 'এখনো কোনো স্মৃতি সেভ করা নেই। কোনো কিছু মনে রাখতে চাইলে আমাকে বলুন।');
+      await logAiTurn({ careSpaceId, userId, rawText, intent: 'memory_list', answer });
+      return res.json({ success: true, intent: 'memory_list', answer, is_grounded: true });
+    }
+
+    // =========================================================================
+    // 11. GROUNDED MEMORY Q&A + PHOTO + HEALTH GUIDANCE + OPTIONAL LLM + CONFUSION
+    // =========================================================================
     let templatesMap = null;
     try {
       const [tplRows] = await pool.execute('SELECT template_key, template_text FROM ai_prompt_templates');
@@ -801,7 +1248,9 @@ router.post('/', auth, async (req, res) => {
 
     let answer;
     let isGrounded = true;
-    const intent = aiResult.intent || 'question';
+    let intent = aiResult.intent || 'question';
+    let actionTaken = null;
+    let extraContacts = [];
     let matches = aiResult.matches || [];
     let matchedMemoryId = matches[0]?.memory_id || null;
 
@@ -843,14 +1292,56 @@ router.post('/', auth, async (req, res) => {
         matchedMemoryId = bestMatch.id;
         matches = [{ memory_id: bestMatch.id, raw_text: bestMatch.raw_text, bm25_score: maxScore, cosine_score: 0, hybrid_score: maxScore, retrieved_by: 'BM25' }];
       } else {
-        answer = isEn
-          ? "I don't have that information yet. You can tell me to save it anytime."
-          : 'এই তথ্য আমার কাছে নেই। আপনি চাইলে এখনই আমাকে বলে সেভ করে রাখতে পারেন।';
         isGrounded = false;
       }
     } else {
-      answer = aiResult.answer || (isEn ? "I don't have that information yet." : 'এই তথ্য আমার কাছে নেই।');
+      answer = aiResult.answer || '';
       isGrounded = aiResult.is_grounded !== false;
+    }
+
+    // If personal memory retrieval did not find a match:
+    // 1) Check built-in Elderly Health & Wellness Guidance
+    // 2) Try optional external LLM (if GEMINI_API_KEY / GROQ_API_KEY / OPENAI_API_KEY is configured)
+    // 3) Give a warm, helpful response inviting the user to save/ask/command rather than a harsh dead end
+    if (!isGrounded) {
+      const healthHit = detectHealthWellnessAnswer(rawText, isEn, contacts);
+      if (healthHit) {
+        answer = healthHit.answer;
+        intent = healthHit.intent;
+        actionTaken = healthHit.action_taken;
+        extraContacts = healthHit.contacts || [];
+        isGrounded = true;
+      } else {
+        const [medsSummary] = await pool.execute(
+          'SELECT name, dosage FROM medicines WHERE care_space_id = ? AND elderly_id = ? ORDER BY id DESC LIMIT 8',
+          [careSpaceId, targetElderlyId]
+        );
+        const [remsSummary] = await pool.execute(
+          'SELECT title, time_of_day FROM care_space_reminders WHERE care_space_id = ? AND is_active = TRUE AND (elderly_id = ? OR elderly_id IS NULL) LIMIT 6',
+          [careSpaceId, targetElderlyId]
+        );
+        const llmAnswer = await tryOptionalLlmAnswer(rawText, {
+          isEn,
+          patientName,
+          memories,
+          medicines: medsSummary,
+          reminders: remsSummary,
+        });
+        if (llmAnswer) {
+          answer = llmAnswer;
+          intent = 'conversational_ai';
+          actionTaken = 'chat';
+        } else {
+          const looksPersonal = ['আমার', 'চশমা', 'চাবি', 'টাকা', 'ব্যাগ', 'ফোন', 'ছেলে', 'মেয়ে', 'মেয়ে', 'কোথায়', 'কোথায়', 'কে ', 'কবে', 'my ', 'where is'].some(k => qLower.includes(k));
+          answer = looksPersonal
+            ? (isEn
+                ? "I don't have this saved in your memories yet. If you tell me where it is or what happened, I can save it for you right away!"
+                : 'আপনার এই তথ্যটি এখনো স্মৃতিতে সেভ করা নেই। আপনি কোথায় রেখেছেন বা কী হয়েছিল আমাকে বললে আমি এখনই সেভ করে রাখবো!')
+            : (isEn
+                ? 'I heard you! You can ask me about your saved memories, medicines, reminders, health tips, or say "Save Napa 500mg at 9 AM" or "Save memory". How can I help?'
+                : 'আমি আপনার কথা বুঝতে পেরেছি! আমাকে আপনার সেভ করা স্মৃতি, আজকের ওষুধ, রিমাইন্ডার বা স্বাস্থ্য পরামর্শ জিজ্ঞাসা করতে পারেন — অথবা নতুন ওষুধ/স্মৃতি সেভ করতে বলুন, আমি সাথে সাথে করে দেব।');
+        }
+      }
     }
 
     let matchedImageData = null;
@@ -863,28 +1354,18 @@ router.post('/', auth, async (req, res) => {
       } catch (_) {}
     }
 
-    let questionId = null;
-    try {
-      const [qRes] = await pool.execute(
-        'INSERT INTO ai_questions (care_space_id, user_id, question_text, intent, answer_text, is_grounded) VALUES (?, ?, ?, ?, ?, ?)',
-        [careSpaceId, userId, rawText, intent, answer, isGrounded ? 1 : 0]
-      );
-      questionId = qRes.insertId;
-      for (let i = 0; i < matches.length; i++) {
-        const match = matches[i];
-        if (match.memory_id) {
-          await pool.execute(
-            'INSERT INTO ai_question_matches (question_id, memory_id, bm25_score, cosine_score, retrieved_by, hybrid_score, rank_position) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [questionId, match.memory_id, match.bm25_score || 0, match.cosine_score || 0, match.retrieved_by || 'BM25', match.hybrid_score || 0, i + 1]
-          );
-        }
-      }
-    } catch (dbErr) {
-      console.error('[DB Log Error] Failed logging AI question:', dbErr.message);
-    }
+    const questionId = await logAiTurn({
+      careSpaceId,
+      userId,
+      rawText,
+      intent,
+      answer,
+      isGrounded,
+      matches,
+    });
 
     let confusionInfo = { detected: false };
-    if (req.user.role === 'Elderly') {
+    if (req.user.role === 'Elderly' && !['conversational_ai', 'health_guidance'].includes(intent)) {
       try {
         const [pastQuestions] = await pool.execute(
           'SELECT question_text FROM ai_questions WHERE care_space_id = ? AND user_id = ? ' +
@@ -977,9 +1458,10 @@ router.post('/', auth, async (req, res) => {
       success: true,
       answer,
       intent,
+      action_taken: actionTaken,
       matches,
       matched_image_data: matchedImageData,
-      contacts,
+      contacts: extraContacts.length > 0 ? extraContacts : contacts,
       is_grounded: isGrounded,
       confusion: confusionInfo
     });

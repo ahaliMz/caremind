@@ -25,6 +25,14 @@ class OfflineAiAssistant {
         return isBn ? 'জরুরি কল' : 'Quick Call';
       case 'navigate':
         return isBn ? 'নেভিগেশন' : 'Opening Screen';
+      case 'ask_medicine_details':
+        return isBn ? 'ওষুধ সেটআপ' : 'Medicine Setup';
+      case 'ask_memory_details':
+        return isBn ? 'স্মৃতি সংরক্ষণ' : 'Save Memory';
+      case 'ask_reminder_details':
+        return isBn ? 'রিমাইন্ডার সেটআপ' : 'Reminder Setup';
+      case 'chat':
+        return isBn ? 'CareMind সহকারী' : 'CareMind Assistant';
       default:
         return isBn ? 'এআই উত্তর' : 'AI Answer';
     }
@@ -116,17 +124,89 @@ class OfflineAiAssistant {
     final lower = text.toLowerCase();
     final contacts = await OfflineCacheService.getCachedCareContacts();
 
+    // 0. Small talk / Greetings / Time (works even 100% offline!)
+    if (['কেমন আছো', 'কেমন আছেন', 'কেমন আছ', 'ভালো আছো', 'how are you'].any((p) => lower.contains(p))) {
+      return {
+        'answer': isBn
+            ? 'আমি ভালো আছি, ধন্যবাদ! আপনি কেমন আছেন? কোনো ওষুধ, স্মৃতি বা সাহায্যের দরকার হলে আমাকে বলুন।'
+            : "I'm doing great, thank you! How are you feeling today?",
+        'action_taken': 'chat',
+        'offline': true,
+      };
+    }
+    if (['আমি ভালো আছি', 'ভালো আছি', 'আলহামদুলিল্লাহ', 'i am fine', 'i am good'].any((p) => lower.contains(p))) {
+      return {
+        'answer': isBn
+            ? 'শুনে খুব ভালো লাগলো! দোয়া করি সবসময় সুস্থ থাকুন। কোনো সাহায্য লাগলে বলবেন।'
+            : 'Glad to hear that! Let me know anytime you need help.',
+        'action_taken': 'chat',
+        'offline': true,
+      };
+    }
+    if (['হ্যালো', 'হাই', 'সালাম', 'আসসালামু আলাইকুম', 'hello', 'hi ', 'hey'].any((p) => lower == p.trim() || lower.startsWith(p))) {
+      return {
+        'answer': isBn
+            ? 'আসসালামু আলাইকুম / হ্যালো! আমি CareMind সহকারী। কীভাবে সাহায্য করতে পারি?'
+            : 'Hello! I am CareMind assistant. How can I help you today?',
+        'action_taken': 'chat',
+        'offline': true,
+      };
+    }
+    if (['ধন্যবাদ', 'থ্যাংক', 'thanks', 'thank you'].any((p) => lower.contains(p))) {
+      return {
+        'answer': isBn ? 'আপনাকেও অনেক ধন্যবাদ! সবসময় পাশে আছি।' : "You're very welcome!",
+        'action_taken': 'chat',
+        'offline': true,
+      };
+    }
+    if (['তুমি কে', 'আপনি কে', 'তোমার নাম', 'who are you'].any((p) => lower.contains(p))) {
+      return {
+        'answer': isBn
+            ? 'আমি CareMind AI — আপনার ব্যক্তিগত স্মৃতি ও স্বাস্থ্য সহকারী।'
+            : 'I am CareMind AI, your personal health and memory assistant.',
+        'action_taken': 'chat',
+        'offline': true,
+      };
+    }
+    if (['কয়টা বাজে', 'সময় কত', 'আজ কি বার', 'আজ কয় তারিখ', 'what time', 'what date'].any((p) => lower.contains(p))) {
+      final now = DateTime.now();
+      const daysBn = ['সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার', 'রবিবার'];
+      final dayName = daysBn[(now.weekday - 1).clamp(0, 6)];
+      final hh = now.hour % 12 == 0 ? 12 : now.hour % 12;
+      final mm = now.minute.toString().padLeft(2, '0');
+      return {
+        'answer': isBn
+            ? 'আজ $dayName, ${now.day}/${now.month}/${now.year} এবং এখন $hh:$mm বাজে।'
+            : 'Today is ${now.day}/${now.month}/${now.year}, $hh:$mm.',
+        'action_taken': 'chat',
+        'offline': true,
+      };
+    }
+
     // 1. Call / Urgent Help offline
-    const callPhrases = ['কল কর', 'কল দাও', 'ফোন কর', 'ফোন দাও', 'call', 'বাঁচাও', 'help', 'emergency'];
+    const callPhrases = ['কল কর', 'কল দাও', 'ফোন কর', 'ফোন দাও', 'call', 'বাঁচাও', 'অসুস্থ', 'emergency'];
     if (callPhrases.any((p) => lower.contains(p))) {
       final answer = contacts.isNotEmpty
           ? (isBn
-              ? 'ইন্টারনেট সংযোগ নেই, তবে নিচের কল বাটনে চাপ দিয়ে ${contacts.first['name'] ?? 'কেয়ারগিভার'}-কে কল করতে পারবেন।'
-              : 'No internet connection, but tap Call below to dial ${contacts.first['name'] ?? 'Caregiver'} directly.')
+              ? 'নিচের কল বাটনে চাপ দিয়ে ${contacts.first['name'] ?? 'কেয়ারগিভার'}-কে কল করতে পারবেন।'
+              : 'Tap Call below to dial ${contacts.first['name'] ?? 'Caregiver'} directly.')
           : (isBn
-              ? 'ইন্টারনেট নেই এবং জরুরি নম্বর পাওয়া যায়নি। ফোনের ডায়ালার থেকে পরিবারকে কল করুন।'
-              : 'You are offline and no emergency number is cached.');
+              ? 'জরুরি নম্বর এখনো পাওয়া যায়নি। ফোনের ডায়ালার থেকে পরিবারকে কল করুন।'
+              : 'No emergency number is cached.');
       return {'answer': answer, 'action_taken': 'offer_call', 'contacts': contacts, 'offline': true};
+    }
+
+    // 1.5 Offline Medicine Add/Set Prompt
+    const medWords = ['ওষুধ', 'মেডিসিন', 'ট্যাবলেট', 'ডোজ', 'medicine', 'tablet', 'dose'];
+    const addVerbs = ['সেভ', 'সেট', 'অ্যাড', 'যোগ', 'add', 'save', 'set', 'schedule'];
+    if (medWords.any((k) => lower.contains(k)) && addVerbs.any((v) => lower.contains(v))) {
+      return {
+        'answer': isBn
+            ? 'এই মুহূর্তে ইন্টারনেট বা সার্ভারে সংযোগ নেই বলে নতুন ওষুধ সেভ করা যাচ্ছে না। নেট সংযোগ পেলে বলুন: "সকাল ৯টায় নাপা ৫০০mg সেট কর" — আমি সাথে সাথে সেভ করে দেব।'
+            : 'Cannot save a new medicine while offline. Once connected, say: "Save Napa 500mg at 9 AM".',
+        'action_taken': 'ask_medicine_details',
+        'offline': true,
+      };
     }
 
     // 2. Save memory offline -> queue for auto-sync
@@ -140,15 +220,14 @@ class OfflineAiAssistant {
       await OfflineCacheService.queuePendingMemory(text);
       return {
         'answer': isBn
-            ? 'ইন্টারনেট নেই, তবে আপনার কথাটি ফোনে সেভ করা হয়েছে। নেট চালু হলেই সার্ভারে যুক্ত হয়ে যাবে।'
-            : 'You are offline, so I saved this on your phone and will sync it once internet returns.',
+            ? 'ইন্টারনেট সংযোগ না থাকায় কথাটি ফোনে সেভ রাখা হয়েছে। নেট এলেই সার্ভারে যুক্ত হয়ে যাবে।'
+            : 'Saved offline on your phone and will sync once internet returns.',
         'action_taken': 'memory_saved',
         'offline': true,
       };
     }
 
     // 3. Medicines offline Q&A
-    const medWords = ['ওষুধ', 'মেডিসিন', 'ট্যাবলেট', 'ডোজ', 'medicine', 'tablet', 'dose'];
     if (medWords.any((k) => lower.contains(k))) {
       final meds = await OfflineCacheService.getCachedTodayMedicines();
       if (meds.isNotEmpty) {

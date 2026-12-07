@@ -57,9 +57,10 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
           context.t('আজকের ওষুধের অবস্থা কী?', "What is today's medicine status?"),
         ]
       : [
-          context.t('আমার চশমা কোথায়?', 'Where are my glasses?'),
+          context.t('কেমন আছো?', 'How are you?'),
+          context.t('সকাল ৯টায় নাপা ৫০০mg সেট কর', 'Save Napa 500mg at 9 AM'),
           context.t('আমার ছেলে গতকাল এসেছিল, এটা সেভ কর', 'Remember my son visited yesterday'),
-          context.t('সকাল ৯টায় নাপা ওষুধ সেভ কর', 'Save Napa medicine at 9 AM'),
+          context.t('আমার চশমা কোথায়?', 'Where are my glasses?'),
           context.t('বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও', 'Remind me to walk at 5 PM'),
         ];
 
@@ -68,6 +69,8 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
     super.initState();
     _initSpeech();
     _initTts();
+    // Pre-warm backend silently so Render responds fast when user speaks
+    ApiClient.get('/health').then((_) {}, onError: (_) {});
   }
 
   @override
@@ -174,13 +177,6 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
       _contacts = [];
     });
 
-    if (widget.speakAnswer) {
-      await _flutterTts.setLanguage(isBn ? "bn-BD" : "en-US");
-      _flutterTts.speak(isBn
-          ? 'একটু অপেক্ষা করুন, আমি আপনার জন্য দেখছি...'
-          : 'Please wait, checking for you...');
-    }
-
     try {
       final response = await ApiClient.post('/ask', {
         'question': q,
@@ -203,6 +199,14 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
         );
 
         if (mounted) {
+          if (actionTaken == 'ask_medicine_details' ||
+              actionTaken == 'ask_memory_details' ||
+              actionTaken == 'ask_reminder_details' ||
+              actionTaken == 'medicine_added' ||
+              actionTaken == 'memory_saved' ||
+              actionTaken == 'reminder_created') {
+            _textCtrl.clear();
+          }
           setState(() {
             _answer = receivedAnswer;
             _actionTaken = actionTaken;
