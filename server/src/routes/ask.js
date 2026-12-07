@@ -417,72 +417,6 @@ function detectHealthWellnessAnswer(raw, isEn, contacts) {
   return null;
 }
 
-async function tryOptionalLlmAnswer(question, { isEn, patientName, memories, medicines, reminders }) {
-  const geminiKey = process.env.GEMINI_API_KEY;
-  const openaiKey = process.env.OPENAI_API_KEY;
-  const groqKey = process.env.GROQ_API_KEY;
-  if (!geminiKey && !openaiKey && !groqKey) return null;
-
-  const memContext = memories.slice(0, 12).map(m => `- ${m.raw_text}`).join('\n') || 'None';
-  const medContext = medicines.slice(0, 8).map(m => `- ${m.name} (${m.dosage || ''})`).join('\n') || 'None';
-  const remContext = reminders.slice(0, 6).map(r => `- ${r.title} (${r.time_of_day})`).join('\n') || 'None';
-
-  const sysPrompt =
-    `You are CareMind AI, a warm, empathetic assistant for elderly person "${patientName}" and their caregiver.\n` +
-    `Respond concisely in ${isEn ? 'English' : 'Bengali (বাংলা)'}. Be friendly, clear, and polite.\n` +
-    `Saved memories:\n${memContext}\nMedicines:\n${medContext}\nReminders:\n${remContext}\n` +
-    `If asked about something personal not in the saved records above, honestly say it is not recorded yet and offer to save it; otherwise answer helpfully.`;
-
-  try {
-    if (geminiKey) {
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sysPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: question }] }],
-            generationConfig: { temperature: 0.4, maxOutputTokens: 280 },
-          }),
-          signal: AbortSignal.timeout(10000),
-        }
-      );
-      if (resp.ok) {
-        const data = await resp.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text) return text;
-      }
-    }
-
-    const endpoint = groqKey
-      ? 'https://api.groq.com/openai/v1/chat/completions'
-      : 'https://api.openai.com/v1/chat/completions';
-    const key = groqKey || openaiKey;
-    const model = groqKey ? 'llama-3.1-8b-instant' : 'gpt-4o-mini';
-    const resp = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: sysPrompt },
-          { role: 'user', content: question },
-        ],
-        temperature: 0.4,
-        max_tokens: 280,
-      }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (resp.ok) {
-      const data = await resp.json();
-      const text = data?.choices?.[0]?.message?.content?.trim();
-      if (text) return text;
-    }
-  } catch (_) {}
-  return null;
-}
-
 function classifyUtterance(raw) {
   const lower = raw.toLowerCase();
   const isQ = hasQuestionForm(raw);
@@ -1300,9 +1234,9 @@ router.post('/', auth, async (req, res) => {
     }
 
     // If personal memory retrieval did not find a match:
-    // 1) Check built-in Elderly Health & Wellness Guidance
-    // 2) Try optional external LLM (if GEMINI_API_KEY / GROQ_API_KEY / OPENAI_API_KEY is configured)
-    // 3) Give a warm, helpful response inviting the user to save/ask/command rather than a harsh dead end
+    // 1) Check CareMind's Elderly Health & Wellness Knowledge Base
+    // 2) Use CareMind's own Python AI Engine Intent Classifier (emergency / chitchat / medication / memory_new)
+    // 3) Give a clear, warm response inviting the user to save/ask/command
     if (!isGrounded) {
       const healthHit = detectHealthWellnessAnswer(rawText, isEn, contacts);
       if (healthHit) {
@@ -1311,36 +1245,31 @@ router.post('/', auth, async (req, res) => {
         actionTaken = healthHit.action_taken;
         extraContacts = healthHit.contacts || [];
         isGrounded = true;
+      } else if (intent === 'emergency') {
+        actionTaken = contacts.length > 0 ? 'offer_call' : 'chat';
+        extraContacts = contacts;
+        answer = isEn
+          ? 'This sounds urgent! Please tap Call below to reach your caregiver/doctor immediately, or press the red SOS button.'
+          : 'মনে হচ্ছে জরুরি সাহায্য দরকার! নিচের বাটনে চাপ দিয়ে এখনই পরিবার বা ডাক্তারকে কল করুন, অথবা লাল SOS বাটনে চাপ দিন।';
+      } else if (intent === 'chitchat') {
+        actionTaken = 'chat';
+        answer = isEn
+          ? 'I am here with you! You can ask how I am, check your medicines, save a memory, or set a reminder anytime.'
+          : 'আমি আপনার সাথেই আছি! যেকোনো সময় কুশল জানতে, ওষুধ সেট করতে, স্মৃতি সেভ করতে বা রিমাইন্ডার দিতে আমাকে বলতে পারেন।';
+      } else if (intent === 'medication') {
+        actionTaken = 'ask_medicine_details';
+        answer = isEn
+          ? "I couldn't find that in your saved medicines yet. To add one, say for example: 'Save Napa 500mg at 9 AM'."
+          : "এই ওষুধের তথ্য এখনো পাওয়া যায়নি। নতুন ওষুধ সেট করতে চাইলে বলুন — যেমন: 'সকাল ৯টায় নাপা ৫০০mg সেট কর'।";
       } else {
-        const [medsSummary] = await pool.execute(
-          'SELECT name, dosage FROM medicines WHERE care_space_id = ? AND elderly_id = ? ORDER BY id DESC LIMIT 8',
-          [careSpaceId, targetElderlyId]
-        );
-        const [remsSummary] = await pool.execute(
-          'SELECT title, time_of_day FROM care_space_reminders WHERE care_space_id = ? AND is_active = TRUE AND (elderly_id = ? OR elderly_id IS NULL) LIMIT 6',
-          [careSpaceId, targetElderlyId]
-        );
-        const llmAnswer = await tryOptionalLlmAnswer(rawText, {
-          isEn,
-          patientName,
-          memories,
-          medicines: medsSummary,
-          reminders: remsSummary,
-        });
-        if (llmAnswer) {
-          answer = llmAnswer;
-          intent = 'conversational_ai';
-          actionTaken = 'chat';
-        } else {
-          const looksPersonal = ['আমার', 'চশমা', 'চাবি', 'টাকা', 'ব্যাগ', 'ফোন', 'ছেলে', 'মেয়ে', 'মেয়ে', 'কোথায়', 'কোথায়', 'কে ', 'কবে', 'my ', 'where is'].some(k => qLower.includes(k));
-          answer = looksPersonal
-            ? (isEn
-                ? "I don't have this saved in your memories yet. If you tell me where it is or what happened, I can save it for you right away!"
-                : 'আপনার এই তথ্যটি এখনো স্মৃতিতে সেভ করা নেই। আপনি কোথায় রেখেছেন বা কী হয়েছিল আমাকে বললে আমি এখনই সেভ করে রাখবো!')
-            : (isEn
-                ? 'I heard you! You can ask me about your saved memories, medicines, reminders, health tips, or say "Save Napa 500mg at 9 AM" or "Save memory". How can I help?'
-                : 'আমি আপনার কথা বুঝতে পেরেছি! আমাকে আপনার সেভ করা স্মৃতি, আজকের ওষুধ, রিমাইন্ডার বা স্বাস্থ্য পরামর্শ জিজ্ঞাসা করতে পারেন — অথবা নতুন ওষুধ/স্মৃতি সেভ করতে বলুন, আমি সাথে সাথে করে দেব।');
-        }
+        const looksPersonal = ['আমার', 'চশমা', 'চাবি', 'টাকা', 'ব্যাগ', 'ফোন', 'ছেলে', 'মেয়ে', 'মেয়ে', 'কোথায়', 'কোথায়', 'কে ', 'কবে', 'my ', 'where is'].some(k => qLower.includes(k));
+        answer = looksPersonal
+          ? (isEn
+              ? "I don't have this saved in your memories yet. If you tell me where it is or what happened, I can save it for you right away!"
+              : 'আপনার এই তথ্যটি এখনো স্মৃতিতে সেভ করা নেই। আপনি কোথায় রেখেছেন বা কী হয়েছিল আমাকে বললে আমি এখনই সেভ করে রাখবো!')
+          : (isEn
+              ? 'I heard you! You can ask me about your saved memories, medicines, reminders, health tips, or say "Save Napa 500mg at 9 AM" or "Save memory". How can I help?'
+              : 'আমি আপনার কথা বুঝতে পেরেছি! আমাকে আপনার সেভ করা স্মৃতি, আজকের ওষুধ, রিমাইন্ডার বা স্বাস্থ্য পরামর্শ জিজ্ঞাসা করতে পারেন — অথবা নতুন ওষুধ/স্মৃতি সেভ করতে বলুন, আমি সাথে সাথে করে দেব।');
       }
     }
 
