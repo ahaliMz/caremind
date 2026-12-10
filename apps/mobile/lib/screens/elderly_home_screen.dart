@@ -708,6 +708,25 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                           ),
                         ],
                       ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton.icon(
+                          onPressed: () {
+                            _stopTts();
+                            Navigator.pop(bottomSheetCtx);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const ElderlyAskScreen()),
+                            );
+                          },
+                          icon: const Icon(Iconsax.messages_2, size: 18, color: AppTheme.primaryDark),
+                          label: Text(
+                            context.t('এআই চ্যাটে কথা চালিয়ে যান', 'Continue in AI Chat'),
+                            style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.primaryDark),
+                          ),
+                        ),
+                      ),
                     ],
                   ],
                 ),

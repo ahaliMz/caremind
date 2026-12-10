@@ -242,6 +242,9 @@ function detectSmallTalk(raw, isEn, tzOffset, contacts) {
     return {
       intent: 'small_talk_greeting',
       action_taken: 'chat',
+      suggested_replies: isEn
+        ? ['I am doing well', 'Check my medicines', 'Add a medicine', 'Remind me at 5 PM']
+        : ['আমি ভালো আছি', 'আজকের ওষুধ বলো', 'নতুন ওষুধ সেট কর', 'আজকে কি বার?'],
       answer: isEn
         ? "I'm doing great, thank you! How are you feeling today? Tell me if you need to add a medicine, save a memory, or check anything."
         : 'আমি ভালো আছি, ধন্যবাদ! আপনি কেমন আছেন? আপনার কোনো ওষুধ সেট করতে, স্মৃতি সেভ করতে বা কিছু জানতে চাইলে আমাকে বলুন।',
@@ -271,14 +274,26 @@ function detectSmallTalk(raw, isEn, tzOffset, contacts) {
     };
   }
 
-  // 4. Greetings
+  // 4. Greetings & Quick Acknowledgements
   if (/^(?:হ্যালো|হাই|সালাম|আসসালামু\s*আলাইকুম|ওয়ালাইকুম|ওহে|নমস্কার|শুভ\s*সকাল|শুভ\s*দুপুর|শুভ\s*বিকাল|শুভ\s*সন্ধ্যা|শুভ\s*রাত্রি|hello|hi|hey|good morning|good afternoon|good evening)[\s!.,?।]*$/i.test(lower)) {
     return {
       intent: 'small_talk_greeting',
       action_taken: 'chat',
+      suggested_replies: isEn
+        ? ['Add a medicine', 'Save a memory', 'Check today status', 'Set a reminder']
+        : ['নতুন ওষুধ সেট কর', 'স্মৃতি অ্যাড করতে চাই', 'আজকের ওষুধ বলো', 'রিমাইন্ডার সেট করো'],
       answer: isEn
         ? 'Hello! Welcome to CareMind. How can I help you today — medicines, memories, reminders, or calling family?'
         : 'আসসালামু আলাইকুম / হ্যালো! আমি CareMind সহকারী। আজ কীভাবে সাহায্য করতে পারি? ওষুধ সেট, স্মৃতি সেভ, রিমাইন্ডার বা যেকোনো কথা আমাকে বলতে পারেন।',
+    };
+  }
+  if (/^(?:ঠিক আছে|আচ্ছা|ওকে|হুম|হু|বুঝেছি|দারুণ|সাব্বাস|নাইস|গুড|বাঃ|চমৎকার|ok|okay|alright|good|nice|great|got it)[\s!.,?।]*$/i.test(lower)) {
+    return {
+      intent: 'small_talk_ack',
+      action_taken: 'chat',
+      answer: isEn
+        ? 'Great! Let me know whenever you need anything else.'
+        : 'বেশ! আর কোনো কিছু সেট করতে বা জানতে চাইলে আমাকে বলবেন।',
     };
   }
 
@@ -682,6 +697,9 @@ router.post('/', auth, async (req, res) => {
           success: true,
           intent: 'awaiting_medicine_details',
           action_taken: 'ask_medicine_details',
+          suggested_replies: isEn
+            ? ['Napa 500mg at 9 AM', 'Insulin at 10 PM', 'Cancel']
+            : ['সকাল ৯টায় নাপা ৫০০mg', 'রাত ১০টায় ইনসুলিন', 'বাদ দাও'],
           answer,
           is_grounded: true,
         });
@@ -812,6 +830,9 @@ router.post('/', auth, async (req, res) => {
           success: true,
           intent: 'awaiting_memory_details',
           action_taken: 'ask_memory_details',
+          suggested_replies: isEn
+            ? ['My son visited yesterday', 'My glasses are in the drawer', 'Cancel']
+            : ['আমার ছেলে গতকাল এসেছিল', 'আমার চশমা ড্রয়ারে আছে', 'বাদ দাও'],
           answer,
           is_grounded: true,
         });
@@ -903,6 +924,9 @@ router.post('/', auth, async (req, res) => {
           success: true,
           intent: 'awaiting_reminder_details',
           action_taken: 'ask_reminder_details',
+          suggested_replies: isEn
+            ? ['Walk at 5 PM', 'Drink water at 11 AM', 'Cancel']
+            : ['বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও', 'সকাল ১১টায় পানি খাব', 'বাদ দাও'],
           answer,
           is_grounded: true,
         });
@@ -1010,6 +1034,7 @@ router.post('/', auth, async (req, res) => {
         intent: smallTalkPreview.intent,
         action_taken: smallTalkPreview.action_taken,
         contacts: smallTalkPreview.contacts || [],
+        suggested_replies: smallTalkPreview.suggested_replies || [],
         answer: smallTalkPreview.answer,
         is_grounded: true,
       });
@@ -1293,97 +1318,8 @@ router.post('/', auth, async (req, res) => {
       matches,
     });
 
-    let confusionInfo = { detected: false };
-    if (req.user.role === 'Elderly' && !['conversational_ai', 'health_guidance'].includes(intent)) {
-      try {
-        const [pastQuestions] = await pool.execute(
-          'SELECT question_text FROM ai_questions WHERE care_space_id = ? AND user_id = ? ' +
-          (questionId ? 'AND id != ? ' : '') +
-          'AND created_at >= NOW() - INTERVAL 24 HOUR ORDER BY id DESC LIMIT 50',
-          questionId ? [careSpaceId, userId, questionId] : [careSpaceId, userId]
-        );
-
-        const confusionRes = await aiClient.detectConfusion(
-          rawText,
-          pastQuestions.map(q => q.question_text),
-          tzOffset
-        );
-
-        if (confusionRes.success && confusionRes.is_confusion) {
-          const confCategory = confusionRes.disorientation_type || confusionRes.category || 'General Disorientation';
-          const confUrgency = confusionRes.urgency_level || confusionRes.urgency || 'Moderate';
-          const actionProtocol = confusionRes.action_protocol || (confusionRes.is_sundowning
-            ? 'রুমের বাতি উজ্জ্বল করে দিন, শান্ত ও পরিচিত কণ্ঠে কথা বলুন এবং প্রিয় স্মৃতিচারণমূলক গান বাজান।'
-            : '');
-
-          confusionInfo = {
-            detected: true,
-            topic: confusionRes.topic,
-            count: confusionRes.count,
-            is_sundowning: confusionRes.is_sundowning || false,
-            category: confCategory,
-            urgency: confUrgency,
-            clinical_notes: confusionRes.clinical_notes || '',
-            action_protocol: actionProtocol
-          };
-
-          const [existing] = await pool.execute(
-            'SELECT id FROM confusion_events WHERE care_space_id = ? AND elderly_id = ? AND topic_name = ? AND created_at >= NOW() - INTERVAL 6 HOUR',
-            [careSpaceId, userId, confusionRes.topic]
-          );
-
-          if (existing.length === 0) {
-            const detailsPayload = JSON.stringify({
-              matched_questions: confusionRes.matched_questions || [],
-              is_sundowning: confusionRes.is_sundowning || false,
-              category: confCategory,
-              urgency: confUrgency,
-              clinical_notes: confusionRes.clinical_notes || '',
-              action_protocol: actionProtocol
-            });
-
-            await pool.execute(
-              'INSERT INTO confusion_events (care_space_id, elderly_id, topic_name, question_count, status, details) VALUES (?, ?, ?, ?, ?, ?)',
-              [careSpaceId, userId, confusionRes.topic, confusionRes.count, 'Active', detailsPayload]
-            );
-
-            const [caregivers] = await pool.execute(
-              `SELECT m.user_id FROM care_space_members m
-               JOIN users u ON m.user_id = u.id
-               WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
-              [careSpaceId]
-            );
-
-            const alertPrefix = confusionRes.is_sundowning ? '🌆 সানডাউনিং সতর্কতা' : '⚠️ বিভ্রান্তি সতর্কতা';
-            const notifTitle = `${alertPrefix} (${confUrgency} Risk)`;
-            const notifBody = confusionRes.clinical_notes
-              ? confusionRes.clinical_notes
-              : `প্রবীণ সদস্য "${confusionRes.topic}" নিয়ে স্বল্প সময়ে ${confusionRes.count} বার প্রশ্ন করেছেন।`;
-
-            for (const cg of caregivers) {
-              await pool.execute(
-                'INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)',
-                [cg.user_id, notifTitle, notifBody]
-              );
-            }
-
-            sendAlertPushToCaregivers(careSpaceId, {
-              type: 'CONFUSION_ALERT',
-              title: notifTitle,
-              body: notifBody,
-              data: {
-                topic: confusionRes.topic,
-                is_sundowning: confusionRes.is_sundowning ? '1' : '0',
-              },
-            }).catch(() => {});
-          }
-        }
-      } catch (confErr) {
-        console.error('[Confusion Detection Error]:', confErr.message);
-      }
-    }
-
-    return res.json({
+    // Send response immediately without blocking UX on background confusion analysis
+    res.json({
       success: true,
       answer,
       intent,
@@ -1392,8 +1328,89 @@ router.post('/', auth, async (req, res) => {
       matched_image_data: matchedImageData,
       contacts: extraContacts.length > 0 ? extraContacts : contacts,
       is_grounded: isGrounded,
-      confusion: confusionInfo
+      confusion: { detected: false }
     });
+
+    if (req.user.role === 'Elderly' && !['conversational_ai', 'health_guidance', 'chitchat'].includes(intent)) {
+      (async () => {
+        try {
+          const [pastQuestions] = await pool.execute(
+            'SELECT question_text FROM ai_questions WHERE care_space_id = ? AND user_id = ? ' +
+            (questionId ? 'AND id != ? ' : '') +
+            'AND created_at >= NOW() - INTERVAL 24 HOUR ORDER BY id DESC LIMIT 50',
+            questionId ? [careSpaceId, userId, questionId] : [careSpaceId, userId]
+          );
+
+          const confusionRes = await aiClient.detectConfusion(
+            rawText,
+            pastQuestions.map(q => q.question_text),
+            tzOffset
+          );
+
+          if (confusionRes.success && confusionRes.is_confusion) {
+            const confCategory = confusionRes.disorientation_type || confusionRes.category || 'General Disorientation';
+            const confUrgency = confusionRes.urgency_level || confusionRes.urgency || 'Moderate';
+            const actionProtocol = confusionRes.action_protocol || (confusionRes.is_sundowning
+              ? 'রুমের বাতি উজ্জ্বল করে দিন, শান্ত ও পরিচিত কণ্ঠে কথা বলুন এবং প্রিয় স্মৃতিচারণমূলক গান বাজান।'
+              : '');
+
+            const [existing] = await pool.execute(
+              'SELECT id FROM confusion_events WHERE care_space_id = ? AND elderly_id = ? AND topic_name = ? AND created_at >= NOW() - INTERVAL 6 HOUR',
+              [careSpaceId, userId, confusionRes.topic]
+            );
+
+            if (existing.length === 0) {
+              const detailsPayload = JSON.stringify({
+                matched_questions: confusionRes.matched_questions || [],
+                is_sundowning: confusionRes.is_sundowning || false,
+                category: confCategory,
+                urgency: confUrgency,
+                clinical_notes: confusionRes.clinical_notes || '',
+                action_protocol: actionProtocol
+              });
+
+              await pool.execute(
+                'INSERT INTO confusion_events (care_space_id, elderly_id, topic_name, question_count, status, details) VALUES (?, ?, ?, ?, ?, ?)',
+                [careSpaceId, userId, confusionRes.topic, confusionRes.count, 'Active', detailsPayload]
+              );
+
+              const [caregivers] = await pool.execute(
+                `SELECT m.user_id FROM care_space_members m
+                 JOIN users u ON m.user_id = u.id
+                 WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
+                [careSpaceId]
+              );
+
+              const alertPrefix = confusionRes.is_sundowning ? '🌆 সানডাউনিং সতর্কতা' : '⚠️ বিভ্রান্তি সতর্কতা';
+              const notifTitle = `${alertPrefix} (${confUrgency} Risk)`;
+              const notifBody = confusionRes.clinical_notes
+                ? confusionRes.clinical_notes
+                : `প্রবীণ সদস্য "${confusionRes.topic}" নিয়ে স্বল্প সময়ে ${confusionRes.count} বার প্রশ্ন করেছেন।`;
+
+              for (const cg of caregivers) {
+                await pool.execute(
+                  'INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)',
+                  [cg.user_id, notifTitle, notifBody]
+                );
+              }
+
+              sendAlertPushToCaregivers(careSpaceId, {
+                type: 'CONFUSION_ALERT',
+                title: notifTitle,
+                body: notifBody,
+                data: {
+                  topic: confusionRes.topic,
+                  is_sundowning: confusionRes.is_sundowning ? '1' : '0',
+                },
+              }).catch(() => {});
+            }
+          }
+        } catch (confErr) {
+          console.error('[Confusion Detection Error]:', confErr.message);
+        }
+      })();
+    }
+    return;
   } catch (err) {
     console.error('[Ask Endpoint Error]:', err);
     res.status(500).json({ error: 'Failed processing question' });
