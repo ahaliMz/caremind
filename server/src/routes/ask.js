@@ -242,9 +242,6 @@ function detectSmallTalk(raw, isEn, tzOffset, contacts) {
     return {
       intent: 'small_talk_greeting',
       action_taken: 'chat',
-      suggested_replies: isEn
-        ? ['I am doing well', 'Check my medicines', 'Add a medicine', 'Remind me at 5 PM']
-        : ['আমি ভালো আছি', 'আজকের ওষুধ বলো', 'নতুন ওষুধ সেট কর', 'আজকে কি বার?'],
       answer: isEn
         ? "I'm doing great, thank you! How are you feeling today? Tell me if you need to add a medicine, save a memory, or check anything."
         : 'আমি ভালো আছি, ধন্যবাদ! আপনি কেমন আছেন? আপনার কোনো ওষুধ সেট করতে, স্মৃতি সেভ করতে বা কিছু জানতে চাইলে আমাকে বলুন।',
@@ -279,9 +276,6 @@ function detectSmallTalk(raw, isEn, tzOffset, contacts) {
     return {
       intent: 'small_talk_greeting',
       action_taken: 'chat',
-      suggested_replies: isEn
-        ? ['Add a medicine', 'Save a memory', 'Check today status', 'Set a reminder']
-        : ['নতুন ওষুধ সেট কর', 'স্মৃতি অ্যাড করতে চাই', 'আজকের ওষুধ বলো', 'রিমাইন্ডার সেট করো'],
       answer: isEn
         ? 'Hello! Welcome to CareMind. How can I help you today — medicines, memories, reminders, or calling family?'
         : 'আসসালামু আলাইকুম / হ্যালো! আমি CareMind সহকারী। আজ কীভাবে সাহায্য করতে পারি? ওষুধ সেট, স্মৃতি সেভ, রিমাইন্ডার বা যেকোনো কথা আমাকে বলতে পারেন।',
