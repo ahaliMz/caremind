@@ -124,7 +124,7 @@ router.post('/register', async (req, res) => {
 
   const [existing] = await pool.execute('SELECT id FROM users WHERE email = ?', [email.trim().toLowerCase()]);
   if (existing.length > 0) {
-    return res.status(400).json({ error: 'এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি করা আছে (Email already exists)' });
+    return res.status(400).json({ error: 'এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি করা আছে (Email already exists)' });
   }
 
   // Elderly account requires mandatory family connect code
@@ -319,7 +319,7 @@ router.post('/forgot-password', async (req, res) => {
     );
     if (attempts[0].count >= MAX_ATTEMPTS) {
       return res.status(429).json({
-        error: 'অতিরিক্ত রিসেট চেষ্টার কারণে সাময়িকভাবে ব্লক করা হয়েছে। ১৫ মিনিট পর চেষ্টা করুন। (Too many reset attempts. Try again in 15 min.)',
+        error: 'অতিরিক্ত রিসেট চেষ্টার কারণে সাময়িকভাবে ব্লক করা হয়েছে। ১৫ মিনিট পর চেষ্টা করুন। (Too many reset attempts. Try again in 15 min.)',
       });
     }
 
@@ -386,8 +386,8 @@ router.post('/forgot-password', async (req, res) => {
              WHERE m.care_space_id = ? AND u.role = 'Caregiver'`,
             [spaceId]
           );
-          const title = '🔑 পাসওয়ার্ড রিসেট কোড (Password Reset OTP)';
-          const body = `${user.first_name || 'প্রবীণ সদস্য'}-এর পাসওয়ার্ড রিসেট কোড: ${otp} (১৫ মিনিট মেয়াদ)`;
+          const title = '🔑 পাসওয়ার্ড রিসেট কোড (Password Reset OTP)';
+          const body = `${user.first_name || 'প্রবীণ সদস্য'}-এর পাসওয়ার্ড রিসেট কোড: ${otp} (১৫ মিনিট মেয়াদ)`;
           for (const cg of caregivers) {
             await pool.execute(
               'INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)',
@@ -399,6 +399,8 @@ router.post('/forgot-password', async (req, res) => {
               type: 'PASSWORD_RESET_OTP',
               title,
               body,
+              // A tap opens a dialog showing the code (it is already in the body).
+              data: { code: otp, elderly_name: String(user.first_name || '') },
             }).catch(() => {});
             caregiverNotified = true;
           }
@@ -422,10 +424,10 @@ router.post('/forgot-password', async (req, res) => {
 router.post('/reset-password', async (req, res) => {
   const { email: rawEmail, new_password, otp_code, phone, family_code } = req.body || {};
   if (!rawEmail || !new_password) {
-    return res.status(400).json({ error: 'ইমেইল এবং নতুন পাসওয়ার্ড প্রয়োজন (Email and new password required)' });
+    return res.status(400).json({ error: 'ইমেইল এবং নতুন পাসওয়ার্ড প্রয়োজন (Email and new password required)' });
   }
   if (String(new_password).length < 6) {
-    return res.status(400).json({ error: 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে (Password must be at least 6 characters)' });
+    return res.status(400).json({ error: 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে (Password must be at least 6 characters)' });
   }
 
   const email = String(rawEmail).trim().toLowerCase();
@@ -439,14 +441,14 @@ router.post('/reset-password', async (req, res) => {
     );
     if (attempts[0].count >= MAX_ATTEMPTS) {
       return res.status(429).json({
-        error: 'অতিরিক্ত ভুল চেষ্টার কারণে সাময়িকভাবে ব্লক করা হয়েছে। ১৫ মিনিট পর চেষ্টা করুন। (Too many failed attempts. Wait 15 min.)',
+        error: 'অতিরিক্ত ভুল চেষ্টার কারণে সাময়িকভাবে ব্লক করা হয়েছে। ১৫ মিনিট পর চেষ্টা করুন। (Too many failed attempts. Wait 15 min.)',
       });
     }
 
     const [users] = await pool.execute('SELECT * FROM users WHERE email = ?', [email]);
     if (users.length === 0) {
       await pool.execute('INSERT INTO login_attempts (email, ip_address) VALUES (?, ?)', [attemptKey, req.ip || '']);
-      return res.status(401).json({ error: 'যাচাইকরণ তথ্য সঠিক নয় (Verification failed)' });
+      return res.status(401).json({ error: 'যাচাইকরণ তথ্য সঠিক নয় (Verification failed)' });
     }
     const user = users[0];
 

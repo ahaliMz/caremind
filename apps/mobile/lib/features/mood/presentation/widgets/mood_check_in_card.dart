@@ -10,7 +10,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../services/offline_ai_assistant.dart';
+import '../../../../core/utils/phone_dialer.dart';
 import '../../domain/mood.dart';
 import '../state/mood_card_controller.dart';
 import 'mood_visuals.dart';
@@ -272,7 +272,7 @@ class _AnsweredView extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: FilledButton.icon(
-                onPressed: () => OfflineAiAssistant.dialPhone(contact.phone),
+                onPressed: () => dialPhone(contact.phone),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),
                 ),

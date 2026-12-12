@@ -2,6 +2,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/animations/fade_through_indexed_stack.dart';
+import '../core/navigation/tab_reselect.dart';
+import '../features/alerts/presentation/alerts_routes.dart';
+import '../features/auth/presentation/modals/sign_out_dialog.dart';
+import '../features/care_space/presentation/modals/medical_card_dialog.dart';
+import '../features/caregiver_dashboard/presentation/pages/dashboard_page.dart';
+import '../features/caregiver_more/presentation/pages/more_page.dart';
+import '../screens/caregiver_elderly_detail_screen.dart';
+import '../screens/caregiver_members_screen.dart';
+import 'caregiver_shell.dart';
 import '../core/navigation/app_paths.dart';
 import '../core/navigation/app_route.dart';
 import '../core/navigation/navigator_keys.dart';
@@ -16,8 +26,6 @@ import '../features/mood/presentation/mood_routes.dart';
 import '../screens/admin_home_screen.dart';
 import '../screens/caregiver_add_reminder_screen.dart';
 import '../screens/caregiver_adherence_report_screen.dart';
-import '../screens/caregiver_alerts_screen.dart';
-import '../screens/caregiver_home_screen.dart';
 import '../screens/caregiver_medicine_manager_screen.dart';
 import '../screens/caregiver_memory_bank_screen.dart';
 import '../screens/elderly_home_screen.dart';
@@ -117,47 +125,103 @@ GoRouter createAppRouter({
           ),
         ],
       ),
-      appRoute(
-        path: AppPaths.caregiverHome,
-        // The caregiver home still draws its own tab bar until the shell migration.
-        showBottomNav: false,
-        builder: (_, _) => const CaregiverHomeScreen(),
-        routes: [
-          chatRoute(ChatOwner.caregiver),
-          ...caregiverMoodRoutes(),
-          appRoute(
-            path: 'medicines',
-            showBottomNav: false,
-            builder: (_, s) =>
-                CaregiverMedicineManagerScreen(initialElderlyId: elderlyOf(s)),
+      // The bare area path opens the home tab.
+      GoRoute(
+        path: AppPaths.caregiverArea,
+        redirect: (_, _) => AppPaths.caregiverHome,
+      ),
+      StatefulShellRoute(
+        builder: (_, _, shell) => CaregiverShell(navigationShell: shell),
+        navigatorContainerBuilder: (_, shell, children) =>
+            FadeThroughIndexedStack(
+              index: shell.currentIndex,
+              children: children,
+            ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              appRoute(
+                path: AppPaths.caregiverHome,
+                builder: (_, _) =>
+                    const ScrollToTopOnReselect(tab: 0, child: DashboardPage()),
+                routes: [
+                  chatRoute(ChatOwner.caregiver),
+                  ...caregiverMoodRoutes(),
+                  alertsRoute(),
+                  appDialogRoute(
+                    path: 'medical-card/:elderlyId',
+                    builder: (_, s) => MedicalCardDialog(
+                      elderlyId:
+                          int.tryParse(s.pathParameters['elderlyId'] ?? '') ??
+                          0,
+                    ),
+                  ),
+                  // A long form with its own save button: full screen.
+                  appRoute(
+                    path: 'reminders',
+                    showBottomNav: false,
+                    builder: (_, s) => CaregiverAddReminderScreen(
+                      initialElderlyId: elderlyOf(s),
+                    ),
+                  ),
+                  appRoute(
+                    path: 'report',
+                    builder: (_, s) =>
+                        CaregiverAdherenceReportScreen(elderlyId: elderlyOf(s)),
+                  ),
+                ],
+              ),
+            ],
           ),
-          appRoute(
-            path: 'memories',
-            showBottomNav: false,
-            builder: (_, s) =>
-                CaregiverMemoryBankScreen(initialElderlyId: elderlyOf(s)),
+          StatefulShellBranch(
+            routes: [
+              appRoute(
+                path: '${AppPaths.caregiverArea}/medicines',
+                builder: (_, s) => CaregiverMedicineManagerScreen(
+                  initialElderlyId: elderlyOf(s),
+                ),
+              ),
+            ],
           ),
-          appRoute(
-            path: 'reminders',
-            showBottomNav: false,
-            builder: (_, s) =>
-                CaregiverAddReminderScreen(initialElderlyId: elderlyOf(s)),
+          StatefulShellBranch(
+            routes: [
+              appRoute(
+                path: '${AppPaths.caregiverArea}/memories',
+                builder: (_, s) =>
+                    CaregiverMemoryBankScreen(initialElderlyId: elderlyOf(s)),
+              ),
+            ],
           ),
-          appRoute(
-            path: 'alerts',
-            showBottomNav: false,
-            builder: (_, _) => const CaregiverAlertsScreen(),
-          ),
-          appRoute(
-            path: 'report',
-            showBottomNav: false,
-            builder: (_, s) =>
-                CaregiverAdherenceReportScreen(elderlyId: elderlyOf(s)),
-          ),
-          appRoute(
-            path: 'profile',
-            showBottomNav: false,
-            builder: (_, _) => const MyProfileScreen(),
+          StatefulShellBranch(
+            routes: [
+              appRoute(
+                path: AppPaths.caregiverMore,
+                builder: (_, _) =>
+                    const ScrollToTopOnReselect(tab: 3, child: MorePage()),
+                routes: [
+                  appRoute(
+                    path: 'profile',
+                    builder: (_, _) => const MyProfileScreen(),
+                  ),
+                  appRoute(
+                    path: 'members',
+                    builder: (_, _) => const CaregiverMembersScreen(),
+                  ),
+                  appRoute(
+                    path: 'elderly/:elderlyId',
+                    builder: (_, s) => CaregiverElderlyDetailScreen(
+                      elderlyId: int.tryParse(
+                        s.pathParameters['elderlyId'] ?? '',
+                      ),
+                    ),
+                  ),
+                  appDialogRoute(
+                    path: 'sign-out',
+                    builder: (_, _) => const SignOutDialog(),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),

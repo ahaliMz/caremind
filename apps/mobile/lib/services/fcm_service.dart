@@ -6,11 +6,10 @@ import '../core/navigation/deep_link_resolver.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'notification_service.dart';
-import 'emergency_alarm_service.dart';
 import '../api_client.dart';
 import '../app_navigator.dart';
-import '../screens/caregiver_alerts_screen.dart';
-import '../screens/elderly_medicines_today_screen.dart';
+import '../features/alerts/data/device_sos_alarm.dart';
+import '../features/alerts/domain/alert.dart';
 
 Future<void> _handleSyncRemindersPayload(Map<String, dynamic> data) async {
   final action = data['action']?.toString() ?? 'ADD';
@@ -136,6 +135,34 @@ class FcmService {
   FcmService._internal();
 
   bool _initialized = false;
+
+  /// Called when an SOS push arrives in the foreground (set in bootstrap), so
+  /// the alert list refreshes and the SOS dialog shows the alert.
+  void Function()? onSosPush;
+
+  /// The location of the notification that launched the app (cold start), or
+  /// null. Read in bootstrap before the router exists, so the app opens there
+  /// directly (CLAUDE.md 9C-F).
+  Future<String?> launchLocation() async {
+    try {
+      await Firebase.initializeApp();
+      final initial = await FirebaseMessaging.instance.getInitialMessage();
+      if (initial != null) return resolveNotificationLocation(initial.data);
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FCM Launch Message Error]: $e');
+    }
+    final local = await NotificationService().getLaunchPayload();
+    if (local == null || local.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(local);
+      if (decoded is Map<String, dynamic>) {
+        return resolveNotificationLocation(decoded);
+      }
+    } on FormatException catch (e) {
+      if (kDebugMode) debugPrint('[Local Launch Payload Error]: $e');
+    }
+    return null;
+  }
   Future<void>? _initInFlight;
 
   /// Safe to call from several screens at once: listeners are registered exactly once
@@ -189,13 +216,8 @@ class FcmService {
         _handleNotificationNavigation(message.data);
       });
 
-      // 3. TERMINATED / KILLED -> Launched via Notification Tap
-      final initialMsg = await FirebaseMessaging.instance.getInitialMessage();
-      if (initialMsg != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _handleNotificationNavigation(initialMsg.data);
-        });
-      }
+      // 3. TERMINATED / KILLED: handled before the router exists, see
+      // launchLocation().
 
       // Also handle local notification taps (from Terminated or Foreground/Background)
       NotificationService().onNotificationTap = (payload) {
@@ -207,18 +229,6 @@ class FcmService {
           }
         } catch (_) {}
       };
-
-      final localLaunchPayload = await NotificationService().getLaunchPayload();
-      if (localLaunchPayload != null && localLaunchPayload.isNotEmpty) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          try {
-            final decoded = jsonDecode(localLaunchPayload);
-            if (decoded is Map<String, dynamic>) {
-              _handleNotificationNavigation(decoded);
-            }
-          } catch (_) {}
-        });
-      }
 
       await syncDeviceToken();
 
@@ -235,7 +245,6 @@ class FcmService {
   void _handleForegroundMessage(RemoteMessage message) {
     final data = message.data;
     final type = data['type'] ?? '';
-    final navCtx = rootNavigatorKey.currentContext;
 
     if (type == 'SYNC_REMINDERS') {
       _handleSyncRemindersPayload(data);
@@ -243,31 +252,24 @@ class FcmService {
     }
 
     if (type == 'EMERGENCY_SOS_ALARM') {
+      // An alarm rings at once, like an incoming call, and the SOS dialog opens.
       final alertId = int.tryParse('${data['alert_id'] ?? 0}') ?? 0;
-      if (EmergencyAlarmService().isAcknowledged(alertId)) return;
-      if (navCtx != null && navCtx.mounted) {
-        EmergencyAlarmService().triggerAlarm(
-          context: navCtx,
-          alert: {
-            'id': data['alert_id'] ?? 0,
-            'first_name': data['patient_name'] ?? 'প্রবীণ সদস্য',
-            'last_name': '',
-            'patient_phone': data['patient_phone'] ?? '',
-          },
-          onAcknowledge: (aid) async {
-            try {
-              await ApiClient.post('/alerts/$aid/ack', {});
-            } catch (_) {}
-          },
-        );
-      } else {
-        NotificationService().showEmergencyAlarmNotification(
-          id: 9991,
-          title: message.notification?.title ?? data['title'] ?? '🚨 জরুরি SOS অ্যালার্ম সতর্কতা!',
-          body: message.notification?.body ?? data['body'] ?? 'সাহায্য চেয়েছেন! অবিলম্বে ব্যবস্থা নিন!',
-          data: data,
-        );
-      }
+      final alarm = DeviceSosAlarm.instance;
+      if (alertId <= 0 || alarm.isAcknowledged(alertId)) return;
+      final phone = data['patient_phone']?.toString().trim() ?? '';
+      alarm.start(
+        CareAlert(
+          id: alertId,
+          kind: AlertKind.sos,
+          active: true,
+          patientName: data['patient_name']?.toString() ?? '',
+          patientPhone: phone.isEmpty ? null : phone,
+        ),
+        title: message.notification?.title ?? data['title']?.toString() ?? '',
+        body: message.notification?.body ?? data['body']?.toString() ?? '',
+      );
+      onSosPush?.call();
+      _handleNotificationNavigation(data);
       return;
     }
 
@@ -297,38 +299,11 @@ class FcmService {
       return;
     }
 
-    // Types already migrated to the router: the allow-listed resolver gives the
-    // full location and `go` builds the whole stack beneath it (CLAUDE.md 9C-F).
+    // The allow-listed resolver gives the full location and `go` builds the
+    // whole stack beneath it (CLAUDE.md 9C-F). Unknown payloads go nowhere.
     final location = resolveNotificationLocation(data);
-    if (location != null) {
-      GoRouter.of(ctx).go(location);
-      return;
-    }
+    if (location != null) GoRouter.of(ctx).go(location);
 
-    final type = data['type']?.toString() ?? '';
-    if (type == 'EMERGENCY_SOS_ALARM') {
-      final alertId = int.tryParse('${data['alert_id'] ?? 0}') ?? 0;
-      if (EmergencyAlarmService().isAcknowledged(alertId)) return;
-      EmergencyAlarmService().triggerAlarm(
-        context: ctx,
-        triggerNotification: false,
-        alert: {
-          'id': data['alert_id'] ?? 0,
-          'first_name': data['patient_name'] ?? 'প্রবীণ সদস্য',
-          'last_name': '',
-          'patient_phone': data['patient_phone'] ?? '',
-        },
-        onAcknowledge: (aid) async {
-          try {
-            await ApiClient.post('/alerts/$aid/ack', {});
-          } catch (_) {}
-        },
-      );
-    } else if (type == 'CONFUSION_ALERT' || type == 'MISSED_DOSE_ALERT' || type == 'CAREGIVER_ALERT') {
-      nav.push(MaterialPageRoute(builder: (_) => const CaregiverAlertsScreen()));
-    } else if (type == 'MEDICINE_REMINDER_DUE') {
-      nav.push(MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()));
-    }
   }
 
   Future<void> syncDeviceToken() async {

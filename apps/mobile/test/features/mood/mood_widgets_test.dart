@@ -168,8 +168,11 @@ void main() {
     testWidgets('the bare path opens the 7-day tab and keeps the person', (
       tester,
     ) async {
-      final router = await open(tester, '/caregiver/mood?elderly=5');
-      expect(router.state.uri.toString(), '/caregiver/mood/week?elderly=5');
+      final router = await open(tester, '/caregiver/home/mood?elderly=5');
+      expect(
+        router.state.uri.toString(),
+        '/caregiver/home/mood/week?elderly=5',
+      );
       expect(find.byType(MoodWeekStrip), findsOneWidget);
       expect(mood.historyCalls.last, (elderlyId: 5, days: 7));
     });

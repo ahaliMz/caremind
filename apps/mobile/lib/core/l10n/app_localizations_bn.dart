@@ -717,4 +717,366 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get authErrorRoleWithoutApp =>
       'এই ধরনের অ্যাকাউন্ট দিয়ে এখনো মোবাইল অ্যাপ ব্যবহার করা যায় না।';
+
+  @override
+  String get refresh => 'রিফ্রেশ';
+
+  @override
+  String get alertsTitle => 'জরুরি অ্যালার্ট কেন্দ্র';
+
+  @override
+  String get alertsUnknownPerson => 'প্রবীণ সদস্য';
+
+  @override
+  String get alertsUnknownTopic => 'বিষয়';
+
+  @override
+  String get alertsUnknownMedicine => 'ওষুধ';
+
+  @override
+  String get alertsOneDose => '১ ডোজ';
+
+  @override
+  String alertsSosTitle(String name) {
+    return 'জরুরি সাহায্য বার্তা ($name)';
+  }
+
+  @override
+  String alertsConfusionTitle(String topic) {
+    return 'স্মৃতি বিভ্রান্তি অ্যালার্ট: $topic';
+  }
+
+  @override
+  String alertsMissedTitle(String medicine) {
+    return 'মিসড ওষুধ: $medicine';
+  }
+
+  @override
+  String alertsConfusionDetail(int count) {
+    return 'গত ২৪ ঘণ্টায় একই বিষয়ে $count বার প্রশ্ন করেছেন। ডিমেনশিয়া/স্মৃতিবিলোপ সংক্রান্ত লক্ষণ হতে পারে।';
+  }
+
+  @override
+  String alertsMissedDetail(String name, String medicine, String dosage) {
+    return '$name-এর \"$medicine\" ($dosage) সেবনের সময় অতিক্রান্ত হয়েছে।';
+  }
+
+  @override
+  String get alertsStatusActive => 'সক্রিয় নোটিফিকেশন • জরুরি মনোযোগ প্রয়োজন';
+
+  @override
+  String get alertsStatusResolved => 'এই অ্যালার্টটির সমাধান করা হয়েছে';
+
+  @override
+  String get alertsCall => 'কল';
+
+  @override
+  String get alertsAcknowledge => 'ব্যবস্থা গ্রহণ করুন';
+
+  @override
+  String get alertsAcknowledged => 'অ্যালার্টটি গ্রহণ করা হয়েছে';
+
+  @override
+  String get alertsEmptyTitle => 'সব নিরাপদ • কোনো সক্রিয় অ্যালার্ট নেই';
+
+  @override
+  String get alertsEmptyBody =>
+      'বয়োজ্যেষ্ঠরা কোনো SOS চাপলে বা স্মৃতি বিভ্রান্তি দেখা দিলে এখানে তাৎক্ষণিক অ্যালার্ট পাবেন।';
+
+  @override
+  String get alertsNotFound => 'এই অ্যালার্টটি আর পাওয়া যাচ্ছে না।';
+
+  @override
+  String get sosBadge => 'জরুরি SOS অ্যালার্ম';
+
+  @override
+  String get sosBody =>
+      'সাহায্য চেয়ে জরুরি বোতাম চেপেছেন! অবিলম্বে রোগীর সাথে যোগাযোগ করুন অথবা সাহায্য নিশ্চিত করুন।';
+
+  @override
+  String sosCall(String phone) {
+    return 'সরাসরি কল করুন ($phone)';
+  }
+
+  @override
+  String get sosStop => 'অ্যালার্ম বন্ধ করুন ও সাহায্য নিশ্চিত করুন';
+
+  @override
+  String get sosLater => 'এখন শব্দ বন্ধ করুন';
+
+  @override
+  String get sosNotificationTitle => '🚨 জরুরি SOS সতর্কতা!';
+
+  @override
+  String sosNotificationBody(String name) {
+    return '$name জরুরি সাহায্য চেয়েছেন! দ্রুত ব্যবস্থা নিন।';
+  }
+
+  @override
+  String get resetCodeTitle => 'পাসওয়ার্ড রিসেট কোড';
+
+  @override
+  String resetCodeBody(String name) {
+    return '$name পাসওয়ার্ড রিসেট করতে চেয়েছেন। তাঁকে এই কোডটি বলুন (১৫ মিনিট মেয়াদ):';
+  }
+
+  @override
+  String get resetCodeCopy => 'কোড কপি করুন';
+
+  @override
+  String get resetCodeCopied => 'কোড কপি হয়েছে';
+
+  @override
+  String get medicalCardTitle => 'জরুরি মেডিকেল কার্ড (ICE)';
+
+  @override
+  String get medicalCardSubtitle =>
+      'ইন কেস অব ইমার্জেন্সি (জরুরি মুহূর্তে অ্যাক্সেসযোগ্য)';
+
+  @override
+  String medicalCardYears(int age) {
+    return '$age বছর';
+  }
+
+  @override
+  String medicalCardBloodGroup(String group) {
+    return 'রক্তের গ্রুপ $group';
+  }
+
+  @override
+  String get medicalCardAllergies => 'অ্যালার্জি ও ড্রাগ রিয়্যাকশন';
+
+  @override
+  String get medicalCardConditions => 'বিদ্যমান শারীরিক কন্ডিশন';
+
+  @override
+  String get medicalCardNotes => 'চিকিৎসা নোট ও বিশেষ যত্ন';
+
+  @override
+  String get medicalCardContacts => 'জরুরি যোগাযোগ';
+
+  @override
+  String get medicalCardFamilyContact => 'পারিবারিক যোগাযোগ';
+
+  @override
+  String get medicalCardDoctor => 'পারিবারিক চিকিৎসক';
+
+  @override
+  String medicalCardDoctorName(String name) {
+    return 'ডা. $name';
+  }
+
+  @override
+  String get medicalCardNoContacts =>
+      'কোনো জরুরি ফোন নম্বর যোগ করা হয়নি। প্রোফাইল থেকে সেট করুন।';
+
+  @override
+  String get tabHome => 'হোম';
+
+  @override
+  String get tabMedicine => 'ওষুধ';
+
+  @override
+  String get tabMemory => 'স্মৃতি';
+
+  @override
+  String get tabMore => 'আরও';
+
+  @override
+  String get dashboardTitle => 'কেয়ারগিভার ড্যাশবোর্ড';
+
+  @override
+  String dashboardWelcome(String name) {
+    return 'স্বাগতম, $name';
+  }
+
+  @override
+  String get dashboardCaregiverFallback => 'সেবাকারী';
+
+  @override
+  String get assistantTooltip => 'ভয়েস AI সহকারী';
+
+  @override
+  String dashboardAlertsBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count টি জরুরি অ্যালার্ট সক্রিয়!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardAlertsBannerHint =>
+      'এখনই দেখতে ও ব্যবস্থা নিতে ট্যাপ করুন';
+
+  @override
+  String get dashboardAiFallback => 'এআই ইঞ্জিন ফলব্যাক মোডে চলছে';
+
+  @override
+  String get dashboardOffline =>
+      'সংরক্ষিত তথ্য দেখানো হচ্ছে। আবার চেষ্টা করতে নিচে টানুন।';
+
+  @override
+  String get dashboardElderlyMember => 'বয়োজ্যেষ্ঠ সদস্য';
+
+  @override
+  String dashboardFamilyCode(String code) {
+    return 'ফ্যামিলি কোড $code, কপি করতে ট্যাপ করুন';
+  }
+
+  @override
+  String dashboardFamilyCodeCopied(String code) {
+    return 'ফ্যামিলি কোড কপি হয়েছে: $code';
+  }
+
+  @override
+  String get dashboardMedicalId => 'মেডিকেল কার্ড';
+
+  @override
+  String get dashboardNoElderly =>
+      'এখনো কোনো বয়োজ্যেষ্ঠ সদস্য যুক্ত হননি। ফ্যামিলি কোড দিয়ে তাঁকে যুক্ত করুন।';
+
+  @override
+  String get metricMedsTaken => 'ওষুধ সম্পন্ন';
+
+  @override
+  String get metricMedsPending => 'বাকি ওষুধ';
+
+  @override
+  String get metricTodayDoses => 'আজকের ডোজ';
+
+  @override
+  String get metricMemories => 'মোট স্মৃতি';
+
+  @override
+  String get metricSavedMemories => 'সংরক্ষিত স্মৃতি';
+
+  @override
+  String get metricAlerts => 'সক্রিয় অ্যালার্ট';
+
+  @override
+  String get metricNeedsAttention => 'জরুরি সতর্কতা';
+
+  @override
+  String get toolReminders => 'রিমাইন্ডার';
+
+  @override
+  String get toolReport => 'রিপোর্ট';
+
+  @override
+  String get toolAssistant => 'AI সহকারী';
+
+  @override
+  String toolTeam(int count) {
+    return 'সদস্য ($count)';
+  }
+
+  @override
+  String get dailySummaryTitle => 'দৈনিক এআই সারাংশ';
+
+  @override
+  String get healthRemindersTitle => 'দৈনিক স্বাস্থ্য রিমাইন্ডার';
+
+  @override
+  String get manage => 'পরিচালনা';
+
+  @override
+  String get latestMemoriesTitle => 'সাম্প্রতিক স্মৃতিসমূহ';
+
+  @override
+  String get viewAll => 'সব দেখুন';
+
+  @override
+  String get noMemoriesYet => 'কোনো স্মৃতি এখনও যুক্ত করা হয়নি।';
+
+  @override
+  String get medicineManagerTitle => 'ওষুধ ব্যবস্থাপনা';
+
+  @override
+  String get memoryBankTitle => 'স্মৃতি ব্যাংক';
+
+  @override
+  String get moreTitle => 'আরও অপশন';
+
+  @override
+  String get moreCareSpaceFallback => 'পরিবার কেয়ার স্পেস';
+
+  @override
+  String moreRoleLine(String space) {
+    return '$space • সেবাকারী';
+  }
+
+  @override
+  String get moreEditProfile => 'প্রোফাইল সম্পাদনা';
+
+  @override
+  String get moreSectionCare => 'পরিবার ও পরিচর্যা';
+
+  @override
+  String get moreElderlyProfile => 'বয়োজ্যেষ্ঠ প্রোফাইল';
+
+  @override
+  String get moreElderlyProfileSub =>
+      'সংযুক্ত বয়োজ্যেষ্ঠের বিবরণ ও স্বাস্থ্য তথ্য';
+
+  @override
+  String get moreMembers => 'কেয়ার স্পেস সদস্যবৃন্দ';
+
+  @override
+  String get moreMembersSub => 'পরিবারের সদস্য ও ডাক্তার তালিকা';
+
+  @override
+  String get moreAlerts => 'জরুরি অ্যালার্ট কেন্দ্র';
+
+  @override
+  String get moreAlertsSub => 'মিসড ওষুধ ও জরুরি সতর্কবার্তা';
+
+  @override
+  String get moreSectionSchedule => 'শিডিউল ও ক্লিনিক্যাল রিপোর্ট';
+
+  @override
+  String get moreReminders => 'স্বাস্থ্য রিমাইন্ডার ও অ্যালার্ম';
+
+  @override
+  String get moreRemindersSub => 'রিমাইন্ডার দেখুন, যোগ করুন ও পরিচালনা করুন';
+
+  @override
+  String get moreReport => 'ক্লিনিক্যাল অ্যাডহেরেন্স রিপোর্ট';
+
+  @override
+  String get moreReportSub => 'ওষুধ সেবনের হিস্ট্রি ও সারাংশ';
+
+  @override
+  String get moreSectionAccount => 'অ্যাকাউন্ট ও নিরাপত্তা';
+
+  @override
+  String get moreProfile => 'আমার প্রোফাইল ও পাসওয়ার্ড পরিবর্তন';
+
+  @override
+  String get moreProfileSub => 'ব্যক্তিগত তথ্য ও নিরাপত্তা সেটিংস';
+
+  @override
+  String get moreSignOut => 'লগআউট করুন';
+
+  @override
+  String get moreSignOutSub => 'ডিভাইস থেকে নিরাপদে প্রস্থান করুন';
+
+  @override
+  String get moreFooter => 'কেয়ারমাইন্ড • এআই চালিত ডিজিটাল পরিচর্যা সহকারী';
+
+  @override
+  String moreAlertsBadge(int count) {
+    return '$countটি সক্রিয় অ্যালার্ট';
+  }
+
+  @override
+  String get signOutTitle => 'লগআউট নিশ্চিতকরণ';
+
+  @override
+  String get signOutBody =>
+      'আপনি কি নিশ্চিত যে আপনি CareMind অ্যাপ থেকে লগআউট করতে চান?';
+
+  @override
+  String get signOutConfirm => 'লগআউট করুন';
 }

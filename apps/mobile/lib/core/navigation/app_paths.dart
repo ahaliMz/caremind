@@ -57,8 +57,14 @@ abstract final class AppPaths {
   static const login = '/login';
 
   static const elderlyHome = '/elderly';
-  static const caregiverHome = '/caregiver';
   static const adminHome = '/admin';
+
+  /// Everything a caregiver can reach starts with this; it opens the home tab.
+  static const caregiverArea = '/caregiver';
+
+  // The caregiver's four bottom-navigation tabs (Decision Record order).
+  static const caregiverHome = '$caregiverArea/home';
+  static const caregiverMore = '$caregiverArea/more';
 
   // Elderly screens the assistant can open. They are the pre-migration screens,
   // mounted as routes so the assistant navigates through the router.
@@ -70,23 +76,51 @@ abstract final class AppPaths {
   /// The calm space: orientation, breathing exercise, people to call.
   static const elderlyCalm = '$elderlyHome/calm';
 
-  // Caregiver screens the assistant can open.
+  /// Medicine tab root.
   static String caregiverMedicines({int? elderlyId}) =>
-      _withElderly('$caregiverHome/medicines', elderlyId);
+      _withElderly('$caregiverArea/medicines', elderlyId);
+
+  /// Memory tab root.
   static String caregiverMemories({int? elderlyId}) =>
-      _withElderly('$caregiverHome/memories', elderlyId);
+      _withElderly('$caregiverArea/memories', elderlyId);
+
+  // Screens of the home tab.
   static String caregiverReminders({int? elderlyId}) =>
       _withElderly('$caregiverHome/reminders', elderlyId);
   static String caregiverReport({int? elderlyId}) =>
       _withElderly('$caregiverHome/report', elderlyId);
+
+  /// An elderly person's emergency medical card (dialog over the dashboard).
+  static String caregiverMedicalCard(int elderlyId) =>
+      '$caregiverHome/medical-card/$elderlyId';
+
+  /// The alert centre and the place each alert notification opens.
   static const caregiverAlerts = '$caregiverHome/alerts';
+  static String caregiverSos(int alertId) => '$caregiverAlerts/sos/$alertId';
+  static String caregiverMissedDose(int logId) =>
+      '$caregiverAlerts/missed/$logId';
+  static String caregiverConfusion(int eventId) =>
+      '$caregiverAlerts/confusion/$eventId';
+
+  /// A password-reset code sent to the caregiver for an elderly person.
+  static String caregiverResetCode({required String code, String name = ''}) =>
+      Uri(
+        path: '$caregiverAlerts/reset-code',
+        queryParameters: {'code': code, if (name.isNotEmpty) 'name': name},
+      ).toString();
 
   /// An elderly person's mood over 7 or 30 days (in-page tabs).
   static String caregiverMood({
     int? elderlyId,
     MoodRange range = MoodRange.week,
   }) => _withElderly('$caregiverHome/mood/${range.segment}', elderlyId);
-  static const caregiverProfile = '$caregiverHome/profile';
+
+  // Screens of the more tab.
+  static const caregiverProfile = '$caregiverMore/profile';
+  static const caregiverMembers = '$caregiverMore/members';
+  static const caregiverSignOut = '$caregiverMore/sign-out';
+  static String caregiverElderlyProfile(int elderlyId) =>
+      '$caregiverMore/elderly/$elderlyId';
 
   /// Query parameter naming the elderly person a caregiver screen is about.
   static const elderlyParam = 'elderly';
@@ -140,6 +174,14 @@ abstract final class AppPaths {
     '${owner.homePath}/chat/message/${Uri.encodeComponent(messageId)}',
     elderlyId,
   );
+
+  /// The part of the app a role may use (every location starts with it).
+  static String? areaFor(String? role) => switch (role) {
+    'Elderly' => elderlyHome,
+    'Caregiver' => caregiverArea,
+    'Admin' => adminHome,
+    _ => null,
+  };
 
   /// The home screen for a signed-in role, or null for roles without an app home.
   static String? homeFor(String? role) => switch (role) {

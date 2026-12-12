@@ -28,13 +28,14 @@ Once filled, these choices are FINAL. Do not swap or mix alternatives without ex
 - Push notifications provider (FCM / OneSignal / none): FCM (existing `firebase_messaging` + `flutter_local_notifications` for alarms).
 - External deep links (custom scheme / Android App Links + iOS Universal Links domains / none): none (notification taps still route through the internal deep link resolver, Section 9C-F).
 - Notification tap targets (user requirement, 2026-12-13): tapping ANY push or local notification MUST open the exact related place — a screen, bottom sheet, dialog or alert dialog — through the deep link resolver, in foreground, background and terminated states, with the full parent stack so back works level by level. Planned mapping (finalize paths in `AppPaths` during migration):
-  - `EMERGENCY_SOS_ALARM` (caregiver) -> alerts screen + SOS alarm dialog for that `alert_id` (acknowledge / call patient)
-  - `MISSED_DOSE_ALERT` (caregiver) -> alerts screen + missed-dose detail sheet for that `log_id`
-  - `CONFUSION_ALERT` (caregiver) -> alerts screen + confusion detail sheet for that event
+  - `EMERGENCY_SOS_ALARM` (caregiver) -> `/caregiver/home/alerts/sos/<alert_id>` (alerts screen + SOS alarm dialog: acknowledge / call patient). In the foreground the alarm rings and this dialog opens at once, like an incoming call.
+  - `MISSED_DOSE_ALERT` (caregiver) -> `/caregiver/home/alerts/missed/<log_id>` (alerts screen + missed-dose detail sheet)
+  - `CONFUSION_ALERT` (caregiver) -> `/caregiver/home/alerts/confusion/<event_id>` (alerts screen + confusion detail sheet; the server sends `event_id` since 2026-12-13)
   - `MEDICINE_REMINDER_DUE` (elderly) -> today's medicines + "take this dose" sheet for that `log_id`
   - `HEALTH_REMINDER_DUE` (elderly) -> reminders screen + reminder dialog for that `reminder_id`
-  - `PASSWORD_RESET_OTP` (caregiver) -> notifications/alerts screen + dialog showing the code
-  - `MOOD_LOW_ALERT` (caregiver; low mood on 2 of the last 3 days, at most once a day) -> `/caregiver/mood/week?elderly=<elderly_id>` (implemented in `core/navigation/deep_link_resolver.dart`)
+  - `PASSWORD_RESET_OTP` (caregiver) -> `/caregiver/home/alerts/reset-code?code=<6 digits>&name=<elderly name>` (alerts screen + dialog showing the code; the server sends `code` and `elderly_name`)
+  - `MOOD_LOW_ALERT` (caregiver; low mood on 2 of the last 3 days, at most once a day) -> `/caregiver/home/mood/week?elderly=<elderly_id>`
+  All of these are implemented in `core/navigation/deep_link_resolver.dart`.
   - `SYNC_REMINDERS` is silent (data only): it never shows a notification and has no tap target.
   Payload ids are untrusted input: validate against the allow-list and fall back to the parent screen when the item no longer exists.
 - Networking (Dio / http / GraphQL / Firebase): Dio (replaces `http`).

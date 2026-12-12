@@ -6,7 +6,7 @@ import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../services/offline_ai_assistant.dart';
+import '../../../../core/utils/phone_dialer.dart';
 import '../../../../widgets/memory_image_view.dart';
 import '../../domain/assistant_destination.dart';
 import '../../domain/chat_message.dart';
@@ -228,7 +228,7 @@ class _CallButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: FilledButton.icon(
-        onPressed: () => OfflineAiAssistant.dialPhone(contact.phone),
+        onPressed: () => dialPhone(contact.phone),
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),
           backgroundColor: Theme.of(context).colorScheme.secondary,

@@ -352,5 +352,241 @@
   "@languageEnglishShort": {
     "description": "Short English option in the language toggle"
   },
-  "authErrorRoleWithoutApp": "This type of account can't use the mobile app yet."
+  "authErrorRoleWithoutApp": "This type of account can't use the mobile app yet.",
+  "refresh": "Refresh",
+  "alertsTitle": "Emergency Alerts Center",
+  "alertsUnknownPerson": "Elderly member",
+  "alertsUnknownTopic": "Topic",
+  "alertsUnknownMedicine": "Medicine",
+  "alertsOneDose": "1 dose",
+  "alertsSosTitle": "Emergency Help ({name})",
+  "@alertsSosTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsConfusionTitle": "Memory Confusion Alert: {topic}",
+  "@alertsConfusionTitle": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsMissedTitle": "Missed Dose: {medicine}",
+  "@alertsMissedTitle": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsConfusionDetail": "Asked about the same topic {count} times in 24 hours. May indicate memory confusion.",
+  "@alertsConfusionDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertsMissedDetail": "{name} missed \"{medicine}\" ({dosage}).",
+  "@alertsMissedDetail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "medicine": {
+        "type": "String"
+      },
+      "dosage": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsStatusActive": "Active notification • Needs attention",
+  "alertsStatusResolved": "This alert has been resolved",
+  "alertsCall": "Call",
+  "alertsAcknowledge": "Acknowledge & Take Action",
+  "alertsAcknowledged": "Alert acknowledged successfully",
+  "alertsEmptyTitle": "All safe • No active alerts",
+  "alertsEmptyBody": "Instant alerts will appear here if an SOS is pressed or confusion is detected.",
+  "alertsNotFound": "This alert is no longer available.",
+  "sosBadge": "EMERGENCY SOS ALARM",
+  "sosBody": "Has triggered an emergency SOS! Please attend immediately or call the patient.",
+  "sosCall": "Call Patient ({phone})",
+  "@sosCall": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "sosStop": "Stop Alarm & Acknowledge",
+  "sosLater": "Silence for now",
+  "sosNotificationTitle": "🚨 Emergency SOS Alert!",
+  "sosNotificationBody": "{name} needs immediate assistance!",
+  "@sosNotificationBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resetCodeTitle": "Password Reset Code",
+  "resetCodeBody": "{name} asked to reset their password. Tell them this code (valid for 15 minutes):",
+  "@resetCodeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resetCodeCopy": "Copy code",
+  "resetCodeCopied": "Code copied",
+  "medicalCardTitle": "Emergency Medical ID (ICE)",
+  "medicalCardSubtitle": "In Case of Emergency (Immediate Access)",
+  "medicalCardYears": "{age} years",
+  "@medicalCardYears": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "medicalCardBloodGroup": "Blood group {group}",
+  "@medicalCardBloodGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "medicalCardAllergies": "Allergies & Drug Precautions",
+  "medicalCardConditions": "Chronic Conditions",
+  "medicalCardNotes": "Clinical Care Notes",
+  "medicalCardContacts": "Emergency Contacts",
+  "medicalCardFamilyContact": "Family Contact",
+  "medicalCardDoctor": "Primary Doctor",
+  "medicalCardDoctorName": "Dr. {name}",
+  "@medicalCardDoctorName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medicalCardNoContacts": "No emergency contact configured. Set from Profile.",
+  "tabHome": "Home",
+  "tabMedicine": "Medicine",
+  "tabMemory": "Memory",
+  "tabMore": "More",
+  "dashboardTitle": "Caregiver Dashboard",
+  "dashboardWelcome": "Welcome, {name}",
+  "@dashboardWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardCaregiverFallback": "Caregiver",
+  "assistantTooltip": "Voice AI Assistant",
+  "dashboardAlertsBanner": "{count, plural, =1{1 emergency alert active!} other{{count} emergency alerts active!}}",
+  "@dashboardAlertsBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardAlertsBannerHint": "Tap to review & take action",
+  "dashboardAiFallback": "AI Engine running in fallback mode",
+  "dashboardOffline": "Showing saved information. Pull down to try again.",
+  "dashboardElderlyMember": "Elderly Member",
+  "dashboardFamilyCode": "Family code {code}, tap to copy",
+  "@dashboardFamilyCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardFamilyCodeCopied": "Copied code: {code}",
+  "@dashboardFamilyCodeCopied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMedicalId": "Medical ID",
+  "dashboardNoElderly": "No elderly member has joined yet. Share the family code so they can join.",
+  "metricMedsTaken": "Meds Taken",
+  "metricMedsPending": "Meds Pending",
+  "metricTodayDoses": "Today's doses",
+  "metricMemories": "Memories",
+  "metricSavedMemories": "Saved memories",
+  "metricAlerts": "Active Alerts",
+  "metricNeedsAttention": "Needs attention",
+  "toolReminders": "Reminders",
+  "toolReport": "Report",
+  "toolAssistant": "Voice AI",
+  "toolTeam": "Team ({count})",
+  "@toolTeam": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySummaryTitle": "Daily AI Care Summary",
+  "healthRemindersTitle": "Daily Health Reminders",
+  "manage": "Manage",
+  "latestMemoriesTitle": "Latest Memories",
+  "viewAll": "View All",
+  "noMemoriesYet": "No memories added yet.",
+  "medicineManagerTitle": "Medicine Manager",
+  "memoryBankTitle": "Memory Bank",
+  "moreTitle": "More Options",
+  "moreCareSpaceFallback": "Family Care Space",
+  "moreRoleLine": "{space} • Caregiver",
+  "@moreRoleLine": {
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "moreEditProfile": "Edit Profile",
+  "moreSectionCare": "Care & Family",
+  "moreElderlyProfile": "Elderly Profile",
+  "moreElderlyProfileSub": "Elderly health & profile details",
+  "moreMembers": "Care Space Members",
+  "moreMembersSub": "Family members and doctors",
+  "moreAlerts": "Alerts Center",
+  "moreAlertsSub": "Missed medicines & urgent alerts",
+  "moreSectionSchedule": "Schedule & Reports",
+  "moreReminders": "Health Reminders & Alarms",
+  "moreRemindersSub": "View, create & manage alarms",
+  "moreReport": "Clinical Adherence Report",
+  "moreReportSub": "Adherence history & summary",
+  "moreSectionAccount": "Account & Security",
+  "moreProfile": "My Profile & Change Password",
+  "moreProfileSub": "Personal info & security settings",
+  "moreSignOut": "Log Out",
+  "moreSignOutSub": "Sign out of your account",
+  "moreFooter": "CareMind • AI Powered Digital Care Assistant",
+  "moreAlertsBadge": "{count} active alerts",
+  "@moreAlertsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "signOutTitle": "Confirm Logout",
+  "signOutBody": "Are you sure you want to log out from CareMind?",
+  "signOutConfirm": "Log Out"
 }

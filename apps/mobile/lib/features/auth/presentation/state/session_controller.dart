@@ -103,3 +103,14 @@ class SessionController extends Notifier<SessionState> {
     await _repository.clearSession();
   }
 }
+
+/// The signed-in user's id. Shared per-user state watches it, so it is rebuilt
+/// (and the previous person's data dropped) when someone else signs in.
+final currentUserIdProvider = Provider<int?>(
+  (ref) => ref.watch(sessionControllerProvider.select((s) => s.user?.id)),
+);
+
+/// The signed-in user, or null.
+final currentUserProvider = Provider<AppUser?>(
+  (ref) => ref.watch(sessionControllerProvider.select((s) => s.user)),
+);

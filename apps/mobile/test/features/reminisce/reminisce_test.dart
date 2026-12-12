@@ -17,7 +17,7 @@ void main() {
     );
     expect(
       AppPaths.chat(ChatOwner.caregiver, elderlyId: 5),
-      '/caregiver/chat?elderly=5',
+      '/caregiver/home/chat?elderly=5',
     );
     expect(ChatStart.fromQuery('reminisce'), ChatStart.reminisce);
     expect(ChatStart.fromQuery('../admin'), isNull);

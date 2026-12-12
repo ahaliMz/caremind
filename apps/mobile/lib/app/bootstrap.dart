@@ -13,6 +13,7 @@ import '../features/auth/presentation/state/session_controller.dart';
 import '../locale_state.dart';
 import '../services/fcm_service.dart';
 import '../services/notification_service.dart';
+import '../features/alerts/presentation/state/alerts_controller.dart';
 import 'app.dart';
 import 'device_session_effects.dart';
 import 'router.dart';
@@ -31,6 +32,8 @@ Future<void> bootstrap() async {
   };
 
   await NotificationService().init();
+  // A tap on a notification that launched the app opens its target directly.
+  final launchLocation = await FcmService().launchLocation();
   FcmService().init();
 
   // The language state is still the pre-migration LocaleState (see
@@ -40,11 +43,15 @@ Future<void> bootstrap() async {
     overrides: [
       sessionEffectsProvider.overrideWithValue(const DeviceSessionEffects()),
       localeStateProvider.overrideWith((ref) => locale),
+      if (launchLocation != null)
+        initialLocationProvider.overrideWithValue(launchLocation),
     ],
   );
   final session = container.read(sessionControllerProvider.notifier);
   // The pre-migration HTTP client reports a refused token refresh here.
   ApiClient.onSessionExpired = () => unawaited(session.sessionExpired());
+  FcmService().onSosPush = () =>
+      unawaited(container.read(alertsControllerProvider.notifier).refresh());
   unawaited(session.restore());
   // Created once; it follows the session through the controller.
   container.read(appRouterProvider);

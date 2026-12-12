@@ -45,7 +45,7 @@ void main() {
     expect(go('/login?from=%2F%2Fevil.example'), '/elderly');
     expect(go('/login?from=%2Fcaregiver%2Fchat'), '/elderly');
     expect(go('/caregiver/chat'), '/elderly');
-    expect(go('/elderly/chat', role: 'Caregiver'), '/caregiver');
+    expect(go('/elderly/chat', role: 'Caregiver'), '/caregiver/home');
   });
 
   test('pages of the own role stay where they are', () {

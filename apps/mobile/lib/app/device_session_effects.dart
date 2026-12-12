@@ -2,7 +2,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../core/logger/app_logger.dart';
 import '../features/auth/domain/session_effects.dart';
-import '../services/emergency_alarm_service.dart';
+import '../features/alerts/data/device_sos_alarm.dart';
 import '../services/fcm_service.dart';
 import '../services/notification_service.dart';
 import '../services/offline_cache_service.dart';
@@ -20,7 +20,7 @@ class DeviceSessionEffects implements SessionEffects {
     // medicine alerts, so the push token goes first.
     await FcmService().unregisterDevice();
     await NotificationService().cancelAll();
-    EmergencyAlarmService().stopAlarm();
+    DeviceSosAlarm.instance.stop();
     await OfflineCacheService.clearAll();
   }
 

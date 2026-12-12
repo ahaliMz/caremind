@@ -42,6 +42,38 @@ class AppFilledButton extends StatelessWidget {
   }
 }
 
+/// Secondary action with an outline (for example "Call" next to a main action).
+class AppOutlinedButton extends StatelessWidget {
+  const AppOutlinedButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(
+          AppSizes.minTouchTarget,
+          AppSizes.minTouchTarget,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
+      ),
+      child: _LoadingLabel(label: label, icon: icon, isLoading: false),
+    );
+  }
+}
+
 /// Secondary, low-emphasis action (for example "Cancel" in a dialog).
 class AppTextButton extends StatelessWidget {
   const AppTextButton({

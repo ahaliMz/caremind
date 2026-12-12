@@ -1393,6 +1393,630 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This type of account can\'t use the mobile app yet.'**
   String get authErrorRoleWithoutApp;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @alertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Alerts Center'**
+  String get alertsTitle;
+
+  /// No description provided for @alertsUnknownPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Elderly member'**
+  String get alertsUnknownPerson;
+
+  /// No description provided for @alertsUnknownTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get alertsUnknownTopic;
+
+  /// No description provided for @alertsUnknownMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get alertsUnknownMedicine;
+
+  /// No description provided for @alertsOneDose.
+  ///
+  /// In en, this message translates to:
+  /// **'1 dose'**
+  String get alertsOneDose;
+
+  /// No description provided for @alertsSosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Help ({name})'**
+  String alertsSosTitle(String name);
+
+  /// No description provided for @alertsConfusionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory Confusion Alert: {topic}'**
+  String alertsConfusionTitle(String topic);
+
+  /// No description provided for @alertsMissedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed Dose: {medicine}'**
+  String alertsMissedTitle(String medicine);
+
+  /// No description provided for @alertsConfusionDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked about the same topic {count} times in 24 hours. May indicate memory confusion.'**
+  String alertsConfusionDetail(int count);
+
+  /// No description provided for @alertsMissedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} missed \"{medicine}\" ({dosage}).'**
+  String alertsMissedDetail(String name, String medicine, String dosage);
+
+  /// No description provided for @alertsStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active notification • Needs attention'**
+  String get alertsStatusActive;
+
+  /// No description provided for @alertsStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'This alert has been resolved'**
+  String get alertsStatusResolved;
+
+  /// No description provided for @alertsCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get alertsCall;
+
+  /// No description provided for @alertsAcknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge & Take Action'**
+  String get alertsAcknowledge;
+
+  /// No description provided for @alertsAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert acknowledged successfully'**
+  String get alertsAcknowledged;
+
+  /// No description provided for @alertsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All safe • No active alerts'**
+  String get alertsEmptyTitle;
+
+  /// No description provided for @alertsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant alerts will appear here if an SOS is pressed or confusion is detected.'**
+  String get alertsEmptyBody;
+
+  /// No description provided for @alertsNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This alert is no longer available.'**
+  String get alertsNotFound;
+
+  /// No description provided for @sosBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'EMERGENCY SOS ALARM'**
+  String get sosBadge;
+
+  /// No description provided for @sosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Has triggered an emergency SOS! Please attend immediately or call the patient.'**
+  String get sosBody;
+
+  /// No description provided for @sosCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Patient ({phone})'**
+  String sosCall(String phone);
+
+  /// No description provided for @sosStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Alarm & Acknowledge'**
+  String get sosStop;
+
+  /// No description provided for @sosLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Silence for now'**
+  String get sosLater;
+
+  /// No description provided for @sosNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'🚨 Emergency SOS Alert!'**
+  String get sosNotificationTitle;
+
+  /// No description provided for @sosNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs immediate assistance!'**
+  String sosNotificationBody(String name);
+
+  /// No description provided for @resetCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Reset Code'**
+  String get resetCodeTitle;
+
+  /// No description provided for @resetCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asked to reset their password. Tell them this code (valid for 15 minutes):'**
+  String resetCodeBody(String name);
+
+  /// No description provided for @resetCodeCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get resetCodeCopy;
+
+  /// No description provided for @resetCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get resetCodeCopied;
+
+  /// No description provided for @medicalCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Medical ID (ICE)'**
+  String get medicalCardTitle;
+
+  /// No description provided for @medicalCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In Case of Emergency (Immediate Access)'**
+  String get medicalCardSubtitle;
+
+  /// No description provided for @medicalCardYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{age} years'**
+  String medicalCardYears(int age);
+
+  /// No description provided for @medicalCardBloodGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood group {group}'**
+  String medicalCardBloodGroup(String group);
+
+  /// No description provided for @medicalCardAllergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies & Drug Precautions'**
+  String get medicalCardAllergies;
+
+  /// No description provided for @medicalCardConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic Conditions'**
+  String get medicalCardConditions;
+
+  /// No description provided for @medicalCardNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Care Notes'**
+  String get medicalCardNotes;
+
+  /// No description provided for @medicalCardContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Contacts'**
+  String get medicalCardContacts;
+
+  /// No description provided for @medicalCardFamilyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Contact'**
+  String get medicalCardFamilyContact;
+
+  /// No description provided for @medicalCardDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Doctor'**
+  String get medicalCardDoctor;
+
+  /// No description provided for @medicalCardDoctorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Dr. {name}'**
+  String medicalCardDoctorName(String name);
+
+  /// No description provided for @medicalCardNoContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'No emergency contact configured. Set from Profile.'**
+  String get medicalCardNoContacts;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @tabMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get tabMedicine;
+
+  /// No description provided for @tabMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get tabMemory;
+
+  /// No description provided for @tabMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
+
+  /// No description provided for @dashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver Dashboard'**
+  String get dashboardTitle;
+
+  /// No description provided for @dashboardWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String dashboardWelcome(String name);
+
+  /// No description provided for @dashboardCaregiverFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver'**
+  String get dashboardCaregiverFallback;
+
+  /// No description provided for @assistantTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice AI Assistant'**
+  String get assistantTooltip;
+
+  /// No description provided for @dashboardAlertsBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 emergency alert active!} other{{count} emergency alerts active!}}'**
+  String dashboardAlertsBanner(int count);
+
+  /// No description provided for @dashboardAlertsBannerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to review & take action'**
+  String get dashboardAlertsBannerHint;
+
+  /// No description provided for @dashboardAiFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Engine running in fallback mode'**
+  String get dashboardAiFallback;
+
+  /// No description provided for @dashboardOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved information. Pull down to try again.'**
+  String get dashboardOffline;
+
+  /// No description provided for @dashboardElderlyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Elderly Member'**
+  String get dashboardElderlyMember;
+
+  /// No description provided for @dashboardFamilyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Family code {code}, tap to copy'**
+  String dashboardFamilyCode(String code);
+
+  /// No description provided for @dashboardFamilyCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied code: {code}'**
+  String dashboardFamilyCodeCopied(String code);
+
+  /// No description provided for @dashboardMedicalId.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical ID'**
+  String get dashboardMedicalId;
+
+  /// No description provided for @dashboardNoElderly.
+  ///
+  /// In en, this message translates to:
+  /// **'No elderly member has joined yet. Share the family code so they can join.'**
+  String get dashboardNoElderly;
+
+  /// No description provided for @metricMedsTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Meds Taken'**
+  String get metricMedsTaken;
+
+  /// No description provided for @metricMedsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Meds Pending'**
+  String get metricMedsPending;
+
+  /// No description provided for @metricTodayDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s doses'**
+  String get metricTodayDoses;
+
+  /// No description provided for @metricMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'Memories'**
+  String get metricMemories;
+
+  /// No description provided for @metricSavedMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved memories'**
+  String get metricSavedMemories;
+
+  /// No description provided for @metricAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Alerts'**
+  String get metricAlerts;
+
+  /// No description provided for @metricNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get metricNeedsAttention;
+
+  /// No description provided for @toolReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get toolReminders;
+
+  /// No description provided for @toolReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get toolReport;
+
+  /// No description provided for @toolAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice AI'**
+  String get toolAssistant;
+
+  /// No description provided for @toolTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Team ({count})'**
+  String toolTeam(int count);
+
+  /// No description provided for @dailySummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily AI Care Summary'**
+  String get dailySummaryTitle;
+
+  /// No description provided for @healthRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Health Reminders'**
+  String get healthRemindersTitle;
+
+  /// No description provided for @manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get manage;
+
+  /// No description provided for @latestMemoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Memories'**
+  String get latestMemoriesTitle;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get viewAll;
+
+  /// No description provided for @noMemoriesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No memories added yet.'**
+  String get noMemoriesYet;
+
+  /// No description provided for @medicineManagerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine Manager'**
+  String get medicineManagerTitle;
+
+  /// No description provided for @memoryBankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory Bank'**
+  String get memoryBankTitle;
+
+  /// No description provided for @moreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More Options'**
+  String get moreTitle;
+
+  /// No description provided for @moreCareSpaceFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Care Space'**
+  String get moreCareSpaceFallback;
+
+  /// No description provided for @moreRoleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{space} • Caregiver'**
+  String moreRoleLine(String space);
+
+  /// No description provided for @moreEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get moreEditProfile;
+
+  /// No description provided for @moreSectionCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Care & Family'**
+  String get moreSectionCare;
+
+  /// No description provided for @moreElderlyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Elderly Profile'**
+  String get moreElderlyProfile;
+
+  /// No description provided for @moreElderlyProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Elderly health & profile details'**
+  String get moreElderlyProfileSub;
+
+  /// No description provided for @moreMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Care Space Members'**
+  String get moreMembers;
+
+  /// No description provided for @moreMembersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Family members and doctors'**
+  String get moreMembersSub;
+
+  /// No description provided for @moreAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts Center'**
+  String get moreAlerts;
+
+  /// No description provided for @moreAlertsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed medicines & urgent alerts'**
+  String get moreAlertsSub;
+
+  /// No description provided for @moreSectionSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule & Reports'**
+  String get moreSectionSchedule;
+
+  /// No description provided for @moreReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Reminders & Alarms'**
+  String get moreReminders;
+
+  /// No description provided for @moreRemindersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'View, create & manage alarms'**
+  String get moreRemindersSub;
+
+  /// No description provided for @moreReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Adherence Report'**
+  String get moreReport;
+
+  /// No description provided for @moreReportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence history & summary'**
+  String get moreReportSub;
+
+  /// No description provided for @moreSectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & Security'**
+  String get moreSectionAccount;
+
+  /// No description provided for @moreProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile & Change Password'**
+  String get moreProfile;
+
+  /// No description provided for @moreProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal info & security settings'**
+  String get moreProfileSub;
+
+  /// No description provided for @moreSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out'**
+  String get moreSignOut;
+
+  /// No description provided for @moreSignOutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of your account'**
+  String get moreSignOutSub;
+
+  /// No description provided for @moreFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'CareMind • AI Powered Digital Care Assistant'**
+  String get moreFooter;
+
+  /// No description provided for @moreAlertsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active alerts'**
+  String moreAlertsBadge(int count);
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Logout'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out from CareMind?'**
+  String get signOutBody;
+
+  /// No description provided for @signOutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out'**
+  String get signOutConfirm;
 }
 
 class _AppLocalizationsDelegate

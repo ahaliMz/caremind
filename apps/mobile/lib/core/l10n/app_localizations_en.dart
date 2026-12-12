@@ -720,4 +720,363 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authErrorRoleWithoutApp =>
       'This type of account can\'t use the mobile app yet.';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get alertsTitle => 'Emergency Alerts Center';
+
+  @override
+  String get alertsUnknownPerson => 'Elderly member';
+
+  @override
+  String get alertsUnknownTopic => 'Topic';
+
+  @override
+  String get alertsUnknownMedicine => 'Medicine';
+
+  @override
+  String get alertsOneDose => '1 dose';
+
+  @override
+  String alertsSosTitle(String name) {
+    return 'Emergency Help ($name)';
+  }
+
+  @override
+  String alertsConfusionTitle(String topic) {
+    return 'Memory Confusion Alert: $topic';
+  }
+
+  @override
+  String alertsMissedTitle(String medicine) {
+    return 'Missed Dose: $medicine';
+  }
+
+  @override
+  String alertsConfusionDetail(int count) {
+    return 'Asked about the same topic $count times in 24 hours. May indicate memory confusion.';
+  }
+
+  @override
+  String alertsMissedDetail(String name, String medicine, String dosage) {
+    return '$name missed \"$medicine\" ($dosage).';
+  }
+
+  @override
+  String get alertsStatusActive => 'Active notification • Needs attention';
+
+  @override
+  String get alertsStatusResolved => 'This alert has been resolved';
+
+  @override
+  String get alertsCall => 'Call';
+
+  @override
+  String get alertsAcknowledge => 'Acknowledge & Take Action';
+
+  @override
+  String get alertsAcknowledged => 'Alert acknowledged successfully';
+
+  @override
+  String get alertsEmptyTitle => 'All safe • No active alerts';
+
+  @override
+  String get alertsEmptyBody =>
+      'Instant alerts will appear here if an SOS is pressed or confusion is detected.';
+
+  @override
+  String get alertsNotFound => 'This alert is no longer available.';
+
+  @override
+  String get sosBadge => 'EMERGENCY SOS ALARM';
+
+  @override
+  String get sosBody =>
+      'Has triggered an emergency SOS! Please attend immediately or call the patient.';
+
+  @override
+  String sosCall(String phone) {
+    return 'Call Patient ($phone)';
+  }
+
+  @override
+  String get sosStop => 'Stop Alarm & Acknowledge';
+
+  @override
+  String get sosLater => 'Silence for now';
+
+  @override
+  String get sosNotificationTitle => '🚨 Emergency SOS Alert!';
+
+  @override
+  String sosNotificationBody(String name) {
+    return '$name needs immediate assistance!';
+  }
+
+  @override
+  String get resetCodeTitle => 'Password Reset Code';
+
+  @override
+  String resetCodeBody(String name) {
+    return '$name asked to reset their password. Tell them this code (valid for 15 minutes):';
+  }
+
+  @override
+  String get resetCodeCopy => 'Copy code';
+
+  @override
+  String get resetCodeCopied => 'Code copied';
+
+  @override
+  String get medicalCardTitle => 'Emergency Medical ID (ICE)';
+
+  @override
+  String get medicalCardSubtitle => 'In Case of Emergency (Immediate Access)';
+
+  @override
+  String medicalCardYears(int age) {
+    return '$age years';
+  }
+
+  @override
+  String medicalCardBloodGroup(String group) {
+    return 'Blood group $group';
+  }
+
+  @override
+  String get medicalCardAllergies => 'Allergies & Drug Precautions';
+
+  @override
+  String get medicalCardConditions => 'Chronic Conditions';
+
+  @override
+  String get medicalCardNotes => 'Clinical Care Notes';
+
+  @override
+  String get medicalCardContacts => 'Emergency Contacts';
+
+  @override
+  String get medicalCardFamilyContact => 'Family Contact';
+
+  @override
+  String get medicalCardDoctor => 'Primary Doctor';
+
+  @override
+  String medicalCardDoctorName(String name) {
+    return 'Dr. $name';
+  }
+
+  @override
+  String get medicalCardNoContacts =>
+      'No emergency contact configured. Set from Profile.';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabMedicine => 'Medicine';
+
+  @override
+  String get tabMemory => 'Memory';
+
+  @override
+  String get tabMore => 'More';
+
+  @override
+  String get dashboardTitle => 'Caregiver Dashboard';
+
+  @override
+  String dashboardWelcome(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get dashboardCaregiverFallback => 'Caregiver';
+
+  @override
+  String get assistantTooltip => 'Voice AI Assistant';
+
+  @override
+  String dashboardAlertsBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count emergency alerts active!',
+      one: '1 emergency alert active!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardAlertsBannerHint => 'Tap to review & take action';
+
+  @override
+  String get dashboardAiFallback => 'AI Engine running in fallback mode';
+
+  @override
+  String get dashboardOffline =>
+      'Showing saved information. Pull down to try again.';
+
+  @override
+  String get dashboardElderlyMember => 'Elderly Member';
+
+  @override
+  String dashboardFamilyCode(String code) {
+    return 'Family code $code, tap to copy';
+  }
+
+  @override
+  String dashboardFamilyCodeCopied(String code) {
+    return 'Copied code: $code';
+  }
+
+  @override
+  String get dashboardMedicalId => 'Medical ID';
+
+  @override
+  String get dashboardNoElderly =>
+      'No elderly member has joined yet. Share the family code so they can join.';
+
+  @override
+  String get metricMedsTaken => 'Meds Taken';
+
+  @override
+  String get metricMedsPending => 'Meds Pending';
+
+  @override
+  String get metricTodayDoses => 'Today\'s doses';
+
+  @override
+  String get metricMemories => 'Memories';
+
+  @override
+  String get metricSavedMemories => 'Saved memories';
+
+  @override
+  String get metricAlerts => 'Active Alerts';
+
+  @override
+  String get metricNeedsAttention => 'Needs attention';
+
+  @override
+  String get toolReminders => 'Reminders';
+
+  @override
+  String get toolReport => 'Report';
+
+  @override
+  String get toolAssistant => 'Voice AI';
+
+  @override
+  String toolTeam(int count) {
+    return 'Team ($count)';
+  }
+
+  @override
+  String get dailySummaryTitle => 'Daily AI Care Summary';
+
+  @override
+  String get healthRemindersTitle => 'Daily Health Reminders';
+
+  @override
+  String get manage => 'Manage';
+
+  @override
+  String get latestMemoriesTitle => 'Latest Memories';
+
+  @override
+  String get viewAll => 'View All';
+
+  @override
+  String get noMemoriesYet => 'No memories added yet.';
+
+  @override
+  String get medicineManagerTitle => 'Medicine Manager';
+
+  @override
+  String get memoryBankTitle => 'Memory Bank';
+
+  @override
+  String get moreTitle => 'More Options';
+
+  @override
+  String get moreCareSpaceFallback => 'Family Care Space';
+
+  @override
+  String moreRoleLine(String space) {
+    return '$space • Caregiver';
+  }
+
+  @override
+  String get moreEditProfile => 'Edit Profile';
+
+  @override
+  String get moreSectionCare => 'Care & Family';
+
+  @override
+  String get moreElderlyProfile => 'Elderly Profile';
+
+  @override
+  String get moreElderlyProfileSub => 'Elderly health & profile details';
+
+  @override
+  String get moreMembers => 'Care Space Members';
+
+  @override
+  String get moreMembersSub => 'Family members and doctors';
+
+  @override
+  String get moreAlerts => 'Alerts Center';
+
+  @override
+  String get moreAlertsSub => 'Missed medicines & urgent alerts';
+
+  @override
+  String get moreSectionSchedule => 'Schedule & Reports';
+
+  @override
+  String get moreReminders => 'Health Reminders & Alarms';
+
+  @override
+  String get moreRemindersSub => 'View, create & manage alarms';
+
+  @override
+  String get moreReport => 'Clinical Adherence Report';
+
+  @override
+  String get moreReportSub => 'Adherence history & summary';
+
+  @override
+  String get moreSectionAccount => 'Account & Security';
+
+  @override
+  String get moreProfile => 'My Profile & Change Password';
+
+  @override
+  String get moreProfileSub => 'Personal info & security settings';
+
+  @override
+  String get moreSignOut => 'Log Out';
+
+  @override
+  String get moreSignOutSub => 'Sign out of your account';
+
+  @override
+  String get moreFooter => 'CareMind • AI Powered Digital Care Assistant';
+
+  @override
+  String moreAlertsBadge(int count) {
+    return '$count active alerts';
+  }
+
+  @override
+  String get signOutTitle => 'Confirm Logout';
+
+  @override
+  String get signOutBody => 'Are you sure you want to log out from CareMind?';
+
+  @override
+  String get signOutConfirm => 'Log Out';
 }

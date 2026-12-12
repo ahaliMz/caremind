@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:caremind/theme.dart';
 import 'package:caremind/config.dart';
 import 'package:caremind/locale_state.dart';
-import 'package:caremind/services/emergency_alarm_service.dart';
+import 'package:caremind/features/alerts/data/device_sos_alarm.dart';
 import 'package:caremind/services/offline_ai_assistant.dart';
 
 void main() {
@@ -118,19 +118,19 @@ void main() {
   });
 
   group('CareMind Emergency Alarm Service Tests', () {
-    test('EmergencyAlarmService initializes as singleton with default inactive state', () {
-      final service1 = EmergencyAlarmService();
-      final service2 = EmergencyAlarmService();
+    test('The SOS alarm is one instance for the app and starts silent', () {
+      final service1 = DeviceSosAlarm.instance;
+      final service2 = DeviceSosAlarm.instance;
       expect(identical(service1, service2), isTrue);
-      expect(service1.isAlarmPlaying, isFalse);
-      expect(service1.activeAlertId, isNull);
+      expect(service1.isRinging, isFalse);
+      expect(service1.ringingFor, isNull);
     });
 
-    test('EmergencyAlarmService stopAlarm resets state correctly', () {
-      final service = EmergencyAlarmService();
-      service.stopAlarm();
-      expect(service.isAlarmPlaying, isFalse);
-      expect(service.activeAlertId, isNull);
+    test('stop resets the SOS alarm state correctly', () {
+      final service = DeviceSosAlarm.instance;
+      service.stop();
+      expect(service.isRinging, isFalse);
+      expect(service.ringingFor, isNull);
     });
   });
 

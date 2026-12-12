@@ -28,21 +28,22 @@ String? authRedirect({
   }
 
   final home = AppPaths.homeFor(role);
+  final area = AppPaths.areaFor(role);
   // A role without an app home (for example a doctor) stays on the login screen.
-  if (home == null) {
+  if (home == null || area == null) {
     return atLogin ? null : AppPaths.login;
   }
 
   if (atSplash || atLogin) {
-    return _allowed(pending, home) ? pending : home;
+    return _allowed(pending, area) ? pending : home;
   }
 
   // Each role only reaches its own part of the app.
-  return _allowed(location.toString(), home) ? null : home;
+  return _allowed(location.toString(), area) ? null : home;
 }
 
-bool _allowed(String? location, String home) =>
+bool _allowed(String? location, String area) =>
     AppPaths.isInternal(location) &&
-    (location == home ||
-        location!.startsWith('$home/') ||
-        location.startsWith('$home?'));
+    (location == area ||
+        location!.startsWith('$area/') ||
+        location.startsWith('$area?'));

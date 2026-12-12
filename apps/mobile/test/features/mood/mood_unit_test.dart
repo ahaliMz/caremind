@@ -63,14 +63,14 @@ void main() {
           'type': 'MOOD_LOW_ALERT',
           'elderly_id': '5',
         }),
-        '/caregiver/mood/week?elderly=5',
+        '/caregiver/home/mood/week?elderly=5',
       );
       expect(
         resolveNotificationLocation({
           'type': 'MOOD_LOW_ALERT',
           'elderly_id': 7,
         }),
-        '/caregiver/mood/week?elderly=7',
+        '/caregiver/home/mood/week?elderly=7',
       );
     });
 
@@ -80,14 +80,14 @@ void main() {
           'type': 'MOOD_LOW_ALERT',
           'elderly_id': '-3',
         }),
-        '/caregiver/mood/week',
+        '/caregiver/home/mood/week',
       );
       expect(
         resolveNotificationLocation({
           'type': 'MOOD_LOW_ALERT',
           'elderly_id': '../admin',
         }),
-        '/caregiver/mood/week',
+        '/caregiver/home/mood/week',
       );
     });
 

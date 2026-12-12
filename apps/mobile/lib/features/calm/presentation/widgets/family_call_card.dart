@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../services/offline_ai_assistant.dart';
+import '../../../../core/utils/phone_dialer.dart';
 import '../../domain/calm.dart';
 import '../state/orientation_provider.dart';
 
@@ -73,7 +73,7 @@ class _CallButton extends StatelessWidget {
       ContactKind.doctor => l10n.calmKindDoctor,
     };
     return FilledButton.tonal(
-      onPressed: () => OfflineAiAssistant.dialPhone(contact.phone),
+      onPressed: () => dialPhone(contact.phone),
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),
         padding: const EdgeInsets.symmetric(

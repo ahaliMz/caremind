@@ -2648,7 +2648,7 @@ router.post('/', auth, async (req, res) => {
                 action_protocol: actionProtocol
               });
 
-              await pool.execute(
+              const [confusionInsert] = await pool.execute(
                 'INSERT INTO confusion_events (care_space_id, elderly_id, topic_name, question_count, status, details) VALUES (?, ?, ?, ?, ?, ?)',
                 [careSpaceId, userId, confusionRes.topic, confusionRes.count, 'Active', detailsPayload]
               );
@@ -2678,6 +2678,8 @@ router.post('/', auth, async (req, res) => {
                 title: notifTitle,
                 body: notifBody,
                 data: {
+                  // Lets a tap open this event's detail in the app.
+                  event_id: String(confusionInsert.insertId),
                   topic: confusionRes.topic,
                   is_sundowning: confusionRes.is_sundowning ? '1' : '0',
                 },
