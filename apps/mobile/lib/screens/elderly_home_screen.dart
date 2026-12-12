@@ -977,29 +977,6 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
             iconSize: 20,
-            icon: Icon(
-              _speakAnswers ? Iconsax.volume_high : Iconsax.volume_cross,
-              color: _speakAnswers ? AppTheme.primary : const Color(0xFF94A3B8),
-            ),
-            tooltip: _speakAnswers
-                ? context.t('ভয়েস চালু আছে', 'Voice enabled')
-                : context.t('ভয়েস বন্ধ', 'Voice disabled'),
-            onPressed: () {
-              setState(() => _speakAnswers = !_speakAnswers);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(_speakAnswers
-                      ? context.t('ভয়েস উত্তর চালু করা হয়েছে', 'Voice answer enabled')
-                      : context.t('ভয়েস উত্তর বন্ধ করা হয়েছে', 'Voice answer disabled')),
-                  duration: const Duration(seconds: 1),
-                ),
-              );
-            },
-          ),
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-            iconSize: 20,
             icon: const Icon(Icons.medical_services_rounded, color: Color(0xFFDC2626)),
             tooltip: context.t('জরুরি মেডিকেল আইডি (ICE)', 'Emergency Medical ID (ICE)'),
             onPressed: _openMedicalId,
@@ -1257,6 +1234,21 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                               ],
                             ),
                           ),
+                          if (!_isListening)
+                            TextButton.icon(
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => ElderlyAskScreen(speakAnswer: _speakAnswers)),
+                              ),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppTheme.primaryDark,
+                                backgroundColor: const Color(0xFFF0FDFA),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                              icon: const Icon(Iconsax.messages_2, size: 16),
+                              label: Text(context.t('চ্যাট', 'Chat'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                            ),
                           if (_isListening)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -1356,46 +1348,22 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                           ),
                         ),
                       ],
-                      const SizedBox(height: 16),
-                      // Quick Question Chips
-                      Row(
-                        children: [
-                          const Icon(Icons.bolt_rounded, size: 16, color: Color(0xFFF59E0B)),
-                          const SizedBox(width: 6),
-                          Text(
-                            context.t('দ্রুত প্রশ্ন (এক ক্লিকে উত্তর শুনুন):', 'Quick Questions (Tap to listen):'),
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF475569),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 14),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
                           _buildQuickChip(
-                            label: context.t('👓 আমার চশমা কোথায়?', '👓 Where are my glasses?'),
+                            label: context.t('চশমা কোথায়?', 'Glasses?'),
                             question: context.t('আমার চশমা কোথায়?', 'Where are my glasses?'),
                           ),
                           _buildQuickChip(
-                            label: context.t('🔑 চাবি কোথায়?', '🔑 Where are keys?'),
-                            question: context.t('আমার ঘরের চাবি কোথায়?', 'Where are my keys?'),
+                            label: context.t('আজ কি ওষুধ?', 'Medicines?'),
+                            question: context.t('আমার কি কি ওষুধ আছে?', 'What are my medicines today?'),
                           ),
                           _buildQuickChip(
-                            label: context.t('💊 পরবর্তী ওষুধ কখন?', '💊 Next medicine?'),
-                            question: context.t('আমার পরবর্তী ওষুধ কখন খেতে হবে?', 'When should I take my next medicine?'),
-                          ),
-                          _buildQuickChip(
-                            label: context.t('🩸 প্রেসারের ওষুধ?', '🩸 BP medicine?'),
-                            question: context.t('আজকে কি আমার প্রেসারের ওষুধ খাওয়া হয়েছে?', 'Did I take my blood pressure medicine today?'),
-                          ),
-                          _buildQuickChip(
-                            label: context.t('🏠 আমার ঠিকানা কী?', '🏠 My address?'),
-                            question: context.t('আমার বর্তমান ঠিকানা কী?', 'What is my address?'),
+                            label: context.t('কেমন আছো?', 'How are you?'),
+                            question: context.t('কেমন আছো?', 'How are you?'),
                           ),
                         ],
                       ),
@@ -1572,52 +1540,77 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                   const SizedBox(height: 18),
                 ],
 
-                // Action Hero Cards
-                _buildActionCard(
-                  context,
-                  title: context.t('জিজ্ঞাসা করুন', 'Ask CareMind'),
-                  subtitle: context.t('আমার চশমা কোথায়? চাবি কোথায় রেখেছি? ইত্যাদি', 'Where are my glasses? Where did I keep keys?'),
-                  badge: context.t('ভয়েস ও টেক্সট AI', 'Voice & Text AI'),
-                  gradient: const [Color(0xFF0D9488), Color(0xFF14B8A6)],
-                  icon: Iconsax.microphone,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => ElderlyAskScreen(speakAnswer: _speakAnswers)),
-                  ),
+                // Organized 2x2 Core Services Grid
+                Text(
+                  context.t('প্রয়োজনীয় সেবা', 'Quick Services'),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF334155)),
                 ),
-                const SizedBox(height: 14),
-
-                _buildActionCard(
-                  context,
-                  title: context.t('মনে রাখুন', 'Save Memory'),
-                  subtitle: context.t('নতুন কথা বা কোনো জিনিস রাখার স্থান সংরক্ষণ করুন', 'Store where items are kept or personal reminders'),
-                  badge: context.t('স্মৃতি ভান্ডার', 'Memory Bank'),
-                  gradient: const [Color(0xFF4F46E5), Color(0xFF6366F1)],
-                  icon: Iconsax.book_saved,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ElderlyRecordMemoryScreen()),
-                  ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildGridServiceCard(
+                        title: context.t('আজকের ওষুধ', "Today's Meds"),
+                        subtitle: context.t('খাওয়া, এডিট ও ডিলিট', 'Track, edit & delete'),
+                        icon: Iconsax.health,
+                        color: const Color(0xFF0284C7),
+                        bgColor: const Color(0xFFE0F2FE),
+                        onTap: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()),
+                          );
+                          _loadNextMedicine();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildGridServiceCard(
+                        title: context.t('স্মৃতি লিখুন', 'Save Memory'),
+                        subtitle: context.t('ছবি বা ভয়েস নোট', 'Add note or photo'),
+                        icon: Iconsax.book_saved,
+                        color: const Color(0xFF4F46E5),
+                        bgColor: const Color(0xFFEEF2FF),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const ElderlyRecordMemoryScreen()),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 14),
-
-                _buildActionCard(
-                  context,
-                  title: context.t('আজকের ওষুধ', "Today's Medicine"),
-                  subtitle: context.t('সকাল, দুপুর ও রাতের ওষুধের শিডিউল দেখুন', 'View morning, noon & night medication schedule'),
-                  badge: context.t('ওষুধ ট্র্যাকার', 'Medicine Tracker'),
-                  gradient: const [Color(0xFF0284C7), Color(0xFF38BDF8)],
-                  icon: Iconsax.health,
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()),
-                    );
-                    _loadNextMedicine();
-                  },
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildGridServiceCard(
+                        title: context.t('সংরক্ষিত স্মৃতি', 'Saved Memories'),
+                        subtitle: context.t('দেখুন, এডিট ও ডিলিট', 'View, edit & delete'),
+                        icon: Iconsax.gallery,
+                        color: const Color(0xFF0D9488),
+                        bgColor: const Color(0xFFCCFBF1),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildGridServiceCard(
+                        title: context.t('মেডিকেল আইডি', 'Medical Card'),
+                        subtitle: context.t('রক্তের গ্রুপ ও ডাক্তার', 'Blood, allergies & ICE'),
+                        icon: Icons.medical_services_rounded,
+                        color: const Color(0xFFDC2626),
+                        bgColor: const Color(0xFFFEE2E2),
+                        onTap: _openMedicalId,
+                      ),
+                    ),
+                  ],
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
                 // Emergency SOS Banner Button
                 InkWell(
@@ -1673,133 +1666,62 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                     ),
                   ),
                 ),
-                const SizedBox(height: 82),
+                const SizedBox(height: 20),
               ],
             ),
-          ),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _toggleListening,
-        backgroundColor: _isListening ? const Color(0xFFEF4444) : AppTheme.primary,
-        icon: Icon(
-          _isListening ? Icons.stop_rounded : Iconsax.microphone,
-          color: Colors.white,
-          size: 24,
-        ),
-        label: Text(
-          _isListening
-              ? context.t('রেকর্ড থামান', 'Stop')
-              : context.t('কথা বলুন', 'Speak to AI'),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildActionCard(
-    BuildContext context, {
+  Widget _buildGridServiceCard({
     required String title,
     required String subtitle,
-    required String badge,
-    required List<Color> gradient,
     required IconData icon,
+    required Color color,
+    required Color bgColor,
     required VoidCallback onTap,
   }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: const Color(0xFFE2E8F0)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: Colors.black.withValues(alpha: 0.025),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
             ),
           ],
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 58,
-              height: 58,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: gradient,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: gradient.first.withOpacity(0.3),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Icon(icon, color: Colors.white, size: 30),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(12)),
+              child: Icon(icon, color: color, size: 24),
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 18.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: gradient.first.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          badge,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: gradient.first,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF64748B),
-                    ),
-                  ),
-                ],
-              ),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
             ),
-            const Icon(Iconsax.arrow_right_3, size: 16, color: Color(0xFF94A3B8)),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
+            ),
           ],
         ),
       ),

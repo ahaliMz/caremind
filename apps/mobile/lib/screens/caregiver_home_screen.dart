@@ -516,72 +516,166 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
+    final familyCode = _careSpace?['family_code'] ?? 'CARE-${_careSpace?['id'] ?? '...'}';
     return RefreshIndicator(
       onRefresh: _loadDashboard,
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
         children: [
-          // Top Box: Connected Elderly Members in Care Space
-          // Select Elderly Profile Box (matches user screenshot)
-          if (_elderlyList.isNotEmpty) ...[
+          // 1. PRIORITY: Urgent Alert Banner right at the top when active
+          if (_activeAlerts > 0)
+            InkWell(
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverAlertsScreen())),
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFFECACA), width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: const BoxDecoration(color: AppTheme.dangerSOS, shape: BoxShape.circle),
+                      child: const Icon(Iconsax.warning_2, color: Colors.white, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.t('$_activeAlerts টি জরুরি অ্যালার্ট সক্রিয়!', '$_activeAlerts Emergency Alerts Active!'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Color(0xFF991B1B)),
+                          ),
+                          Text(
+                            context.t('এখনই দেখতে ও ব্যবস্থা নিতে ট্যাপ করুন', 'Tap to review & take action'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12.5, color: Color(0xFFB91C1C)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Iconsax.arrow_right_3, size: 16, color: Color(0xFF991B1B)),
+                  ],
+                ),
+              ),
+            ),
+
+          if (_aiOffline)
             Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              margin: const EdgeInsets.only(bottom: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+                color: const Color(0xFFFFF7ED),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFFED7AA)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Iconsax.cloud_cross, color: Color(0xFFEA580C), size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      context.t('এআই ইঞ্জিন ফলব্যাক মোডে চলছে', 'AI Engine running in fallback mode'),
+                      style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFC2410C), fontSize: 13),
+                    ),
                   ),
                 ],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Iconsax.user, size: 16, color: AppTheme.primary),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          context.t('প্রবীণ সদস্য নির্বাচন করুন:', 'Select Elderly Profile:'),
-                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
+            ),
+
+          // 2. Elderly Member Selector + Medical ID + Family Connect Code (Unified Header Card)
+          Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 8, offset: const Offset(0, 3)),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Iconsax.user, size: 16, color: AppTheme.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        context.t('বয়োজ্যেষ্ঠ সদস্য', 'Elderly Member'),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: familyCode));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(context.t('ফ্যামিলি কোড কপি হয়েছে: $familyCode', 'Copied code: $familyCode')),
+                            backgroundColor: AppTheme.primary,
+                          ),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(8),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0FDFA),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFF99F6E4)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Iconsax.copy, size: 12, color: AppTheme.primaryDark),
+                            const SizedBox(width: 4),
+                            Text(
+                              familyCode,
+                              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppTheme.primaryDark),
+                            ),
+                          ],
                         ),
                       ),
-                      if (_selectedElderly != null)
-                        InkWell(
-                          onTap: () => EmergencyMedicalCardDialog.show(context, _selectedElderly!),
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEE2E2),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFFCA5A5)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.medical_services_rounded, color: Color(0xFFDC2626), size: 13),
-                                const SizedBox(width: 4),
-                                Text(
-                                  context.t('মেডিকেল কার্ড (ICE)', 'Medical ID'),
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFFB91C1C),
-                                  ),
-                                ),
-                              ],
-                            ),
+                    ),
+                    if (_selectedElderly != null) ...[
+                      const SizedBox(width: 6),
+                      InkWell(
+                        onTap: () => EmergencyMedicalCardDialog.show(context, _selectedElderly!),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEE2E2),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFFCA5A5)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.medical_services_rounded, color: Color(0xFFDC2626), size: 12),
+                              const SizedBox(width: 4),
+                              Text(
+                                context.t('মেডিকেল কার্ড', 'Medical ID'),
+                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFB91C1C)),
+                              ),
+                            ],
                           ),
                         ),
+                      ),
                     ],
-                  ),
+                  ],
+                ),
+                if (_elderlyList.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -597,18 +691,13 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
                                   ? const Icon(Icons.check, size: 12, color: AppTheme.primaryDark)
                                   : Text(
                                       (eld['first_name']?[0] ?? 'E').toUpperCase(),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                                      style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
                                     ),
                             ),
                             label: Text('${eld['first_name']} ${eld['last_name'] ?? ''}'.trim()),
                             selected: isSelected,
                             selectedColor: AppTheme.primary,
                             backgroundColor: const Color(0xFFF1F5F9),
-                            checkmarkColor: Colors.white,
                             showCheckmark: false,
                             labelStyle: TextStyle(
                               color: isSelected ? Colors.white : const Color(0xFF1E293B),
@@ -627,26 +716,147 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-          ],
+          ),
 
-          // General Health Reminders Card
-          if (_healthReminders.isNotEmpty) ...[
+          // 3. Interactive 2x2 KPI Statistics (Tap to open respective section!)
+          Row(
+            children: [
+              Expanded(
+                child: _buildMetricCard(
+                  title: context.t('ওষুধ সম্পন্ন', 'Meds Taken'),
+                  value: '$_dosesTaken',
+                  subtitle: context.t('আজকের ডোজ', "Today's doses"),
+                  color: const Color(0xFF059669),
+                  icon: Iconsax.tick_circle,
+                  onTap: () => setState(() => _currentIndex = 1),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildMetricCard(
+                  title: context.t('বাকি ওষুধ', 'Meds Pending'),
+                  value: '$_dosesPending',
+                  subtitle: context.t('আজকের ডোজ', "Today's doses"),
+                  color: const Color(0xFFD97706),
+                  icon: Iconsax.clock,
+                  onTap: () => setState(() => _currentIndex = 1),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _buildMetricCard(
+                  title: context.t('মোট স্মৃতি', 'Memories'),
+                  value: '$_totalMemoriesCount',
+                  subtitle: context.t('সংরক্ষিত স্মৃতি', 'Saved memories'),
+                  color: const Color(0xFF4F46E5),
+                  icon: Iconsax.gallery,
+                  onTap: () => setState(() => _currentIndex = 2),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildMetricCard(
+                  title: context.t('সক্রিয় অ্যালার্ট', 'Active Alerts'),
+                  value: '$_activeAlerts',
+                  subtitle: context.t('জরুরি সতর্কতা', 'Needs attention'),
+                  color: _activeAlerts > 0 ? AppTheme.dangerSOS : const Color(0xFF0D9488),
+                  icon: Iconsax.warning_2,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverAlertsScreen())),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // 4. Quick Care Management Tools Row (Reminders, Report, AI, Members)
+          Row(
+            children: [
+              Expanded(
+                child: _buildQuickToolBtn(
+                  icon: Iconsax.alarm,
+                  label: context.t('রিমাইন্ডার', 'Reminders'),
+                  color: const Color(0xFFD97706),
+                  bg: const Color(0xFFFFFBEB),
+                  onTap: () async {
+                    final updated = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CaregiverAddReminderScreen(
+                          initialElderlyId: _selectedElderly?['id'],
+                          elderlyList: _elderlyList,
+                        ),
+                      ),
+                    );
+                    if (updated == true && mounted) _loadDashboard();
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildQuickToolBtn(
+                  icon: Iconsax.document_text,
+                  label: context.t('রিপোর্ট', 'Report'),
+                  color: const Color(0xFF2563EB),
+                  bg: const Color(0xFFEFF6FF),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CaregiverAdherenceReportScreen(
+                        elderlyId: _selectedElderly?['id'],
+                        elderlyName: '${_selectedElderly?['first_name'] ?? ''} ${_selectedElderly?['last_name'] ?? ''}'.trim(),
+                        elderlyList: _elderlyList,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildQuickToolBtn(
+                  icon: Iconsax.magicpen,
+                  label: context.t('AI সহকারী', 'Voice AI'),
+                  color: AppTheme.primaryDark,
+                  bg: const Color(0xFFF0FDFA),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ElderlyAskScreen(
+                        elderlyId: _selectedElderly?['id'],
+                        isCaregiverMode: true,
+                      ),
+                    ),
+                  ).then((_) => _loadDashboard()),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildQuickToolBtn(
+                  icon: Iconsax.people,
+                  label: context.t('সদস্য (${_members.length})', 'Team (${_members.length})'),
+                  color: const Color(0xFF059669),
+                  bg: const Color(0xFFECFDF5),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverMembersScreen())),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // 5. Daily AI Care Summary
+          if (_dailySummary != null && _dailySummary!['summary_text'] != null)
             Container(
+              padding: const EdgeInsets.all(18),
               margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFCCFBF1), width: 1.5),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -654,25 +864,51 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(Iconsax.notification_bing, color: Color(0xFF16A34A), size: 18),
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(10)),
+                        child: const Icon(Iconsax.magicpen, color: AppTheme.primaryDark, size: 18),
                       ),
+                      const SizedBox(width: 10),
+                      Text(
+                        context.t('দৈনিক এআই সারাংশ', 'Daily AI Care Summary'),
+                        style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    _dailySummary!['summary_text'] ?? '',
+                    style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF334155)),
+                  ),
+                ],
+              ),
+            ),
+
+          // 6. Health Reminders Card
+          if (_healthReminders.isNotEmpty)
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Iconsax.notification_bing, color: Color(0xFF16A34A), size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           context.t('দৈনিক স্বাস্থ্য রিমাইন্ডার', 'Daily Health Reminders'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0F172A)),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      InkWell(
-                        onTap: () async {
+                      TextButton(
+                        onPressed: () async {
                           final updated = await Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -682,407 +918,120 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
                               ),
                             ),
                           );
-                          if (updated == true && mounted) {
-                            _loadDashboard();
-                          }
+                          if (updated == true && mounted) _loadDashboard();
                         },
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFECFDF5),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFA7F3D0)),
-                          ),
-                          child: Text(
-                            '${_healthReminders.length} ${context.t("টি • পরিচালনা", "Active • Manage")}',
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF059669)),
-                          ),
-                        ),
+                        child: Text(context.t('পরিচালনা', 'Manage')),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  ..._healthReminders.map((rem) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.check_circle_outline_rounded, size: 18, color: Color(0xFF16A34A)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            rem['title'] ?? '',
-                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
-                          ),
+                  ..._healthReminders.take(4).map((rem) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.check_circle_outline_rounded, size: 16, color: Color(0xFF16A34A)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(rem['title'] ?? '', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                            ),
+                            Text(rem['time_of_day'] ?? '', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF64748B))),
+                          ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            rem['time_of_day'] ?? '',
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )),
+                      )),
                 ],
               ),
             ),
-          ],
 
-          // AI Status Banner
-                      if (_aiOffline)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 16),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFF7ED),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFFED7AA)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Iconsax.cloud_cross, color: Color(0xFFEA580C), size: 22),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  context.t(
-                                    'এআই ইঞ্জিন অফলাইন - সিস্টেম ফলব্যাক মোডে চলছে',
-                                    'AI Engine Offline - Running in fallback mode',
-                                  ),
-                                  style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFC2410C), fontSize: 13.5),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                      // Urgent Alert Banner if any
-                      if (_activeAlerts > 0)
-                        InkWell(
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverAlertsScreen())),
-                          borderRadius: BorderRadius.circular(16),
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 16),
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEF2F2),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: const Color(0xFFFECACA), width: 1.5),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: const BoxDecoration(
-                                    color: AppTheme.dangerSOS,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Iconsax.warning_2, color: Colors.white, size: 22),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        context.t(
-                                          '$_activeAlerts টি জরুরি অ্যালার্ট সক্রিয়!',
-                                          '$_activeAlerts Emergency Alerts Active!',
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: Color(0xFF991B1B),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        context.t(
-                                          'এখনই দেখে ব্যবস্থা গ্রহণ করতে ট্যাপ করুন',
-                                          'Tap to review and take action now',
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontSize: 13, color: Color(0xFFB91C1C)),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Icon(Iconsax.arrow_right_3, size: 16, color: Color(0xFF991B1B)),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                      // Family Connect Code Banner (Prominently accessible for Caregiver)
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          // 7. Recent Memories Card
+          Container(
+            padding: const EdgeInsets.all(18),
+            margin: const EdgeInsets.only(bottom: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.t('সাম্প্রতিক স্মৃতিসমূহ', 'Latest Memories'),
+                        style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => setState(() => _currentIndex = 2),
+                      child: Text(context.t('সব দেখুন', 'View All')),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                if (_latestMemories.isEmpty)
+                  Text(
+                    context.t('কোনো স্মৃতি এখনও যুক্ত করা হয়নি।', 'No memories added yet.'),
+                    style: const TextStyle(color: Color(0xFF94A3B8)),
+                  )
+                else
+                  ..._latestMemories.map((m) => Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFF0D9488).withValues(alpha: 0.35)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF0D9488).withValues(alpha: 0.05),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0D9488).withValues(alpha: 0.12),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Iconsax.key, color: Color(0xFF0D9488), size: 18),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    context.t('পারিবারিক কানেক্ট কোড', 'Family Connect Code'),
-                                    style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
-                                  ),
-                                  Text(
-                                    _careSpace?['family_code'] ?? 'CARE-${_careSpace?['id'] ?? '...'}',
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F766E), letterSpacing: 0.8),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            TextButton.icon(
-                              onPressed: () {
-                                final code = _careSpace?['family_code'] ?? 'CARE-${_careSpace?['id'] ?? ''}';
-                                Clipboard.setData(ClipboardData(text: code));
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(context.t('কোড কপি হয়েছে: $code', 'Family code copied: $code')),
-                                    backgroundColor: AppTheme.primary,
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Iconsax.copy, size: 15),
-                              label: Text(context.t('কপি', 'Copy')),
-                              style: TextButton.styleFrom(
-                                visualDensity: VisualDensity.compact,
-                                foregroundColor: const Color(0xFF0D9488),
-                                textStyle: const TextStyle(fontWeight: FontWeight.w700),
-                              ),
-                            ),
+                            const Icon(Iconsax.book, size: 17, color: Color(0xFF6366F1)),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(m['raw_text'] ?? '', style: const TextStyle(fontSize: 13.5, color: Color(0xFF334155)))),
                           ],
                         ),
-                      ),
+                      )),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-                      // Metric Statistics Cards (Grid)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildMetricCard(
-                              title: context.t('ওষুধ সম্পন্ন', 'Meds Taken'),
-                              value: '$_dosesTaken',
-                              subtitle: context.t('আজকের ডোজ', "Today's doses"),
-                              color: const Color(0xFF059669),
-                              icon: Iconsax.tick_circle,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildMetricCard(
-                              title: context.t('বাকি ওষুধ', 'Meds Pending'),
-                              value: '$_dosesPending',
-                              subtitle: context.t('আজকের ডোজ', "Today's doses"),
-                              color: const Color(0xFFD97706),
-                              icon: Iconsax.clock,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildMetricCard(
-                              title: context.t('মেমরি সংখ্যা', 'Total Memories'),
-                              value: '$_totalMemoriesCount',
-                              subtitle: context.t('সংরক্ষিত স্মৃতি', 'Saved memories'),
-                              color: const Color(0xFF4F46E5),
-                              icon: Iconsax.gallery,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildMetricCard(
-                              title: context.t('সদস্য সংখ্যা', 'Space Members'),
-                              value: '${_members.length}',
-                              subtitle: context.t('কেয়ার স্পেস', 'Care Space'),
-                              color: const Color(0xFF0D9488),
-                              icon: Iconsax.people,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Daily AI Summary Card
-                      if (_dailySummary != null && _dailySummary!['summary_text'] != null)
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          margin: const EdgeInsets.only(bottom: 16),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: const Color(0xFFCCFBF1), width: 1.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF0D9488).withValues(alpha: 0.06),
-                                blurRadius: 14,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.primaryLight,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Icon(Iconsax.magicpen, color: AppTheme.primaryDark, size: 20),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    context.t('দৈনিক কেয়ার সারাংশ', 'Daily AI Care Summary'),
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFF0F172A),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                _dailySummary!['summary_text'] ?? '',
-                                style: const TextStyle(fontSize: 14.5, height: 1.5, color: Color(0xFF334155)),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                      // Recent Memories Card
-                      Container(
-                        padding: const EdgeInsets.all(18),
-                        margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    context.t('সাম্প্রতিক স্মৃতিসমূহ', 'Latest Memories'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                                  ),
-                                ),
-                                TextButton.icon(
-                                  onPressed: () async {
-                                    final changed = await Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => CaregiverMemoryBankScreen(
-                                          initialElderlyId: _selectedElderly?['id'],
-                                          openAddOnStart: true,
-                                        ),
-                                      ),
-                                    );
-                                    if (changed == true && mounted) {
-                                      _loadDashboard();
-                                    }
-                                  },
-                                  icon: const Icon(Iconsax.add_circle, size: 16, color: AppTheme.primary),
-                                  label: Text(context.t('যোগ করুন', 'Add'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                                ),
-                                TextButton(
-                                  onPressed: () async {
-                                    final changed = await Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => CaregiverMemoryBankScreen(
-                                          initialElderlyId: _selectedElderly?['id'],
-                                        ),
-                                      ),
-                                    );
-                                    if (changed == true && mounted) {
-                                      _loadDashboard();
-                                    }
-                                  },
-                                  child: Text(context.t('সব দেখুন', 'View All')),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            if (_latestMemories.isEmpty)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 12.0),
-                                child: Text(
-                                  context.t('কোনো স্মৃতি এখনও যুক্ত করা হয়নি।', 'No memories added yet.'),
-                                  style: const TextStyle(color: Color(0xFF94A3B8)),
-                                ),
-                              )
-                            else
-                              ..._latestMemories.map((m) => Container(
-                                    margin: const EdgeInsets.only(bottom: 8),
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF8FAFC),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: const Color(0xFFF1F5F9)),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(Iconsax.book, size: 18, color: Color(0xFF6366F1)),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            m['raw_text'] ?? '',
-                                            style: const TextStyle(fontSize: 14, color: Color(0xFF334155)),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  )),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
-                  ),
-                );
+  Widget _buildQuickToolBtn({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color bg,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+              child: Icon(icon, size: 19, color: color),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildMetricCard({
@@ -1091,45 +1040,54 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
     required String subtitle,
     required Color color,
     required IconData icon,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
-              ),
-              Icon(icon, size: 20, color: color),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            value,
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: color),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: const TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8)),
-          ),
-        ],
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+                  ),
+                ),
+                Icon(icon, size: 20, color: color),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              value,
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: color),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: const TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8)),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1261,28 +1219,6 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
           _buildMoreSectionHeader(context.t('শিডিউল ও ক্লিনিক্যাল রিপোর্ট', 'Schedule & Reports')),
           const SizedBox(height: 8),
           _buildMoreCard([
-            _buildMoreTile(
-              icon: Iconsax.book_saved,
-              iconColor: const Color(0xFF4F46E5),
-              iconBg: const Color(0xFFEEF2FF),
-              title: context.t('বয়োজ্যেষ্ঠের জন্য স্মৃতি যোগ করুন', 'Add Memory for Elderly'),
-              subtitle: context.t('গুরুত্বপূর্ণ তথ্য, ছবি ও নোট সংরক্ষণ করুন', 'Save helpful info, photos & notes'),
-              onTap: () async {
-                final changed = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => CaregiverMemoryBankScreen(
-                      initialElderlyId: _selectedElderly?['id'],
-                      openAddOnStart: true,
-                    ),
-                  ),
-                );
-                if (changed == true && mounted) {
-                  _loadDashboard();
-                }
-              },
-            ),
-            _buildMoreDivider(),
             _buildMoreTile(
               icon: Iconsax.clock,
               iconColor: const Color(0xFFD97706),
