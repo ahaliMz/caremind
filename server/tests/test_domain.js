@@ -57,8 +57,9 @@ test('Domain API Tests', async (t) => {
         (1, 3, CONCAT(CURDATE(), ' 20:00:00'), 'Pending')
       `);
     }
-    // Make one of today's doses due in the near future so the run does not depend on the
-    // time of day (doses more than 45 minutes overdue are escalated to Missed).
+    // Make one dose due right now so the run does not depend on the time of day: "now" is
+    // always inside today's local bounds (a later time can fall into tomorrow near
+    // midnight) and is not overdue (doses 45+ minutes late are escalated to Missed).
     const [todayRows] = await pool.execute(`
       SELECT ml.id FROM medicine_logs ml
       JOIN medicine_schedules ms ON ms.id = ml.schedule_id
@@ -66,7 +67,7 @@ test('Domain API Tests', async (t) => {
       WHERE ml.care_space_id = 1 AND m.elderly_id = 1 ORDER BY ml.id DESC LIMIT 1`);
     if (todayRows.length > 0) {
       await pool.execute(
-        "UPDATE medicine_logs SET status = 'Pending', scheduled_for = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 MINUTE) WHERE id = ?",
+        "UPDATE medicine_logs SET status = 'Pending', scheduled_for = UTC_TIMESTAMP() WHERE id = ?",
         [todayRows[0].id]
       );
     }

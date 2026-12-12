@@ -35,6 +35,47 @@ function isPersonalQuestion(text) {
   return PERSONAL_TERMS.some(k => hasWord(text, k));
 }
 
+// Words that refer to the patient (relation / honorific) rather than to the content.
+const TARGET_WORDS = 'সাহেব|সাহেবা|ভাই|ভাইয়া|আপা|দাদু|দাদি|দাদা|নানু|নানি|নানা|চাচা|চাচী|খালা|খালু|মামা|মামী|ফুফু|আব্বা|আব্বু|আম্মা|আম্মু|বাবা|মা|রোগী|পেশেন্ট';
+const BN_B = '(?<![\\w\\u0980-\\u09FF])';
+const BN_E = '(?![\\w\\u0980-\\u09FF])';
+
+/**
+ * Removes the part of a command that says WHO it is for ("রহিম সাহেবের জন্য",
+ * "আব্বাকে", "for Rahim"), so a caregiver's command saves "তাঁর পাসপোর্ট আলমারিতে"
+ * instead of "রহিম সাহেবের জন্য মনে রাখো: ...", and medicine names / reminder titles
+ * do not contain the patient's name.
+ */
+function stripTargetPhrases(text, patientName = '', { leadingOnly = false } = {}) {
+  const words = nfc(TARGET_WORDS);
+  let t = nfc(text).trim();
+  const first = String(patientName || '').trim().split(/\s+/)[0] || '';
+  const nameAlt = first.length >= 2 ? `|${first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}` : '';
+  // "<name> সাহেবের জন্য", "আব্বার জন্য", "Rahim-এর জন্য" (only when it names a person)
+  t = t.replace(
+    new RegExp(`${leadingOnly ? '^\\s*' : BN_B}(?:[^\\s:,।]+\\s+)?(?:${words}${nameAlt})(?:-?এর|ের|র)?\\s+জন্য${BN_E}\\s*[:,-]?\\s*`, 'giu'),
+    ' '
+  );
+  // Memories keep everything after a leading "for <person>" part: in
+  // "ছেলে আব্বাকে ডাক্তারের কাছে নিয়ে যাবে" the person is content, not the target.
+  if (leadingOnly) return t.replace(/\s+/g, ' ').trim();
+  // "<name> সাহেবকে", "আব্বাকে", "দাদুকে"
+  t = t.replace(new RegExp(`${BN_B}(?:[^\\s:,।]+\\s+)?(?:${words})(?:কে|কেও)${BN_E}`, 'giu'), ' ');
+  if (first.length >= 2) {
+    t = t.replace(new RegExp(`${BN_B}${first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:'s|-?এর|-?ের|-?কে|-?র)?${BN_E}`, 'giu'), ' ');
+  }
+  t = t.replace(/\bfor (?:my )?(?:father|mother|dad|mom|grandpa|grandma|grandfather|grandmother|the patient)\b/gi, ' ');
+  return t.replace(/\s+/g, ' ').replace(/^[\s:,।-]+/, '').trim();
+}
+
+/** "প্রেসার মাপার কথা" -> "প্রেসার মাপা"; "হাঁটতে যাওয়ার কথা" -> "হাঁটতে যাওয়া". */
+function tidyReminderTitle(title) {
+  let t = nfc(title).trim();
+  t = t.replace(new RegExp(`(\\S+?)র\\s+${nfc('কথা')}$`, 'u'), '$1');
+  t = t.replace(new RegExp(`\\s+${nfc('কথা')}$`, 'u'), '');
+  return t.trim();
+}
+
 // Voice commands that change data. Doctors have read-only access to a care space.
 const MUTATING_COMMANDS = new Set([
   'add_medicine', 'mark_medicine_taken', 'skip_medicine', 'delete_medicine', 'edit_medicine',
@@ -275,13 +316,32 @@ function parseMedicineVoiceCommand(raw) {
     dosage = doseMatch[1].trim();
   }
 
-  let name = withoutTimes
-    .replace(/(\d+(?:\.\d+)?\s*(?:mg|ml|mcg|gm|g|টি|টা|ট্যাবলেট|ক্যাপসুল|চামচ|ফোঁটা))/gi, ' ')
-    .replace(/(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত|morning|noon|afternoon|evening|night)/gi, ' ')
-    .replace(/(?:দয়া করে|দয়া করে|আমার|আমাদের|রোগীর|জন্য|প্রতিদিন|রোজ|নতুন|একটা|একটি|নামের|তুমি|আপনি|প্লিজ|ওষুধ(?:টা|টি|গুলো|গুলি)?|ঔষধ(?:টা|টি)?|মেডিসিন(?:টা|টি)?|ট্যাবলেট(?:টা|টি)?|ক্যাপসুল(?:টা|টি)?|খাওয়ার|খাবার|খাওয়া|খেতে হবে|সেবনের|সেভ করে রাখ(?:ো|ুন)?|সেভ করে দাও|সেভ কর(?:ো|ুন)?|সেট করে দাও|সেট কর(?:ো|ুন)?|সেট|সংরক্ষণ কর(?:ো|ুন)?|যোগ কর(?:ো|ুন)?|অ্যাড কর(?:ো|ুন)?|চালু কর(?:ো|ুন)?|ঠিক কর(?:ো|ুন)?|বসাও|অ্যালার্ম|করতে চাই|চাই|দাও|করো|করুন|কর|add medicine|save medicine|set medicine|schedule medicine|medicine|tablet|capsule|please|want to add|at|for|my|and|ও|এবং|সময়|সময়ে|দিকে)/gi, ' ')
+  // Filler words are removed only as WHOLE words. Matching them anywhere turned
+  // "Atorvastatin" into "orvastin" (at) and "ওমিপ্রাজল" into "মিপ্রাজল" (ও).
+  const FILLER = [
+    'দয়া করে', 'আমার', 'আমাদের', 'রোগীর', 'জন্য', 'প্রতিদিন', 'রোজ', 'নতুন', 'একটা', 'একটি', 'নামের', 'তুমি', 'আপনি', 'প্লিজ',
+    'ওষুধ(?:টা|টি|গুলো|গুলি)?', 'ঔষধ(?:টা|টি)?', 'মেডিসিন(?:টা|টি)?', 'ট্যাবলেট(?:টা|টি)?', 'ক্যাপসুল(?:টা|টি)?',
+    'খাওয়ার', 'খাবার', 'খাওয়া', 'খেতে হবে', 'সেবনের',
+    'সেভ করে রাখ(?:ো|ুন)?', 'সেভ করে দাও', 'সেভ কর(?:ো|ুন)?', 'সেট করে দাও', 'সেট কর(?:ো|ুন)?', 'সেট', 'সংরক্ষণ কর(?:ো|ুন)?',
+    'যোগ কর(?:ো|ুন)?', 'অ্যাড কর(?:ো|ুন)?', 'চালু কর(?:ো|ুন)?', 'ঠিক কর(?:ো|ুন)?', 'বসাও', 'অ্যালার্ম',
+    'করতে চাই', 'চাই', 'দাও', 'করো', 'করুন', 'কর', 'ও', 'এবং', 'আর', 'সময়', 'সময়ে', 'দিকে', 'থেকে',
+    'add medicine', 'save medicine', 'set medicine', 'schedule medicine', 'medicine', 'tablet', 'capsule',
+    'please', 'want to add', 'add', 'save', 'set', 'schedule', 'at', 'for', 'my', 'and', 'every day', 'daily',
+  ].map(w => nfc(w));
+  const fillerRe = new RegExp(`${BN_B}(?:${FILLER.join('|')})${BN_E}`, 'giu');
+  const cleanName = (text) => nfc(text)
+    .replace(/(\d+(?:\.\d+)?\s*(?:mg|ml|mcg|gm|g|টি|টা|ট্যাবলেট|ক্যাপসুল|চামচ|ফোঁটা))/giu, ' ')
+    .replace(new RegExp(`${BN_B}(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত|morning|noon|afternoon|evening|night)(?:ে|এ)?${BN_E}`, 'giu'), ' ')
+    .replace(fillerRe, ' ')
+    .replace(fillerRe, ' ')
     .replace(/[,।.!?:-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+  // "ঘুমের ওষুধ ক্লোনাজিপাম" / "প্রেসারের ওষুধ Amlodipine": the word before "ওষুধ" is the
+  // purpose, not the name. Drop it when a real name remains; keep it when it is all we have.
+  const purposeRe = new RegExp(`${BN_B}\\S+(?:ের|র)\\s+(?=(?:ওষুধ|ঔষধ|মেডিসিন)(?:টা|টি)?${BN_E})`, 'giu');
+  const withoutPurpose = cleanName(nfc(withoutTimes).replace(purposeRe, ' '));
+  let name = withoutPurpose.length >= 2 ? withoutPurpose : cleanName(withoutTimes);
 
   const hasValidName = name.length >= 2;
   return {
@@ -889,6 +949,11 @@ router.post('/', auth, async (req, res) => {
   try {
     const targetElderlyId = await resolveTargetElderlyId(req);
     const { contacts, profile, patientName, patientPhone, caregiverNames } = await fetchCareContacts(careSpaceId, targetElderlyId);
+    // A caregiver (or admin) acting for the patient: confirmations name the patient,
+    // and "for Rahim" style phrases are stripped from what gets saved.
+    const actingForPatient = req.user.role !== 'Elderly' && targetElderlyId && targetElderlyId !== userId;
+    const forPatientBn = actingForPatient ? `${patientName}-এর জন্য ` : '';
+    const forPatientEn = actingForPatient ? ` for ${patientName}` : '';
 
     // Check recent pending multi-turn prompt within last 5 minutes
     if (req.user.role === 'Doctor') {
@@ -1010,7 +1075,7 @@ router.post('/', auth, async (req, res) => {
     // 2. VOICE ADD / SET MEDICINE SCHEDULE (Multi-turn slot support!)
     // =========================================================================
     if (commandType === 'add_medicine') {
-      const parsedMed = parseMedicineVoiceCommand(rawText);
+      const parsedMed = parseMedicineVoiceCommand(stripTargetPhrases(rawText, patientName));
       if (!parsedMed.hasValidName) {
         const answer = isEn
           ? "Sure! Please tell me the medicine name and what time to take it — for example: 'Save Napa 500mg at 9 AM'."
@@ -1062,8 +1127,8 @@ router.post('/', auth, async (req, res) => {
 
         const timesLabel = createdSchedules.map(s => s.time_of_day).join(', ');
         const answer = isEn
-          ? `Medicine "${parsedMed.name}" (${parsedMed.dosage}) has been saved for ${timesLabel}.`
-          : `ওষুধ "${parsedMed.name}" (${parsedMed.dosage}) প্রতিদিন ${timesLabel} সময়ের জন্য সেভ ও অ্যালার্ম সেট করা হয়েছে।`;
+          ? `Medicine "${parsedMed.name}" (${parsedMed.dosage}) has been saved${forPatientEn} for ${timesLabel}.`
+          : `${forPatientBn}ওষুধ "${parsedMed.name}" (${parsedMed.dosage}) প্রতিদিন ${timesLabel} সময়ের জন্য সেভ ও অ্যালার্ম সেট করা হয়েছে।`;
 
         await logAiTurn({ careSpaceId, userId, rawText, intent: 'add_medicine', answer });
         return res.json({
@@ -1307,7 +1372,8 @@ router.post('/', auth, async (req, res) => {
     // 4. VOICE SAVE MEMORY (Auto-save or ask content if user only asked to add)
     // =========================================================================
     if (commandType === 'save_memory') {
-      const cleanMemory = pendingIntent === 'awaiting_memory_details' ? rawText : stripMemoryCommand(rawText);
+      const targetless = stripTargetPhrases(rawText, patientName, { leadingOnly: true });
+      const cleanMemory = pendingIntent === 'awaiting_memory_details' ? targetless : stripMemoryCommand(targetless);
       if (!cleanMemory || cleanMemory.length < 2) {
         const answer = isEn
           ? "Sure! Please tell me what memory or detail you want to save — for example: 'My son Rahim visited yesterday'."
@@ -1349,8 +1415,10 @@ router.post('/', auth, async (req, res) => {
       })();
 
       const answer = isEn
-        ? `Got it! I have saved this memory: "${cleanMemory}"`
-        : `ঠিক আছে, আমি আপনার এই কথাটি স্মৃতি হিসেবে সেভ করে রেখেছি: "${cleanMemory}"`;
+        ? `Got it! I have saved this memory${forPatientEn}: "${cleanMemory}"`
+        : (actingForPatient
+            ? `ঠিক আছে, ${patientName}-এর জন্য এই কথাটি স্মৃতি হিসেবে সেভ করে রেখেছি: "${cleanMemory}"`
+            : `ঠিক আছে, আমি আপনার এই কথাটি স্মৃতি হিসেবে সেভ করে রেখেছি: "${cleanMemory}"`);
 
       await logAiTurn({ careSpaceId, userId, rawText, intent: 'save_memory', answer });
       return res.json({
@@ -1407,7 +1475,7 @@ router.post('/', auth, async (req, res) => {
     // 6. VOICE REMINDER CREATION (Multi-turn slot support!)
     // =========================================================================
     if (commandType === 'create_reminder') {
-      const fallbackParsed = parseReminderFallback(rawText);
+      const fallbackParsed = parseReminderFallback(stripTargetPhrases(rawText, patientName));
       if (!fallbackParsed.hasValidTitle) {
         const answer = isEn
           ? "Sure! What reminder should I set and at what time? For example: 'Remind me to walk at 5 PM'."
@@ -1425,7 +1493,7 @@ router.post('/', auth, async (req, res) => {
         });
       }
 
-      const title = fallbackParsed.title;
+      const title = tidyReminderTitle(fallbackParsed.title) || fallbackParsed.title;
       let timeStr = fallbackParsed.time_of_day;
       let repeatType = fallbackParsed.repeat_type;
 
@@ -1455,8 +1523,8 @@ router.post('/', auth, async (req, res) => {
       }).catch(() => {});
 
       const answer = isEn
-        ? `Done! I scheduled a daily reminder "${title}" for ${timeStr}.`
-        : `ঠিক আছে! আমি ${timeStr} সময়ের জন্য "${title}" রিমাইন্ডার সেট করে দিয়েছি।`;
+        ? `Done! I scheduled a daily reminder "${title}"${forPatientEn} for ${timeStr}.`
+        : `ঠিক আছে! ${forPatientBn}${timeStr} সময়ের জন্য "${title}" রিমাইন্ডার সেট করে দিয়েছি।`;
 
       await logAiTurn({ careSpaceId, userId, rawText, intent: 'create_reminder', answer });
       return res.json({
