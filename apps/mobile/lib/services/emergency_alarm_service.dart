@@ -293,9 +293,10 @@ class _EmergencyAlarmModalState extends State<_EmergencyAlarmModal> with SingleT
                   if (patientPhone.isNotEmpty) ...[
                     SizedBox(
                       width: double.infinity,
-                      height: 50,
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(50),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           foregroundColor: const Color(0xFF0F766E),
                           side: const BorderSide(color: Color(0xFF0D9488), width: 1.8),
                           shape: RoundedRectangleBorder(
@@ -314,9 +315,12 @@ class _EmergencyAlarmModalState extends State<_EmergencyAlarmModal> with SingleT
                                 }
                               },
                         icon: const Icon(Iconsax.call, size: 20),
-                        label: Text(
-                          isBn ? 'সরাসরি কল করুন ($patientPhone)' : 'Call Patient ($patientPhone)',
-                          style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                        label: Flexible(
+                          child: Text(
+                            isBn ? 'সরাসরি কল করুন ($patientPhone)' : 'Call Patient ($patientPhone)',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ),
                     ),
@@ -324,11 +328,14 @@ class _EmergencyAlarmModalState extends State<_EmergencyAlarmModal> with SingleT
                   ],
 
                   // Big Acknowledge & Stop Alarm Button
+                  // Minimum (not fixed) height so the Bengali label can wrap on small
+                  // screens / large text instead of being cut off.
                   SizedBox(
                     width: double.infinity,
-                    height: 56,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(56),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         backgroundColor: const Color(0xFFDC2626),
                         foregroundColor: Colors.white,
                         elevation: 4,
@@ -350,13 +357,16 @@ class _EmergencyAlarmModalState extends State<_EmergencyAlarmModal> with SingleT
                               child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                             )
                           : const Icon(Icons.check_circle_outline_rounded, size: 24),
-                      label: Text(
-                        _submitting
-                            ? (isBn ? 'অ্যালার্ম বন্ধ হচ্ছে...' : 'Stopping alarm...')
-                            : (isBn ? 'অ্যালার্ম বন্ধ করুন ও সাহায্য নিশ্চিত করুন' : 'Stop Alarm & Acknowledge'),
-                        style: const TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
+                      label: Flexible(
+                        child: Text(
+                          _submitting
+                              ? (isBn ? 'অ্যালার্ম বন্ধ হচ্ছে...' : 'Stopping alarm...')
+                              : (isBn ? 'অ্যালার্ম বন্ধ করুন ও সাহায্য নিশ্চিত করুন' : 'Stop Alarm & Acknowledge'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
