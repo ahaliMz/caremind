@@ -153,6 +153,10 @@ void main() {
       expect(enRes['offline'], isTrue);
       expect(enRes['action_taken'], 'chat');
       expect((enRes['answer'] as String).contains('great'), isTrue);
+
+      final actBn = await OfflineAiAssistant.handleQuery('তুমি কি করছো?', isBn: true);
+      expect(actBn['action_taken'], 'chat');
+      expect((actBn['answer'] as String).contains('সাথেই আছি'), isTrue);
     });
   });
 }

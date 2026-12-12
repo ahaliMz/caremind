@@ -94,6 +94,11 @@ function runRoute(router, method, routePath, req) {
   const g = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: 'কেমন আছো?', lang: 'bn', tz_offset_minutes: 360 } });
   assert.ok(g.out.answer.includes('ভালো আছি'));
 
+  const act = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: 'তুমি কি করছো?', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.strictEqual(act.out.intent, 'small_talk_activity');
+  assert.ok(act.out.answer.includes('পাশে') || act.out.answer.includes('সাথেই'));
+  assert.ok(!act.out.answer.includes('কৃষক'));
+
   const math = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: '১০০ আর ৫০ যোগ করলে কত?', lang: 'bn' } });
   assert.ok(math.out.answer.includes('150'));
 

@@ -146,6 +146,33 @@ class OfflineAiAssistant {
         'offline': true,
       };
     }
+    if (['কি করছো', 'কী করছো', 'কি করছ', 'কী করছ', 'কি করো', 'কী করো', 'কি করছেন', 'what are you doing', 'what r u doing', "what's up"].any((p) => lower.contains(p))) {
+      return {
+        'answer': isBn
+            ? 'আমি এখন আপনার সাথেই আছি এবং আপনার কথা শুনছি! যেকোনো কিছু জানতে, ওষুধ বা রিমাইন্ডার সেট করতে আমাকে বলতে পারেন। আপনি এখন কী করছেন?'
+            : "I'm right here listening and ready to help you! Tell me if you need anything.",
+        'action_taken': 'chat',
+        'offline': true,
+      };
+    }
+    if (['খেয়েছ', 'খেয়েছ', 'নাস্তা করেছ', 'ভাত খেয়েছ', 'have you eaten', 'did you eat'].any((p) => lower.contains(p))) {
+      return {
+        'answer': isBn
+            ? 'আমি তো আপনার ডিজিটাল AI সহকারী — আমার খাবারের প্রয়োজন হয় না, তবে আশা করি আপনি সময়মতো খাবার ও পানি খেয়েছেন!'
+            : "I'm an AI assistant so I don't eat, but I hope you've had a healthy meal!",
+        'action_taken': 'chat',
+        'offline': true,
+      };
+    }
+    if (['তুমি কোথায়', 'তুমি কোথায়', 'কোথায় থাকো', 'তোমার বাড়ি', 'where do you live', 'where are you'].any((p) => lower.contains(p))) {
+      return {
+        'answer': isBn
+            ? 'আমি আপনার এই CareMind অ্যাপের ভেতরেই থাকি, যাতে যখনই ডাকবেন তখনই সাহায্য করতে পারি!'
+            : 'I live inside your CareMind app so I am always here whenever you need me!',
+        'action_taken': 'chat',
+        'offline': true,
+      };
+    }
     if (['আমি ভালো আছি', 'ভালো আছি', 'আলহামদুলিল্লাহ', 'i am fine', 'i am good'].any((p) => lower.contains(p))) {
       return {
         'answer': isBn

@@ -263,6 +263,73 @@ function detectSmallTalk(raw, isEn, tzOffset, contacts) {
     };
   }
 
+  // 1B. What are you doing / casual chat
+  if (['কি করছো', 'কী করছো', 'কি করছ', 'কী করছ', 'কি করো', 'কী করো', 'কি করছেন', 'কী করছেন', 'কি কাজ কর', 'কী কাজ কর', 'কি চলছে', 'কী চলছে', 'what are you doing', 'what r u doing', 'what u doing', "what's up", 'whats up', 'wassup'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_activity',
+      action_taken: 'chat',
+      answer: isEn
+        ? "I'm right here listening and ready to help you! Tell me if you want to check medicines, save a memory, set a reminder, or ask anything."
+        : 'আমি এখন আপনার সাথেই আছি এবং আপনার কথা শুনছি! যেকোনো কিছু জানতে, ওষুধ বা রিমাইন্ডার সেট করতে, কিংবা স্মৃতি সেভ করতে আমাকে বলতে পারেন। আপনি এখন কী করছেন?',
+    };
+  }
+
+  // 1C. Care / personal AI small talk (eating, sleeping, living, creator, thanks/sorry)
+  if (['খেয়েছ', 'খেয়েছ', 'খেয়েছেন', 'খেয়েছেন', 'নাস্তা করেছ', 'ভাত খেয়েছ', 'ভাত খেয়েছ', 'have you eaten', 'did you eat'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_casual',
+      action_taken: 'chat',
+      answer: isEn
+        ? "I'm a digital AI assistant so I don't need food, thank you for asking! I hope you've had a healthy meal and some water."
+        : 'আমি তো আপনার ডিজিটাল AI সহকারী — আমার খাবারের প্রয়োজন হয় না, জিজ্ঞাসা করার জন্য ধন্যবাদ! আশা করি আপনি সময়মতো খাবার ও পানি খেয়েছেন।',
+    };
+  }
+  if (['তুমি ঘুমাও', 'আপনি ঘুমান', 'ঘুমাও না', 'ঘুমিয়েছ', 'ঘুমিয়েছ', 'do you sleep'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_casual',
+      action_taken: 'chat',
+      answer: isEn
+        ? "I never sleep so I'm always awake whenever you need help or a reminder!"
+        : 'আমি কখনো ঘুমাই না — যাতে আপনি যখনই ডাকেন বা ওষুধের সময় হয়, সাথে সাথে পাশে থাকতে পারি!',
+    };
+  }
+  if (['তুমি কোথায়', 'তুমি কোথায়', 'কোথায় থাকো', 'কোথায় থাকো', 'তোমার বাড়ি', 'তোমার বাড়ি', 'where do you live', 'where are you'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_casual',
+      action_taken: 'chat',
+      answer: isEn
+        ? "I live right inside your CareMind app so I'm always just a tap away!"
+        : 'আমি আপনার এই CareMind অ্যাপের ভেতরেই থাকি, যাতে দিন-রাত যেকোনো সময় আপনার সাহায্যে আসতে পারি!',
+    };
+  }
+  if (['কে বানিয়েছে', 'কে বানিয়েছে', 'কে তৈরি করেছে', 'কে তৈরী করেছে', 'who made you', 'who created you', 'who built you'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_casual',
+      action_taken: 'chat',
+      answer: isEn
+        ? 'I was built by the CareMind team to support seniors and their families with medicines, memories, and safety.'
+        : 'আমাকে CareMind টিম তৈরি করেছে — বয়স্ক মানুষ ও তাঁদের পরিবারের দৈনন্দিন ওষুধ, স্মৃতি এবং সুরক্ষার খেয়াল রাখার জন্য।',
+    };
+  }
+  if (['ভালোবাসি', 'ভালবাসি', 'love you'].some(p => lower.includes(p))) {
+    return {
+      intent: 'small_talk_casual',
+      action_taken: 'chat',
+      answer: isEn
+        ? "Thank you! I'm always here caring alongside you."
+        : 'অনেক ধন্যবাদ! আমিও সবসময় আপনার খেয়াল রাখতে পাশে আছি।',
+    };
+  }
+  if (/^(?:সরি|দুঃখিত|মাফ করবেন|sorry|my bad)[\s!.,?।]*$/i.test(lower)) {
+    return {
+      intent: 'small_talk_casual',
+      action_taken: 'chat',
+      answer: isEn
+        ? 'No need to apologize! Feel free to ask or tell me anything.'
+        : 'একদম চিন্তার কিছু নেই! নিশ্চিন্তে যেকোনো কথা বলতে বা সাহায্য চাইতে পারেন।',
+    };
+  }
+
   // 2. User unwell / sad / pain
   if (['ভালো নেই', 'ভাল নেই', 'শরীর খারাপ', 'মন খারাপ', 'অসুস্থ', 'কষ্ট হচ্ছে', 'একাকী', 'মাথা ঘুরছে', 'not feeling well', 'i am sick', 'feeling sad', 'unwell'].some(p => lower.includes(p))) {
     return {
@@ -481,8 +548,13 @@ function tryNodeMath(raw, isEn) {
 }
 
 async function fetchNodeWikiSummary(question, isEn) {
+  const qLower = String(question || '').toLowerCase();
+  const isDirectConversation = /(?<![\w\u0980-\u09FF])(?:তুমি|তোমার|তোমাকে|আপনি|আপনার|আপনাকে|করছো|করছ|করো|করছেন|বলছ|বলছো|আছো|আছেন|you|your|yourself|doing)(?![\w\u0980-\u09FF])/i.test(qLower)
+    && !['সম্পর্কে', 'ইতিহাস', 'মানে', 'about', 'history', 'meaning'].some(k => qLower.includes(k));
+  if (isDirectConversation) return null;
+
   const topic = String(question || '')
-    .replace(/(?:কি|কী|কে|কোথায়|কোথায়|কবে|কখন|কেন|কত|সম্পর্কে|বলো|বলুন|জানাও|বলেন|মানে|কাকে বলে|কাকে|ছিলেন|হলো|হল|হয়|এর|what is|who is|who was|where is|tell me about|define|meaning of|[?।!.,])/gi, ' ')
+    .replace(/(?:কি|কী|কে|কোথায়|কোথায়|কবে|কখন|কেন|কত|সম্পর্কে|বলো|বলুন|জানাও|বলেন|মানে|কাকে বলে|কাকে|ছিলেন|হলো|হল|হয়|এর|তুমি|তোমার|আমি|আমার|আপনি|করছো|করছ|করো|what is|who is|who was|where is|tell me about|define|meaning of|[?।!.,])/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   if (topic.length < 2) return null;

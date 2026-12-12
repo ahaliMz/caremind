@@ -334,10 +334,10 @@ class AIModelManager:
 
         # Tokenize for BM25 with Bengali suffix normalization & stop-word removal
         stop_words = {
-            'আমার', 'আমি', 'আপনার', 'আপনি', 'কি', 'কী', 'কোথায়', 'কোথায়', 'কখন', 'কবে',
-            'কে', 'কার', 'কোন', 'কেমন', 'কেন', 'বলো', 'বলুন', 'জানাও', 'আছে', 'ছিল', 'হবে',
-            'রেখেছি', 'রাখা', 'হয়েছে', 'করেছি', 'where', 'what', 'when', 'who', 'is', 'are',
-            'the', 'my', 'did', 'do', 'in', 'on', 'at', 'to', 'a', 'an', 'of', 'for'
+            'আমার', 'আমি', 'আপনার', 'আপনি', 'তুমি', 'তোমার', 'তোমাকে', 'কি', 'কী', 'কোথায়', 'কোথায়', 'কখন', 'কবে',
+            'কে', 'কার', 'কোন', 'কেমন', 'কেন', 'বলো', 'বলুন', 'জানাও', 'আছে', 'আছো', 'আছি', 'ছিল', 'হবে', 'হয়', 'হয়',
+            'রেখেছি', 'রাখা', 'হয়েছে', 'করেছি', 'করছো', 'করছ', 'করো', 'করছেন', 'where', 'what', 'when', 'who', 'is', 'are',
+            'the', 'my', 'did', 'do', 'doing', 'you', 'your', 'in', 'on', 'at', 'to', 'a', 'an', 'of', 'for'
         }
         tokenized_corpus = []
         memory_texts = []
@@ -610,8 +610,12 @@ class AIModelManager:
     def _fetch_wikipedia_summary(self, question: str, is_en: bool):
         if os.environ.get("OFFLINE_MODE") == "1":
             return None
+        q_lower = question.lower()
+        if re.search(r'(?<![\w\u0980-\u09FF])(?:তুমি|তোমার|তোমাকে|আপনি|আপনার|করছো|করছ|করো|করছেন|বলছ|আছো|আছেন|you|your|yourself|doing)(?![\w\u0980-\u09FF])', q_lower):
+            if not any(k in q_lower for k in ['সম্পর্কে', 'ইতিহাস', 'মানে', 'about', 'history', 'meaning']):
+                return None
         topic = re.sub(
-            r'(?:কি|কী|কে|কোথায়|কোথায়|কবে|কখন|কেন|কত|সম্পর্কে|বলো|বলুন|জানাও|বলেন|মানে|কাকে বলে|কাকে|ছিলেন|হলো|হল|হয়|এর|what is|who is|who was|where is|tell me about|define|meaning of|\?|।)',
+            r'(?:কি|কী|কে|কোথায়|কোথায়|কবে|কখন|কেন|কত|সম্পর্কে|বলো|বলুন|জানাও|বলেন|মানে|কাকে বলে|কাকে|ছিলেন|হলো|হল|হয়|এর|তুমি|তোমার|আমি|আমার|আপনি|করছো|করছ|করো|what is|who is|who was|where is|tell me about|define|meaning of|\?|।)',
             ' ',
             question,
             flags=re.IGNORECASE,
@@ -656,20 +660,40 @@ class AIModelManager:
 
         # 2. Hybrid BM25 + Embedding matching over CareMind Knowledge Corpus
         if self.knowledge:
-            q_tokens = [_normalize_bn_token(w) for w in re.findall(r'[\w\u0980-\u09FF]+', question) if len(w) > 1]
+            open_stop = {
+                'আমার', 'আমি', 'আপনার', 'আপনি', 'তুমি', 'তোমার', 'তোমাকে', 'কি', 'কী', 'কে', 'কেন',
+                'কবে', 'কখন', 'কোথায়', 'কোথায়', 'কোন', 'কেমন', 'কত', 'করছো', 'করছ', 'করো', 'করছেন',
+                'করে', 'বলো', 'বলুন', 'জানাও', 'শোনাও', 'দাও', 'দিন', 'আছো', 'আছি', 'আছে', 'ছিল',
+                'হয়', 'হয়', 'হয়েছে', 'হলো', 'একটা', 'একটি', 'একবার', 'নেই', 'এই', 'ওই', 'সে', 'তার',
+                'the', 'is', 'are', 'am', 'you', 'your', 'me', 'my', 'what', 'how', 'who', 'when',
+                'where', 'why', 'doing', 'do', 'tell', 'a', 'an', 'to', 'for', 'of', 'in', 'on'
+            }
+            q_tokens = [
+                _normalize_bn_token(w)
+                for w in re.findall(r'[\w\u0980-\u09FF]+', question)
+                if len(w) > 1 and _normalize_bn_token(w) not in open_stop and w.lower() not in open_stop
+            ]
             q_set = set(q_tokens)
             corpus_docs = [
                 ' '.join(item.get('tags', [])) + ' ' + item.get('answer_bn', '') + ' ' + item.get('answer_en', '')
                 for item in self.knowledge
             ]
-            tokenized = [[_normalize_bn_token(w) for w in re.findall(r'[\w\u0980-\u09FF]+', d) if len(w) > 1] for d in corpus_docs]
-            bm25 = BM25Okapi(tokenized)
+            tokenized = [
+                [
+                    _normalize_bn_token(w)
+                    for w in re.findall(r'[\w\u0980-\u09FF]+', d)
+                    if len(w) > 1 and _normalize_bn_token(w) not in open_stop and w.lower() not in open_stop
+                ]
+                for d in corpus_docs
+            ]
+            tokenized_safe = [t if t else ['none'] for t in tokenized]
+            bm25 = BM25Okapi(tokenized_safe)
             b_scores = bm25.get_scores(q_tokens if q_tokens else ['none'])
             max_b = float(max(b_scores)) if len(b_scores) > 0 and max(b_scores) > 0 else 1.0
 
             cosine_scores = [0.0] * len(self.knowledge)
             embedder = self.load_embedder()
-            if embedder:
+            if embedder and q_tokens:
                 try:
                     q_emb = embedder.encode(question, normalize_embeddings=True)
                     doc_embs = embedder.encode([' '.join(item.get('tags', [])) for item in self.knowledge], normalize_embeddings=True)
@@ -679,16 +703,24 @@ class AIModelManager:
 
             best_item = None
             best_score = 0.0
+            q_lower = question.lower()
             for i, item in enumerate(self.knowledge):
+                item_id = str(item.get('id', ''))
                 tags_lower = [t.lower() for t in item.get('tags', [])]
-                tag_hit = any(t in question.lower() for t in tags_lower)
+                tag_hit = any(
+                    re.search(r'(?<![\w\u0980-\u09FF])' + re.escape(t) + r'(?![\w\u0980-\u09FF])', q_lower)
+                    for t in tags_lower
+                )
+                # Entertainment (stories / jokes / riddles) must ONLY match when explicitly requested by tag!
+                if item_id.startswith(('story_', 'riddle_')) and not tag_hit:
+                    continue
                 overlap = len(q_set.intersection(set(tokenized[i])))
                 score = (0.4 * (float(b_scores[i]) / max_b)) + (0.4 * max(0.0, float(cosine_scores[i]))) + (0.35 if tag_hit else 0.0) + (0.05 * min(overlap, 3))
-                if score > best_score and (tag_hit or overlap >= 2 or float(cosine_scores[i]) >= 0.45):
+                if score > best_score and (tag_hit or overlap >= 2 or float(cosine_scores[i]) >= 0.58):
                     best_score = score
                     best_item = item
 
-            if best_item and best_score >= 0.38:
+            if best_item and best_score >= 0.42:
                 ans = best_item.get('answer_en' if is_en else 'answer_bn') or best_item.get('answer_bn', '')
                 return {"answered": True, "answer": ans, "source": f"knowledge:{best_item.get('id')}"}
 
