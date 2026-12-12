@@ -702,6 +702,20 @@ router.get('/history', auth, async (req, res) => {
   }
 });
 
+// DELETE /api/ask/history - Clear user's AI chat history
+router.delete('/history', auth, async (req, res) => {
+  try {
+    await pool.execute(
+      'DELETE FROM ai_questions WHERE care_space_id = ? AND user_id = ?',
+      [req.user.care_space_id, req.user.id]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[DELETE /ask/history Error]:', err);
+    res.status(500).json({ error: 'Failed clearing chat history' });
+  }
+});
+
 router.post('/', auth, async (req, res) => {
   const { question, lang = 'bn', tz_offset_minutes } = req.body;
   if (!question || typeof question !== 'string' || !question.trim()) {

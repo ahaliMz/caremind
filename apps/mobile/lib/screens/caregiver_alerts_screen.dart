@@ -203,7 +203,7 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                 border: Border.all(color: borderColor, width: isActive ? 1.5 : 1),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.02),
+                                    color: Colors.black.withValues(alpha: 0.02),
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),
@@ -217,7 +217,7 @@ class _CaregiverAlertsScreenState extends State<CaregiverAlertsScreen> {
                                       Container(
                                         padding: const EdgeInsets.all(10),
                                         decoration: BoxDecoration(
-                                          color: themeColor.withOpacity(0.12),
+                                          color: themeColor.withValues(alpha: 0.12),
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(

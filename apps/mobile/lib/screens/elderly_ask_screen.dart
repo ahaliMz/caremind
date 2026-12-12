@@ -195,7 +195,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
           _soundLevel = 0.0;
         });
         _speech.listen(
-          localeId: isBn ? 'bn_BD' : 'en_US',
+          listenOptions: stt.SpeechListenOptions(localeId: isBn ? 'bn_BD' : 'en_US'),
           onSoundLevelChange: (level) {
             if (mounted) setState(() => _soundLevel = level);
           },
@@ -456,6 +456,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
                   _messages.clear();
                   _speakingMsgId = null;
                 });
+                ApiClient.delete('/ask/history').then((_) {}, onError: (_) {});
               },
             ),
         ],

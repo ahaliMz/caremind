@@ -215,6 +215,79 @@ router.get('/current/elderly-list', auth, async (req, res) => {
   }
 });
 
+// PATCH /api/care-spaces/current/elderly - Caregiver edits connected Elderly's medical profile
+router.patch('/current/elderly', auth, async (req, res) => {
+  if (!['Caregiver', 'Admin'].includes(req.user.role)) {
+    return res.status(403).json({ error: 'Only caregivers can update elderly medical details' });
+  }
+  if (!req.user.care_space_id) {
+    return res.status(404).json({ error: 'No care space assigned' });
+  }
+
+  const {
+    elderly_id,
+    blood_group,
+    allergies,
+    chronic_conditions,
+    emergency_contact_name,
+    emergency_contact_phone,
+    primary_doctor_name,
+    primary_doctor_phone,
+    medical_notes,
+  } = req.body;
+
+  try {
+    let targetId = elderly_id ? parseInt(elderly_id, 10) : null;
+    const [members] = await pool.execute(
+      `SELECT u.id FROM care_space_members m
+       JOIN users u ON m.user_id = u.id
+       WHERE m.care_space_id = ? AND u.role = 'Elderly'
+       ORDER BY u.id ASC`,
+      [req.user.care_space_id]
+    );
+    if (members.length === 0) {
+      return res.status(404).json({ error: 'No elderly member in this care space' });
+    }
+    if (!targetId || !members.some(m => m.id === targetId)) {
+      targetId = members[0].id;
+    }
+
+    await pool.execute(
+      `INSERT INTO elderly_profiles
+         (user_id, care_space_id, blood_group, allergies, chronic_conditions,
+          emergency_contact_name, emergency_contact_phone, primary_doctor_name,
+          primary_doctor_phone, medical_notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         blood_group = COALESCE(VALUES(blood_group), blood_group),
+         allergies = COALESCE(VALUES(allergies), allergies),
+         chronic_conditions = COALESCE(VALUES(chronic_conditions), chronic_conditions),
+         emergency_contact_name = COALESCE(VALUES(emergency_contact_name), emergency_contact_name),
+         emergency_contact_phone = COALESCE(VALUES(emergency_contact_phone), emergency_contact_phone),
+         primary_doctor_name = COALESCE(VALUES(primary_doctor_name), primary_doctor_name),
+         primary_doctor_phone = COALESCE(VALUES(primary_doctor_phone), primary_doctor_phone),
+         medical_notes = COALESCE(VALUES(medical_notes), medical_notes)`,
+      [
+        targetId,
+        req.user.care_space_id,
+        blood_group ?? null,
+        allergies ?? null,
+        chronic_conditions ?? null,
+        emergency_contact_name ?? null,
+        emergency_contact_phone ?? null,
+        primary_doctor_name ?? null,
+        primary_doctor_phone ?? null,
+        medical_notes ?? null,
+      ]
+    );
+
+    res.json({ success: true, elderly_id: targetId });
+  } catch (err) {
+    console.error('[PATCH /current/elderly Error]:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 const joinAttempts = new Map();
 
 router.post('/join', auth, async (req, res) => {

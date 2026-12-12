@@ -6,6 +6,7 @@ import 'package:caremind/theme.dart';
 import 'package:caremind/config.dart';
 import 'package:caremind/locale_state.dart';
 import 'package:caremind/services/emergency_alarm_service.dart';
+import 'package:caremind/services/offline_ai_assistant.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -130,6 +131,28 @@ void main() {
       service.stopAlarm();
       expect(service.isAlarmPlaying, isFalse);
       expect(service.activeAlertId, isNull);
+    });
+  });
+
+  group('CareMind OfflineAiAssistant Tests', () {
+    test('actionLabel maps action keys to localized Bengali and English labels', () {
+      expect(OfflineAiAssistant.actionLabel('memory_saved', isBn: true), 'স্মৃতি সেভ হয়েছে');
+      expect(OfflineAiAssistant.actionLabel('memory_saved', isBn: false), 'Memory Saved');
+      expect(OfflineAiAssistant.actionLabel('medicine_added', isBn: true), 'নতুন ওষুধ সেভ হয়েছে');
+      expect(OfflineAiAssistant.actionLabel('reminder_created', isBn: false), 'Reminder Scheduled');
+      expect(OfflineAiAssistant.actionLabel('sos_triggered', isBn: false), 'SOS Alert Sent');
+    });
+
+    test('handleQuery responds offline to greetings in Bengali and English', () async {
+      final bnRes = await OfflineAiAssistant.handleQuery('কেমন আছো?', isBn: true);
+      expect(bnRes['offline'], isTrue);
+      expect(bnRes['action_taken'], 'chat');
+      expect((bnRes['answer'] as String).isNotEmpty, isTrue);
+
+      final enRes = await OfflineAiAssistant.handleQuery('How are you?', isBn: false);
+      expect(enRes['offline'], isTrue);
+      expect(enRes['action_taken'], 'chat');
+      expect((enRes['answer'] as String).contains('great'), isTrue);
     });
   });
 }

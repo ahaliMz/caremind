@@ -19,10 +19,14 @@ const TIMEOUT_MS = 15000;
 
 async function postAI(path, body) {
   const base = getAIBase();
+  const headers = { 'Content-Type': 'application/json' };
+  if (process.env.AI_ENGINE_SECRET) {
+    headers['X-AI-Secret'] = process.env.AI_ENGINE_SECRET;
+  }
   try {
     const response = await fetch(`${base}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });

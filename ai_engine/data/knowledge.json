@@ -100,5 +100,35 @@
     "tags": ["নাপা", "প্যারাসিটামল", "napa", "paracetamol", "acetaminophen"],
     "answer_bn": "প্যারাসিটামল (যেমন নাপা) সাধারণত জ্বর কমানো ও হালকা-মাঝারি ব্যথা উপশমে ব্যবহৃত হয়। তবে ডাক্তারের নির্ধারিত ডোজের বেশি খাওয়া উচিত নয়।",
     "answer_en": "Paracetamol (such as Napa) is commonly used for fever and mild-to-moderate pain. Always follow your doctor's prescribed dosage."
+  },
+  {
+    "id": "diabetes_fruits",
+    "tags": ["আম", "ফল", "কলা", "পেয়ারা", "ডায়াবেটিস ফল", "মিষ্টি ফল", "diabetes fruit", "mango"],
+    "answer_bn": "ডায়াবেটিস থাকলে পেয়ারা, জাম, সবুজ আপেল, আমড়া বা জাম্বুরা পরিমিত পরিমাণে খাওয়া নিরাপদ। খুব মিষ্টি পাকা আম, কাঁঠাল বা কলা খেলে খুবই অল্প পরিমাণে এবং ডাক্তারের পরামর্শ মেনে খাবেন।",
+    "answer_en": "With diabetes, guava, jamun, green apple, and pomelo in moderation are safer choices. Keep very sweet fruits like ripe mango or banana minimal."
+  },
+  {
+    "id": "ors_dehydration",
+    "tags": ["স্যালাইন", "পানির ঘাটতি", "পাতলা পায়খানা", "বমি", "ors", "dehydration", "diarrhea"],
+    "answer_bn": "পাতলা পায়খানা, বমি বা অতিরিক্ত ঘাম হলে এক প্যাকেট খাবার স্যালাইন আধা লিটার বিশুদ্ধ পানিতে গুলে অল্প অল্প করে পান করুন। দুর্বলতা বাড়লে দ্রুত ডাক্তারের পরামর্শ নিন।",
+    "answer_en": "If dehydrated or having diarrhea, dissolve one ORS packet in 500ml clean water and sip frequently. Contact a doctor if weakness worsens."
+  },
+  {
+    "id": "constipation_care",
+    "tags": ["কোষ্ঠকাঠিন্য", "পেট কষা", "পায়খানা", "হজম", "constipation", "digestion", "fiber"],
+    "answer_bn": "হজম ভালো রাখতে ও কোষ্ঠকাঠিন্য কমাতে ইসবগুলের ভুসি, পাকা পেঁপে, শাকসবজি এবং কুসুম গরম পানি খুব উপকারী। প্রতিদিন হালকা হাঁটাচলা পেট পরিষ্কার রাখতে সাহায্য করে।",
+    "answer_en": "To relieve constipation, eat fiber-rich vegetables, papaya, psyllium husk (isabgol) with warm water, and take gentle daily walks."
+  },
+  {
+    "id": "chest_pain_firstaid",
+    "tags": ["বুকে চাপ", "হার্ট", "হৃদরোগ", "অ্যাটাক", "chest pain", "heart"],
+    "answer_bn": "হঠাৎ বুকে চাপ, ব্যথা বা ঘাম দেখা দিলে একদম নড়াচড়া না করে বসে বা আধা-শোয়া অবস্থায় বিশ্রাম নিন এবং দেরি না করে লাল SOS বাটনে চাপ দিয়ে পরিবার বা ডাক্তারকে জানান।",
+    "answer_en": "If sudden chest pressure, pain, or sweating occurs, sit calmly immediately and press the red SOS button to alert your family and doctor."
+  },
+  {
+    "id": "caremind_guide",
+    "tags": ["কেয়ারমাইন্ড", "অ্যাপ", "ব্যবহার", "ফিচার", "caremind", "guide"],
+    "answer_bn": "CareMind আপনার দৈনন্দিন ওষুধের অ্যালার্ম, স্মৃতি সংরক্ষণ, স্বাস্থ্য রিমাইন্ডার এবং জরুরি SOS অ্যালার্ট একসাথে পরিচালনা করে — শুধু মুখে বললেই আমি আপনার হয়ে সব সেট করে দেব।",
+    "answer_en": "CareMind manages your medicine alarms, saved memories, health reminders, and emergency SOS alerts — just speak naturally and I will set them up for you."
   }
 ]

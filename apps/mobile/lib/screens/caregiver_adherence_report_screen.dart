@@ -370,7 +370,7 @@ class _CaregiverAdherenceReportScreenState
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -517,7 +517,7 @@ class _CaregiverAdherenceReportScreenState
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: gaugeColor.withOpacity(0.08),
+            color: gaugeColor.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -587,7 +587,7 @@ class _CaregiverAdherenceReportScreenState
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: gaugeColor.withOpacity(0.12),
+                        color: gaugeColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -701,7 +701,7 @@ class _CaregiverAdherenceReportScreenState
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
-                color: textColor.withOpacity(0.85),
+                color: textColor.withValues(alpha: 0.85),
               ),
             ),
           ],
@@ -981,7 +981,7 @@ class _CaregiverAdherenceReportScreenState
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: dotColor.withOpacity(0.15),
+                      color: dotColor.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                       border: Border.all(color: dotColor, width: 1.5),
                     ),

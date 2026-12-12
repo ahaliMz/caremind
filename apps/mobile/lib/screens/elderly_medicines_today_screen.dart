@@ -28,29 +28,44 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
     _loadLogs();
   }
 
+  List<dynamic> _withPendingMeds(List<dynamic> baseLogs, List<dynamic> pendingMeds) {
+    final mapped = pendingMeds.whereType<Map>().map((m) {
+      final times = (m['schedule_times'] as List?)?.join(', ') ?? '';
+      return <String, dynamic>{
+        'medicine_name': m['name'] ?? '',
+        'dosage': (m['dosage'] ?? '').toString().isNotEmpty ? m['dosage'] : '-',
+        'time_of_day': times.isNotEmpty ? times : '--:--',
+        'status': 'PendingSync',
+        'is_pending_sync': true,
+      };
+    }).toList();
+    return [...mapped, ...baseLogs];
+  }
+
   Future<void> _loadLogs() async {
+    final pendingMeds = await OfflineCacheService.getPendingMedicines();
     try {
       final response = await ApiClient.get('/medicines/today');
       if (response.statusCode == 200 && mounted) {
         final List logs = jsonDecode(response.body);
         await OfflineCacheService.cacheTodayMedicines(logs);
         setState(() {
-          _logs = logs;
+          _logs = _withPendingMeds(logs, pendingMeds);
           _isOffline = false;
           _loading = false;
         });
         return;
       }
-    } catch (_) {
-      final cached = await OfflineCacheService.getCachedTodayMedicines();
-      if (cached.isNotEmpty && mounted) {
-        setState(() {
-          _logs = cached;
-          _isOffline = true;
-          _loading = false;
-        });
-        return;
-      }
+    } catch (_) {}
+
+    final cached = await OfflineCacheService.getCachedTodayMedicines();
+    if ((cached.isNotEmpty || pendingMeds.isNotEmpty) && mounted) {
+      setState(() {
+        _logs = _withPendingMeds(cached, pendingMeds);
+        _isOffline = true;
+        _loading = false;
+      });
+      return;
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -197,6 +212,7 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.t('অফলাইনে সংরক্ষিত হয়েছে — নেট এলে সার্ভারে যুক্ত হবে।', 'Saved offline — will sync when online.'))),
       );
+      _loadLogs();
     }
   }
 
@@ -477,13 +493,17 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                       itemCount: _logs.length,
                       itemBuilder: (context, index) {
                         final log = _logs[index];
-                        final isPending = log['status'] == 'Pending';
+                        final isPendingSync = log['is_pending_sync'] == true;
+                        final isPending = !isPendingSync && log['status'] == 'Pending';
                         final isTaken = log['status'] == 'Taken' || log['status'] == 'Taken Late';
                         final isSkipped = log['status'] == 'Skipped';
 
                         Color statusColor = const Color(0xFFD97706);
                         String statusText = context.t('বাকি আছে', 'Pending');
-                        if (isTaken) {
+                        if (isPendingSync) {
+                          statusColor = const Color(0xFF0284C7);
+                          statusText = context.t('সিঙ্ক অপেক্ষমাণ', 'Pending Sync');
+                        } else if (isTaken) {
                           statusColor = const Color(0xFF059669);
                           statusText = context.t('খাওয়া হয়েছে', 'Taken');
                         } else if (isSkipped) {
@@ -503,7 +523,7 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.03),
+                                color: Colors.black.withValues(alpha: 0.03),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -517,7 +537,7 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                   Container(
                                     padding: const EdgeInsets.all(10),
                                     decoration: BoxDecoration(
-                                      color: statusColor.withOpacity(0.12),
+                                      color: statusColor.withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Icon(Iconsax.health, color: statusColor, size: 26),
@@ -550,7 +570,7 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
-                                      color: statusColor.withOpacity(0.12),
+                                      color: statusColor.withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -562,7 +582,8 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                       ),
                                     ),
                                   ),
-                                  PopupMenuButton<String>(
+                                  if (!isPendingSync)
+                                    PopupMenuButton<String>(
                                     tooltip: context.t('এডিট / ডিলিট', 'Edit / Delete'),
                                     icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF64748B), size: 22),
                                     onSelected: (action) {

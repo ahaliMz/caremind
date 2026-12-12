@@ -27,6 +27,8 @@ void main() async {
 }
 
 class CareMindApp extends StatelessWidget {
+  const CareMindApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Consumer<LocaleState>(

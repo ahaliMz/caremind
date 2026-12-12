@@ -8,6 +8,14 @@ from models import AIModelManager
 app = Flask(__name__)
 CORS(app)
 
+@app.before_request
+def verify_internal_secret():
+    expected = os.environ.get("AI_ENGINE_SECRET", "").strip()
+    if expected and request.path.startswith('/v1/'):
+        provided = request.headers.get("X-AI-Secret", "")
+        if provided != expected:
+            return jsonify({"error": "Unauthorized AI engine request"}), 401
+
 # Initialize AI models
 manager = AIModelManager()
 

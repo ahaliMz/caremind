@@ -168,7 +168,7 @@ class AppTheme {
           backgroundColor: primary,
           foregroundColor: Colors.white,
           elevation: 2,
-          shadowColor: primary.withOpacity(0.3),
+          shadowColor: primary.withValues(alpha: 0.3),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           textStyle: GoogleFonts.hindSiliguri(fontSize: 17, fontWeight: FontWeight.w700),
@@ -183,4 +183,3 @@ class AppTheme {
     );
   }
 }
-

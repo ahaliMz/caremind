@@ -13,6 +13,7 @@ import 'dart:convert';
 import 'elderly_ask_screen.dart';
 import 'elderly_record_memory_screen.dart';
 import 'elderly_medicines_today_screen.dart';
+import 'elderly_reminders_screen.dart';
 import 'elderly_timeline_screen.dart';
 import 'my_profile_screen.dart';
 import '../services/notification_service.dart';
@@ -394,7 +395,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
           _lastSpokenQuestion = '';
         });
         _speech.listen(
-          localeId: isBn ? 'bn_BD' : 'en_US',
+          listenOptions: stt.SpeechListenOptions(localeId: isBn ? 'bn_BD' : 'en_US'),
           onSoundLevelChange: (level) {
             if (mounted) setState(() => _soundLevel = level);
           },
@@ -1095,6 +1096,19 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
               },
             ),
             ListTile(
+              leading: const Icon(Iconsax.notification_bing, color: Color(0xFFD97706)),
+              title: Text(context.t('দৈনিক রিমাইন্ডার', 'Daily Reminders')),
+              subtitle: Text(
+                context.t('রিমাইন্ডার দেখুন, যোগ ও এডিট করুন', 'View, add & manage reminders'),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              ),
+              onTap: () async {
+                Navigator.pop(context);
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyRemindersScreen()));
+                _loadNextMedicine();
+              },
+            ),
+            ListTile(
               leading: const Icon(Iconsax.calendar_1, color: Color(0xFFD97706)),
               title: Text(context.t('স্মৃতি ও গুরুত্বপূর্ণ তথ্য', 'Memory Timeline')),
               onTap: () {
@@ -1174,7 +1188,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0D9488).withOpacity(0.25),
+                        color: const Color(0xFF0D9488).withValues(alpha: 0.25),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
@@ -1186,7 +1200,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                         width: 54,
                         height: 54,
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Iconsax.user, color: Colors.white, size: 32),
@@ -1209,7 +1223,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                               context.t('আজ আপনাকে কীভাবে সাহায্য করতে পারি?', 'How can I help you today?'),
                               style: TextStyle(
                                 fontSize: 14,
-                                color: Colors.white.withOpacity(0.9),
+                                color: Colors.white.withValues(alpha: 0.9),
                               ),
                             ),
                           ],
@@ -1234,8 +1248,8 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                     boxShadow: [
                       BoxShadow(
                         color: _isListening
-                            ? const Color(0xFF0D9488).withOpacity(0.18)
-                            : Colors.black.withOpacity(0.04),
+                            ? const Color(0xFF0D9488).withValues(alpha: 0.18)
+                            : Colors.black.withValues(alpha: 0.04),
                         blurRadius: 16,
                         offset: const Offset(0, 5),
                       ),
@@ -1372,7 +1386,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                               borderRadius: BorderRadius.circular(16),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF0D9488).withOpacity(0.3),
+                                  color: const Color(0xFF0D9488).withValues(alpha: 0.3),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
@@ -1453,7 +1467,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                       border: Border.all(color: const Color(0xFFFDE68A)),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFF59E0B).withOpacity(0.1),
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         )
@@ -1551,6 +1565,24 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                               child: Text(
                                 context.t('দৈনিক স্বাস্থ্য রিমাইন্ডার', 'Daily Health Reminders'),
                                 style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const ElderlyRemindersScreen()),
+                                );
+                                _loadNextMedicine();
+                              },
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(
+                                context.t('পরিচালনা', 'Manage'),
+                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.primaryDark),
                               ),
                             ),
                           ],
@@ -1672,7 +1704,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                       border: Border.all(color: const Color(0xFFFECDD3), width: 1.5),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFE11D48).withOpacity(0.08),
+                          color: const Color(0xFFE11D48).withValues(alpha: 0.08),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),

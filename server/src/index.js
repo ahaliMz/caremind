@@ -5,11 +5,48 @@ const morgan = require('morgan');
 const config = require('./config');
 
 const app = express();
+app.disable('x-powered-by');
+
+// Lightweight security headers (Helmet-equivalent without extra dependency bloat)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+  next();
+});
+
+// Lightweight in-memory rate limiter for auth & AI endpoints
+function createRateLimiter(windowMs, maxRequests, message) {
+  const hits = new Map();
+  setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of hits.entries()) {
+      if (v.resetAt <= now) hits.delete(k);
+    }
+  }, windowMs).unref();
+  return (req, res, next) => {
+    const key = req.ip || req.socket?.remoteAddress || 'unknown';
+    const now = Date.now();
+    const rec = hits.get(key);
+    if (!rec || rec.resetAt <= now) {
+      hits.set(key, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+    rec.count += 1;
+    if (rec.count > maxRequests) {
+      return res.status(429).json({ error: message });
+    }
+    return next();
+  };
+}
 
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use(morgan('dev'));
+app.use('/api/auth/register', createRateLimiter(15 * 60 * 1000, 25, 'Too many registration attempts. Try again later.'));
+app.use('/api/ask', createRateLimiter(60 * 1000, 60, 'Too many AI requests. Please slow down.'));
 
 const { runMigrations } = require('./migrations');
 const { startBackgroundScheduler } = require('./scheduler');

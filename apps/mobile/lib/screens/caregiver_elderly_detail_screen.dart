@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../api_client.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/app_button.dart';
 import '../locale_state.dart';
 
 class CaregiverElderlyDetailScreen extends StatefulWidget {
@@ -78,6 +79,95 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
     }
   }
 
+  Future<void> _editMedicalProfile() async {
+    final eld = _elderlyData;
+    if (eld == null) return;
+    final bloodCtrl = TextEditingController(text: eld['blood_group']?.toString() ?? '');
+    final allergyCtrl = TextEditingController(text: eld['allergies']?.toString() ?? '');
+    final condCtrl = TextEditingController(text: eld['chronic_conditions']?.toString() ?? '');
+    final emgNameCtrl = TextEditingController(text: eld['emergency_contact_name']?.toString() ?? '');
+    final emgPhoneCtrl = TextEditingController(text: eld['emergency_contact_phone']?.toString() ?? '');
+    final docNameCtrl = TextEditingController(text: eld['primary_doctor_name']?.toString() ?? '');
+    final docPhoneCtrl = TextEditingController(text: eld['primary_doctor_phone']?.toString() ?? '');
+    final notesCtrl = TextEditingController(text: eld['medical_notes']?.toString() ?? '');
+    bool saving = false;
+
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + bottomInset),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  ctx.t('মেডিকেল প্রোফাইল সম্পাদনা', 'Edit Medical Profile'),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textDark),
+                ),
+                const SizedBox(height: 14),
+                TextField(controller: bloodCtrl, decoration: InputDecoration(labelText: ctx.t('রক্তের গ্রুপ', 'Blood Group'))),
+                const SizedBox(height: 10),
+                TextField(controller: allergyCtrl, decoration: InputDecoration(labelText: ctx.t('অ্যালার্জি', 'Allergies'))),
+                const SizedBox(height: 10),
+                TextField(controller: condCtrl, decoration: InputDecoration(labelText: ctx.t('দীর্ঘস্থায়ী রোগ', 'Chronic Conditions'))),
+                const SizedBox(height: 10),
+                TextField(controller: emgNameCtrl, decoration: InputDecoration(labelText: ctx.t('জরুরি যোগাযোগের নাম', 'Emergency Contact Name'))),
+                const SizedBox(height: 10),
+                TextField(controller: emgPhoneCtrl, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: ctx.t('জরুরি ফোন নম্বর', 'Emergency Phone'))),
+                const SizedBox(height: 10),
+                TextField(controller: docNameCtrl, decoration: InputDecoration(labelText: ctx.t('প্রাথমিক চিকিৎসকের নাম', 'Primary Doctor Name'))),
+                const SizedBox(height: 10),
+                TextField(controller: docPhoneCtrl, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: ctx.t('চিকিৎসকের ফোন নম্বর', 'Doctor Phone'))),
+                const SizedBox(height: 10),
+                TextField(controller: notesCtrl, minLines: 2, maxLines: 4, decoration: InputDecoration(labelText: ctx.t('চিকিৎসা নোট', 'Medical Notes'))),
+                const SizedBox(height: 16),
+                AppButton(
+                  text: ctx.t('সংরক্ষণ করুন', 'Save Changes'),
+                  isLoading: saving,
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          setSheetState(() => saving = true);
+                          final res = await ApiClient.patch('/care-spaces/current/elderly', {
+                            'elderly_id': eld['id'],
+                            'blood_group': bloodCtrl.text.trim(),
+                            'allergies': allergyCtrl.text.trim(),
+                            'chronic_conditions': condCtrl.text.trim(),
+                            'emergency_contact_name': emgNameCtrl.text.trim(),
+                            'emergency_contact_phone': emgPhoneCtrl.text.trim(),
+                            'primary_doctor_name': docNameCtrl.text.trim(),
+                            'primary_doctor_phone': docPhoneCtrl.text.trim(),
+                            'medical_notes': notesCtrl.text.trim(),
+                          });
+                          if (!ctx.mounted) return;
+                          if (res.statusCode == 200) {
+                            Navigator.pop(ctx, true);
+                          } else {
+                            setSheetState(() => saving = false);
+                          }
+                        },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+
+    if (saved == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('মেডিকেল তথ্য আপডেট হয়েছে।', 'Medical profile updated.'))),
+      );
+      _fetchElderlyProfile();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -87,8 +177,14 @@ class _CaregiverElderlyDetailScreenState extends State<CaregiverElderlyDetailScr
           context.t('বয়োজ্যেষ্ঠের প্রোফাইল', 'Elderly Profile'),
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
-        actions: const [
-          LanguageToggle(),
+        actions: [
+          const LanguageToggle(),
+          if (_hasElderly)
+            IconButton(
+              icon: const Icon(Iconsax.edit_2, color: AppTheme.primaryDark),
+              tooltip: context.t('মেডিকেল তথ্য এডিট', 'Edit Medical Details'),
+              onPressed: _editMedicalProfile,
+            ),
         ],
       ),
       body: SafeArea(

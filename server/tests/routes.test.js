@@ -1,0 +1,116 @@
+const assert = require('assert');
+const Module = require('module');
+const path = require('path');
+
+const origLoad = Module._load;
+
+let lastIntent = null;
+const state = {
+  medAdds: 0,
+  medUpdates: 0,
+  medDeletes: 0,
+  memAdds: 0,
+  memUpdates: 0,
+  memDeletes: 0,
+  historyCleared: 0,
+  elderlyProfileUpdated: 0,
+};
+
+const fakeConn = {
+  beginTransaction: async () => {},
+  commit: async () => {},
+  rollback: async () => {},
+  release: () => {},
+  execute: async (sql) => {
+    if (sql.includes('care_space_members')) return [[{ id: 5 }]];
+    if (sql.includes('INSERT INTO medicines')) { state.medAdds++; return [{ insertId: 44 }]; }
+    if (sql.includes('INSERT INTO medicine_schedules')) return [{ insertId: 77 }];
+    if (sql.includes('INSERT INTO medicine_logs')) return [{ insertId: 99 }];
+    return [[]];
+  },
+};
+
+const fakePool = {
+  getConnection: async () => fakeConn,
+  execute: async (sql, params) => {
+    if (sql.includes('SELECT intent FROM ai_questions')) return [lastIntent ? [{ intent: lastIntent }] : []];
+    if (sql.includes('DELETE FROM ai_questions')) { state.historyCleared++; return [{}]; }
+    if (sql.includes('INSERT INTO ai_questions')) { lastIntent = params[3]; return [{ insertId: 1 }]; }
+    if (sql.includes('DELETE FROM medicines')) { state.medDeletes++; return [{}]; }
+    if (sql.includes('FROM medicines WHERE care_space_id')) return [[{ id: 10, name: 'নাপা', dosage: '500mg' }]];
+    if (sql.includes('SELECT id as schedule_id FROM medicine_schedules')) return [[{ schedule_id: 77 }]];
+    if (sql.includes('SELECT id FROM medicine_schedules')) return [[{ id: 77 }]];
+    if (sql.includes('UPDATE medicine_schedules')) { state.medUpdates++; return [{}]; }
+    if (sql.includes('DELETE FROM memories')) { state.memDeletes++; return [{}]; }
+    if (sql.includes('UPDATE memories SET raw_text')) { state.memUpdates++; return [{}]; }
+    if (sql.includes('INSERT INTO memories')) { state.memAdds++; return [{ insertId: 55 }]; }
+    if (sql.includes('FROM memories WHERE care_space_id')) return [[{ id: 22, raw_text: 'চশমা ড্রয়ারে আছে' }]];
+    if (sql.includes('SELECT * FROM care_space_reminders')) return [[{ id: 12, care_space_id: 1, title: 'Old', time_of_day: '08:00', repeat_type: 'daily', elderly_id: 5 }]];
+    if (sql.includes('INSERT INTO elderly_profiles')) { state.elderlyProfileUpdated++; return [{}]; }
+    if (sql.includes('JOIN users u ON m.user_id = u.id') && sql.includes("u.role = 'Elderly'")) return [[{ id: 5 }]];
+    if (sql.includes('SELECT first_name')) return [[{ first_name: 'রহিম', last_name: 'উদ্দিন', phone: '01711111111' }]];
+    return [[]];
+  },
+  query: async () => [[{ id: 2, question_text: 'Hi', answer_text: 'Hello', intent: 'chat' }]],
+};
+
+Module._load = function (req) {
+  if (req === '../db') return fakePool;
+  if (req === '../middleware/auth') return (r, s, next) => next();
+  if (req === '../middleware/requireRole') return (roles) => (r, s, next) => (roles.includes(r.user.role) ? next() : s.status(403).json({ error: 'Forbidden' }));
+  if (req === '../middleware/requireOwned') return () => (r, s, next) => { r.row = r._fakeRow || { id: 10, elderly_id: 5, care_space_id: 1 }; next(); };
+  if (req === '../aiClient') return { ask: async () => ({ success: true, intent: 'question', is_grounded: false, answer: '', matches: [] }), chat: async () => ({ success: false, fallback: true }), detectConfusion: async () => ({ success: false }), understand: async () => ({ success: false }), embed: async () => ({ success: false }), remindParse: async () => ({ success: false }) };
+  if (req === '../firebase') return { sendAlertPushToCaregivers: async () => {}, sendReminderSyncToElderly: async () => {}, sendSosAlarmToCaregivers: async () => {} };
+  return origLoad.apply(this, arguments);
+};
+
+const askRouter = require(path.join(__dirname, '../src/routes/ask'));
+const { router: medRouter } = require(path.join(__dirname, '../src/routes/medicines'));
+const spaceRouter = require(path.join(__dirname, '../src/routes/careSpaces'));
+
+function runRoute(router, method, routePath, req) {
+  const layer = router.stack.find(l => l.route && l.route.path === routePath && l.route.methods[method]);
+  assert.ok(layer, `Route not found: ${method.toUpperCase()} ${routePath}`);
+  const fns = layer.route.stack.map(s => s.handle);
+  return new Promise((resolve, reject) => {
+    let code = 200;
+    const res = {
+      setHeader() {},
+      status(c) { code = c; return this; },
+      json(j) { resolve({ code, out: j }); return this; },
+    };
+    let idx = 0;
+    const next = (err) => {
+      if (err) return reject(err);
+      const fn = fns[idx++];
+      if (!fn) return resolve({ code, out: null });
+      Promise.resolve(fn(req, res, next)).catch(reject);
+    };
+    next();
+  });
+}
+
+(async () => {
+  const g = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: 'কেমন আছো?', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.ok(g.out.answer.includes('ভালো আছি'));
+
+  const math = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: '১০০ আর ৫০ যোগ করলে কত?', lang: 'bn' } });
+  assert.ok(math.out.answer.includes('150'));
+
+  const delHist = await runRoute(askRouter, 'delete', '/history', { user: { id: 5, care_space_id: 1, role: 'Elderly' } });
+  assert.strictEqual(delHist.code, 200);
+  assert.strictEqual(state.historyCleared, 1);
+
+  const addMed = await runRoute(medRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { name: 'Napa', dosage: '500mg', schedule_times: ['09:00'] } });
+  assert.strictEqual(addMed.code, 200);
+  assert.strictEqual(state.medAdds, 1);
+
+  const updEld = await runRoute(spaceRouter, 'patch', '/current/elderly', { user: { id: 2, care_space_id: 1, role: 'Caregiver' }, body: { blood_group: 'O+', allergies: 'None' } });
+  assert.strictEqual(updEld.code, 200);
+  assert.strictEqual(state.elderlyProfileUpdated, 1);
+
+  const blkEld = await runRoute(spaceRouter, 'patch', '/current/elderly', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { blood_group: 'A+' } });
+  assert.strictEqual(blkEld.code, 403);
+
+  console.log('SERVER_TEST_SUITE_PASSED');
+})();

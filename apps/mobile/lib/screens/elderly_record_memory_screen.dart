@@ -91,7 +91,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
           _soundLevel = 0.0;
         });
         _speech.listen(
-          localeId: isBn ? 'bn_BD' : 'en_US',
+          listenOptions: stt.SpeechListenOptions(localeId: isBn ? 'bn_BD' : 'en_US'),
           onSoundLevelChange: (level) {
             if (mounted) setState(() => _soundLevel = level);
           },
@@ -191,7 +191,7 @@ class _ElderlyRecordMemoryScreenState extends State<ElderlyRecordMemoryScreen> {
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.03),
+                        color: Colors.black.withValues(alpha: 0.03),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),

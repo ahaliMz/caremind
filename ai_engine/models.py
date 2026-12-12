@@ -155,7 +155,10 @@ class AIModelManager:
         cache_path = os.path.join(CACHE_DIR, 'intent_model.joblib')
         intents_file = os.path.join(DATA_DIR, 'intents.jsonl')
         
-        if os.path.exists(cache_path):
+        if os.path.exists(cache_path) and (
+            not os.path.exists(intents_file)
+            or os.path.getmtime(cache_path) >= os.path.getmtime(intents_file)
+        ):
             try:
                 self.intent_pipeline = joblib.load(cache_path)
                 return
@@ -177,7 +180,10 @@ class AIModelManager:
                     ('clf', LogisticRegression(max_iter=500, random_state=42))
                 ])
                 self.intent_pipeline.fit(texts, labels)
-                joblib.dump(self.intent_pipeline, cache_path)
+                try:
+                    joblib.dump(self.intent_pipeline, cache_path)
+                except Exception:
+                    pass
                 print("[AI Engine] Intent Classifier trained successfully.")
 
     def _init_category_classifier(self):

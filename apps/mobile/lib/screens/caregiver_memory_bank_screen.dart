@@ -327,7 +327,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
               if (available && sheetAlive && sheetCtx.mounted) {
                 setSheetState(() => isListening = true);
                 speech.listen(
-                  localeId: isBn ? 'bn_BD' : 'en_US',
+                  listenOptions: stt.SpeechListenOptions(localeId: isBn ? 'bn_BD' : 'en_US'),
                   onResult: (val) {
                     if (sheetAlive && sheetCtx.mounted) {
                       setSheetState(() {

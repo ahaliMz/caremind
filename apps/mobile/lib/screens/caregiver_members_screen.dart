@@ -98,7 +98,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF0D9488).withOpacity(0.25),
+                              color: const Color(0xFF0D9488).withValues(alpha: 0.25),
                               blurRadius: 14,
                               offset: const Offset(0, 6),
                             ),
@@ -129,7 +129,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                                       'মোট সক্রিয় সদস্য: ${_members.length} জন',
                                       'Total active members: ${_members.length}',
                                     ),
-                                    style: TextStyle(fontSize: 13.5, color: Colors.white.withOpacity(0.9)),
+                                    style: TextStyle(fontSize: 13.5, color: Colors.white.withValues(alpha: 0.9)),
                                   ),
                                 ],
                               ),
@@ -145,10 +145,10 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+                          border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.primary.withOpacity(0.06),
+                              color: AppTheme.primary.withValues(alpha: 0.06),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
@@ -243,7 +243,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                             border: Border.all(color: const Color(0xFFE2E8F0)),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.02),
+                                color: Colors.black.withValues(alpha: 0.02),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -253,7 +253,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                             children: [
                               CircleAvatar(
                                 radius: 24,
-                                backgroundColor: roleColor.withOpacity(0.15),
+                                backgroundColor: roleColor.withValues(alpha: 0.15),
                                 child: Text(
                                   (m['first_name']?[0] ?? 'U').toUpperCase(),
                                   style: TextStyle(color: roleColor, fontWeight: FontWeight.w800, fontSize: 18),
@@ -279,9 +279,9 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
-                                  color: roleColor.withOpacity(0.1),
+                                  color: roleColor.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: roleColor.withOpacity(0.3)),
+                                  border: Border.all(color: roleColor.withValues(alpha: 0.3)),
                                 ),
                                 child: Text(
                                   displayRole,

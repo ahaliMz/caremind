@@ -92,3 +92,34 @@
 {"text": "Good night", "intent": "chitchat"}
 {"text": "Who are you?", "intent": "chitchat"}
 {"text": "Nice to meet you", "intent": "chitchat"}
+{"text": "আমার প্রিয় গানের নাম মনে রাখো", "intent": "memory_new"}
+{"text": "গ্যাসের ট্যাবলেট বিছানার পাশের ড্রয়ারে রাখা", "intent": "memory_new"}
+{"text": "বড় মেয়ে তানিয়া ঢাকায় থাকে", "intent": "memory_new"}
+{"text": "ডাক্তার সাহেব পরশু সকালে আসবেন", "intent": "memory_new"}
+{"text": "চাবি দেয়ালের হুকে ঝুলানো আছে", "intent": "memory_new"}
+{"text": "টাকা আলমারির ছোট লকারে রেখেছি", "intent": "memory_new"}
+{"text": "প্রেসার মেশিন খাটের পাশে রাখা", "intent": "memory_new"}
+{"text": "পানির বোতল টেবিলের ডানদিকে রাখলাম", "intent": "memory_new"}
+{"text": "আজ বিকালে নাতি আসবে বাসায়", "intent": "memory_new"}
+{"text": "আমার জন্মদিন ১৫ই মার্চ", "intent": "memory_new"}
+{"text": "ডাক্তার সাহেবের নম্বর কোথায় রেখেছি?", "intent": "question"}
+{"text": "তানিয়া কোথায় থাকে?", "intent": "question"}
+{"text": "প্রেসার মেশিন কোথায় রাখা?", "intent": "question"}
+{"text": "আমার জন্মদিন কবে?", "intent": "question"}
+{"text": "বাসায় আজ কে আসবে?", "intent": "question"}
+{"text": "আমার টাকা কোথায় রাখা আছে?", "intent": "question"}
+{"text": "নাপা কয়টা বাজে খেতে হবে?", "intent": "medication"}
+{"text": "রাতের ওষুধের সময় হয়েছে কি?", "intent": "medication"}
+{"text": "দুপুরের ট্যাবলেট খেয়ে নিয়েছি", "intent": "medication"}
+{"text": "ওষুধের ডোজ কতটুকু?", "intent": "medication"}
+{"text": "বিকালের ওষুধ বাকি আছে?", "intent": "medication"}
+{"text": "মাথা খুব ঘুরছে কাউকে ডাকো", "intent": "emergency"}
+{"text": "দ্রুত সাহায্য পাঠাও আমি অসুস্থ", "intent": "emergency"}
+{"text": "নিঃশ্বাস নিতে খুব কষ্ট হচ্ছে", "intent": "emergency"}
+{"text": "পরিবারকে জরুরি অ্যালার্ট পাঠাও", "intent": "emergency"}
+{"text": "আসসালামু আলাইকুম কেমন আছেন", "intent": "chitchat"}
+{"text": "আমি ভালো আছি আলহামদুলিল্লাহ", "intent": "chitchat"}
+{"text": "একটা গল্প শুনাও তো", "intent": "chitchat"}
+{"text": "আজ কি বার কয় তারিখ", "intent": "chitchat"}
+{"text": "তুমি আমার কেমন বন্ধু", "intent": "chitchat"}
+{"text": "তুমি কি কি কাজ করতে পারো", "intent": "chitchat"}
