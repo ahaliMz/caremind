@@ -98,6 +98,137 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
     }
   }
 
+  Future<void> _editMedicine(Map m) async {
+    final medId = m['id'] is int ? m['id'] as int : int.tryParse('${m['id']}') ?? 0;
+    if (medId <= 0) return;
+
+    final schedules = (m['schedules'] as List?) ?? [];
+    final firstSched = schedules.isNotEmpty ? schedules.first as Map : null;
+    final parsedRec = firstSched != null
+        ? NotificationService.parseTimeOfDay(firstSched['time_of_day']?.toString())
+        : null;
+
+    final nameCtrl = TextEditingController(text: m['name']?.toString() ?? '');
+    final dosageCtrl = TextEditingController(text: m['dosage']?.toString() ?? '');
+    final instrCtrl = TextEditingController(text: m['instructions']?.toString() ?? '');
+    TimeOfDay selectedTime = parsedRec != null
+        ? TimeOfDay(hour: parsedRec.hour, minute: parsedRec.minute)
+        : const TimeOfDay(hour: 9, minute: 0);
+    bool saving = false;
+
+    final updated = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
+          final timeStr = '${selectedTime.hour.toString().padLeft(2, '0')}:${selectedTime.minute.toString().padLeft(2, '0')}';
+          return Padding(
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + bottomInset),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Iconsax.edit_2, color: AppTheme.primaryDark),
+                    const SizedBox(width: 10),
+                    Text(
+                      ctx.t('ওষুধ সম্পাদনা করুন', 'Edit Medicine'),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textDark),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: InputDecoration(labelText: ctx.t('ওষুধের নাম', 'Medicine Name')),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: dosageCtrl,
+                  decoration: InputDecoration(labelText: ctx.t('ডোজ / পরিমাণ', 'Dosage')),
+                ),
+                const SizedBox(height: 12),
+                InkWell(
+                  onTap: () async {
+                    final picked = await showTimePicker(context: ctx, initialTime: selectedTime);
+                    if (picked != null) setSheetState(() => selectedTime = picked);
+                  },
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Iconsax.clock, color: AppTheme.primaryDark, size: 20),
+                        const SizedBox(width: 10),
+                        Text(
+                          '${ctx.t('খাওয়ার সময়', 'Time')}: $timeStr',
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+                        ),
+                        const Spacer(),
+                        Text(ctx.t('পরিবর্তন', 'Change'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.primary)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: instrCtrl,
+                  decoration: InputDecoration(labelText: ctx.t('নির্দেশনা (ঐচ্ছিক)', 'Instructions (Optional)')),
+                ),
+                const SizedBox(height: 18),
+                AppButton(
+                  text: ctx.t('আপডেট সংরক্ষণ করুন', 'Save Changes'),
+                  isLoading: saving,
+                  type: AppButtonType.primary,
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          final name = nameCtrl.text.trim();
+                          if (name.isEmpty) return;
+                          setSheetState(() => saving = true);
+                          final res = await ApiClient.patch('/medicines/$medId', {
+                            'name': name,
+                            'dosage': dosageCtrl.text.trim(),
+                            'instructions': instrCtrl.text.trim(),
+                            'time_of_day': timeStr,
+                            if (firstSched != null && firstSched['id'] != null) 'schedule_id': firstSched['id'],
+                            'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
+                          });
+                          if (!ctx.mounted) return;
+                          if (res.statusCode == 200) {
+                            Navigator.pop(ctx, true);
+                          } else {
+                            setSheetState(() => saving = false);
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                              SnackBar(content: Text(ctx.t('আপডেট ব্যর্থ হয়েছে।', 'Failed to update.'))),
+                            );
+                          }
+                        },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+
+    if (updated == true && mounted) {
+      _loadData();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('ওষুধের তথ্য আপডেট হয়েছে', 'Medicine updated')), backgroundColor: AppTheme.primary),
+      );
+    }
+  }
+
   void _showAddMedicineDialog() {
     if (_elderlyList.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -452,6 +583,11 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                                         ],
                                       ],
                                     ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Iconsax.edit_2, size: 19, color: AppTheme.primaryDark),
+                                    tooltip: context.t('সম্পাদনা করুন', 'Edit'),
+                                    onPressed: medId > 0 ? () => _editMedicine(Map<String, dynamic>.from(m as Map)) : null,
                                   ),
                                   IconButton(
                                     icon: const Icon(Iconsax.trash, size: 19, color: AppTheme.dangerSOS),

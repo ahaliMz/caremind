@@ -208,15 +208,89 @@ class OfflineAiAssistant {
       return {'answer': answer, 'action_taken': 'offer_call', 'contacts': contacts, 'offline': true};
     }
 
-    // 1.5 Offline Medicine Add/Set Prompt
-    const medWords = ['ওষুধ', 'মেডিসিন', 'ট্যাবলেট', 'ডোজ', 'medicine', 'tablet', 'dose'];
+    // 1.5 Offline Medicine Add/Set -> queue locally & schedule local alarm!
+    const medWords = ['ওষুধ', 'ঔষধ', 'মেডিসিন', 'ট্যাবলেট', 'ডোজ', 'medicine', 'tablet', 'dose'];
     const addVerbs = ['সেভ', 'সেট', 'অ্যাড', 'যোগ', 'add', 'save', 'set', 'schedule'];
     if (medWords.any((k) => lower.contains(k)) && addVerbs.any((v) => lower.contains(v))) {
+      final norm = text
+          .replaceAll('০', '0').replaceAll('১', '1').replaceAll('২', '2').replaceAll('৩', '3').replaceAll('৪', '4')
+          .replaceAll('৫', '5').replaceAll('৬', '6').replaceAll('৭', '7').replaceAll('৮', '8').replaceAll('৯', '9');
+      int hour = 9, minute = 0;
+      final tMatch = RegExp(r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টায়|টা)?', caseSensitive: false).firstMatch(norm);
+      if (tMatch != null) {
+        hour = int.tryParse(tMatch.group(1) ?? '9') ?? 9;
+        minute = int.tryParse(tMatch.group(2) ?? '0') ?? 0;
+        final ampm = (tMatch.group(3) ?? '').toLowerCase();
+        if (ampm == 'pm' && hour < 12) hour += 12;
+        if ((lower.contains('বিকাল') || lower.contains('বিকেল') || lower.contains('সন্ধ্যা') || lower.contains('রাত')) && hour < 12) {
+          hour += 12;
+        }
+        hour = hour.clamp(0, 23);
+        minute = minute.clamp(0, 59);
+      }
+      final timeStr = '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+      var cleanName = norm
+          .replaceAll(RegExp(r'(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত)?\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|টায়|টায়|টা)?', caseSensitive: false), ' ')
+          .replaceAll(RegExp(r'(?:\d+\s*(?:mg|ml|mcg|gm|g))', caseSensitive: false), ' ')
+          .replaceAll(RegExp(r'(?:আমার|ওষুধ(?:টা|টি)?|মেডিসিন|সেভ|সেট|অ্যাড|যোগ|করো|কর|দাও|তুমি|একটা|medicine|add|save|set)', caseSensitive: false), ' ')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+
+      if (cleanName.length >= 2) {
+        await OfflineCacheService.queuePendingMedicine({
+          'name': cleanName,
+          'dosage': '১টি ডোজ',
+          'instructions': 'Added offline via Voice AI',
+          'schedule_times': [timeStr],
+          'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
+        });
+        await NotificationService().scheduleMedicineReminder(
+          id: 250000 + (DateTime.now().millisecondsSinceEpoch % 10000),
+          medicineName: cleanName,
+          dosage: '১টি ডোজ',
+          hour: hour,
+          minute: minute,
+          isBn: isBn,
+        );
+        return {
+          'answer': isBn
+              ? 'ইন্টারনেট না থাকায় "$cleanName" ($timeStr) ওষুধটি ফোনে সেভ ও অ্যালার্ম সেট করা হয়েছে। নেট চালু হলেই সার্ভারে যুক্ত হবে।'
+              : 'Offline mode: Saved "$cleanName" ($timeStr) & set alarm on device. Will sync when online.',
+          'action_taken': 'medicine_added',
+          'offline': true,
+        };
+      }
       return {
         'answer': isBn
-            ? 'এই মুহূর্তে ইন্টারনেট বা সার্ভারে সংযোগ নেই বলে নতুন ওষুধ সেভ করা যাচ্ছে না। নেট সংযোগ পেলে বলুন: "সকাল ৯টায় নাপা ৫০০mg সেট কর" — আমি সাথে সাথে সেভ করে দেব।'
-            : 'Cannot save a new medicine while offline. Once connected, say: "Save Napa 500mg at 9 AM".',
+            ? 'কোন ওষুধ ও কয়টায় খাবেন তা বলুন — যেমন: "সকাল ৯টায় নাপা সেট কর"। অফলাইনেও অ্যালার্ম সেট করে রাখবো!'
+            : 'Please mention the medicine name & time, e.g., "Set Napa at 9 AM".',
         'action_taken': 'ask_medicine_details',
+        'offline': true,
+      };
+    }
+
+    // 1.6 Offline Reminder Create -> queue locally & schedule alarm!
+    const remAddPhrases = ['রিমাইন্ডার দাও', 'রিমাইন্ডার সেট', 'মনে করিয়ে দাও', 'মনে করিয়ে দাও', 'remind me', 'set reminder'];
+    if (remAddPhrases.any((p) => lower.contains(p))) {
+      await OfflineCacheService.queuePendingReminder({
+        'title': text,
+        'time_of_day': '09:00',
+        'repeat_type': 'daily',
+        'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
+      });
+      await NotificationService().scheduleHealthReminder(
+        reminderId: 150000 + (DateTime.now().millisecondsSinceEpoch % 10000),
+        title: text,
+        hour: 9,
+        minute: 0,
+        repeatType: 'daily',
+        isBn: isBn,
+      );
+      return {
+        'answer': isBn
+            ? 'অফলাইন মোডে রিমাইন্ডারটি ফোনে সেভ ও অ্যালার্ম সেট করা হয়েছে। নেট এলেই সার্ভারে যুক্ত হয়ে যাবে।'
+            : 'Saved reminder on device and queued for sync when online.',
+        'action_taken': 'reminder_created',
         'offline': true,
       };
     }

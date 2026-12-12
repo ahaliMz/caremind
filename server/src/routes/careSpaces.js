@@ -424,6 +424,52 @@ router.post('/current/reminders', auth, async (req, res) => {
   }
 });
 
+// PATCH /api/care-spaces/current/reminders/:id
+router.patch('/current/reminders/:id', auth, async (req, res) => {
+  if (!req.user.care_space_id) {
+    return res.status(404).json({ error: 'No care space assigned' });
+  }
+  const { title, time_of_day, repeat_type } = req.body;
+  try {
+    const [rows] = await pool.execute(
+      'SELECT * FROM care_space_reminders WHERE id = ? AND care_space_id = ? AND is_active = TRUE LIMIT 1',
+      [req.params.id, req.user.care_space_id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Reminder not found' });
+    }
+    const existing = rows[0];
+    const nextTitle = title !== undefined && String(title).trim() ? String(title).trim() : existing.title;
+    const nextTime = time_of_day !== undefined && String(time_of_day).trim() ? String(time_of_day).trim() : existing.time_of_day;
+    const nextRepeat = repeat_type !== undefined && String(repeat_type).trim() ? String(repeat_type).trim() : existing.repeat_type;
+
+    await pool.execute(
+      'UPDATE care_space_reminders SET title = ?, time_of_day = ?, repeat_type = ? WHERE id = ?',
+      [nextTitle, nextTime, nextRepeat, existing.id]
+    );
+
+    sendReminderSyncToElderly(req.user.care_space_id, existing.elderly_id || null, {
+      action: 'ADD',
+      reminder_id: existing.id,
+      title: nextTitle,
+      time_of_day: nextTime,
+      repeat_type: nextRepeat,
+    }).catch(() => {});
+
+    res.json({
+      success: true,
+      reminder: {
+        ...existing,
+        title: nextTitle,
+        time_of_day: nextTime,
+        repeat_type: nextRepeat,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // DELETE /api/care-spaces/current/reminders/:id
 router.delete('/current/reminders/:id', auth, async (req, res) => {
   try {

@@ -682,6 +682,26 @@ async function logAiTurn({ careSpaceId, userId, rawText, intent, answer, isGroun
   }
 }
 
+// GET /api/ask/history - Recent AI chat messages for persistent conversation UI
+router.get('/history', auth, async (req, res) => {
+  const limit = Math.max(1, Math.min(50, parseInt(req.query.limit, 10) || 25));
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, question_text, answer_text, intent, created_at
+       FROM ai_questions
+       WHERE care_space_id = ? AND user_id = ?
+         AND intent NOT IN ('cancelled')
+       ORDER BY id DESC
+       LIMIT ${limit}`,
+      [req.user.care_space_id, req.user.id]
+    );
+    res.json(rows.reverse());
+  } catch (err) {
+    console.error('[GET /ask/history Error]:', err);
+    res.status(500).json({ error: 'Failed loading chat history' });
+  }
+});
+
 router.post('/', auth, async (req, res) => {
   const { question, lang = 'bn', tz_offset_minutes } = req.body;
   if (!question || typeof question !== 'string' || !question.trim()) {

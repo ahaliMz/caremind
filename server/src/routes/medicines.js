@@ -96,11 +96,12 @@ async function ensureTodayMedicineLogs(careSpaceId, targetElderlyId = null, over
   }
 }
 
-router.post('/', auth, requireRole(['Caregiver', 'Admin']), async (req, res) => {
+router.post('/', auth, requireRole(['Elderly', 'Caregiver', 'Admin']), async (req, res) => {
   const { name, dosage, instructions, elderly_id, schedule_times, time_of_day, tz_offset_minutes } = req.body;
-  if (!name || !elderly_id) return res.status(400).json({ error: 'name and elderly_id required' });
+  const resolvedElderlyId = req.user.role === 'Elderly' ? req.user.id : elderly_id;
+  if (!name || !resolvedElderlyId) return res.status(400).json({ error: 'name and elderly_id required' });
 
-  const parsedElderlyId = parseInt(elderly_id, 10);
+  const parsedElderlyId = parseInt(resolvedElderlyId, 10);
   if (!Number.isFinite(parsedElderlyId)) {
     return res.status(400).json({ error: 'Valid elderly_id required' });
   }

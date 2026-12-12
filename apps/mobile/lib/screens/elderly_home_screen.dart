@@ -85,6 +85,40 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
         }
       }
 
+      // 1b. Flush any medicines added while offline
+      final pendingMeds = await OfflineCacheService.getPendingMedicines();
+      if (pendingMeds.isNotEmpty) {
+        bool allMedsSynced = true;
+        for (final med in pendingMeds) {
+          final res = await ApiClient.post('/medicines', Map<String, dynamic>.from(med as Map));
+          if (res.statusCode != 200 && res.statusCode != 201) {
+            allMedsSynced = false;
+            break;
+          }
+        }
+        if (allMedsSynced) {
+          await OfflineCacheService.clearPendingMedicines();
+          _loadNextMedicine();
+        }
+      }
+
+      // 1c. Flush any reminders added while offline
+      final pendingRems = await OfflineCacheService.getPendingReminders();
+      if (pendingRems.isNotEmpty) {
+        bool allRemsSynced = true;
+        for (final rem in pendingRems) {
+          final res = await ApiClient.post('/care-spaces/current/reminders', Map<String, dynamic>.from(rem as Map));
+          if (res.statusCode != 200 && res.statusCode != 201) {
+            allRemsSynced = false;
+            break;
+          }
+        }
+        if (allRemsSynced) {
+          await OfflineCacheService.clearPendingReminders();
+          _loadNextMedicine();
+        }
+      }
+
       // 2. Cache recent memories (text-only) + caregiver/doctor contacts for offline fallback
       final memRes = await ApiClient.get('/memories?limit=100&exclude_image=1');
       if (memRes.statusCode == 200) {
@@ -1075,6 +1109,20 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                 Navigator.pop(context);
                 _triggerSos();
               },
+            ),
+            SwitchListTile(
+              secondary: Icon(
+                _speakAnswers ? Iconsax.volume_high : Iconsax.volume_cross,
+                color: _speakAnswers ? AppTheme.primary : const Color(0xFF94A3B8),
+              ),
+              title: Text(context.t('ভয়েস উত্তর', 'Voice Responses')),
+              subtitle: Text(
+                context.t('AI উত্তর উচ্চস্বরে পড়ে শোনাবে', 'Read AI answers aloud'),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              ),
+              value: _speakAnswers,
+              activeThumbColor: AppTheme.primary,
+              onChanged: (val) => setState(() => _speakAnswers = val),
             ),
             const Divider(height: 24, thickness: 1, color: Color(0xFFF1F5F9)),
             ListTile(

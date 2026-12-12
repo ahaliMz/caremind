@@ -60,6 +60,146 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
     _loadLogs();
   }
 
+  Future<void> _addMedicine() async {
+    final nameCtrl = TextEditingController();
+    final dosageCtrl = TextEditingController(text: context.t('১টি ট্যাবলেট', '1 tablet'));
+    final instrCtrl = TextEditingController();
+    TimeOfDay selectedTime = const TimeOfDay(hour: 9, minute: 0);
+    bool saving = false;
+
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
+          final timeStr = '${selectedTime.hour.toString().padLeft(2, '0')}:${selectedTime.minute.toString().padLeft(2, '0')}';
+          return Padding(
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + bottomInset),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Iconsax.add_circle, color: AppTheme.primaryDark),
+                    const SizedBox(width: 10),
+                    Text(
+                      ctx.t('নতুন ওষুধ যোগ করুন', 'Add New Medicine'),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textDark),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: InputDecoration(labelText: ctx.t('ওষুধের নাম (যেমন: নাপা)', 'Medicine Name')),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: dosageCtrl,
+                  decoration: InputDecoration(labelText: ctx.t('ডোজ / পরিমাণ', 'Dosage')),
+                ),
+                const SizedBox(height: 12),
+                InkWell(
+                  onTap: () async {
+                    final picked = await showTimePicker(context: ctx, initialTime: selectedTime);
+                    if (picked != null) setSheetState(() => selectedTime = picked);
+                  },
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Iconsax.clock, color: AppTheme.primaryDark, size: 20),
+                        const SizedBox(width: 10),
+                        Text('${ctx.t('খাওয়ার সময়', 'Time')}: $timeStr', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                        const Spacer(),
+                        Text(ctx.t('পরিবর্তন', 'Change'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.primary)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: instrCtrl,
+                  decoration: InputDecoration(labelText: ctx.t('নির্দেশনা (ঐচ্ছিক)', 'Instructions (Optional)')),
+                ),
+                const SizedBox(height: 18),
+                AppButton(
+                  text: ctx.t('ওষুধ সেভ করুন', 'Save Medicine'),
+                  isLoading: saving,
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          final name = nameCtrl.text.trim();
+                          if (name.isEmpty) return;
+                          setSheetState(() => saving = true);
+                          final payload = {
+                            'name': name,
+                            'dosage': dosageCtrl.text.trim(),
+                            'instructions': instrCtrl.text.trim(),
+                            'schedule_times': [timeStr],
+                            'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
+                          };
+                          final res = await ApiClient.post('/medicines', payload);
+                          if (!ctx.mounted) return;
+                          final isBn = ctx.isBn;
+                          if (res.statusCode == 200 || res.statusCode == 201) {
+                            final body = jsonDecode(res.body);
+                            final medId = int.tryParse('${body['id'] ?? 0}') ?? 0;
+                            if (medId > 0) {
+                              await NotificationService().scheduleMedicineReminder(
+                                id: 200000 + medId,
+                                medicineName: name,
+                                dosage: dosageCtrl.text.trim(),
+                                hour: selectedTime.hour,
+                                minute: selectedTime.minute,
+                                isBn: isBn,
+                              );
+                            }
+                            if (ctx.mounted) Navigator.pop(ctx, true);
+                          } else {
+                            await OfflineCacheService.queuePendingMedicine(payload);
+                            await NotificationService().scheduleMedicineReminder(
+                              id: 250000 + (DateTime.now().millisecondsSinceEpoch % 10000),
+                              medicineName: name,
+                              dosage: dosageCtrl.text.trim(),
+                              hour: selectedTime.hour,
+                              minute: selectedTime.minute,
+                              isBn: isBn,
+                            );
+                            if (ctx.mounted) Navigator.pop(ctx, false);
+                          }
+                        },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+
+    if (!mounted) return;
+    if (saved == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('নতুন ওষুধ যোগ ও অ্যালার্ম সেট হয়েছে।', 'Medicine saved & alarm set.'))),
+      );
+      _loadLogs();
+    } else if (saved == false) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('অফলাইনে সংরক্ষিত হয়েছে — নেট এলে সার্ভারে যুক্ত হবে।', 'Saved offline — will sync when online.'))),
+      );
+    }
+  }
+
   Future<void> _editMedicine(Map log) async {
     if (_isOffline) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -283,7 +423,14 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: Text(context.t('আজকের ওষুধের তালিকা', "Today's Medicines"), style: const TextStyle(fontWeight: FontWeight.w700)),
-        actions: const [LanguageToggle()],
+        actions: [
+          const LanguageToggle(),
+          IconButton(
+            icon: const Icon(Iconsax.add_circle, color: AppTheme.primaryDark, size: 25),
+            tooltip: context.t('নতুন ওষুধ যোগ করুন', 'Add Medicine'),
+            onPressed: _addMedicine,
+          ),
+        ],
       ),
       body: SafeArea(
         child: AppShell(

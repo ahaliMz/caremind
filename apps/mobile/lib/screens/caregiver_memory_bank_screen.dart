@@ -175,52 +175,82 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
     }
   }
 
-  void _editCategory(Map memory) {
-    String? selectedCategory = memory['category'];
-    showDialog(
+  void _editMemory(Map memory) {
+    final textCtrl = TextEditingController(text: memory['raw_text']?.toString() ?? '');
+    String? selectedCategory = memory['category']?.toString();
+    bool saving = false;
+
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text(
-          ctx.t('ক্যাটাগরি পরিবর্তন করুন', 'Change Category'),
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        content: DropdownButtonFormField<String>(
-          initialValue: _categories.contains(selectedCategory) ? selectedCategory : null,
-          items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(_getCategoryName(ctx, c)))).toList(),
-          onChanged: (val) {
-            selectedCategory = val;
-          },
-          decoration: InputDecoration(
-            labelText: ctx.t('ক্যাটাগরি', 'Category'),
-            prefixIcon: const Icon(Iconsax.category, size: 20),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              context.t('বাতিল', 'Cancel'),
-              style: const TextStyle(color: Color(0xFF64748B)),
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + bottomInset),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  ctx.t('স্মৃতি সম্পাদনা করুন', 'Edit Memory'),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textDark),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: textCtrl,
+                  minLines: 3,
+                  maxLines: 5,
+                  decoration: InputDecoration(
+                    labelText: ctx.t('স্মৃতির বিবরণ', 'Memory Details'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _categories.contains(selectedCategory) ? selectedCategory : null,
+                  items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(_getCategoryName(ctx, c)))).toList(),
+                  onChanged: (val) => setSheetState(() => selectedCategory = val),
+                  decoration: InputDecoration(
+                    labelText: ctx.t('ক্যাটাগরি', 'Category'),
+                    prefixIcon: const Icon(Iconsax.category, size: 20),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                AppButton(
+                  text: ctx.t('সংরক্ষণ করুন', 'Save Changes'),
+                  isLoading: saving,
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          final cleanText = textCtrl.text.trim();
+                          if (cleanText.isEmpty) return;
+                          setSheetState(() => saving = true);
+                          final payload = <String, dynamic>{
+                            'raw_text': cleanText,
+                            if (selectedCategory != null) 'category': selectedCategory,
+                          };
+                          final res = await ApiClient.patch('/memories/${memory['id']}', payload);
+                          if (!ctx.mounted) return;
+                          if (res.statusCode == 200) {
+                            _hasChanges = true;
+                            Navigator.pop(ctx);
+                            _loadMemories();
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(context.t('স্মৃতি আপডেট হয়েছে', 'Memory updated')), backgroundColor: AppTheme.success),
+                              );
+                            }
+                          } else {
+                            setSheetState(() => saving = false);
+                          }
+                        },
+                ),
+              ],
             ),
-          ),
-          AppButton(
-            text: context.t('সংরক্ষণ করুন', 'Save'),
-            isFullWidth: false,
-            minHeight: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            onPressed: () async {
-              if (selectedCategory != null) {
-                final res = await ApiClient.patch('/memories/${memory['id']}', {'category': selectedCategory});
-                if (res.statusCode == 200 && mounted) {
-                  _hasChanges = true;
-                  Navigator.pop(ctx);
-                  _loadMemories();
-                }
-              }
-            },
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -534,7 +564,8 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                             if (selectedCategory != 'Auto') 'category': selectedCategory,
                           };
                           final res = await ApiClient.post('/memories', payload);
-                          if ((res.statusCode == 200 || res.statusCode == 201) && mounted) {
+                          if (!sheetCtx.mounted) return;
+                          if (res.statusCode == 200 || res.statusCode == 201) {
                             _hasChanges = true;
                             speech.stop();
                             Navigator.pop(sheetCtx);
@@ -550,7 +581,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                           } else {
                             setSheetState(() {
                               saving = false;
-                              sheetError = context.t('সংরক্ষণ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।', 'Failed to save memory. Try again.');
+                              sheetError = sheetCtx.t('সংরক্ষণ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।', 'Failed to save memory. Try again.');
                             });
                           }
                         },
@@ -733,9 +764,9 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                                             ],
                                             const Spacer(),
                                             IconButton(
-                                              icon: const Icon(Iconsax.edit, size: 19, color: Color(0xFF64748B)),
-                                              tooltip: context.t('ক্যাটাগরি সম্পাদনা', 'Edit category'),
-                                              onPressed: () => _editCategory(m),
+                                              icon: const Icon(Iconsax.edit, size: 19, color: AppTheme.primaryDark),
+                                              tooltip: context.t('স্মৃতি সম্পাদনা', 'Edit memory'),
+                                              onPressed: () => _editMemory(m),
                                               padding: EdgeInsets.zero,
                                               constraints: const BoxConstraints(),
                                             ),

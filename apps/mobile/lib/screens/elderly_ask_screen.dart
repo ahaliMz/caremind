@@ -86,6 +86,8 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _sendPrompt(widget.initialPrompt!.trim());
       });
+    } else {
+      _loadChatHistory();
     }
   }
 
@@ -103,6 +105,33 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
       final res = await ApiClient.get('/health');
       if (mounted) {
         setState(() => _serverReady = res.statusCode == 200);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _loadChatHistory() async {
+    try {
+      final res = await ApiClient.get('/ask/history?limit=20');
+      if (res.statusCode == 200 && mounted) {
+        final decoded = jsonDecode(res.body);
+        if (decoded is List && decoded.isNotEmpty) {
+          final loaded = <_AiChatMessage>[];
+          for (final item in decoded) {
+            final q = (item['question_text'] ?? '').toString().trim();
+            final a = (item['answer_text'] ?? '').toString().trim();
+            final id = item['id'] ?? loaded.length;
+            if (q.isNotEmpty) {
+              loaded.add(_AiChatMessage(id: 'hu_$id', isUser: true, text: q));
+            }
+            if (a.isNotEmpty) {
+              loaded.add(_AiChatMessage(id: 'ha_$id', isUser: false, text: a));
+            }
+          }
+          if (loaded.isNotEmpty && mounted) {
+            setState(() => _messages.addAll(loaded));
+            _scrollToBottom();
+          }
+        }
       }
     } catch (_) {}
   }

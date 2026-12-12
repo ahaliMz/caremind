@@ -10,6 +10,8 @@ class OfflineCacheService {
   static const _keyElderlyProfiles = 'offline_cached_elderly_profiles';
   static const _keyCareContacts = 'offline_cached_care_contacts';
   static const _keyPendingMemories = 'offline_pending_memories_queue';
+  static const _keyPendingMedicines = 'offline_pending_medicines_queue';
+  static const _keyPendingReminders = 'offline_pending_reminders_queue';
 
   // --- Today's Medicines ---
   static Future<void> cacheTodayMedicines(List<dynamic> medicines) async {
@@ -127,6 +129,58 @@ class OfflineCacheService {
     } catch (_) {}
   }
 
+  // --- Pending Offline Medicines Queue ---
+  static Future<void> queuePendingMedicine(Map<String, dynamic> medicine) async {
+    try {
+      final existing = await getPendingMedicines();
+      existing.add({...medicine, 'queued_at': DateTime.now().toIso8601String()});
+      await _storage.write(key: _keyPendingMedicines, value: jsonEncode(existing));
+    } catch (_) {}
+  }
+
+  static Future<List<dynamic>> getPendingMedicines() async {
+    try {
+      final raw = await _storage.read(key: _keyPendingMedicines);
+      if (raw != null) {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) return decoded;
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  static Future<void> clearPendingMedicines() async {
+    try {
+      await _storage.delete(key: _keyPendingMedicines);
+    } catch (_) {}
+  }
+
+  // --- Pending Offline Reminders Queue ---
+  static Future<void> queuePendingReminder(Map<String, dynamic> reminder) async {
+    try {
+      final existing = await getPendingReminders();
+      existing.add({...reminder, 'queued_at': DateTime.now().toIso8601String()});
+      await _storage.write(key: _keyPendingReminders, value: jsonEncode(existing));
+    } catch (_) {}
+  }
+
+  static Future<List<dynamic>> getPendingReminders() async {
+    try {
+      final raw = await _storage.read(key: _keyPendingReminders);
+      if (raw != null) {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) return decoded;
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  static Future<void> clearPendingReminders() async {
+    try {
+      await _storage.delete(key: _keyPendingReminders);
+    } catch (_) {}
+  }
+
   static Future<void> clearAll() async {
     try {
       await _storage.delete(key: _keyTodayMedicines);
@@ -135,6 +189,8 @@ class OfflineCacheService {
       await _storage.delete(key: _keyElderlyProfiles);
       await _storage.delete(key: _keyCareContacts);
       await _storage.delete(key: _keyPendingMemories);
+      await _storage.delete(key: _keyPendingMedicines);
+      await _storage.delete(key: _keyPendingReminders);
     } catch (_) {}
   }
 }

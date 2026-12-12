@@ -49,6 +49,126 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
     super.dispose();
   }
 
+  Future<void> _editReminder(Map rem) async {
+    final remId = rem['id'] is int ? rem['id'] as int : int.tryParse('${rem['id']}') ?? 0;
+    if (remId <= 0) return;
+
+    final titleCtrl = TextEditingController(text: rem['title']?.toString() ?? '');
+    final parsed = NotificationService.parseTimeOfDay(rem['time_of_day']?.toString());
+    TimeOfDay selectedTime = parsed != null
+        ? TimeOfDay(hour: parsed.hour, minute: parsed.minute)
+        : const TimeOfDay(hour: 9, minute: 0);
+    String repeatVal = rem['repeat_type']?.toString() ?? 'daily';
+    if (!['daily', 'weekly', 'once'].contains(repeatVal)) repeatVal = 'daily';
+    bool saving = false;
+
+    final updated = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
+          final timeStr = '${selectedTime.hour.toString().padLeft(2, '0')}:${selectedTime.minute.toString().padLeft(2, '0')}';
+          return Padding(
+            padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + bottomInset),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Iconsax.edit_2, color: AppTheme.primaryDark),
+                    const SizedBox(width: 10),
+                    Text(
+                      ctx.t('রিমাইন্ডার সম্পাদনা করুন', 'Edit Reminder'),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textDark),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: titleCtrl,
+                  decoration: InputDecoration(labelText: ctx.t('রিমাইন্ডারের শিরোনাম', 'Reminder Title')),
+                ),
+                const SizedBox(height: 12),
+                InkWell(
+                  onTap: () async {
+                    final picked = await showTimePicker(context: ctx, initialTime: selectedTime);
+                    if (picked != null) setSheetState(() => selectedTime = picked);
+                  },
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Iconsax.clock, color: AppTheme.primaryDark, size: 20),
+                        const SizedBox(width: 10),
+                        Text('${ctx.t('সময়', 'Time')}: $timeStr', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                        const Spacer(),
+                        Text(ctx.t('পরিবর্তন', 'Change'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.primary)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: repeatVal,
+                  items: [
+                    DropdownMenuItem(value: 'daily', child: Text(ctx.t('প্রতিদিন', 'Daily'))),
+                    DropdownMenuItem(value: 'weekly', child: Text(ctx.t('সাপ্তাহিক', 'Weekly'))),
+                    DropdownMenuItem(value: 'once', child: Text(ctx.t('একবার', 'Once'))),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setSheetState(() => repeatVal = v);
+                  },
+                  decoration: InputDecoration(labelText: ctx.t('পুনরাবৃত্তি', 'Repeat')),
+                ),
+                const SizedBox(height: 18),
+                AppButton(
+                  text: ctx.t('আপডেট সংরক্ষণ করুন', 'Save Changes'),
+                  isLoading: saving,
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          final cleanTitle = titleCtrl.text.trim();
+                          if (cleanTitle.isEmpty) return;
+                          setSheetState(() => saving = true);
+                          final res = await ApiClient.patch('/care-spaces/current/reminders/$remId', {
+                            'title': cleanTitle,
+                            'time_of_day': timeStr,
+                            'repeat_type': repeatVal,
+                          });
+                          if (!ctx.mounted) return;
+                          if (res.statusCode == 200) {
+                            Navigator.pop(ctx, true);
+                          } else {
+                            setSheetState(() => saving = false);
+                          }
+                        },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+
+    if (updated == true && mounted) {
+      _hasChanges = true;
+      _loadInitialData();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('রিমাইন্ডার আপডেট হয়েছে', 'Reminder updated')), backgroundColor: AppTheme.primary),
+      );
+    }
+  }
+
   Future<void> _loadInitialData() async {
     setState(() => _loadingReminders = true);
     try {
@@ -404,6 +524,11 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                                     ),
                                   ],
                                 ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Iconsax.edit_2, color: AppTheme.primaryDark, size: 19),
+                                tooltip: context.t('সম্পাদনা করুন', 'Edit'),
+                                onPressed: () => _editReminder(Map<String, dynamic>.from(rem as Map)),
                               ),
                               IconButton(
                                 icon: const Icon(Iconsax.trash, color: AppTheme.dangerSOS, size: 20),
