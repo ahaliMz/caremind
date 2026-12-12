@@ -78,7 +78,7 @@ def understand():
     entities = manager.extract_entities(text)
     
     # Check reminder flag (e.g., if intent is medication or text contains time/reminder keywords)
-    reminder_keywords = ["মনে করিয়ে দাও", "সময় হয়েছে", "remind", "alarm", "schedule", "কখন"]
+    reminder_keywords = ["মনে করিয়ে দাও", "সময় হয়েছে", "remind", "alarm", "schedule", "কখন"]
     reminder_flag = any(kw in text.lower() for kw in reminder_keywords) or (intent == "medication")
 
     return jsonify({
@@ -150,7 +150,7 @@ def remind_parse():
     elif "রাত" in text_lower:
         hour = 21
 
-    match = re.search(r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টা)?', text_lower)
+    match = re.search(r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টা)?', text_lower)
     if match:
         h = int(match.group(1))
         m = int(match.group(2)) if match.group(2) else 0

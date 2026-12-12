@@ -47,7 +47,7 @@ def _starts_word(text, term):
 
 def _normalize_bn_token(word: str) -> str:
     w = unicodedata.normalize('NFC', word.lower().strip())
-    for suffix in ('গুলো', 'গুলি', 'টায়', 'টার', 'টির', 'ের', 'তে', 'কে', 'টা', 'টি'):
+    for suffix in ('গুলো', 'গুলি', 'টায়', 'টার', 'টির', 'ের', 'তে', 'কে', 'টা', 'টি'):
         if len(w) > len(suffix) + 2 and w.endswith(suffix):
             return w[:-len(suffix)]
     if len(w) > 3 and (w.endswith('ে') or w.endswith('র')):
@@ -87,14 +87,14 @@ def inflect_bengali_locative(location: str) -> str:
         return loc
 
     # 1. If already inflected with common locative endings
-    if loc.endswith('ে') or loc.endswith('তে') or loc.endswith('য়ে') or loc.endswith('ায়') or loc.endswith('য়'):
+    if loc.endswith('ে') or loc.endswith('তে') or loc.endswith('য়ে') or loc.endswith('ায়') or loc.endswith('য়'):
         return loc
     
-    # 2. Ends with 'া' (e.g. বিছানা, সোফা, বারান্দা, আলনা) -> append 'য়'
+    # 2. Ends with 'া' (e.g. বিছানা, সোফা, বারান্দা, আলনা) -> append 'য়'
     if loc.endswith('া'):
-        return loc + 'য়'
+        return loc + 'য়'
         
-    # 3. Ends with 'ি' or 'ী' (e.g. আলমারি, ডায়েরি) -> append 'তে'
+    # 3. Ends with 'ি' or 'ী' (e.g. আলমারি, ডায়েরি) -> append 'তে'
     if loc.endswith('ি') or loc.endswith('ী'):
         return loc + 'তে'
         
@@ -102,7 +102,7 @@ def inflect_bengali_locative(location: str) -> str:
     if loc.endswith('ু') or loc.endswith('ূ'):
         return loc + 'তে'
 
-    # 5. Default consonant-ending Bengali words (টেবিল, ড্রয়ার, ফ্রিজ, ব্যাগ, পকেট, ঘর) -> append 'ে'
+    # 5. Default consonant-ending Bengali words (টেবিল, ড্রয়ার, ফ্রিজ, ব্যাগ, পকেট, ঘর) -> append 'ে'
     return loc + 'ে'
 
 class LightBengaliEmbedder:
@@ -115,12 +115,12 @@ class LightBengaliEmbedder:
             max_features=dim
         )
         seed_texts = [
-            "চশমা কোথায় চশমা টেবিলের উপরে আছে ড্রয়ারে আলমারিতে বালিশের নিচে",
-            "ওষুধ কখন খেতে হবে সকাল দুপুর বিকেল সন্ধ্যা রাত প্রেসার ডায়াবেটিস নাপা মেটফরমিন",
-            "মেয়ের নাম ছেলের নাম নাতির নাম পরিবার গতকাল দেখা করতে এসেছিল বাসায় এসেছে",
-            "চাবি পাসপোর্ট মোবাইল ফোন ব্যাগ মানিব্যাগ টাকা ঘড়ি কাগজপত্র ফাইল",
+            "চশমা কোথায় চশমা টেবিলের উপরে আছে ড্রয়ারে আলমারিতে বালিশের নিচে",
+            "ওষুধ কখন খেতে হবে সকাল দুপুর বিকেল সন্ধ্যা রাত প্রেসার ডায়াবেটিস নাপা মেটফরমিন",
+            "মেয়ের নাম ছেলের নাম নাতির নাম পরিবার গতকাল দেখা করতে এসেছিল বাসায় এসেছে",
+            "চাবি পাসপোর্ট মোবাইল ফোন ব্যাগ মানিব্যাগ টাকা ঘড়ি কাগজপত্র ফাইল",
             "বাঁচাও সাহায্য করো জরুরি কল ডাক্তার হাসপাতাল চেকআপ রিপোর্ট ব্লাড গ্রুপ অ্যালার্জি",
-            "কখন ঘুমাতে হবে পানি খাওয়া হাঁটতে যাওয়া খাবারের সময় নাস্তা ভাত রিমাইন্ডার",
+            "কখন ঘুমাতে হবে পানি খাওয়া হাঁটতে যাওয়া খাবারের সময় নাস্তা ভাত রিমাইন্ডার",
             "বই খাতা কলম বালিশ বিছানা বাথরুম রান্নাঘর দরজা জানালা ফ্যান আলো",
             "where are my glasses keys wallet phone medicine doctor appointment reminder",
             "son daughter visited yesterday hospital report blood pressure sugar checkup walk"
@@ -309,7 +309,7 @@ class AIModelManager:
                 entities.append({"name": rel, "type": "RELATION"})
 
         # Regex for time / dates
-        time_matches = re.findall(r'(সকাল|দুপুর|বিকাল|সন্ধ্যা|রাত|\d{1,2}(?::\d{2})?\s*(?:am|pm|টা|টায়))', text_lower)
+        time_matches = re.findall(r'(সকাল|দুপুর|বিকাল|সন্ধ্যা|রাত|\d{1,2}(?::\d{2})?\s*(?:am|pm|টা|টায়))', text_lower)
         for t in time_matches:
             entities.append({"name": t, "type": "DATE_TIME"})
 
@@ -363,9 +363,9 @@ class AIModelManager:
 
         # Tokenize for BM25 with Bengali suffix normalization & stop-word removal
         stop_words = {
-            'আমার', 'আমি', 'আপনার', 'আপনি', 'তুমি', 'তোমার', 'তোমাকে', 'কি', 'কী', 'কোথায়', 'কোথায়', 'কখন', 'কবে',
-            'কে', 'কার', 'কোন', 'কেমন', 'কেন', 'বলো', 'বলুন', 'জানাও', 'আছে', 'আছো', 'আছি', 'ছিল', 'হবে', 'হয়', 'হয়',
-            'রেখেছি', 'রাখা', 'হয়েছে', 'করেছি', 'করছো', 'করছ', 'করো', 'করছেন', 'where', 'what', 'when', 'who', 'is', 'are',
+            'আমার', 'আমি', 'আপনার', 'আপনি', 'তুমি', 'তোমার', 'তোমাকে', 'কি', 'কী', 'কোথায়', 'কোথায়', 'কখন', 'কবে',
+            'কে', 'কার', 'কোন', 'কেমন', 'কেন', 'বলো', 'বলুন', 'জানাও', 'আছে', 'আছো', 'আছি', 'ছিল', 'হবে', 'হয়', 'হয়',
+            'রেখেছি', 'রাখা', 'হয়েছে', 'করেছি', 'করছো', 'করছ', 'করো', 'করছেন', 'where', 'what', 'when', 'who', 'is', 'are',
             'the', 'my', 'did', 'do', 'doing', 'you', 'your', 'in', 'on', 'at', 'to', 'a', 'an', 'of', 'for'
         }
         tokenized_corpus = []
@@ -459,7 +459,7 @@ class AIModelManager:
 
             rel_set = {r.lower() for r in self.gazetteer.get("relations", [])}
             proper_people = [p for p in people if p.lower() not in rel_set and p not in relations]
-            is_name_query = bool(re.search(r'(?<![\w\u0980-\u09FF])(?:নাম|কে|পরিচয়|পরিচয়|name|who)(?:টা|টি)?(?![\w\u0980-\u09FF])', question.lower()))
+            is_name_query = bool(re.search(r'(?<![\w\u0980-\u09FF])(?:নাম|কে|পরিচয়|পরিচয়|name|who)(?:টা|টি)?(?![\w\u0980-\u09FF])', question.lower()))
 
             if objects and locations:
                 obj_name = objects[0]
@@ -480,7 +480,7 @@ class AIModelManager:
                 person_name = proper_people[0]
                 answer = f"আপনার {rel_name}-এর নাম {person_name}।"
             else:
-                answer = f"সংরক্ষিত তথ্য অনুযায়ী: {matched_text}"
+                answer = f"সংরক্ষিত তথ্য অনুযায়ী: {matched_text}"
 
         return {
             "answer": answer,
@@ -568,11 +568,11 @@ class AIModelManager:
         if any(w in topic_lower for w in ["ওষুধ", "ট্যাবলেট", "প্রেসার", "ইনসুলিন", "নাপা", "ডোজ", "medicine"]):
             disorientation_type = "মেডিসিন বা স্বাস্থ্য সংক্রান্ত (Medication Disorientation)"
             urgency_level = "High" if total_count >= 3 else "Moderate"
-        elif any(w in topic_lower for w in ["চশমা", "চাবি", "ফোন", "ঘড়ি", "ঘড়ি", "টাকা", "মানিব্যাগ", "কোথায়"]):
+        elif any(w in topic_lower for w in ["চশমা", "চাবি", "ফোন", "ঘড়ি", "ঘড়ি", "টাকা", "মানিব্যাগ", "কোথায়"]):
             disorientation_type = "স্থান ও বস্তু বিস্মৃতি (Spatial & Object Amnesia)"
             urgency_level = "High" if total_count >= 4 else "Moderate"
         elif any(w in topic_lower for w in ["নাম", "ঠিকানা", "কে", "মেয়ে", "ছেলে", "পরিবার"]):
-            disorientation_type = "আত্মস্মৃতি ও পরিচয় বিভ্রান্তি (Identity & Relational Disorientation)"
+            disorientation_type = "আত্মস্মৃতি ও পরিচয় বিভ্রান্তি (Identity & Relational Disorientation)"
             urgency_level = "High"
         else:
             disorientation_type = "সাধারণ পুনরাবৃত্তিমূলক জিজ্ঞাসা (General Repetitive Query)"
@@ -581,15 +581,15 @@ class AIModelManager:
         clinical_notes = None
         if is_confusion:
             if is_sundowning:
-                clinical_notes = f"বিকেল/সন্ধ্যায় '{topic_name}' নিয়ে ঘন ঘন প্রশ্ন করা সানডাউনিং সিন্ড্রোমের (Sundowning Syndrome) লক্ষণ নির্দেশ করে। রোগীকে শান্ত, উজ্জ্বল আলো ও পরিচিত পরিবেশে রাখার পরামর্শ দেওয়া হচ্ছে।"
+                clinical_notes = f"বিকেল/সন্ধ্যায় '{topic_name}' নিয়ে ঘন ঘন প্রশ্ন করা সানডাউনিং সিন্ড্রোমের (Sundowning Syndrome) লক্ষণ নির্দেশ করে। রোগীকে শান্ত, উজ্জ্বল আলো ও পরিচিত পরিবেশে রাখার পরামর্শ দেওয়া হচ্ছে।"
             elif urgency_level == "High":
-                clinical_notes = f"রোগী অতি স্বল্প সময়ে '{topic_name}' নিয়ে {total_count} বার বিভ্রান্তি প্রকাশ করেছেন। দ্রুত কেয়ারগিভারের সরাসরি তদারকি কাম্য।"
+                clinical_notes = f"রোগী অতি স্বল্প সময়ে '{topic_name}' নিয়ে {total_count} বার বিভ্রান্তি প্রকাশ করেছেন। দ্রুত কেয়ারগিভারের সরাসরি তদারকি কাম্য।"
             else:
-                clinical_notes = f"গত ২৪ ঘণ্টায় '{topic_name}' নিয়ে {total_count} বার একই প্রশ্ন রেকর্ড হয়েছে।"
+                clinical_notes = f"গত ২৪ ঘণ্টায় '{topic_name}' নিয়ে {total_count} বার একই প্রশ্ন রেকর্ড হয়েছে।"
 
         action_protocol = None
         if is_sundowning:
-            action_protocol = "রুমের বাতি উজ্জ্বল করে দিন, শান্ত ও পরিচিত কণ্ঠে কথা বলুন এবং প্রিয় স্মৃতিচারণমূলক গান বাজান।"
+            action_protocol = "রুমের বাতি উজ্জ্বল করে দিন, শান্ত ও পরিচিত কণ্ঠে কথা বলুন এবং প্রিয় স্মৃতিচারণমূলক গান বাজান।"
 
         return {
             "is_confusion": is_confusion,
@@ -606,7 +606,7 @@ class AIModelManager:
     def _try_solve_math(self, text: str, is_en: bool):
         bn_map = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
         expr = text.translate(bn_map).lower()
-        for word, op in [('যোগ', '+'), ('plus', '+'), ('আর', '+'), ('বিয়োগ', '-'), ('বিয়োগ', '-'), ('minus', '-'), ('গুণ', '*'), ('গুন', '*'), ('times', '*'), ('into', '*'), ('ভাগ', '/'), ('divided by', '/')]:
+        for word, op in [('যোগ', '+'), ('plus', '+'), ('আর', '+'), ('বিয়োগ', '-'), ('বিয়োগ', '-'), ('minus', '-'), ('গুণ', '*'), ('গুন', '*'), ('times', '*'), ('into', '*'), ('ভাগ', '/'), ('divided by', '/')]:
             expr = re.sub(r'(?<!\w)' + re.escape(word) + r'(?!\w)', f' {op} ', expr)
         m = re.search(r'(\d+(?:\.\d+)?(?:\s*[+\-*/]\s*\d+(?:\.\d+)?)+)', expr)
         if not m:
@@ -631,7 +631,7 @@ class AIModelManager:
             val_str = str(int(res)) if res.is_integer() else f"{res:.2f}"
             if not is_en:
                 en_to_bn = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
-                return f"হিসাব অনুযায়ী উত্তর হলো: {val_str.translate(en_to_bn)} ({val_str})।"
+                return f"হিসাব অনুযায়ী উত্তর হলো: {val_str.translate(en_to_bn)} ({val_str})।"
             return f"The result is {val_str}."
         except Exception:
             return None
@@ -644,7 +644,7 @@ class AIModelManager:
             if not any(k in q_lower for k in ['সম্পর্কে', 'ইতিহাস', 'মানে', 'about', 'history', 'meaning']):
                 return None
         topic = re.sub(
-            r'(?:কি|কী|কে|কোথায়|কোথায়|কবে|কখন|কেন|কত|সম্পর্কে|বলো|বলুন|জানাও|বলেন|মানে|কাকে বলে|কাকে|ছিলেন|হলো|হল|হয়|এর|তুমি|তোমার|আমি|আমার|আপনি|করছো|করছ|করো|what is|who is|who was|where is|tell me about|define|meaning of|\?|।)',
+            r'(?:কি|কী|কে|কোথায়|কোথায়|কবে|কখন|কেন|কত|সম্পর্কে|বলো|বলুন|জানাও|বলেন|মানে|কাকে বলে|কাকে|ছিলেন|হলো|হল|হয়|এর|তুমি|তোমার|আমি|আমার|আপনি|করছো|করছ|করো|what is|who is|who was|where is|tell me about|define|meaning of|\?|।)',
             ' ',
             question,
             flags=re.IGNORECASE,
@@ -663,6 +663,12 @@ class AIModelManager:
                     data = json.loads(resp.read().decode('utf-8'))
                 titles = data[1] if isinstance(data, list) and len(data) > 1 else []
                 if not titles:
+                    continue
+                # opensearch returns the nearest title ("নিলা" -> "নিলাম" = auction); only use an
+                # article whose title contains every topic word as a whole word.
+                title_words = [w for w in re.split(r'[\s,()\-–]+', unicodedata.normalize('NFC', titles[0]).lower()) if w]
+                topic_words = [w for w in unicodedata.normalize('NFC', topic).lower().split() if w]
+                if not all(any(t == w or t == _normalize_bn_token(w) for t in title_words) for w in topic_words):
                     continue
                 sum_url = f"https://{code}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(titles[0])}"
                 req2 = urllib.request.Request(sum_url, headers=headers)
@@ -691,9 +697,9 @@ class AIModelManager:
         if self.knowledge:
             open_stop = {
                 'আমার', 'আমি', 'আপনার', 'আপনি', 'তুমি', 'তোমার', 'তোমাকে', 'কি', 'কী', 'কে', 'কেন',
-                'কবে', 'কখন', 'কোথায়', 'কোথায়', 'কোন', 'কেমন', 'কত', 'করছো', 'করছ', 'করো', 'করছেন',
+                'কবে', 'কখন', 'কোথায়', 'কোথায়', 'কোন', 'কেমন', 'কত', 'করছো', 'করছ', 'করো', 'করছেন',
                 'করে', 'বলো', 'বলুন', 'জানাও', 'শোনাও', 'দাও', 'দিন', 'আছো', 'আছি', 'আছে', 'ছিল',
-                'হয়', 'হয়', 'হয়েছে', 'হলো', 'একটা', 'একটি', 'একবার', 'নেই', 'এই', 'ওই', 'সে', 'তার',
+                'হয়', 'হয়', 'হয়েছে', 'হলো', 'একটা', 'একটি', 'একবার', 'নেই', 'এই', 'ওই', 'সে', 'তার',
                 'the', 'is', 'are', 'am', 'you', 'your', 'me', 'my', 'what', 'how', 'who', 'when',
                 'where', 'why', 'doing', 'do', 'tell', 'a', 'an', 'to', 'for', 'of', 'in', 'on'
             }

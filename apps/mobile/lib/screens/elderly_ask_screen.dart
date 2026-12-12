@@ -12,6 +12,8 @@ import '../services/offline_ai_assistant.dart';
 import '../locale_state.dart';
 import 'elderly_timeline_screen.dart';
 import 'elderly_medicines_today_screen.dart';
+import 'elderly_reminders_screen.dart';
+import 'caregiver_add_reminder_screen.dart';
 import 'caregiver_alerts_screen.dart';
 import 'caregiver_memory_bank_screen.dart';
 import 'caregiver_medicine_manager_screen.dart';
@@ -264,6 +266,15 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
       );
     } else if (navTarget == 'alerts') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const CaregiverAlertsScreen()));
+    } else if (navTarget == 'reminders') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => widget.isCaregiverMode
+              ? CaregiverAddReminderScreen(initialElderlyId: widget.elderlyId)
+              : const ElderlyRemindersScreen(),
+        ),
+      );
     } else if (navTarget == 'report') {
       Navigator.push(
         context,

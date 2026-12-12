@@ -117,9 +117,11 @@ test('Phase 9 Tests: Confusion Detection and Daily Summary', async (t) => {
 
   await t.test('2. Daily Summary: Generates grounded summary with late-medicine and confusion facts', async () => {
     // Ensure today's medicine log includes one 'Taken Late' dose for Rahim
+    // ("now" is always inside the patient's local today; CURDATE() is the DB's UTC date,
+    //  which is yesterday for Bangladesh between 00:00 and 06:00.)
     await pool.execute(`
       UPDATE medicine_logs 
-      SET status = 'Taken Late', scheduled_for = CONCAT(CURDATE(), ' 08:00:00'), action_time = CONCAT(CURDATE(), ' 08:35:00')
+      SET status = 'Taken Late', scheduled_for = UTC_TIMESTAMP(), action_time = UTC_TIMESTAMP()
       WHERE care_space_id = 1 LIMIT 1
     `);
 

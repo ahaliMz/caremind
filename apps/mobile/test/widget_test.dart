@@ -136,9 +136,9 @@ void main() {
 
   group('CareMind OfflineAiAssistant Tests', () {
     test('actionLabel maps action keys to localized Bengali and English labels', () {
-      expect(OfflineAiAssistant.actionLabel('memory_saved', isBn: true), 'স্মৃতি সেভ হয়েছে');
+      expect(OfflineAiAssistant.actionLabel('memory_saved', isBn: true), 'স্মৃতি সেভ হয়েছে');
       expect(OfflineAiAssistant.actionLabel('memory_saved', isBn: false), 'Memory Saved');
-      expect(OfflineAiAssistant.actionLabel('medicine_added', isBn: true), 'নতুন ওষুধ সেভ হয়েছে');
+      expect(OfflineAiAssistant.actionLabel('medicine_added', isBn: true), 'নতুন ওষুধ সেভ হয়েছে');
       expect(OfflineAiAssistant.actionLabel('reminder_created', isBn: false), 'Reminder Scheduled');
       expect(OfflineAiAssistant.actionLabel('sos_triggered', isBn: false), 'SOS Alert Sent');
     });

@@ -450,6 +450,8 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
               } else if (navTarget == 'medicines') {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()));
+              } else if (navTarget == 'reminders') {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyRemindersScreen()));
               } else if (navTarget == 'profile') {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
               } else if (navTarget == 'medical_card') {
