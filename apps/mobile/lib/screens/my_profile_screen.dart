@@ -484,13 +484,16 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   children: [
                                     const Icon(Iconsax.key, size: 16, color: Color(0xFF0F766E)),
                                     const SizedBox(width: 8),
-                                    Text(
+                                    // Long space names wrap instead of overflowing the row.
+                                    Flexible(
+                                      child: Text(
                                       '${context.t("কেয়ার স্পেস:", "Space:")} ${spaceName != null ? "$spaceName ($familyCode)" : familyCode}',
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
                                         color: Color(0xFF0F766E),
                                       ),
+                                    ),
                                     ),
                                     const SizedBox(width: 8),
                                     InkWell(
