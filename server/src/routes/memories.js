@@ -189,22 +189,72 @@ router.get('/:id', auth, requireOwned('memories'), (req, res) => {
 });
 
 router.patch('/:id', auth, requireOwned('memories'), async (req, res) => {
-  if (req.user.role === 'Elderly' && req.row.created_by !== req.user.id) {
+  if (
+    req.user.role === 'Elderly' &&
+    req.row.created_by !== req.user.id &&
+    req.row.elderly_id !== req.user.id
+  ) {
     return res.status(403).json({ error: 'Forbidden' });
   }
 
-  const { category } = req.body;
-  if (!category) return res.status(400).json({ error: 'Category required' });
+  const { category, raw_text } = req.body;
+  const cleanText = raw_text !== undefined ? String(raw_text).trim() : null;
+  if (raw_text !== undefined && !cleanText) {
+    return res.status(400).json({ error: 'Memory text cannot be empty' });
+  }
+  if (category === undefined && raw_text === undefined) {
+    return res.status(400).json({ error: 'raw_text or category required' });
+  }
+
+  const nextText = cleanText !== null ? cleanText : req.row.raw_text;
+  const validCategories = ['Medicine', 'Object Location', 'Document Location', 'Appointment', 'Person', 'Instruction', 'Health', 'Family', 'Personal Event', 'Other'];
+  const nextCategory = (category && validCategories.includes(category)) ? category : (req.row.category || 'Other');
 
   try {
-    await pool.execute('UPDATE memories SET category = ? WHERE id = ?', [category, req.row.id]);
-    res.json({ success: true });
+    await pool.execute(
+      'UPDATE memories SET raw_text = ?, category = ? WHERE id = ?',
+      [nextText, nextCategory, req.row.id]
+    );
+
+    if (cleanText !== null && cleanText !== req.row.raw_text) {
+      const memoryId = req.row.id;
+      (async () => {
+        try {
+          const [uRes, eRes] = await Promise.all([
+            aiClient.understand(cleanText),
+            aiClient.embed(cleanText)
+          ]);
+          if (uRes.success && !category && uRes.category && validCategories.includes(uRes.category)) {
+            await pool.execute('UPDATE memories SET category = ? WHERE id = ?', [uRes.category, memoryId]);
+          }
+          if (eRes.success && Array.isArray(eRes.vector)) {
+            const floatArr = new Float32Array(eRes.vector);
+            const buffer = Buffer.from(floatArr.buffer);
+            await pool.execute(
+              `INSERT INTO memory_embeddings (memory_id, vector_blob, model_name, dim)
+               VALUES (?, ?, ?, ?)
+               ON DUPLICATE KEY UPDATE vector_blob = VALUES(vector_blob), updated_at = NOW()`,
+              [memoryId, buffer, eRes.model_name || 'LightBengaliEmbedder', eRes.dim || 384]
+            );
+          }
+        } catch (_) {}
+      })();
+    }
+
+    res.json({ success: true, id: req.row.id, raw_text: nextText, category: nextCategory });
   } catch (err) {
     res.status(500).json({ error: 'Internal error' });
   }
 });
 
-router.delete('/:id', auth, requireOwned('memories'), requireRole(['Caregiver', 'Admin']), async (req, res) => {
+router.delete('/:id', auth, requireOwned('memories'), requireRole(['Elderly', 'Caregiver', 'Admin']), async (req, res) => {
+  if (
+    req.user.role === 'Elderly' &&
+    req.row.created_by !== req.user.id &&
+    req.row.elderly_id !== req.user.id
+  ) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
   try {
     await pool.execute('DELETE FROM memories WHERE id = ?', [req.row.id]);
     res.json({ success: true });

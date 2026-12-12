@@ -98,6 +98,139 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
     }
   }
 
+  Future<void> _editMemory(Map mem) async {
+    if (_isOffline) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('অফলাইনে এডিট করা যাবে না।', 'Cannot edit while offline.'))),
+      );
+      return;
+    }
+    final memId = mem['id'];
+    if (memId == null) return;
+
+    final textCtrl = TextEditingController(text: mem['raw_text']?.toString() ?? '');
+    bool saving = false;
+
+    final updated = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
+            return Padding(
+              padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + bottomInset),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Iconsax.edit_2, color: AppTheme.primaryDark),
+                      const SizedBox(width: 10),
+                      Text(
+                        context.t('স্মৃতি সম্পাদনা করুন', 'Edit Memory'),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textDark),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: textCtrl,
+                    minLines: 3,
+                    maxLines: 6,
+                    decoration: InputDecoration(
+                      labelText: context.t('স্মৃতির বিবরণ', 'Memory Details'),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  AppButton(
+                    text: context.t('আপডেট সংরক্ষণ করুন', 'Save Changes'),
+                    isLoading: saving,
+                    type: AppButtonType.primary,
+                    onPressed: saving
+                        ? null
+                        : () async {
+                            final clean = textCtrl.text.trim();
+                            if (clean.isEmpty) return;
+                            setSheetState(() => saving = true);
+                            final res = await ApiClient.patch('/memories/$memId', {'raw_text': clean});
+                            if (!ctx.mounted) return;
+                            if (res.statusCode == 200) {
+                              Navigator.pop(ctx, true);
+                            } else {
+                              setSheetState(() => saving = false);
+                              ScaffoldMessenger.of(ctx).showSnackBar(
+                                SnackBar(content: Text(ctx.t('আপডেট করা যায়নি।', 'Failed to update memory.'))),
+                              );
+                            }
+                          },
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (updated == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('স্মৃতি আপডেট হয়েছে।', 'Memory updated.'))),
+      );
+      _loadMemories();
+    }
+  }
+
+  Future<void> _deleteMemory(Map mem) async {
+    if (_isOffline) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('অফলাইনে ডিলিট করা যাবে না।', 'Cannot delete while offline.'))),
+      );
+      return;
+    }
+    final memId = mem['id'];
+    if (memId == null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(context.t('স্মৃতি মুছে ফেলুন', 'Delete Memory')),
+        content: Text(
+          context.t('আপনি কি এই সংরক্ষিত স্মৃতিটি মুছে ফেলতে চান?', 'Do you want to delete this saved memory?'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.t('না', 'Cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.dangerSOS),
+            child: Text(context.t('হ্যাঁ, মুছুন', 'Delete')),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    final res = await ApiClient.delete('/memories/$memId');
+    if (!mounted) return;
+    if (res.statusCode == 200) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('স্মৃতিটি মুছে ফেলা হয়েছে।', 'Memory deleted.'))),
+      );
+      _loadMemories();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('স্মৃতি মুছে ফেলা যায়নি।', 'Failed to delete memory.'))),
+      );
+    }
+  }
+
   void _showFullImage(BuildContext context, String base64Str) {
     showDialog(
       context: context,
@@ -291,6 +424,42 @@ class _ElderlyTimelineScreenState extends State<ElderlyTimelineScreen> {
                                             fontWeight: FontWeight.w500,
                                           ),
                                         ),
+                                      ),
+                                      PopupMenuButton<String>(
+                                        tooltip: context.t('এডিট / ডিলিট', 'Edit / Delete'),
+                                        icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF64748B), size: 21),
+                                        onSelected: (action) {
+                                          if (action == 'edit') {
+                                            _editMemory(Map<String, dynamic>.from(mem as Map));
+                                          } else if (action == 'delete') {
+                                            _deleteMemory(Map<String, dynamic>.from(mem as Map));
+                                          }
+                                        },
+                                        itemBuilder: (ctx) => [
+                                          PopupMenuItem(
+                                            value: 'edit',
+                                            child: Row(
+                                              children: [
+                                                const Icon(Iconsax.edit_2, size: 18, color: AppTheme.primaryDark),
+                                                const SizedBox(width: 10),
+                                                Text(context.t('এডিট করুন', 'Edit')),
+                                              ],
+                                            ),
+                                          ),
+                                          PopupMenuItem(
+                                            value: 'delete',
+                                            child: Row(
+                                              children: [
+                                                const Icon(Iconsax.trash, size: 18, color: AppTheme.dangerSOS),
+                                                const SizedBox(width: 10),
+                                                Text(
+                                                  context.t('ডিলিট করুন', 'Delete'),
+                                                  style: const TextStyle(color: AppTheme.dangerSOS),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),

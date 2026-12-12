@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import '../api_client.dart';
+import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
 import 'dart:convert';
 import '../locale_state.dart';
 
 import '../services/offline_cache_service.dart';
+import '../services/notification_service.dart';
 
 class ElderlyMedicinesTodayScreen extends StatefulWidget {
   const ElderlyMedicinesTodayScreen({super.key});
@@ -56,6 +58,223 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
   Future<void> _confirm(int id, String status) async {
     await ApiClient.post('/medicines/logs/$id/confirm', {'status': status});
     _loadLogs();
+  }
+
+  Future<void> _editMedicine(Map log) async {
+    if (_isOffline) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('অফলাইনে এডিট করা যাবে না।', 'Cannot edit while offline.'))),
+      );
+      return;
+    }
+    final medId = log['medicine_id'];
+    if (medId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('সার্ভার আপডেটের জন্য রিফ্রেশ করুন।', 'Please refresh first.'))),
+      );
+      return;
+    }
+
+    final nameCtrl = TextEditingController(text: log['medicine_name']?.toString() ?? '');
+    final dosageCtrl = TextEditingController(text: log['dosage']?.toString() ?? '');
+    final instrCtrl = TextEditingController(text: log['instructions']?.toString() ?? '');
+    final parsedRecord = NotificationService.parseTimeOfDay(log['time_of_day']?.toString());
+    TimeOfDay selectedTime = parsedRecord != null
+        ? TimeOfDay(hour: parsedRecord.hour, minute: parsedRecord.minute)
+        : const TimeOfDay(hour: 9, minute: 0);
+    bool saving = false;
+
+    final updated = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
+            final timeStr = '${selectedTime.hour.toString().padLeft(2, '0')}:${selectedTime.minute.toString().padLeft(2, '0')}';
+            return Padding(
+              padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + bottomInset),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Iconsax.edit_2, color: AppTheme.primaryDark),
+                      const SizedBox(width: 10),
+                      Text(
+                        context.t('ওষুধ সম্পাদনা করুন', 'Edit Medicine'),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textDark),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: nameCtrl,
+                    decoration: InputDecoration(
+                      labelText: context.t('ওষুধের নাম', 'Medicine Name'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: dosageCtrl,
+                    decoration: InputDecoration(
+                      labelText: context.t('ডোজ / পরিমাণ', 'Dosage'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () async {
+                      final picked = await showTimePicker(context: ctx, initialTime: selectedTime);
+                      if (picked != null) {
+                        setSheetState(() => selectedTime = picked);
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppTheme.border),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Iconsax.clock, color: AppTheme.primaryDark, size: 20),
+                          const SizedBox(width: 10),
+                          Text(
+                            '${context.t('খাওয়ার সময়', 'Time')}: $timeStr',
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+                          ),
+                          const Spacer(),
+                          Text(
+                            context.t('পরিবর্তন', 'Change'),
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.primary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: instrCtrl,
+                    decoration: InputDecoration(
+                      labelText: context.t('নির্দেশনা (ঐচ্ছিক)', 'Instructions (Optional)'),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  AppButton(
+                    text: context.t('আপডেট সংরক্ষণ করুন', 'Save Changes'),
+                    isLoading: saving,
+                    type: AppButtonType.primary,
+                    onPressed: saving
+                        ? null
+                        : () async {
+                            final name = nameCtrl.text.trim();
+                            if (name.isEmpty) return;
+                            setSheetState(() => saving = true);
+                            final res = await ApiClient.patch('/medicines/$medId', {
+                              'name': name,
+                              'dosage': dosageCtrl.text.trim(),
+                              'instructions': instrCtrl.text.trim(),
+                              'time_of_day': timeStr,
+                              'schedule_id': log['schedule_id'],
+                              'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
+                            });
+                            if (!ctx.mounted) return;
+                            final isBn = ctx.isBn;
+                            if (res.statusCode == 200) {
+                              final schedId = int.tryParse('${log['schedule_id'] ?? 0}') ?? 0;
+                              if (schedId > 0) {
+                                await NotificationService().scheduleMedicineReminder(
+                                  id: 200000 + schedId,
+                                  medicineName: name,
+                                  dosage: dosageCtrl.text.trim(),
+                                  hour: selectedTime.hour,
+                                  minute: selectedTime.minute,
+                                  isBn: isBn,
+                                );
+                              }
+                              if (ctx.mounted) Navigator.pop(ctx, true);
+                            } else {
+                              setSheetState(() => saving = false);
+                              ScaffoldMessenger.of(ctx).showSnackBar(
+                                SnackBar(content: Text(ctx.t('আপডেট ব্যর্থ হয়েছে।', 'Failed to update.'))),
+                              );
+                            }
+                          },
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (updated == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('ওষুধের তথ্য আপডেট হয়েছে।', 'Medicine updated.'))),
+      );
+      _loadLogs();
+    }
+  }
+
+  Future<void> _deleteMedicine(Map log) async {
+    if (_isOffline) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('অফলাইনে ডিলিট করা যাবে না।', 'Cannot delete while offline.'))),
+      );
+      return;
+    }
+    final medId = log['medicine_id'];
+    if (medId == null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(context.t('ওষুধ মুছে ফেলুন', 'Delete Medicine')),
+        content: Text(
+          context.t(
+            'আপনি কি "${log['medicine_name'] ?? ''}" ওষুধটি তালিকা থেকে মুছে ফেলতে চান?',
+            'Delete "${log['medicine_name'] ?? ''}" from your schedule?',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.t('না', 'Cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.dangerSOS),
+            child: Text(context.t('হ্যাঁ, মুছুন', 'Delete')),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    final res = await ApiClient.delete('/medicines/$medId');
+    if (!mounted) return;
+    if (res.statusCode == 200) {
+      final schedId = int.tryParse('${log['schedule_id'] ?? 0}') ?? 0;
+      if (schedId > 0) {
+        await NotificationService().cancelNotification(200000 + schedId);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('ওষুধটি মুছে ফেলা হয়েছে।', 'Medicine deleted.'))),
+      );
+      _loadLogs();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('মুছে ফেলা যায়নি।', 'Failed to delete medicine.'))),
+      );
+    }
   }
 
   @override
@@ -195,6 +414,42 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                         color: statusColor,
                                       ),
                                     ),
+                                  ),
+                                  PopupMenuButton<String>(
+                                    tooltip: context.t('এডিট / ডিলিট', 'Edit / Delete'),
+                                    icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF64748B), size: 22),
+                                    onSelected: (action) {
+                                      if (action == 'edit') {
+                                        _editMedicine(Map<String, dynamic>.from(log as Map));
+                                      } else if (action == 'delete') {
+                                        _deleteMedicine(Map<String, dynamic>.from(log as Map));
+                                      }
+                                    },
+                                    itemBuilder: (ctx) => [
+                                      PopupMenuItem(
+                                        value: 'edit',
+                                        child: Row(
+                                          children: [
+                                            const Icon(Iconsax.edit_2, size: 18, color: AppTheme.primaryDark),
+                                            const SizedBox(width: 10),
+                                            Text(context.t('এডিট করুন', 'Edit')),
+                                          ],
+                                        ),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 'delete',
+                                        child: Row(
+                                          children: [
+                                            const Icon(Iconsax.trash, size: 18, color: AppTheme.dangerSOS),
+                                            const SizedBox(width: 10),
+                                            Text(
+                                              context.t('ডিলিট করুন', 'Delete'),
+                                              style: const TextStyle(color: AppTheme.dangerSOS),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),

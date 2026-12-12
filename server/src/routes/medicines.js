@@ -194,7 +194,102 @@ router.post('/', auth, requireRole(['Caregiver', 'Admin']), async (req, res) => 
   }
 });
 
-router.delete('/:id', auth, requireRole(['Caregiver', 'Admin']), requireOwned('medicines'), async (req, res) => {
+router.patch('/:id', auth, requireRole(['Elderly', 'Caregiver', 'Admin']), requireOwned('medicines'), async (req, res) => {
+  if (req.user.role === 'Elderly' && req.row.elderly_id && req.row.elderly_id !== req.user.id) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+
+  const { name, dosage, instructions, time_of_day, schedule_id, tz_offset_minutes } = req.body;
+  const cleanName = name !== undefined ? String(name).trim() : req.row.name;
+  const cleanDosage = dosage !== undefined ? String(dosage).trim() : (req.row.dosage || '');
+  const cleanInstructions = instructions !== undefined ? String(instructions).trim() : (req.row.instructions || '');
+
+  if (!cleanName) {
+    return res.status(400).json({ error: 'Medicine name cannot be empty' });
+  }
+
+  let normalizedTimeSql = null;
+  if (time_of_day !== undefined && String(time_of_day).trim()) {
+    const match = String(time_of_day).trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*(AM|PM))?$/i);
+    if (match) {
+      let h = parseInt(match[1], 10);
+      const m = parseInt(match[2], 10);
+      const ampm = match[3] ? match[3].toUpperCase() : null;
+      if (ampm === 'PM' && h < 12) h += 12;
+      if (ampm === 'AM' && h === 12) h = 0;
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        normalizedTimeSql = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`;
+      }
+    }
+  }
+
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.execute(
+      'UPDATE medicines SET name = ?, dosage = ?, instructions = ? WHERE id = ?',
+      [cleanName, cleanDosage, cleanInstructions, req.row.id]
+    );
+
+    let updatedScheduleId = schedule_id ? parseInt(schedule_id, 10) : null;
+    if (normalizedTimeSql) {
+      if (!updatedScheduleId) {
+        const [schedRows] = await connection.execute(
+          'SELECT id FROM medicine_schedules WHERE medicine_id = ? ORDER BY id ASC LIMIT 1',
+          [req.row.id]
+        );
+        if (schedRows.length > 0) updatedScheduleId = schedRows[0].id;
+      }
+
+      if (updatedScheduleId) {
+        await connection.execute(
+          'UPDATE medicine_schedules SET time_of_day = ? WHERE id = ? AND medicine_id = ?',
+          [normalizedTimeSql, updatedScheduleId, req.row.id]
+        );
+        const tzOffset = parseTzOffset(tz_offset_minutes !== undefined ? tz_offset_minutes : req.row.tz_offset_minutes, 360);
+        const { localDateStr, startUtcSql, endUtcSql } = getLocalDayBounds(tzOffset);
+        const newScheduledForUtc = toUtcDateTimeSql(localDateStr, normalizedTimeSql, tzOffset);
+        await connection.execute(
+          `UPDATE medicine_logs SET scheduled_for = ?
+           WHERE schedule_id = ? AND status = 'Pending' AND scheduled_for >= ? AND scheduled_for < ?`,
+          [newScheduledForUtc, updatedScheduleId, startUtcSql, endUtcSql]
+        );
+      }
+    }
+
+    const [scheds] = await connection.execute(
+      `SELECT id as schedule_id, TIME_FORMAT(time_of_day, '%H:%i') as time_of_day FROM medicine_schedules WHERE medicine_id = ?`,
+      [req.row.id]
+    );
+
+    await connection.commit();
+
+    sendReminderSyncToElderly(req.user.care_space_id, req.row.elderly_id || null, {
+      action: 'MEDICINE_ADD',
+      medicine_id: req.row.id,
+      medicine_name: cleanName,
+      dosage: cleanDosage,
+      schedules: JSON.stringify(scheds),
+    }).catch(() => {});
+
+    res.json({
+      success: true,
+      medicine: { id: req.row.id, name: cleanName, dosage: cleanDosage, instructions: cleanInstructions },
+      schedules: scheds,
+    });
+  } catch (err) {
+    try { await connection.rollback(); } catch (_) {}
+    console.error('[PATCH /medicines Error]:', err);
+    res.status(500).json({ error: 'Internal error' });
+  } finally {
+    connection.release();
+  }
+});
+
+router.delete('/:id', auth, requireRole(['Elderly', 'Caregiver', 'Admin']), requireOwned('medicines'), async (req, res) => {
+  if (req.user.role === 'Elderly' && req.row.elderly_id && req.row.elderly_id !== req.user.id) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
   try {
     const [schedsToCancel] = await pool.execute(
       'SELECT id as schedule_id FROM medicine_schedules WHERE medicine_id = ?',
@@ -303,7 +398,7 @@ router.get('/today', auth, async (req, res) => {
 
     const { startUtcSql, endUtcSql } = getLocalDayBounds(tzOffset);
     const [logs] = await pool.execute(`
-      SELECT ml.*, m.name as medicine_name, m.dosage, TIME_FORMAT(ms.time_of_day, '%H:%i') as time_of_day
+      SELECT ml.*, ms.medicine_id, m.name as medicine_name, m.dosage, m.instructions, TIME_FORMAT(ms.time_of_day, '%H:%i') as time_of_day
       FROM medicine_logs ml
       JOIN medicine_schedules ms ON ml.schedule_id = ms.id
       JOIN medicines m ON ms.medicine_id = m.id
