@@ -1,0 +1,19 @@
+name: caremind_device
+description: "CareMind's own Android helper: reads the phone's ring mode and runs an alarm vibration, from both the app and the FCM background isolate."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.9.2
+  flutter: '>=3.35.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: app.caremind.caremind_device
+        pluginClass: CaremindDevicePlugin

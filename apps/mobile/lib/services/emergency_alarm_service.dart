@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:caremind_device/caremind_device.dart';
 import '../locale_state.dart';
 import 'notification_service.dart';
 
@@ -99,6 +100,8 @@ class EmergencyAlarmService {
     _setLockScreenMode(false);
     _vibrationTimer?.cancel();
     _vibrationTimer = null;
+    // Stops the silent/vibrate-mode alarm vibration (no-op if the siren was used).
+    CaremindDevice.stopAlarmVibration();
     try {
       NotificationService().cancelNotification(9991);
     } catch (_) {}

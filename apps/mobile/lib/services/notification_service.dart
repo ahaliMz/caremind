@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:caremind_device/caremind_device.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -146,6 +147,15 @@ class NotificationService {
 
     try {
       await androidPlatform.createNotificationChannel(emergencyChannel);
+      await androidPlatform.createNotificationChannel(AndroidNotificationChannel(
+        _sosVibrateChannelId,
+        'CareMind SOS Alarm (silent / vibrate mode)',
+        description: 'Used for SOS alarms while the phone is on silent or vibrate: no sound, the phone vibrates until the alarm is acknowledged',
+        importance: Importance.max,
+        playSound: false,
+        enableVibration: false,
+        enableLights: true,
+      ));
       await androidPlatform.createNotificationChannel(medicineChannel);
       await androidPlatform.createNotificationChannel(reminderChannel);
       await androidPlatform.createNotificationChannel(alertsChannel);
@@ -200,7 +210,14 @@ class NotificationService {
     } catch (_) {}
   }
 
+  static const String _sosVibrateChannelId = 'caremind_sos_vibrate_v1';
+
   /// Show full-screen insistent SOS Alarm notification (wakes locked screen & rings persistently)
+  ///
+  /// Follows the caregiver phone's ring mode:
+  /// - normal: siren sound (alarm stream) + vibration
+  /// - vibrate / silent: no sound; an alarm-type vibration repeats until the alarm is
+  ///   acknowledged ([EmergencyAlarmService.stopAlarm]) or 5 minutes pass.
   Future<void> showEmergencyAlarmNotification({
     required int id,
     required String title,
@@ -209,6 +226,15 @@ class NotificationService {
   }) async {
     try {
       if (!_initialized) await init(requestPermissions: false);
+      final mode = await CaremindDevice.ringerMode();
+      // Unknown (e.g. platform error) is treated as normal: an emergency must never be
+      // silenced by mistake.
+      final quiet = mode == RingerMode.vibrate || mode == RingerMode.silent;
+      if (quiet) {
+        await _showQuietEmergencyNotification(id: id, title: title, body: body, data: data);
+        await CaremindDevice.startAlarmVibration();
+        return;
+      }
       final Int32List insistentFlag = Int32List.fromList(<int>[4]); // FLAG_INSISTENT
       final Int64List sosVib = Int64List.fromList(<int>[0, 600, 250, 600, 250, 800]);
 
@@ -428,6 +454,40 @@ class NotificationService {
     } catch (e) {
       debugPrint('[Schedule Health Reminder Error]: $e');
     }
+  }
+
+  /// SOS notification for silent / vibrate mode: same full-screen alarm UI, no sound.
+  /// The vibration is driven natively (CaremindDevice) because notification vibration is
+  /// muted in silent mode.
+  Future<void> _showQuietEmergencyNotification({
+    required int id,
+    required String title,
+    required String body,
+    Map<String, dynamic>? data,
+  }) async {
+    final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      _sosVibrateChannelId,
+      'CareMind SOS Alarm (silent / vibrate mode)',
+      channelDescription: 'SOS alarms while the phone is on silent or vibrate',
+      importance: Importance.max,
+      priority: Priority.max,
+      fullScreenIntent: true,
+      category: AndroidNotificationCategory.alarm,
+      visibility: NotificationVisibility.public,
+      playSound: false,
+      enableVibration: false,
+      enableLights: true,
+      ongoing: true,
+      autoCancel: false,
+      onlyAlertOnce: true,
+    );
+    await _notificationsPlugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(android: androidDetails),
+      payload: data != null ? jsonEncode(data) : null,
+    );
   }
 
   Future<void> cancelNotification(int id) async {
