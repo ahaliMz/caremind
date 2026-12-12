@@ -798,7 +798,8 @@ mixin _$ChatMessage {
  String get id; ChatAuthor get author; String get text; MessageStatus get status;/// The id of the server's question/answer row (history paging uses it).
  int? get serverId;/// Answered on the phone because the server could not be reached.
  bool get answeredOffline; String? get actionTaken; AssistantDestination? get destination; int? get photoMemoryId;/// Photo from a matched memory, kept only for this session.
- String? get photoBase64; List<CareContact> get contacts; SavedMedicine? get savedMedicine; SavedReminder? get savedReminder; List<String> get suggestedReplies;
+ String? get photoBase64; List<CareContact> get contacts; SavedMedicine? get savedMedicine; SavedReminder? get savedReminder; List<String> get suggestedReplies;/// The answer offers the calm space (breathing, orientation).
+ bool get offerCalm;
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -809,16 +810,16 @@ $ChatMessageCopyWith<ChatMessage> get copyWith => _$ChatMessageCopyWithImpl<Chat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.author, author) || other.author == author)&&(identical(other.text, text) || other.text == text)&&(identical(other.status, status) || other.status == status)&&(identical(other.serverId, serverId) || other.serverId == serverId)&&(identical(other.answeredOffline, answeredOffline) || other.answeredOffline == answeredOffline)&&(identical(other.actionTaken, actionTaken) || other.actionTaken == actionTaken)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.photoMemoryId, photoMemoryId) || other.photoMemoryId == photoMemoryId)&&(identical(other.photoBase64, photoBase64) || other.photoBase64 == photoBase64)&&const DeepCollectionEquality().equals(other.contacts, contacts)&&(identical(other.savedMedicine, savedMedicine) || other.savedMedicine == savedMedicine)&&(identical(other.savedReminder, savedReminder) || other.savedReminder == savedReminder)&&const DeepCollectionEquality().equals(other.suggestedReplies, suggestedReplies));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.author, author) || other.author == author)&&(identical(other.text, text) || other.text == text)&&(identical(other.status, status) || other.status == status)&&(identical(other.serverId, serverId) || other.serverId == serverId)&&(identical(other.answeredOffline, answeredOffline) || other.answeredOffline == answeredOffline)&&(identical(other.actionTaken, actionTaken) || other.actionTaken == actionTaken)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.photoMemoryId, photoMemoryId) || other.photoMemoryId == photoMemoryId)&&(identical(other.photoBase64, photoBase64) || other.photoBase64 == photoBase64)&&const DeepCollectionEquality().equals(other.contacts, contacts)&&(identical(other.savedMedicine, savedMedicine) || other.savedMedicine == savedMedicine)&&(identical(other.savedReminder, savedReminder) || other.savedReminder == savedReminder)&&const DeepCollectionEquality().equals(other.suggestedReplies, suggestedReplies)&&(identical(other.offerCalm, offerCalm) || other.offerCalm == offerCalm));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,author,text,status,serverId,answeredOffline,actionTaken,destination,photoMemoryId,photoBase64,const DeepCollectionEquality().hash(contacts),savedMedicine,savedReminder,const DeepCollectionEquality().hash(suggestedReplies));
+int get hashCode => Object.hash(runtimeType,id,author,text,status,serverId,answeredOffline,actionTaken,destination,photoMemoryId,photoBase64,const DeepCollectionEquality().hash(contacts),savedMedicine,savedReminder,const DeepCollectionEquality().hash(suggestedReplies),offerCalm);
 
 @override
 String toString() {
-  return 'ChatMessage(id: $id, author: $author, text: $text, status: $status, serverId: $serverId, answeredOffline: $answeredOffline, actionTaken: $actionTaken, destination: $destination, photoMemoryId: $photoMemoryId, photoBase64: $photoBase64, contacts: $contacts, savedMedicine: $savedMedicine, savedReminder: $savedReminder, suggestedReplies: $suggestedReplies)';
+  return 'ChatMessage(id: $id, author: $author, text: $text, status: $status, serverId: $serverId, answeredOffline: $answeredOffline, actionTaken: $actionTaken, destination: $destination, photoMemoryId: $photoMemoryId, photoBase64: $photoBase64, contacts: $contacts, savedMedicine: $savedMedicine, savedReminder: $savedReminder, suggestedReplies: $suggestedReplies, offerCalm: $offerCalm)';
 }
 
 
@@ -829,7 +830,7 @@ abstract mixin class $ChatMessageCopyWith<$Res>  {
   factory $ChatMessageCopyWith(ChatMessage value, $Res Function(ChatMessage) _then) = _$ChatMessageCopyWithImpl;
 @useResult
 $Res call({
- String id, ChatAuthor author, String text, MessageStatus status, int? serverId, bool answeredOffline, String? actionTaken, AssistantDestination? destination, int? photoMemoryId, String? photoBase64, List<CareContact> contacts, SavedMedicine? savedMedicine, SavedReminder? savedReminder, List<String> suggestedReplies
+ String id, ChatAuthor author, String text, MessageStatus status, int? serverId, bool answeredOffline, String? actionTaken, AssistantDestination? destination, int? photoMemoryId, String? photoBase64, List<CareContact> contacts, SavedMedicine? savedMedicine, SavedReminder? savedReminder, List<String> suggestedReplies, bool offerCalm
 });
 
 
@@ -846,7 +847,7 @@ class _$ChatMessageCopyWithImpl<$Res>
 
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? author = null,Object? text = null,Object? status = null,Object? serverId = freezed,Object? answeredOffline = null,Object? actionTaken = freezed,Object? destination = freezed,Object? photoMemoryId = freezed,Object? photoBase64 = freezed,Object? contacts = null,Object? savedMedicine = freezed,Object? savedReminder = freezed,Object? suggestedReplies = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? author = null,Object? text = null,Object? status = null,Object? serverId = freezed,Object? answeredOffline = null,Object? actionTaken = freezed,Object? destination = freezed,Object? photoMemoryId = freezed,Object? photoBase64 = freezed,Object? contacts = null,Object? savedMedicine = freezed,Object? savedReminder = freezed,Object? suggestedReplies = null,Object? offerCalm = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,author: null == author ? _self.author : author // ignore: cast_nullable_to_non_nullable
@@ -862,7 +863,8 @@ as String?,contacts: null == contacts ? _self.contacts : contacts // ignore: cas
 as List<CareContact>,savedMedicine: freezed == savedMedicine ? _self.savedMedicine : savedMedicine // ignore: cast_nullable_to_non_nullable
 as SavedMedicine?,savedReminder: freezed == savedReminder ? _self.savedReminder : savedReminder // ignore: cast_nullable_to_non_nullable
 as SavedReminder?,suggestedReplies: null == suggestedReplies ? _self.suggestedReplies : suggestedReplies // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,offerCalm: null == offerCalm ? _self.offerCalm : offerCalm // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of ChatMessage
@@ -971,10 +973,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ChatAuthor author,  String text,  MessageStatus status,  int? serverId,  bool answeredOffline,  String? actionTaken,  AssistantDestination? destination,  int? photoMemoryId,  String? photoBase64,  List<CareContact> contacts,  SavedMedicine? savedMedicine,  SavedReminder? savedReminder,  List<String> suggestedReplies)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ChatAuthor author,  String text,  MessageStatus status,  int? serverId,  bool answeredOffline,  String? actionTaken,  AssistantDestination? destination,  int? photoMemoryId,  String? photoBase64,  List<CareContact> contacts,  SavedMedicine? savedMedicine,  SavedReminder? savedReminder,  List<String> suggestedReplies,  bool offerCalm)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChatMessage() when $default != null:
-return $default(_that.id,_that.author,_that.text,_that.status,_that.serverId,_that.answeredOffline,_that.actionTaken,_that.destination,_that.photoMemoryId,_that.photoBase64,_that.contacts,_that.savedMedicine,_that.savedReminder,_that.suggestedReplies);case _:
+return $default(_that.id,_that.author,_that.text,_that.status,_that.serverId,_that.answeredOffline,_that.actionTaken,_that.destination,_that.photoMemoryId,_that.photoBase64,_that.contacts,_that.savedMedicine,_that.savedReminder,_that.suggestedReplies,_that.offerCalm);case _:
   return orElse();
 
 }
@@ -992,10 +994,10 @@ return $default(_that.id,_that.author,_that.text,_that.status,_that.serverId,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ChatAuthor author,  String text,  MessageStatus status,  int? serverId,  bool answeredOffline,  String? actionTaken,  AssistantDestination? destination,  int? photoMemoryId,  String? photoBase64,  List<CareContact> contacts,  SavedMedicine? savedMedicine,  SavedReminder? savedReminder,  List<String> suggestedReplies)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ChatAuthor author,  String text,  MessageStatus status,  int? serverId,  bool answeredOffline,  String? actionTaken,  AssistantDestination? destination,  int? photoMemoryId,  String? photoBase64,  List<CareContact> contacts,  SavedMedicine? savedMedicine,  SavedReminder? savedReminder,  List<String> suggestedReplies,  bool offerCalm)  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessage():
-return $default(_that.id,_that.author,_that.text,_that.status,_that.serverId,_that.answeredOffline,_that.actionTaken,_that.destination,_that.photoMemoryId,_that.photoBase64,_that.contacts,_that.savedMedicine,_that.savedReminder,_that.suggestedReplies);case _:
+return $default(_that.id,_that.author,_that.text,_that.status,_that.serverId,_that.answeredOffline,_that.actionTaken,_that.destination,_that.photoMemoryId,_that.photoBase64,_that.contacts,_that.savedMedicine,_that.savedReminder,_that.suggestedReplies,_that.offerCalm);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1012,10 +1014,10 @@ return $default(_that.id,_that.author,_that.text,_that.status,_that.serverId,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ChatAuthor author,  String text,  MessageStatus status,  int? serverId,  bool answeredOffline,  String? actionTaken,  AssistantDestination? destination,  int? photoMemoryId,  String? photoBase64,  List<CareContact> contacts,  SavedMedicine? savedMedicine,  SavedReminder? savedReminder,  List<String> suggestedReplies)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ChatAuthor author,  String text,  MessageStatus status,  int? serverId,  bool answeredOffline,  String? actionTaken,  AssistantDestination? destination,  int? photoMemoryId,  String? photoBase64,  List<CareContact> contacts,  SavedMedicine? savedMedicine,  SavedReminder? savedReminder,  List<String> suggestedReplies,  bool offerCalm)?  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessage() when $default != null:
-return $default(_that.id,_that.author,_that.text,_that.status,_that.serverId,_that.answeredOffline,_that.actionTaken,_that.destination,_that.photoMemoryId,_that.photoBase64,_that.contacts,_that.savedMedicine,_that.savedReminder,_that.suggestedReplies);case _:
+return $default(_that.id,_that.author,_that.text,_that.status,_that.serverId,_that.answeredOffline,_that.actionTaken,_that.destination,_that.photoMemoryId,_that.photoBase64,_that.contacts,_that.savedMedicine,_that.savedReminder,_that.suggestedReplies,_that.offerCalm);case _:
   return null;
 
 }
@@ -1027,7 +1029,7 @@ return $default(_that.id,_that.author,_that.text,_that.status,_that.serverId,_th
 
 
 class _ChatMessage extends ChatMessage {
-  const _ChatMessage({required this.id, required this.author, required this.text, this.status = MessageStatus.sent, this.serverId, this.answeredOffline = false, this.actionTaken, this.destination, this.photoMemoryId, this.photoBase64, final  List<CareContact> contacts = const <CareContact>[], this.savedMedicine, this.savedReminder, final  List<String> suggestedReplies = const <String>[]}): _contacts = contacts,_suggestedReplies = suggestedReplies,super._();
+  const _ChatMessage({required this.id, required this.author, required this.text, this.status = MessageStatus.sent, this.serverId, this.answeredOffline = false, this.actionTaken, this.destination, this.photoMemoryId, this.photoBase64, final  List<CareContact> contacts = const <CareContact>[], this.savedMedicine, this.savedReminder, final  List<String> suggestedReplies = const <String>[], this.offerCalm = false}): _contacts = contacts,_suggestedReplies = suggestedReplies,super._();
   
 
 /// Stable id: `h<serverId>u` / `h<serverId>a` for history, `l<n>` for this session.
@@ -1060,6 +1062,8 @@ class _ChatMessage extends ChatMessage {
   return EqualUnmodifiableListView(_suggestedReplies);
 }
 
+/// The answer offers the calm space (breathing, orientation).
+@override@JsonKey() final  bool offerCalm;
 
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
@@ -1071,16 +1075,16 @@ _$ChatMessageCopyWith<_ChatMessage> get copyWith => __$ChatMessageCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.author, author) || other.author == author)&&(identical(other.text, text) || other.text == text)&&(identical(other.status, status) || other.status == status)&&(identical(other.serverId, serverId) || other.serverId == serverId)&&(identical(other.answeredOffline, answeredOffline) || other.answeredOffline == answeredOffline)&&(identical(other.actionTaken, actionTaken) || other.actionTaken == actionTaken)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.photoMemoryId, photoMemoryId) || other.photoMemoryId == photoMemoryId)&&(identical(other.photoBase64, photoBase64) || other.photoBase64 == photoBase64)&&const DeepCollectionEquality().equals(other._contacts, _contacts)&&(identical(other.savedMedicine, savedMedicine) || other.savedMedicine == savedMedicine)&&(identical(other.savedReminder, savedReminder) || other.savedReminder == savedReminder)&&const DeepCollectionEquality().equals(other._suggestedReplies, _suggestedReplies));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.author, author) || other.author == author)&&(identical(other.text, text) || other.text == text)&&(identical(other.status, status) || other.status == status)&&(identical(other.serverId, serverId) || other.serverId == serverId)&&(identical(other.answeredOffline, answeredOffline) || other.answeredOffline == answeredOffline)&&(identical(other.actionTaken, actionTaken) || other.actionTaken == actionTaken)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.photoMemoryId, photoMemoryId) || other.photoMemoryId == photoMemoryId)&&(identical(other.photoBase64, photoBase64) || other.photoBase64 == photoBase64)&&const DeepCollectionEquality().equals(other._contacts, _contacts)&&(identical(other.savedMedicine, savedMedicine) || other.savedMedicine == savedMedicine)&&(identical(other.savedReminder, savedReminder) || other.savedReminder == savedReminder)&&const DeepCollectionEquality().equals(other._suggestedReplies, _suggestedReplies)&&(identical(other.offerCalm, offerCalm) || other.offerCalm == offerCalm));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,author,text,status,serverId,answeredOffline,actionTaken,destination,photoMemoryId,photoBase64,const DeepCollectionEquality().hash(_contacts),savedMedicine,savedReminder,const DeepCollectionEquality().hash(_suggestedReplies));
+int get hashCode => Object.hash(runtimeType,id,author,text,status,serverId,answeredOffline,actionTaken,destination,photoMemoryId,photoBase64,const DeepCollectionEquality().hash(_contacts),savedMedicine,savedReminder,const DeepCollectionEquality().hash(_suggestedReplies),offerCalm);
 
 @override
 String toString() {
-  return 'ChatMessage(id: $id, author: $author, text: $text, status: $status, serverId: $serverId, answeredOffline: $answeredOffline, actionTaken: $actionTaken, destination: $destination, photoMemoryId: $photoMemoryId, photoBase64: $photoBase64, contacts: $contacts, savedMedicine: $savedMedicine, savedReminder: $savedReminder, suggestedReplies: $suggestedReplies)';
+  return 'ChatMessage(id: $id, author: $author, text: $text, status: $status, serverId: $serverId, answeredOffline: $answeredOffline, actionTaken: $actionTaken, destination: $destination, photoMemoryId: $photoMemoryId, photoBase64: $photoBase64, contacts: $contacts, savedMedicine: $savedMedicine, savedReminder: $savedReminder, suggestedReplies: $suggestedReplies, offerCalm: $offerCalm)';
 }
 
 
@@ -1091,7 +1095,7 @@ abstract mixin class _$ChatMessageCopyWith<$Res> implements $ChatMessageCopyWith
   factory _$ChatMessageCopyWith(_ChatMessage value, $Res Function(_ChatMessage) _then) = __$ChatMessageCopyWithImpl;
 @override @useResult
 $Res call({
- String id, ChatAuthor author, String text, MessageStatus status, int? serverId, bool answeredOffline, String? actionTaken, AssistantDestination? destination, int? photoMemoryId, String? photoBase64, List<CareContact> contacts, SavedMedicine? savedMedicine, SavedReminder? savedReminder, List<String> suggestedReplies
+ String id, ChatAuthor author, String text, MessageStatus status, int? serverId, bool answeredOffline, String? actionTaken, AssistantDestination? destination, int? photoMemoryId, String? photoBase64, List<CareContact> contacts, SavedMedicine? savedMedicine, SavedReminder? savedReminder, List<String> suggestedReplies, bool offerCalm
 });
 
 
@@ -1108,7 +1112,7 @@ class __$ChatMessageCopyWithImpl<$Res>
 
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? author = null,Object? text = null,Object? status = null,Object? serverId = freezed,Object? answeredOffline = null,Object? actionTaken = freezed,Object? destination = freezed,Object? photoMemoryId = freezed,Object? photoBase64 = freezed,Object? contacts = null,Object? savedMedicine = freezed,Object? savedReminder = freezed,Object? suggestedReplies = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? author = null,Object? text = null,Object? status = null,Object? serverId = freezed,Object? answeredOffline = null,Object? actionTaken = freezed,Object? destination = freezed,Object? photoMemoryId = freezed,Object? photoBase64 = freezed,Object? contacts = null,Object? savedMedicine = freezed,Object? savedReminder = freezed,Object? suggestedReplies = null,Object? offerCalm = null,}) {
   return _then(_ChatMessage(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,author: null == author ? _self.author : author // ignore: cast_nullable_to_non_nullable
@@ -1124,7 +1128,8 @@ as String?,contacts: null == contacts ? _self._contacts : contacts // ignore: ca
 as List<CareContact>,savedMedicine: freezed == savedMedicine ? _self.savedMedicine : savedMedicine // ignore: cast_nullable_to_non_nullable
 as SavedMedicine?,savedReminder: freezed == savedReminder ? _self.savedReminder : savedReminder // ignore: cast_nullable_to_non_nullable
 as SavedReminder?,suggestedReplies: null == suggestedReplies ? _self._suggestedReplies : suggestedReplies // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,offerCalm: null == offerCalm ? _self.offerCalm : offerCalm // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

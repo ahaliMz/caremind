@@ -305,4 +305,129 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moodLegend => 'Legend';
+
+  @override
+  String get calmTitle => 'Calm space';
+
+  @override
+  String get calmSafe => 'You are safe.';
+
+  @override
+  String calmToday(String weekday) {
+    return 'Today is $weekday';
+  }
+
+  @override
+  String calmNow(String period, String time) {
+    return 'It is $period, $time';
+  }
+
+  @override
+  String get calmPeriodMorning => 'morning';
+
+  @override
+  String get calmPeriodNoon => 'midday';
+
+  @override
+  String get calmPeriodAfternoon => 'afternoon';
+
+  @override
+  String get calmPeriodEvening => 'evening';
+
+  @override
+  String get calmPeriodNight => 'night';
+
+  @override
+  String calmFamilyNear(String names) {
+    return 'People who care for you: $names';
+  }
+
+  @override
+  String calmGreeting(String name) {
+    return 'Hello, $name.';
+  }
+
+  @override
+  String get calmReadAloud => 'Read this to me';
+
+  @override
+  String get calmBreathingTitle => 'Slow breathing';
+
+  @override
+  String get calmBreathingHint =>
+      'Breathe in for 4 seconds, hold for 4, breathe out slowly for 6. Five times, about a minute.';
+
+  @override
+  String get calmBreatheIn => 'Breathe in';
+
+  @override
+  String get calmHold => 'Hold';
+
+  @override
+  String get calmBreatheOut => 'Breathe out slowly';
+
+  @override
+  String calmCycle(String current, String total) {
+    return 'Round $current of $total';
+  }
+
+  @override
+  String get calmStart => 'Start';
+
+  @override
+  String get calmStop => 'Stop';
+
+  @override
+  String get calmAgain => 'Do it again';
+
+  @override
+  String get calmDone =>
+      'Well done. Breathing slowly calms the body. How do you feel now?';
+
+  @override
+  String get calmVoiceGuide => 'Spoken guidance';
+
+  @override
+  String get calmCallTitle => 'Talk to someone';
+
+  @override
+  String calmCall(String name) {
+    return 'Call $name';
+  }
+
+  @override
+  String get calmKindFamily => 'Family';
+
+  @override
+  String get calmKindEmergency => 'Emergency contact';
+
+  @override
+  String get calmKindDoctor => 'Doctor';
+
+  @override
+  String get calmNoContacts =>
+      'No phone numbers saved yet. Your family can add them in the app.';
+
+  @override
+  String get calmOffline => 'Offline: showing saved contacts.';
+
+  @override
+  String get calmEntryTitle => 'Feeling restless?';
+
+  @override
+  String get calmEntryBody =>
+      'Let\'s breathe slowly for a minute together, and look at today\'s day and date.';
+
+  @override
+  String get calmEntryEveningTitle => 'The evening is here';
+
+  @override
+  String get calmEntryEveningBody =>
+      'Feeling a little unsettled at the end of the day is normal. Let\'s breathe slowly together.';
+
+  @override
+  String get calmEntryButton => 'Calm down';
+
+  @override
+  String get calmOpenBreathing => 'Breathing exercise';
 }

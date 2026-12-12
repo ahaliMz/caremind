@@ -33,6 +33,9 @@ abstract final class AppPaths {
   static const elderlyTimeline = '$elderlyHome/timeline';
   static const elderlyProfile = '$elderlyHome/profile';
 
+  /// The calm space: orientation, breathing exercise, people to call.
+  static const elderlyCalm = '$elderlyHome/calm';
+
   // Caregiver screens the assistant can open.
   static String caregiverMedicines({int? elderlyId}) =>
       _withElderly('$caregiverHome/medicines', elderlyId);

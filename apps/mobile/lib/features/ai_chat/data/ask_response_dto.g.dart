@@ -35,6 +35,7 @@ _AskResponseDto _$AskResponseDtoFromJson(Map<String, dynamic> json) =>
               ?.map((e) => e as String)
               .toList() ??
           const <String>[],
+      suggestedAction: json['suggested_action'] as String?,
     );
 
 Map<String, dynamic> _$AskResponseDtoToJson(_AskResponseDto instance) =>
@@ -50,6 +51,7 @@ Map<String, dynamic> _$AskResponseDtoToJson(_AskResponseDto instance) =>
       'created_medicine': instance.createdMedicine,
       'created_reminder': instance.createdReminder,
       'suggested_replies': instance.suggestedReplies,
+      'suggested_action': instance.suggestedAction,
     };
 
 _ContactDto _$ContactDtoFromJson(Map<String, dynamic> json) => _ContactDto(

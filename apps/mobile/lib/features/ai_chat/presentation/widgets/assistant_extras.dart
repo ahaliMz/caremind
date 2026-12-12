@@ -81,6 +81,19 @@ class AssistantExtras extends StatelessWidget {
             ),
           if (photo != null)
             _PhotoPreview(scope: scope, message: message, base64: photo),
+          // Fear or "where am I": a way into the calm space (the elderly app only).
+          if (message.offerCalm && scope.owner == ChatOwner.elderly)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: OutlinedButton.icon(
+                onPressed: () => context.push(AppPaths.elderlyCalm),
+                icon: const Icon(Icons.spa_rounded, size: AppSizes.iconSm),
+                label: Text(l10n.calmOpenBreathing),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),
+                ),
+              ),
+            ),
           for (final contact in message.contacts.take(2))
             _CallButton(contact: contact),
         ],

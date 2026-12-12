@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AskResponseDto {
 
- String get answer; String? get intent; String? get actionTaken; String? get navigateTo; String? get matchedImageData; int? get matchedMemoryId; int? get questionId; List<ContactDto> get contacts; CreatedMedicineDto? get createdMedicine; CreatedReminderDto? get createdReminder; List<String> get suggestedReplies;
+ String get answer; String? get intent; String? get actionTaken; String? get navigateTo; String? get matchedImageData; int? get matchedMemoryId; int? get questionId; List<ContactDto> get contacts; CreatedMedicineDto? get createdMedicine; CreatedReminderDto? get createdReminder; List<String> get suggestedReplies;/// 'calm' when the answer should offer the calm space (fear, "where am I").
+ String? get suggestedAction;
 /// Create a copy of AskResponseDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +29,16 @@ $AskResponseDtoCopyWith<AskResponseDto> get copyWith => _$AskResponseDtoCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AskResponseDto&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.intent, intent) || other.intent == intent)&&(identical(other.actionTaken, actionTaken) || other.actionTaken == actionTaken)&&(identical(other.navigateTo, navigateTo) || other.navigateTo == navigateTo)&&(identical(other.matchedImageData, matchedImageData) || other.matchedImageData == matchedImageData)&&(identical(other.matchedMemoryId, matchedMemoryId) || other.matchedMemoryId == matchedMemoryId)&&(identical(other.questionId, questionId) || other.questionId == questionId)&&const DeepCollectionEquality().equals(other.contacts, contacts)&&(identical(other.createdMedicine, createdMedicine) || other.createdMedicine == createdMedicine)&&(identical(other.createdReminder, createdReminder) || other.createdReminder == createdReminder)&&const DeepCollectionEquality().equals(other.suggestedReplies, suggestedReplies));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AskResponseDto&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.intent, intent) || other.intent == intent)&&(identical(other.actionTaken, actionTaken) || other.actionTaken == actionTaken)&&(identical(other.navigateTo, navigateTo) || other.navigateTo == navigateTo)&&(identical(other.matchedImageData, matchedImageData) || other.matchedImageData == matchedImageData)&&(identical(other.matchedMemoryId, matchedMemoryId) || other.matchedMemoryId == matchedMemoryId)&&(identical(other.questionId, questionId) || other.questionId == questionId)&&const DeepCollectionEquality().equals(other.contacts, contacts)&&(identical(other.createdMedicine, createdMedicine) || other.createdMedicine == createdMedicine)&&(identical(other.createdReminder, createdReminder) || other.createdReminder == createdReminder)&&const DeepCollectionEquality().equals(other.suggestedReplies, suggestedReplies)&&(identical(other.suggestedAction, suggestedAction) || other.suggestedAction == suggestedAction));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,answer,intent,actionTaken,navigateTo,matchedImageData,matchedMemoryId,questionId,const DeepCollectionEquality().hash(contacts),createdMedicine,createdReminder,const DeepCollectionEquality().hash(suggestedReplies));
+int get hashCode => Object.hash(runtimeType,answer,intent,actionTaken,navigateTo,matchedImageData,matchedMemoryId,questionId,const DeepCollectionEquality().hash(contacts),createdMedicine,createdReminder,const DeepCollectionEquality().hash(suggestedReplies),suggestedAction);
 
 @override
 String toString() {
-  return 'AskResponseDto(answer: $answer, intent: $intent, actionTaken: $actionTaken, navigateTo: $navigateTo, matchedImageData: $matchedImageData, matchedMemoryId: $matchedMemoryId, questionId: $questionId, contacts: $contacts, createdMedicine: $createdMedicine, createdReminder: $createdReminder, suggestedReplies: $suggestedReplies)';
+  return 'AskResponseDto(answer: $answer, intent: $intent, actionTaken: $actionTaken, navigateTo: $navigateTo, matchedImageData: $matchedImageData, matchedMemoryId: $matchedMemoryId, questionId: $questionId, contacts: $contacts, createdMedicine: $createdMedicine, createdReminder: $createdReminder, suggestedReplies: $suggestedReplies, suggestedAction: $suggestedAction)';
 }
 
 
@@ -48,7 +49,7 @@ abstract mixin class $AskResponseDtoCopyWith<$Res>  {
   factory $AskResponseDtoCopyWith(AskResponseDto value, $Res Function(AskResponseDto) _then) = _$AskResponseDtoCopyWithImpl;
 @useResult
 $Res call({
- String answer, String? intent, String? actionTaken, String? navigateTo, String? matchedImageData, int? matchedMemoryId, int? questionId, List<ContactDto> contacts, CreatedMedicineDto? createdMedicine, CreatedReminderDto? createdReminder, List<String> suggestedReplies
+ String answer, String? intent, String? actionTaken, String? navigateTo, String? matchedImageData, int? matchedMemoryId, int? questionId, List<ContactDto> contacts, CreatedMedicineDto? createdMedicine, CreatedReminderDto? createdReminder, List<String> suggestedReplies, String? suggestedAction
 });
 
 
@@ -65,7 +66,7 @@ class _$AskResponseDtoCopyWithImpl<$Res>
 
 /// Create a copy of AskResponseDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? answer = null,Object? intent = freezed,Object? actionTaken = freezed,Object? navigateTo = freezed,Object? matchedImageData = freezed,Object? matchedMemoryId = freezed,Object? questionId = freezed,Object? contacts = null,Object? createdMedicine = freezed,Object? createdReminder = freezed,Object? suggestedReplies = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? answer = null,Object? intent = freezed,Object? actionTaken = freezed,Object? navigateTo = freezed,Object? matchedImageData = freezed,Object? matchedMemoryId = freezed,Object? questionId = freezed,Object? contacts = null,Object? createdMedicine = freezed,Object? createdReminder = freezed,Object? suggestedReplies = null,Object? suggestedAction = freezed,}) {
   return _then(_self.copyWith(
 answer: null == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
 as String,intent: freezed == intent ? _self.intent : intent // ignore: cast_nullable_to_non_nullable
@@ -78,7 +79,8 @@ as int?,contacts: null == contacts ? _self.contacts : contacts // ignore: cast_n
 as List<ContactDto>,createdMedicine: freezed == createdMedicine ? _self.createdMedicine : createdMedicine // ignore: cast_nullable_to_non_nullable
 as CreatedMedicineDto?,createdReminder: freezed == createdReminder ? _self.createdReminder : createdReminder // ignore: cast_nullable_to_non_nullable
 as CreatedReminderDto?,suggestedReplies: null == suggestedReplies ? _self.suggestedReplies : suggestedReplies // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,suggestedAction: freezed == suggestedAction ? _self.suggestedAction : suggestedAction // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of AskResponseDto
@@ -187,10 +189,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String answer,  String? intent,  String? actionTaken,  String? navigateTo,  String? matchedImageData,  int? matchedMemoryId,  int? questionId,  List<ContactDto> contacts,  CreatedMedicineDto? createdMedicine,  CreatedReminderDto? createdReminder,  List<String> suggestedReplies)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String answer,  String? intent,  String? actionTaken,  String? navigateTo,  String? matchedImageData,  int? matchedMemoryId,  int? questionId,  List<ContactDto> contacts,  CreatedMedicineDto? createdMedicine,  CreatedReminderDto? createdReminder,  List<String> suggestedReplies,  String? suggestedAction)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AskResponseDto() when $default != null:
-return $default(_that.answer,_that.intent,_that.actionTaken,_that.navigateTo,_that.matchedImageData,_that.matchedMemoryId,_that.questionId,_that.contacts,_that.createdMedicine,_that.createdReminder,_that.suggestedReplies);case _:
+return $default(_that.answer,_that.intent,_that.actionTaken,_that.navigateTo,_that.matchedImageData,_that.matchedMemoryId,_that.questionId,_that.contacts,_that.createdMedicine,_that.createdReminder,_that.suggestedReplies,_that.suggestedAction);case _:
   return orElse();
 
 }
@@ -208,10 +210,10 @@ return $default(_that.answer,_that.intent,_that.actionTaken,_that.navigateTo,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String answer,  String? intent,  String? actionTaken,  String? navigateTo,  String? matchedImageData,  int? matchedMemoryId,  int? questionId,  List<ContactDto> contacts,  CreatedMedicineDto? createdMedicine,  CreatedReminderDto? createdReminder,  List<String> suggestedReplies)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String answer,  String? intent,  String? actionTaken,  String? navigateTo,  String? matchedImageData,  int? matchedMemoryId,  int? questionId,  List<ContactDto> contacts,  CreatedMedicineDto? createdMedicine,  CreatedReminderDto? createdReminder,  List<String> suggestedReplies,  String? suggestedAction)  $default,) {final _that = this;
 switch (_that) {
 case _AskResponseDto():
-return $default(_that.answer,_that.intent,_that.actionTaken,_that.navigateTo,_that.matchedImageData,_that.matchedMemoryId,_that.questionId,_that.contacts,_that.createdMedicine,_that.createdReminder,_that.suggestedReplies);case _:
+return $default(_that.answer,_that.intent,_that.actionTaken,_that.navigateTo,_that.matchedImageData,_that.matchedMemoryId,_that.questionId,_that.contacts,_that.createdMedicine,_that.createdReminder,_that.suggestedReplies,_that.suggestedAction);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -228,10 +230,10 @@ return $default(_that.answer,_that.intent,_that.actionTaken,_that.navigateTo,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String answer,  String? intent,  String? actionTaken,  String? navigateTo,  String? matchedImageData,  int? matchedMemoryId,  int? questionId,  List<ContactDto> contacts,  CreatedMedicineDto? createdMedicine,  CreatedReminderDto? createdReminder,  List<String> suggestedReplies)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String answer,  String? intent,  String? actionTaken,  String? navigateTo,  String? matchedImageData,  int? matchedMemoryId,  int? questionId,  List<ContactDto> contacts,  CreatedMedicineDto? createdMedicine,  CreatedReminderDto? createdReminder,  List<String> suggestedReplies,  String? suggestedAction)?  $default,) {final _that = this;
 switch (_that) {
 case _AskResponseDto() when $default != null:
-return $default(_that.answer,_that.intent,_that.actionTaken,_that.navigateTo,_that.matchedImageData,_that.matchedMemoryId,_that.questionId,_that.contacts,_that.createdMedicine,_that.createdReminder,_that.suggestedReplies);case _:
+return $default(_that.answer,_that.intent,_that.actionTaken,_that.navigateTo,_that.matchedImageData,_that.matchedMemoryId,_that.questionId,_that.contacts,_that.createdMedicine,_that.createdReminder,_that.suggestedReplies,_that.suggestedAction);case _:
   return null;
 
 }
@@ -243,7 +245,7 @@ return $default(_that.answer,_that.intent,_that.actionTaken,_that.navigateTo,_th
 
 @JsonSerializable(fieldRename: FieldRename.snake)
 class _AskResponseDto extends AskResponseDto {
-  const _AskResponseDto({this.answer = '', this.intent, this.actionTaken, this.navigateTo, this.matchedImageData, this.matchedMemoryId, this.questionId, final  List<ContactDto> contacts = const <ContactDto>[], this.createdMedicine, this.createdReminder, final  List<String> suggestedReplies = const <String>[]}): _contacts = contacts,_suggestedReplies = suggestedReplies,super._();
+  const _AskResponseDto({this.answer = '', this.intent, this.actionTaken, this.navigateTo, this.matchedImageData, this.matchedMemoryId, this.questionId, final  List<ContactDto> contacts = const <ContactDto>[], this.createdMedicine, this.createdReminder, final  List<String> suggestedReplies = const <String>[], this.suggestedAction}): _contacts = contacts,_suggestedReplies = suggestedReplies,super._();
   factory _AskResponseDto.fromJson(Map<String, dynamic> json) => _$AskResponseDtoFromJson(json);
 
 @override@JsonKey() final  String answer;
@@ -269,6 +271,8 @@ class _AskResponseDto extends AskResponseDto {
   return EqualUnmodifiableListView(_suggestedReplies);
 }
 
+/// 'calm' when the answer should offer the calm space (fear, "where am I").
+@override final  String? suggestedAction;
 
 /// Create a copy of AskResponseDto
 /// with the given fields replaced by the non-null parameter values.
@@ -283,16 +287,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AskResponseDto&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.intent, intent) || other.intent == intent)&&(identical(other.actionTaken, actionTaken) || other.actionTaken == actionTaken)&&(identical(other.navigateTo, navigateTo) || other.navigateTo == navigateTo)&&(identical(other.matchedImageData, matchedImageData) || other.matchedImageData == matchedImageData)&&(identical(other.matchedMemoryId, matchedMemoryId) || other.matchedMemoryId == matchedMemoryId)&&(identical(other.questionId, questionId) || other.questionId == questionId)&&const DeepCollectionEquality().equals(other._contacts, _contacts)&&(identical(other.createdMedicine, createdMedicine) || other.createdMedicine == createdMedicine)&&(identical(other.createdReminder, createdReminder) || other.createdReminder == createdReminder)&&const DeepCollectionEquality().equals(other._suggestedReplies, _suggestedReplies));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AskResponseDto&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.intent, intent) || other.intent == intent)&&(identical(other.actionTaken, actionTaken) || other.actionTaken == actionTaken)&&(identical(other.navigateTo, navigateTo) || other.navigateTo == navigateTo)&&(identical(other.matchedImageData, matchedImageData) || other.matchedImageData == matchedImageData)&&(identical(other.matchedMemoryId, matchedMemoryId) || other.matchedMemoryId == matchedMemoryId)&&(identical(other.questionId, questionId) || other.questionId == questionId)&&const DeepCollectionEquality().equals(other._contacts, _contacts)&&(identical(other.createdMedicine, createdMedicine) || other.createdMedicine == createdMedicine)&&(identical(other.createdReminder, createdReminder) || other.createdReminder == createdReminder)&&const DeepCollectionEquality().equals(other._suggestedReplies, _suggestedReplies)&&(identical(other.suggestedAction, suggestedAction) || other.suggestedAction == suggestedAction));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,answer,intent,actionTaken,navigateTo,matchedImageData,matchedMemoryId,questionId,const DeepCollectionEquality().hash(_contacts),createdMedicine,createdReminder,const DeepCollectionEquality().hash(_suggestedReplies));
+int get hashCode => Object.hash(runtimeType,answer,intent,actionTaken,navigateTo,matchedImageData,matchedMemoryId,questionId,const DeepCollectionEquality().hash(_contacts),createdMedicine,createdReminder,const DeepCollectionEquality().hash(_suggestedReplies),suggestedAction);
 
 @override
 String toString() {
-  return 'AskResponseDto(answer: $answer, intent: $intent, actionTaken: $actionTaken, navigateTo: $navigateTo, matchedImageData: $matchedImageData, matchedMemoryId: $matchedMemoryId, questionId: $questionId, contacts: $contacts, createdMedicine: $createdMedicine, createdReminder: $createdReminder, suggestedReplies: $suggestedReplies)';
+  return 'AskResponseDto(answer: $answer, intent: $intent, actionTaken: $actionTaken, navigateTo: $navigateTo, matchedImageData: $matchedImageData, matchedMemoryId: $matchedMemoryId, questionId: $questionId, contacts: $contacts, createdMedicine: $createdMedicine, createdReminder: $createdReminder, suggestedReplies: $suggestedReplies, suggestedAction: $suggestedAction)';
 }
 
 
@@ -303,7 +307,7 @@ abstract mixin class _$AskResponseDtoCopyWith<$Res> implements $AskResponseDtoCo
   factory _$AskResponseDtoCopyWith(_AskResponseDto value, $Res Function(_AskResponseDto) _then) = __$AskResponseDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String answer, String? intent, String? actionTaken, String? navigateTo, String? matchedImageData, int? matchedMemoryId, int? questionId, List<ContactDto> contacts, CreatedMedicineDto? createdMedicine, CreatedReminderDto? createdReminder, List<String> suggestedReplies
+ String answer, String? intent, String? actionTaken, String? navigateTo, String? matchedImageData, int? matchedMemoryId, int? questionId, List<ContactDto> contacts, CreatedMedicineDto? createdMedicine, CreatedReminderDto? createdReminder, List<String> suggestedReplies, String? suggestedAction
 });
 
 
@@ -320,7 +324,7 @@ class __$AskResponseDtoCopyWithImpl<$Res>
 
 /// Create a copy of AskResponseDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? answer = null,Object? intent = freezed,Object? actionTaken = freezed,Object? navigateTo = freezed,Object? matchedImageData = freezed,Object? matchedMemoryId = freezed,Object? questionId = freezed,Object? contacts = null,Object? createdMedicine = freezed,Object? createdReminder = freezed,Object? suggestedReplies = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? answer = null,Object? intent = freezed,Object? actionTaken = freezed,Object? navigateTo = freezed,Object? matchedImageData = freezed,Object? matchedMemoryId = freezed,Object? questionId = freezed,Object? contacts = null,Object? createdMedicine = freezed,Object? createdReminder = freezed,Object? suggestedReplies = null,Object? suggestedAction = freezed,}) {
   return _then(_AskResponseDto(
 answer: null == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
 as String,intent: freezed == intent ? _self.intent : intent // ignore: cast_nullable_to_non_nullable
@@ -333,7 +337,8 @@ as int?,contacts: null == contacts ? _self._contacts : contacts // ignore: cast_
 as List<ContactDto>,createdMedicine: freezed == createdMedicine ? _self.createdMedicine : createdMedicine // ignore: cast_nullable_to_non_nullable
 as CreatedMedicineDto?,createdReminder: freezed == createdReminder ? _self.createdReminder : createdReminder // ignore: cast_nullable_to_non_nullable
 as CreatedReminderDto?,suggestedReplies: null == suggestedReplies ? _self._suggestedReplies : suggestedReplies // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,suggestedAction: freezed == suggestedAction ? _self.suggestedAction : suggestedAction // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

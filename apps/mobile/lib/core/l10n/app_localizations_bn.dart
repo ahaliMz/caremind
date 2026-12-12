@@ -304,4 +304,129 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get moodLegend => 'চিহ্নের মানে';
+
+  @override
+  String get calmTitle => 'শান্ত থাকুন';
+
+  @override
+  String get calmSafe => 'আপনি নিরাপদে আছেন।';
+
+  @override
+  String calmToday(String weekday) {
+    return 'আজ $weekday';
+  }
+
+  @override
+  String calmNow(String period, String time) {
+    return 'এখন $period $time';
+  }
+
+  @override
+  String get calmPeriodMorning => 'সকাল';
+
+  @override
+  String get calmPeriodNoon => 'দুপুর';
+
+  @override
+  String get calmPeriodAfternoon => 'বিকাল';
+
+  @override
+  String get calmPeriodEvening => 'সন্ধ্যা';
+
+  @override
+  String get calmPeriodNight => 'রাত';
+
+  @override
+  String calmFamilyNear(String names) {
+    return 'যাঁরা আপনার খেয়াল রাখেন: $names';
+  }
+
+  @override
+  String calmGreeting(String name) {
+    return 'আসসালামু আলাইকুম, $name।';
+  }
+
+  @override
+  String get calmReadAloud => 'পড়ে শোনাও';
+
+  @override
+  String get calmBreathingTitle => 'ধীরে শ্বাসের ব্যায়াম';
+
+  @override
+  String get calmBreathingHint =>
+      '৪ সেকেন্ড শ্বাস নিন, ৪ সেকেন্ড ধরে রাখুন, ৬ সেকেন্ড ধীরে ছাড়ুন। পাঁচ বার, প্রায় এক মিনিট।';
+
+  @override
+  String get calmBreatheIn => 'শ্বাস নিন';
+
+  @override
+  String get calmHold => 'ধরে রাখুন';
+
+  @override
+  String get calmBreatheOut => 'ধীরে ছাড়ুন';
+
+  @override
+  String calmCycle(String current, String total) {
+    return '$total বারের $current নম্বর';
+  }
+
+  @override
+  String get calmStart => 'শুরু করুন';
+
+  @override
+  String get calmStop => 'থামান';
+
+  @override
+  String get calmAgain => 'আবার করুন';
+
+  @override
+  String get calmDone =>
+      'চমৎকার! ধীরে শ্বাস নিলে শরীর শান্ত হয়। এখন কেমন লাগছে?';
+
+  @override
+  String get calmVoiceGuide => 'কণ্ঠে নির্দেশনা';
+
+  @override
+  String get calmCallTitle => 'কারো সাথে কথা বলুন';
+
+  @override
+  String calmCall(String name) {
+    return '$name-কে কল করুন';
+  }
+
+  @override
+  String get calmKindFamily => 'পরিবার';
+
+  @override
+  String get calmKindEmergency => 'জরুরি যোগাযোগ';
+
+  @override
+  String get calmKindDoctor => 'ডাক্তার';
+
+  @override
+  String get calmNoContacts =>
+      'এখনো কোনো ফোন নম্বর সেভ করা নেই। পরিবার অ্যাপে নম্বর যোগ করতে পারবে।';
+
+  @override
+  String get calmOffline => 'অফলাইন: সেভ করা নম্বর দেখানো হচ্ছে।';
+
+  @override
+  String get calmEntryTitle => 'মন অস্থির লাগছে?';
+
+  @override
+  String get calmEntryBody =>
+      'চলুন, এক মিনিট একসাথে ধীরে শ্বাস নিই, আর আজকের দিন-তারিখটা দেখে নিই।';
+
+  @override
+  String get calmEntryEveningTitle => 'সন্ধ্যা হয়ে এসেছে';
+
+  @override
+  String get calmEntryEveningBody =>
+      'দিনের শেষে একটু অস্থির লাগা স্বাভাবিক। চলুন, একসাথে ধীরে শ্বাস নিই।';
+
+  @override
+  String get calmEntryButton => 'শান্ত হোন';
+
+  @override
+  String get calmOpenBreathing => 'শ্বাসের ব্যায়াম করুন';
 }

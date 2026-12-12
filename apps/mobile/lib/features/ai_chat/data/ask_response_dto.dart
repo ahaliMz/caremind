@@ -22,6 +22,9 @@ abstract class AskResponseDto with _$AskResponseDto {
     CreatedMedicineDto? createdMedicine,
     CreatedReminderDto? createdReminder,
     @Default(<String>[]) List<String> suggestedReplies,
+
+    /// 'calm' when the answer should offer the calm space (fear, "where am I").
+    String? suggestedAction,
   }) = _AskResponseDto;
 
   factory AskResponseDto.fromJson(Map<String, dynamic> json) =>
@@ -66,6 +69,7 @@ abstract class AskResponseDto with _$AskResponseDto {
         for (final r in suggestedReplies)
           if (r.trim().isNotEmpty) r.trim(),
       ],
+      offerCalm: suggestedAction == 'calm',
     );
   }
 }

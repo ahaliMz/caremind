@@ -159,5 +159,89 @@
   "moodSummaryTitle": "Mood, last 7 days",
   "moodSeeDetails": "See details",
   "moodTodayNotYet": "Not checked in today",
-  "moodLegend": "Legend"
+  "moodLegend": "Legend",
+  "calmTitle": "Calm space",
+  "calmSafe": "You are safe.",
+  "calmToday": "Today is {weekday}",
+  "@calmToday": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "calmNow": "It is {period}, {time}",
+  "@calmNow": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "calmPeriodMorning": "morning",
+  "calmPeriodNoon": "midday",
+  "calmPeriodAfternoon": "afternoon",
+  "calmPeriodEvening": "evening",
+  "calmPeriodNight": "night",
+  "calmFamilyNear": "People who care for you: {names}",
+  "@calmFamilyNear": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "calmGreeting": "Hello, {name}.",
+  "@calmGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calmReadAloud": "Read this to me",
+  "calmBreathingTitle": "Slow breathing",
+  "calmBreathingHint": "Breathe in for 4 seconds, hold for 4, breathe out slowly for 6. Five times, about a minute.",
+  "calmBreatheIn": "Breathe in",
+  "calmHold": "Hold",
+  "calmBreatheOut": "Breathe out slowly",
+  "calmCycle": "Round {current} of {total}",
+  "@calmCycle": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "calmStart": "Start",
+  "calmStop": "Stop",
+  "calmAgain": "Do it again",
+  "calmDone": "Well done. Breathing slowly calms the body. How do you feel now?",
+  "calmVoiceGuide": "Spoken guidance",
+  "calmCallTitle": "Talk to someone",
+  "calmCall": "Call {name}",
+  "@calmCall": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calmKindFamily": "Family",
+  "calmKindEmergency": "Emergency contact",
+  "calmKindDoctor": "Doctor",
+  "calmNoContacts": "No phone numbers saved yet. Your family can add them in the app.",
+  "calmOffline": "Offline: showing saved contacts.",
+  "calmEntryTitle": "Feeling restless?",
+  "calmEntryBody": "Let's breathe slowly for a minute together, and look at today's day and date.",
+  "calmEntryEveningTitle": "The evening is here",
+  "calmEntryEveningBody": "Feeling a little unsettled at the end of the day is normal. Let's breathe slowly together.",
+  "calmEntryButton": "Calm down",
+  "calmOpenBreathing": "Breathing exercise"
 }

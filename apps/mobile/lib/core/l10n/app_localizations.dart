@@ -643,6 +643,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Legend'**
   String get moodLegend;
+
+  /// No description provided for @calmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm space'**
+  String get calmTitle;
+
+  /// No description provided for @calmSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'You are safe.'**
+  String get calmSafe;
+
+  /// No description provided for @calmToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is {weekday}'**
+  String calmToday(String weekday);
+
+  /// No description provided for @calmNow.
+  ///
+  /// In en, this message translates to:
+  /// **'It is {period}, {time}'**
+  String calmNow(String period, String time);
+
+  /// No description provided for @calmPeriodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'morning'**
+  String get calmPeriodMorning;
+
+  /// No description provided for @calmPeriodNoon.
+  ///
+  /// In en, this message translates to:
+  /// **'midday'**
+  String get calmPeriodNoon;
+
+  /// No description provided for @calmPeriodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'afternoon'**
+  String get calmPeriodAfternoon;
+
+  /// No description provided for @calmPeriodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'evening'**
+  String get calmPeriodEvening;
+
+  /// No description provided for @calmPeriodNight.
+  ///
+  /// In en, this message translates to:
+  /// **'night'**
+  String get calmPeriodNight;
+
+  /// No description provided for @calmFamilyNear.
+  ///
+  /// In en, this message translates to:
+  /// **'People who care for you: {names}'**
+  String calmFamilyNear(String names);
+
+  /// No description provided for @calmGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}.'**
+  String calmGreeting(String name);
+
+  /// No description provided for @calmReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this to me'**
+  String get calmReadAloud;
+
+  /// No description provided for @calmBreathingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow breathing'**
+  String get calmBreathingTitle;
+
+  /// No description provided for @calmBreathingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe in for 4 seconds, hold for 4, breathe out slowly for 6. Five times, about a minute.'**
+  String get calmBreathingHint;
+
+  /// No description provided for @calmBreatheIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe in'**
+  String get calmBreatheIn;
+
+  /// No description provided for @calmHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold'**
+  String get calmHold;
+
+  /// No description provided for @calmBreatheOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe out slowly'**
+  String get calmBreatheOut;
+
+  /// No description provided for @calmCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {current} of {total}'**
+  String calmCycle(String current, String total);
+
+  /// No description provided for @calmStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get calmStart;
+
+  /// No description provided for @calmStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get calmStop;
+
+  /// No description provided for @calmAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it again'**
+  String get calmAgain;
+
+  /// No description provided for @calmDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done. Breathing slowly calms the body. How do you feel now?'**
+  String get calmDone;
+
+  /// No description provided for @calmVoiceGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken guidance'**
+  String get calmVoiceGuide;
+
+  /// No description provided for @calmCallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to someone'**
+  String get calmCallTitle;
+
+  /// No description provided for @calmCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String calmCall(String name);
+
+  /// No description provided for @calmKindFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get calmKindFamily;
+
+  /// No description provided for @calmKindEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact'**
+  String get calmKindEmergency;
+
+  /// No description provided for @calmKindDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get calmKindDoctor;
+
+  /// No description provided for @calmNoContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone numbers saved yet. Your family can add them in the app.'**
+  String get calmNoContacts;
+
+  /// No description provided for @calmOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: showing saved contacts.'**
+  String get calmOffline;
+
+  /// No description provided for @calmEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeling restless?'**
+  String get calmEntryTitle;
+
+  /// No description provided for @calmEntryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s breathe slowly for a minute together, and look at today\'s day and date.'**
+  String get calmEntryBody;
+
+  /// No description provided for @calmEntryEveningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The evening is here'**
+  String get calmEntryEveningTitle;
+
+  /// No description provided for @calmEntryEveningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeling a little unsettled at the end of the day is normal. Let\'s breathe slowly together.'**
+  String get calmEntryEveningBody;
+
+  /// No description provided for @calmEntryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm down'**
+  String get calmEntryButton;
+
+  /// No description provided for @calmOpenBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing exercise'**
+  String get calmOpenBreathing;
 }
 
 class _AppLocalizationsDelegate

@@ -56,6 +56,9 @@ abstract class ChatMessage with _$ChatMessage {
     SavedMedicine? savedMedicine,
     SavedReminder? savedReminder,
     @Default(<String>[]) List<String> suggestedReplies,
+
+    /// The answer offers the calm space (breathing, orientation).
+    @Default(false) bool offerCalm,
   }) = _ChatMessage;
 
   const ChatMessage._();

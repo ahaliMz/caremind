@@ -35,6 +35,10 @@ abstract final class AppMotion {
   /// One cycle of the "assistant is typing" dots.
   static const Duration typingCycle = Duration(milliseconds: 1200);
 
+  /// The breathing circle: smooth in and out, paced by the exercise itself
+  /// (seconds per breath come from the exercise, not from these tokens).
+  static const Curve breathingCurve = Curves.easeInOut;
+
   /// Scrolling the chat to its newest message.
   static const Duration scrollToEnd = Duration(milliseconds: 260);
 }

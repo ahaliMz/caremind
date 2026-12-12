@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../services/offline_ai_assistant.dart';
@@ -278,6 +280,19 @@ class _AnsweredView extends ConsumerWidget {
                 label: Text(
                   l10n.moodCall(contact.name),
                   textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          // Feeling low: the calm space is one tap away.
+          if (result.mood == Mood.low)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: OutlinedButton.icon(
+                onPressed: () => context.push(AppPaths.elderlyCalm),
+                icon: const Icon(Icons.spa_rounded, size: AppSizes.iconSm),
+                label: Text(l10n.calmOpenBreathing),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),
                 ),
               ),
             ),
