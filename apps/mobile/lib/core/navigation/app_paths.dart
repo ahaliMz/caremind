@@ -17,6 +17,19 @@ enum MoodRange {
   final int days;
 }
 
+/// Something the chat does by itself when it opens (from a home-screen card).
+enum ChatStart {
+  reminisce('reminisce');
+
+  const ChatStart(this.wire);
+  final String wire;
+
+  static ChatStart? fromQuery(String? value) => switch (value) {
+    'reminisce' => ChatStart.reminisce,
+    _ => null,
+  };
+}
+
 /// Every location in the app. No path string is written outside `core/navigation`.
 abstract final class AppPaths {
   static const splash = '/splash';
@@ -62,8 +75,16 @@ abstract final class AppPaths {
   // dashboard (?elderly=) on every chat location, so the chat page beneath a
   // dialog or search screen keeps the same person.
 
-  static String chat(ChatOwner owner, {int? elderlyId}) =>
-      _withElderly('${owner.homePath}/chat', elderlyId);
+  static String chat(ChatOwner owner, {int? elderlyId, ChatStart? start}) {
+    final params = {
+      if (elderlyId != null) elderlyParam: '$elderlyId',
+      if (start != null) 'start': start.wire,
+    };
+    return Uri(
+      path: '${owner.homePath}/chat',
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
+  }
 
   /// Chat search; the search text lives in `?q=`.
   static String chatSearch(

@@ -25,6 +25,7 @@ class ChatWelcome extends ConsumerWidget {
             l10n.chatPromptGlasses,
             l10n.chatPromptTodayMedicine,
             l10n.chatPromptSaveMemory,
+            l10n.chatPromptReminisce,
             l10n.chatPromptHowAreYou,
           ]
         : [

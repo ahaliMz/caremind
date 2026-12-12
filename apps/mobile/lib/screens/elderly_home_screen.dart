@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../features/calm/presentation/widgets/calm_entry_card.dart';
 import '../features/mood/presentation/widgets/mood_check_in_card.dart';
+import '../features/reminisce/presentation/widgets/reminisce_entry_card.dart';
 import 'package:go_router/go_router.dart';
 import '../core/navigation/app_paths.dart';
 import 'package:iconsax/iconsax.dart';
@@ -1479,6 +1480,12 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                 const Padding(
                   padding: EdgeInsets.only(bottom: 20),
                   child: CalmEntryCard(),
+                ),
+
+                // Reminiscence: a talk about the person's own memories and photos
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 20),
+                  child: ReminisceEntryCard(),
                 ),
 
                 // Next Medicine Card

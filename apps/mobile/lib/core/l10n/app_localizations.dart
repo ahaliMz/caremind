@@ -859,6 +859,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Breathing exercise'**
   String get calmOpenBreathing;
+
+  /// No description provided for @chatPromptReminisce.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s talk about the old days'**
+  String get chatPromptReminisce;
+
+  /// No description provided for @reminisceEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stories from the old days'**
+  String get reminisceEntryTitle;
+
+  /// No description provided for @reminisceEntryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s talk a little about your own memories and photos.'**
+  String get reminisceEntryBody;
+
+  /// No description provided for @reminisceEntryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start talking'**
+  String get reminisceEntryButton;
 }
 
 class _AppLocalizationsDelegate

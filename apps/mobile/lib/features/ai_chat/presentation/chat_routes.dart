@@ -24,7 +24,10 @@ GoRoute chatRoute(ChatOwner owner) {
   return appRoute(
     path: 'chat',
     showBottomNav: false,
-    builder: (_, state) => ChatPage(scope: scopeOf(state)),
+    builder: (_, state) => ChatPage(
+      scope: scopeOf(state),
+      start: ChatStart.fromQuery(state.uri.queryParameters['start']),
+    ),
     routes: [
       appRoute(
         path: 'search',

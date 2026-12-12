@@ -429,4 +429,17 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get calmOpenBreathing => 'শ্বাসের ব্যায়াম করুন';
+
+  @override
+  String get chatPromptReminisce => 'পুরনো দিনের গল্প করি';
+
+  @override
+  String get reminisceEntryTitle => 'পুরনো দিনের গল্প';
+
+  @override
+  String get reminisceEntryBody =>
+      'চলুন, আপনার নিজের স্মৃতি আর ছবি নিয়ে একটু গল্প করি।';
+
+  @override
+  String get reminisceEntryButton => 'গল্প শুরু করুন';
 }

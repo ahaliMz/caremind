@@ -126,5 +126,9 @@
   "calmEntryEveningTitle": "সন্ধ্যা হয়ে এসেছে",
   "calmEntryEveningBody": "দিনের শেষে একটু অস্থির লাগা স্বাভাবিক। চলুন, একসাথে ধীরে শ্বাস নিই।",
   "calmEntryButton": "শান্ত হোন",
-  "calmOpenBreathing": "শ্বাসের ব্যায়াম করুন"
+  "calmOpenBreathing": "শ্বাসের ব্যায়াম করুন",
+  "chatPromptReminisce": "পুরনো দিনের গল্প করি",
+  "reminisceEntryTitle": "পুরনো দিনের গল্প",
+  "reminisceEntryBody": "চলুন, আপনার নিজের স্মৃতি আর ছবি নিয়ে একটু গল্প করি।",
+  "reminisceEntryButton": "গল্প শুরু করুন"
 }

@@ -20,9 +20,12 @@ import '../widgets/chat_welcome.dart';
 
 /// The assistant chat: text and voice, full screen (no bottom navigation).
 class ChatPage extends ConsumerWidget {
-  const ChatPage({super.key, required this.scope});
+  const ChatPage({super.key, required this.scope, this.start});
 
   final ChatScope scope;
+
+  /// Sent once when the chat opens (for example from the reminiscence card).
+  final ChatStart? start;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,6 +95,8 @@ class ChatPage extends ConsumerWidget {
             constraints: const BoxConstraints(maxWidth: AppSizes.chatMaxWidth),
             child: Column(
               children: [
+                if (start case final opening?)
+                  _AutoStart(scope: scope, start: opening),
                 Expanded(child: _ChatBody(scope: scope)),
                 ChatComposer(
                   scope: scope,
@@ -104,6 +109,44 @@ class ChatPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Sends the opening line once, then drops `?start=` from the location so going
+/// back to this chat (or rebuilding it) never sends it again.
+class _AutoStart extends ConsumerStatefulWidget {
+  const _AutoStart({required this.scope, required this.start});
+
+  final ChatScope scope;
+  final ChatStart start;
+
+  @override
+  ConsumerState<_AutoStart> createState() => _AutoStartState();
+}
+
+class _AutoStartState extends ConsumerState<_AutoStart> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      final l10n = context.l10n;
+      final text = switch (widget.start) {
+        ChatStart.reminisce => l10n.chatPromptReminisce,
+      };
+      ref
+          .read(chatControllerProvider(widget.scope).notifier)
+          .send(
+            text,
+            languageCode: Localizations.localeOf(context).languageCode,
+          );
+      context.replace(
+        AppPaths.chat(widget.scope.owner, elderlyId: widget.scope.elderlyId),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// Skeleton, error, welcome or conversation, cross-faded by state (9D-B.6).

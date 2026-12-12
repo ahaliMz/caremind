@@ -243,5 +243,9 @@
   "calmEntryEveningTitle": "The evening is here",
   "calmEntryEveningBody": "Feeling a little unsettled at the end of the day is normal. Let's breathe slowly together.",
   "calmEntryButton": "Calm down",
-  "calmOpenBreathing": "Breathing exercise"
+  "calmOpenBreathing": "Breathing exercise",
+  "chatPromptReminisce": "Let's talk about the old days",
+  "reminisceEntryTitle": "Stories from the old days",
+  "reminisceEntryBody": "Let's talk a little about your own memories and photos.",
+  "reminisceEntryButton": "Start talking"
 }

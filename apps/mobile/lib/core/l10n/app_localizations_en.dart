@@ -430,4 +430,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calmOpenBreathing => 'Breathing exercise';
+
+  @override
+  String get chatPromptReminisce => 'Let\'s talk about the old days';
+
+  @override
+  String get reminisceEntryTitle => 'Stories from the old days';
+
+  @override
+  String get reminisceEntryBody =>
+      'Let\'s talk a little about your own memories and photos.';
+
+  @override
+  String get reminisceEntryButton => 'Start talking';
 }
