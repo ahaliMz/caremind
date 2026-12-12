@@ -8,6 +8,9 @@ import '../locale_state.dart';
 import '../api_client.dart';
 import '../services/notification_service.dart';
 
+/// Dropdown value for a reminder that rings for every elderly member (sent without elderly_id).
+const int _kEveryone = -1;
+
 class CaregiverAddReminderScreen extends StatefulWidget {
   final int? initialElderlyId;
   final List? elderlyList;
@@ -31,14 +34,15 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
   bool _hasChanges = false;
   List _reminders = [];
   List _elderlyList = [];
+  // null = not chosen yet, _kEveryone = every elderly member.
   int? _selectedElderlyId;
 
   @override
   void initState() {
     super.initState();
-    _selectedElderlyId = widget.initialElderlyId;
     if (widget.elderlyList != null) {
       _elderlyList = widget.elderlyList!;
+      _selectOnlyElderly();
     }
     _loadInitialData();
   }
@@ -169,6 +173,13 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
     }
   }
 
+  /// One elderly member: the reminder is for them. Several: the caregiver must choose.
+  void _selectOnlyElderly() {
+    if (_elderlyList.length == 1 && _selectedElderlyId == null) {
+      _selectedElderlyId = _elderlyList.first['id'] as int?;
+    }
+  }
+
   Future<void> _loadInitialData() async {
     setState(() => _loadingReminders = true);
     try {
@@ -187,6 +198,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
         final eldRes = results[1];
         if (eldRes.statusCode == 200) {
           _elderlyList = jsonDecode(eldRes.body);
+          _selectOnlyElderly();
         }
       }
     } catch (_) {
@@ -278,6 +290,16 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
 
   void _saveReminder() async {
     final title = _titleCtrl.text.trim();
+    if (_elderlyList.length > 1 && _selectedElderlyId == null) {
+      // A caregiver of several people must say who the reminder is for.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.t('রিমাইন্ডারটি কার জন্য, আগে বেছে নিন', 'Choose who this reminder is for')),
+          backgroundColor: AppTheme.amber,
+        ),
+      );
+      return;
+    }
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -297,7 +319,7 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
         'title': title,
         'time_of_day': timeStr,
         'repeat_type': _repeat,
-        if (_selectedElderlyId != null) 'elderly_id': _selectedElderlyId,
+        if (_selectedElderlyId != null && _selectedElderlyId != _kEveryone) 'elderly_id': _selectedElderlyId,
         'tz_offset_minutes': tzOffsetMinutes,
       });
 
@@ -587,13 +609,16 @@ class _CaregiverAddReminderScreenState extends State<CaregiverAddReminderScreen>
                             ),
                             const SizedBox(height: 8),
                             DropdownButtonFormField<int?>(
-                              initialValue: _elderlyList.any((e) => e['id'] == _selectedElderlyId) ? _selectedElderlyId : null,
+                              initialValue: _elderlyList.any((e) => e['id'] == _selectedElderlyId) || _selectedElderlyId == _kEveryone
+                                  ? _selectedElderlyId
+                                  : null,
+                              hint: Text(context.t('কার জন্য? বেছে নিন', 'Who is this for? Choose')),
                               decoration: const InputDecoration(
                                 prefixIcon: Icon(Iconsax.user, size: 20),
                               ),
                               items: [
                                 DropdownMenuItem<int?>(
-                                  value: null,
+                                  value: _kEveryone,
                                   child: Text(context.t('সব বয়োজ্যেষ্ঠ (সবার জন্য)', 'All Elderly Members')),
                                 ),
                                 ..._elderlyList.map((e) => DropdownMenuItem<int?>(

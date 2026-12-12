@@ -11,6 +11,9 @@ import '../widgets/app_button.dart';
 import '../widgets/memory_image_view.dart';
 import '../locale_state.dart';
 
+/// Dropdown value for a memory shared by the whole care space (sent without elderly_id).
+const int _kEveryone = -1;
+
 class CaregiverMemoryBankScreen extends StatefulWidget {
   final bool isTab;
   final int? initialElderlyId;
@@ -297,7 +300,9 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
     String? base64Img;
     bool saving = false;
     bool isListening = false;
-    int? selectedElderlyId = widget.initialElderlyId ?? (_elderlyList.isNotEmpty ? _elderlyList.first['id'] as int? : null);
+    // null = not chosen yet, _kEveryone = the whole care space. With several elderly
+    // members the caregiver must choose; with one, that person is the only sensible choice.
+    int? selectedElderlyId = _elderlyList.length == 1 ? _elderlyList.first['id'] as int? : null;
     String selectedCategory = 'Auto';
     String? sheetError;
     bool sheetAlive = true;
@@ -394,6 +399,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                 if (_elderlyList.isNotEmpty) ...[
                   DropdownButtonFormField<int?>(
                     initialValue: _elderlyList.any((e) => e['id'] == selectedElderlyId) ? selectedElderlyId : null,
+                    hint: Text(context.t('কার জন্য? বেছে নিন', 'Who is this for? Choose')),
                     decoration: InputDecoration(
                       labelText: context.t('কোন বয়োজ্যেষ্ঠের জন্য', 'Select Elderly Member'),
                       prefixIcon: const Icon(Iconsax.user, size: 18),
@@ -405,7 +411,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                             child: Text('${e['first_name'] ?? ''} ${e['last_name'] ?? ''}'.trim()),
                           )),
                       DropdownMenuItem<int?>(
-                        value: null,
+                        value: _kEveryone,
                         child: Text(context.t('সবাই (পুরো পরিবার)', 'Everyone (Care Space)')),
                       ),
                     ],
@@ -553,6 +559,10 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                             setSheetState(() => sheetError = context.t('দয়া করে কিছু লিখুন বা ছবি যোগ করুন', 'Please enter text or attach a photo'));
                             return;
                           }
+                          if (_elderlyList.isNotEmpty && selectedElderlyId == null) {
+                            setSheetState(() => sheetError = context.t('স্মৃতিটি কার জন্য, আগে বেছে নিন', 'Choose who this memory is for'));
+                            return;
+                          }
                           setSheetState(() {
                             saving = true;
                             sheetError = null;
@@ -560,7 +570,7 @@ class _CaregiverMemoryBankScreenState extends State<CaregiverMemoryBankScreen> {
                           final payload = <String, dynamic>{
                             'raw_text': txt.isNotEmpty ? txt : (context.isBn ? 'সংরক্ষিত ছবি' : 'Saved Photo'),
                             if (base64Img != null) 'image_data': base64Img,
-                            if (selectedElderlyId != null) 'elderly_id': selectedElderlyId,
+                            if (selectedElderlyId != null && selectedElderlyId != _kEveryone) 'elderly_id': selectedElderlyId,
                             if (selectedCategory != 'Auto') 'category': selectedCategory,
                           };
                           final res = await ApiClient.post('/memories', payload);

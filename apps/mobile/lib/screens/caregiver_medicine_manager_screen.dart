@@ -244,9 +244,9 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
     final dosageCtrl = TextEditingController(
       text: context.t('১টি ট্যাবলেট (খাওয়ার পরে)', '1 tablet (after meal)'),
     );
-    int selectedElderlyId = (widget.initialElderlyId != null && _elderlyList.any((e) => e['id'] == widget.initialElderlyId))
-        ? widget.initialElderlyId!
-        : (_elderlyList.first['id'] as int);
+    // With several elderly members the caregiver must choose who the medicine is for;
+    // nothing is preselected, so a dose can never land on the wrong person by default.
+    int? selectedElderlyId = _elderlyList.length == 1 ? _elderlyList.first['id'] as int : null;
     final List<TimeOfDay> selectedTimes = [const TimeOfDay(hour: 9, minute: 0)];
     bool isSaving = false;
     String? dialogError;
@@ -278,14 +278,15 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
                 ),
                 const SizedBox(height: 6),
-                DropdownButtonFormField<int>(
+                DropdownButtonFormField<int?>(
                   initialValue: selectedElderlyId,
+                  hint: Text(context.t('কার জন্য? বেছে নিন', 'Who is this for? Choose')),
                   decoration: const InputDecoration(
                     prefixIcon: Icon(Iconsax.user, size: 20),
                   ),
                   items: _elderlyList.map((e) {
                     final fullName = '${e['first_name'] ?? ''} ${e['last_name'] ?? ''}'.trim();
-                    return DropdownMenuItem<int>(
+                    return DropdownMenuItem<int?>(
                       value: e['id'] as int,
                       child: Text(fullName.isNotEmpty ? fullName : 'Elderly #${e['id']}'),
                     );
@@ -391,6 +392,10 @@ class _CaregiverMedicineManagerScreenState extends State<CaregiverMedicineManage
                   : () async {
                       if (nameCtrl.text.trim().isEmpty) {
                         setDialogState(() => dialogError = context.t('ওষুধের নাম লিখুন', 'Enter medicine name'));
+                        return;
+                      }
+                      if (selectedElderlyId == null) {
+                        setDialogState(() => dialogError = context.t('ওষুধটি কার জন্য, আগে বেছে নিন', 'Choose who this medicine is for'));
                         return;
                       }
                       setDialogState(() {
