@@ -27,6 +27,15 @@ Once filled, these choices are FINAL. Do not swap or mix alternatives without ex
 - Screens that hide the bottom nav (initial list, see Section 9B): login/registration/forgot-password, AI assistant chat, record memory, emergency/SOS alarm, PDF/report viewer; decide and state per screen during migration.
 - Push notifications provider (FCM / OneSignal / none): FCM (existing `firebase_messaging` + `flutter_local_notifications` for alarms).
 - External deep links (custom scheme / Android App Links + iOS Universal Links domains / none): none (notification taps still route through the internal deep link resolver, Section 9C-F).
+- Notification tap targets (user requirement, 2026-12-13): tapping ANY push or local notification MUST open the exact related place — a screen, bottom sheet, dialog or alert dialog — through the deep link resolver, in foreground, background and terminated states, with the full parent stack so back works level by level. Planned mapping (finalize paths in `AppPaths` during migration):
+  - `EMERGENCY_SOS_ALARM` (caregiver) -> alerts screen + SOS alarm dialog for that `alert_id` (acknowledge / call patient)
+  - `MISSED_DOSE_ALERT` (caregiver) -> alerts screen + missed-dose detail sheet for that `log_id`
+  - `CONFUSION_ALERT` (caregiver) -> alerts screen + confusion detail sheet for that event
+  - `MEDICINE_REMINDER_DUE` (elderly) -> today's medicines + "take this dose" sheet for that `log_id`
+  - `HEALTH_REMINDER_DUE` (elderly) -> reminders screen + reminder dialog for that `reminder_id`
+  - `PASSWORD_RESET_OTP` (caregiver) -> notifications/alerts screen + dialog showing the code
+  - `SYNC_REMINDERS` is silent (data only): it never shows a notification and has no tap target.
+  Payload ids are untrusted input: validate against the allow-list and fall back to the parent screen when the item no longer exists.
 - Networking (Dio / http / GraphQL / Firebase): Dio (replaces `http`).
 - Local storage (Hive / Isar / Drift / SharedPreferences / none): keep existing — `flutter_secure_storage` (tokens, user-scoped offline cache and offline queues).
 - Offline & caching policy (online-only / stale-while-revalidate / offline-first): offline-first for today's medicines, reminders, memories and care contacts (cached + offline write queue); online-only for auth, admin and reports.
