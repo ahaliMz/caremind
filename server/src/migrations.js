@@ -187,6 +187,22 @@ async function runMigrations() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    // 7b. Mood check-ins (companion feature): the elderly person's own mood per day
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS mood_checkins (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        care_space_id BIGINT NOT NULL,
+        elderly_id BIGINT NOT NULL,
+        mood VARCHAR(10) NOT NULL,
+        note VARCHAR(500) NULL,
+        source VARCHAR(10) NOT NULL DEFAULT 'checkin',
+        local_date DATE NOT NULL,
+        alert_sent TINYINT NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_mood_person_day (care_space_id, elderly_id, local_date)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     // 8. Random family invite codes (old codes were the guessable CARE-<id>)
     await ensureColumn('care_spaces', 'join_code', 'VARCHAR(20) NULL');
     await backfillFamilyCodes();

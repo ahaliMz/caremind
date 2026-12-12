@@ -8,7 +8,8 @@ const nodeTestFiles = [
   'test_engine_isolation.js',
   'test_grounding.js',
   'test_phase9.js',
-  'test_phase10.js'
+  'test_phase10.js',
+  'test_moods.js'
 ];
 
 function runCommand(cmd, args, cwd, env = process.env) {

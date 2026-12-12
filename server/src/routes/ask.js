@@ -1,5 +1,6 @@
 const express = require('express');
 const pool = require('../db');
+const { recordMood } = require('../utils/mood');
 const auth = require('../middleware/auth');
 const aiClient = require('../aiClient');
 const { sendAlertPushToCaregivers, sendReminderSyncToElderly, sendSosAlarmToCaregivers } = require('../firebase');
@@ -1164,6 +1165,19 @@ function buildWhoForQuestion(elderly, isEn) {
   return `আপনার দেখাশোনায় ${countBn} জন আছেন। এটা কার জন্য — ${list}? নামটা বলুন বা নিচে চাপুন, আমি তাঁর জন্যই সেভ করব।`;
 }
 
+const CHAT_LOW_MOOD_WORDS = ['মন খারাপ', 'ভালো নেই', 'ভাল নেই', 'একাকী', 'feeling sad', 'sad'].map(w => nfc(w));
+
+/** Mood said in chat: fear/loneliness and "মন খারাপ" are low, "ভালো আছি" is good. */
+function moodFromSmallTalk(intent, text) {
+  if (intent === 'small_talk_comfort') return 'low';
+  if (intent === 'small_talk_well') return 'good';
+  if (intent === 'small_talk_care') {
+    const lower = nfc(text).toLowerCase();
+    return CHAT_LOW_MOOD_WORDS.some(w => hasWord(lower, w)) ? 'low' : null;
+  }
+  return null;
+}
+
 async function resolveTargetElderlyId(req) {
   if (req.user.role === 'Elderly') return req.user.id;
   const reqId = req.body.elderly_id ? parseInt(req.body.elderly_id, 10) : null;
@@ -2079,6 +2093,15 @@ router.post('/', auth, async (req, res) => {
     // 9. SMALL TALK, GREETINGS, WELL-BEING, HELP, DATE/TIME
     // =========================================================================
     if (smallTalkPreview) {
+      // What the person says about how they feel also counts as a mood check-in
+      // (only their own words; "শরীর খারাপ" is about the body, not the mood).
+      if (req.user.role === 'Elderly' && careSpaceId) {
+        const chatMood = moodFromSmallTalk(smallTalkPreview.intent, rawText);
+        if (chatMood) {
+          recordMood({ careSpaceId, elderlyId: userId, mood: chatMood, note: userSaid, source: 'chat', tzOffsetMinutes: tzOffset })
+            .catch(err => console.error('[Mood from chat]', err.message));
+        }
+      }
       await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: smallTalkPreview.intent, answer: smallTalkPreview.answer });
       return res.json({
         success: true,

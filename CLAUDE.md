@@ -34,6 +34,7 @@ Once filled, these choices are FINAL. Do not swap or mix alternatives without ex
   - `MEDICINE_REMINDER_DUE` (elderly) -> today's medicines + "take this dose" sheet for that `log_id`
   - `HEALTH_REMINDER_DUE` (elderly) -> reminders screen + reminder dialog for that `reminder_id`
   - `PASSWORD_RESET_OTP` (caregiver) -> notifications/alerts screen + dialog showing the code
+  - `MOOD_LOW_ALERT` (caregiver; low mood on 2 of the last 3 days, at most once a day) -> `/caregiver/mood/week?elderly=<elderly_id>` (implemented in `core/navigation/deep_link_resolver.dart`)
   - `SYNC_REMINDERS` is silent (data only): it never shows a notification and has no tap target.
   Payload ids are untrusted input: validate against the allow-list and fall back to the parent screen when the item no longer exists.
 - Networking (Dio / http / GraphQL / Firebase): Dio (replaces `http`).
