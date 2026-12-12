@@ -16,6 +16,10 @@ router.post('/device-token', auth, async (req, res) => {
 });
 
 router.post('/sos', auth, async (req, res) => {
+  if (!req.user.care_space_id) {
+    // Nobody would receive this alert; tell the app so it offers a direct phone call instead.
+    return res.status(409).json({ error: 'No care space linked. Please call your caregiver directly.', code: 'NO_CARE_SPACE' });
+  }
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
@@ -62,7 +66,8 @@ router.post('/sos', auth, async (req, res) => {
 
     res.json({ success: true, id: alertId, push: pushResult });
   } catch (err) {
-    await connection.rollback();
+    console.error('[SOS Error]:', err.message);
+    try { await connection.rollback(); } catch (_) {}
     res.status(500).json({ error: 'Internal error' });
   } finally {
     connection.release();

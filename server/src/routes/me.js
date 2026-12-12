@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../db');
 const auth = require('../middleware/auth');
+const { getFamilyCode } = require('../utils/familyCode');
 
 const router = express.Router();
 
@@ -29,7 +30,7 @@ router.get('/me', auth, async (req, res) => {
     if (req.user.care_space_id) {
       const [cs] = await pool.execute('SELECT name FROM care_spaces WHERE id = ?', [req.user.care_space_id]);
       if (cs.length > 0) careSpaceName = cs[0].name;
-      familyCode = `CARE-${req.user.care_space_id}`;
+      familyCode = await getFamilyCode(pool, req.user.care_space_id);
     }
 
     res.json({ 
@@ -83,7 +84,7 @@ router.patch('/me', auth, async (req, res) => {
 
     // Password update handling
     if (new_password) {
-      if (new_password.length < 6) {
+      if (typeof new_password !== 'string' || new_password.length < 6) {
         return res.status(400).json({ error: 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে (Password min 6 chars)' });
       }
 
@@ -158,9 +159,13 @@ router.patch('/me', auth, async (req, res) => {
       if (epUpdates.length > 0) {
         const [existingEp] = await pool.execute('SELECT id FROM elderly_profiles WHERE user_id = ? LIMIT 1', [req.user.id]);
         if (existingEp.length === 0) {
+          if (!req.user.care_space_id) {
+            // Never attach a medical profile to someone else's care space.
+            return res.status(409).json({ error: 'Join a care space before saving medical details' });
+          }
           await pool.execute(
             'INSERT INTO elderly_profiles (user_id, care_space_id) VALUES (?, ?)',
-            [req.user.id, req.user.care_space_id || 1]
+            [req.user.id, req.user.care_space_id]
           );
         }
         epValues.push(req.user.id);

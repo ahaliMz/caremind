@@ -3,6 +3,7 @@ const PDFDocument = require('pdfkit');
 const pool = require('../db');
 const auth = require('../middleware/auth');
 const requireRole = require('../middleware/requireRole');
+const { signDownloadToken } = require('../utils/tokens');
 
 const router = express.Router();
 
@@ -160,6 +161,22 @@ router.get('/adherence', auth, requireRole(['Doctor', 'Caregiver', 'Admin']), as
     console.error('[Adherence Report JSON Error]:', err);
     res.status(500).json({ error: 'Failed to fetch adherence data' });
   }
+});
+
+/**
+ * POST /api/reports/adherence-link
+ * Returns a PDF URL that works for 2 minutes. The app opens it in the browser, so the
+ * long-lived login token never appears in a URL, browser history or server logs.
+ */
+router.post('/adherence-link', auth, requireRole(['Doctor', 'Caregiver', 'Admin']), (req, res) => {
+  const path = `${req.baseUrl}/adherence.pdf`;
+  const params = new URLSearchParams();
+  for (const key of ['elderly_id', 'care_space_id']) {
+    const v = req.body?.[key] ?? req.query?.[key];
+    if (v !== undefined && v !== null && v !== '') params.set(key, String(parseInt(v, 10)));
+  }
+  params.set('token', signDownloadToken(req.user.id, path));
+  res.json({ path: `${path}?${params.toString()}`, expires_in: 120 });
 });
 
 /**

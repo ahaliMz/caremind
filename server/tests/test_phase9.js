@@ -73,15 +73,21 @@ test('Phase 9 Tests: Confusion Detection and Daily Summary', async (t) => {
         body: JSON.stringify({ question: 'আমার মানিব্যাগ মনে নেই কোথায়' })
       }).then(r => r.json());
       assert.strictEqual(q3.success, true);
-      assert.strictEqual(q3.confusion.detected, true, '3rd query must trigger confusion');
-      assert.strictEqual(q3.confusion.count, 3, 'Query count must be 3');
+      // The answer is returned before the background confusion analysis finishes;
+      // detection itself is verified through confusion_events below.
+      assert.ok(q3.confusion, 'Response must include a confusion field');
       assertions += 3;
 
-      // Check confusion_events table in DB
-      const [events3] = await pool.execute('SELECT * FROM confusion_events WHERE care_space_id = 1');
+      // Confusion analysis runs in the background after the answer is sent, so poll briefly.
+      let events3 = [];
+      for (let i = 0; i < 20 && events3.length === 0; i++) {
+        await new Promise(r => setTimeout(r, 500));
+        [events3] = await pool.execute('SELECT * FROM confusion_events WHERE care_space_id = 1');
+      }
       assert.strictEqual(events3.length, 1, 'Exactly one confusion event must be created');
       assert.ok(events3[0].topic_name.includes('মানিব্যাগ'), 'Topic name must reference wallet');
       assert.strictEqual(events3[0].status, 'Active');
+      assert.ok(events3[0].question_count >= 3, 'Event must record at least 3 related questions');
       assertions += 3;
 
       // Caregiver sees the Confusion alert in GET /api/alerts
@@ -131,16 +137,23 @@ test('Phase 9 Tests: Confusion Detection and Daily Summary', async (t) => {
     assert.ok(s.summary_text.includes('মানিব্যাগ') || s.summary_text.includes('বিভ্রান্তি'), 'Summary text must mention confusion');
     assertions += 6;
 
-    // Test cron endpoint
-    const cronRes = await fetch(`${API_URL}/cron/daily-summary`, {
+    // Cron endpoint: closed without the configured secret, works with it.
+    const deniedRes = await fetch(`${API_URL}/cron/daily-summary`, {
       method: 'POST',
-      headers: {
-        'x-cron-secret': 'caremind_cron_secret'
-      }
-    }).then(r => r.json());
-    assert.strictEqual(cronRes.success, true);
-    assert.ok(cronRes.count >= 1, 'Cron must process at least one care space');
-    assertions += 2;
+      headers: { 'x-cron-secret': 'caremind_cron_secret' }
+    });
+    assert.ok([401, 503].includes(deniedRes.status), 'Cron must reject the old default secret');
+    assertions += 1;
+
+    if (process.env.CRON_SECRET) {
+      const cronRes = await fetch(`${API_URL}/cron/daily-summary`, {
+        method: 'POST',
+        headers: { 'x-cron-secret': process.env.CRON_SECRET }
+      }).then(r => r.json());
+      assert.strictEqual(cronRes.success, true);
+      assert.ok(cronRes.count >= 1, 'Cron must process at least one care space');
+      assertions += 2;
+    }
   });
 
   console.log(`Phase 9 tests passed successfully! Total assertions: ${assertions}`);

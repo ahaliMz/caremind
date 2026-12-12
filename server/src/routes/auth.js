@@ -1,11 +1,14 @@
 const express = require('express');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const { signAccessToken, signRefreshToken, verify, isRefreshPayload } = require('../utils/tokens');
+const { createUniqueFamilyCode, findSpaceByFamilyCode, normalizeFamilyCode } = require('../utils/familyCode');
 const pool = require('../db');
-const config = require('../config');
 const auth = require('../middleware/auth');
 const { sendAlertPushToCaregivers } = require('../firebase');
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MIN_PASSWORD_LENGTH = 6;
 
 const router = express.Router();
 
@@ -53,8 +56,10 @@ router.post('/login', async (req, res) => {
     // Success, clear attempts
     await pool.execute('DELETE FROM login_attempts WHERE email = ?', [email]);
 
-    const accessToken = jwt.sign({ id: user.id }, config.jwtSecret, { expiresIn: '15m' });
-    const refreshToken = jwt.sign({ id: user.id }, config.jwtSecret, { expiresIn: '7d' });
+    const accessToken = signAccessToken(user.id);
+    const refreshToken = signRefreshToken(user.id);
+    // Drop this user's expired refresh tokens so the table does not grow forever.
+    await pool.execute('DELETE FROM refresh_tokens WHERE user_id = ? AND expires_at <= NOW()', [user.id]);
 
     // Store refresh token
     const tokenHash = await bcrypt.hash(refreshToken, 10);
@@ -96,8 +101,17 @@ router.post('/register', async (req, res) => {
     family_code
   } = req.body;
 
-  if (!email || !password) {
+  if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
     return res.status(400).json({ error: 'Email and password required' });
+  }
+  if (!EMAIL_RE.test(email.trim())) {
+    return res.status(400).json({ error: 'সঠিক ইমেইল ঠিকানা দিন (Please enter a valid email address)' });
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return res.status(400).json({ error: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে (Password must be at least 6 characters)' });
+  }
+  if (!first_name || !String(first_name).trim()) {
+    return res.status(400).json({ error: 'প্রথম নাম আবশ্যক (First name is required)' });
   }
 
   const validRoles = ['Elderly', 'Caregiver'];
@@ -130,29 +144,24 @@ router.post('/register', async (req, res) => {
     let spaceTitle = spaceName;
 
     // If family_code is provided, connect to that existing care space
+    let familyCode = null;
     if (family_code && String(family_code).trim().length > 0) {
-      const match = String(family_code).trim().toUpperCase().match(/^CARE-(\d+)$/);
-      const parsedSpaceId = match ? parseInt(match[1], 10) : null;
-      if (parsedSpaceId) {
-        const [existingSpace] = await connection.execute(
-          'SELECT id, name FROM care_spaces WHERE id = ?',
-          [parsedSpaceId]
-        );
-        if (existingSpace.length > 0) {
-          spaceId = existingSpace[0].id;
-          spaceTitle = existingSpace[0].name;
-        } else {
-          await connection.rollback();
-          return res.status(404).json({ 
-            error: 'প্রদত্ত ফ্যামিলি কোডের কোনো কেয়ার স্পেস পাওয়া যায়নি। অনুগ্রহ করে সঠিক কোড দিন (Invalid family code).' 
-          });
-        }
-      } else {
+      const { code, space } = await findSpaceByFamilyCode(connection, family_code);
+      if (!code) {
         await connection.rollback();
-        return res.status(400).json({ 
-          error: 'ফ্যামিলি কোডের ফরম্যাট সঠিক নয় (যেমন: CARE-1) (Invalid family code format).' 
+        return res.status(400).json({
+          error: 'ফ্যামিলি কোডের ফরম্যাট সঠিক নয় (যেমন: CARE-7KQ2PM) (Invalid family code format).'
         });
       }
+      if (!space) {
+        await connection.rollback();
+        return res.status(404).json({
+          error: 'প্রদত্ত ফ্যামিলি কোডের কোনো কেয়ার স্পেস পাওয়া যায়নি। অনুগ্রহ করে সঠিক কোড দিন (Invalid family code).'
+        });
+      }
+      spaceId = space.id;
+      spaceTitle = space.name;
+      familyCode = space.join_code;
     }
 
     const hash = await bcrypt.hash(password, 10);
@@ -170,9 +179,10 @@ router.post('/register', async (req, res) => {
     const userId = userRes.insertId;
 
     if (!spaceId) {
+      familyCode = await createUniqueFamilyCode(connection);
       const [spaceRes] = await connection.execute(
-        'INSERT INTO care_spaces (name) VALUES (?)',
-        [spaceTitle]
+        'INSERT INTO care_spaces (name, join_code) VALUES (?, ?)',
+        [spaceTitle, familyCode]
       );
       spaceId = spaceRes.insertId;
     }
@@ -200,8 +210,8 @@ router.post('/register', async (req, res) => {
       );
     }
 
-    const accessToken = jwt.sign({ id: userId }, config.jwtSecret, { expiresIn: '15m' });
-    const refreshToken = jwt.sign({ id: userId }, config.jwtSecret, { expiresIn: '7d' });
+    const accessToken = signAccessToken(userId);
+    const refreshToken = signRefreshToken(userId);
     const tokenHash = await bcrypt.hash(refreshToken, 10);
 
     await connection.execute(
@@ -214,7 +224,7 @@ router.post('/register', async (req, res) => {
       success: true,
       userId,
       spaceId,
-      family_code: `CARE-${spaceId}`,
+      family_code: familyCode,
       care_space_name: spaceTitle,
       accessToken,
       refreshToken,
@@ -238,13 +248,26 @@ router.post('/register', async (req, res) => {
 });
 
 router.post('/refresh', async (req, res) => {
-  const { refreshToken } = req.body;
-  if (!refreshToken) return res.status(400).json({ error: 'Token required' });
+  const { refreshToken } = req.body || {};
+  if (!refreshToken || typeof refreshToken !== 'string') return res.status(400).json({ error: 'Token required' });
+
+  let decoded;
+  try {
+    decoded = verify(refreshToken);
+  } catch (err) {
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+  if (!isRefreshPayload(decoded)) {
+    return res.status(401).json({ error: 'Invalid token type' });
+  }
 
   try {
-    const decoded = jwt.verify(refreshToken, config.jwtSecret);
+    const [users] = await pool.execute('SELECT is_active FROM users WHERE id = ?', [decoded.id]);
+    if (users.length === 0 || users[0].is_active === 0 || users[0].is_active === false) {
+      return res.status(401).json({ error: 'Account unavailable' });
+    }
     const [tokens] = await pool.execute('SELECT * FROM refresh_tokens WHERE user_id = ? AND expires_at > NOW()', [decoded.id]);
-    
+
     let validToken = null;
     for (const row of tokens) {
       if (await bcrypt.compare(refreshToken, row.token_hash)) {
@@ -255,10 +278,13 @@ router.post('/refresh', async (req, res) => {
 
     if (!validToken) return res.status(401).json({ error: 'Invalid refresh token' });
 
-    const accessToken = jwt.sign({ id: decoded.id }, config.jwtSecret, { expiresIn: '15m' });
+    const accessToken = signAccessToken(decoded.id);
     res.json({ accessToken });
   } catch (err) {
-    res.status(401).json({ error: 'Invalid token' });
+    // Database/network trouble must not look like an expired session, otherwise the
+    // app logs the patient out and discards unsynced offline data.
+    console.error('[Refresh Error]:', err.message);
+    res.status(503).json({ error: 'Service temporarily unavailable' });
   }
 });
 
@@ -450,17 +476,18 @@ router.post('/reset-password', async (req, res) => {
       const normalizeDigits = (val) => String(val || '').replace(/\D/g, '');
       const userPhoneDigits = normalizeDigits(user.phone);
       const inputPhoneDigits = normalizeDigits(phone);
-      const codeMatch = String(family_code).trim().toUpperCase().match(/^CARE-(\d+)$/);
+      const normalizedCode = normalizeFamilyCode(family_code);
 
-      if (userPhoneDigits.length >= 6 && inputPhoneDigits.length >= 6 && codeMatch) {
+      if (userPhoneDigits.length >= 6 && inputPhoneDigits.length >= 6 && normalizedCode) {
         const suffixLen = Math.min(10, userPhoneDigits.length, inputPhoneDigits.length);
         const phoneMatched = userPhoneDigits.slice(-suffixLen) === inputPhoneDigits.slice(-suffixLen);
-        const targetSpaceId = parseInt(codeMatch[1], 10);
 
-        if (phoneMatched && targetSpaceId) {
+        if (phoneMatched) {
           const [memberRows] = await pool.execute(
-            'SELECT id FROM care_space_members WHERE user_id = ? AND care_space_id = ? LIMIT 1',
-            [user.id, targetSpaceId]
+            `SELECT m.id FROM care_space_members m
+             JOIN care_spaces cs ON cs.id = m.care_space_id
+             WHERE m.user_id = ? AND cs.join_code = ? LIMIT 1`,
+            [user.id, normalizedCode]
           );
           if (memberRows.length > 0) {
             verified = true;

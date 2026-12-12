@@ -1,7 +1,29 @@
 function parseTzOffset(raw, fallback = 360) {
+  if (raw === undefined || raw === null || raw === '') return fallback;
   const n = Number(raw);
-  return Number.isFinite(n) ? parseInt(raw, 10) : fallback;
+  // Real UTC offsets range from -12:00 to +14:00; anything else is bad input.
+  if (!Number.isFinite(n) || n < -720 || n > 840) return fallback;
+  return Math.trunc(n);
 }
+
+/**
+ * Accepts "9:05", "09:05", "09:05:00", "9:05 PM", "21:15" and returns "HH:MM"
+ * (24h), or null when the value is not a real clock time.
+ */
+function normalizeTimeOfDay(raw) {
+  const match = String(raw || '').trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*(AM|PM))?$/i);
+  if (!match) return null;
+  let h = parseInt(match[1], 10);
+  const m = parseInt(match[2], 10);
+  const ampm = match[3] ? match[3].toUpperCase() : null;
+  if (ampm && (h < 1 || h > 12)) return null;
+  if (ampm === 'PM' && h < 12) h += 12;
+  if (ampm === 'AM' && h === 12) h = 0;
+  if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+const REPEAT_TYPES = ['daily', 'weekly', 'once'];
 
 function getLocalDayBounds(tzOffsetMinutes = 360) {
   const offsetMs = tzOffsetMinutes * 60 * 1000;
@@ -23,4 +45,4 @@ function toUtcDateTimeSql(localDateStr, timeSql, tzOffsetMinutes = 360) {
   return new Date(utcMs).toISOString().slice(0, 19).replace('T', ' ');
 }
 
-module.exports = { parseTzOffset, getLocalDayBounds, toUtcDateTimeSql };
+module.exports = { parseTzOffset, getLocalDayBounds, toUtcDateTimeSql, normalizeTimeOfDay, REPEAT_TYPES };

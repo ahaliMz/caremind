@@ -8,9 +8,12 @@ const router = express.Router();
 
 const aiClient = require('../aiClient');
 
-router.post('/', auth, async (req, res) => {
-  const { raw_text, image_data, elderly_id, category: providedCategory } = req.body;
+router.post('/', auth, requireRole(['Elderly', 'Caregiver', 'Admin']), async (req, res) => {
+  const { raw_text, image_data, elderly_id, category: providedCategory } = req.body || {};
   if (!raw_text && !image_data) return res.status(400).json({ error: 'raw_text or image_data required' });
+  if (raw_text !== undefined && raw_text !== null && typeof raw_text !== 'string') {
+    return res.status(400).json({ error: 'raw_text must be text' });
+  }
 
   // Cap image size to 7MB base64 string (~5MB binary) to prevent server OOM
   if (image_data && typeof image_data === 'string' && image_data.length > 7 * 1024 * 1024) {
@@ -31,8 +34,18 @@ router.post('/', auth, async (req, res) => {
   }
 
   let targetElderlyId = elderly_id ? parseInt(elderly_id, 10) : null;
-  if (!targetElderlyId && req.user.role === 'Elderly') {
+  if (req.user.role === 'Elderly') {
+    // Elderly users always write their own memories.
     targetElderlyId = req.user.id;
+  } else if (targetElderlyId) {
+    const [memberCheck] = await pool.execute(
+      `SELECT u.id FROM care_space_members m JOIN users u ON m.user_id = u.id
+       WHERE m.care_space_id = ? AND u.id = ? AND u.role = 'Elderly'`,
+      [careSpaceId, targetElderlyId]
+    );
+    if (memberCheck.length === 0) {
+      return res.status(403).json({ error: 'Elderly member does not belong to your care space' });
+    }
   }
 
   const validCategories = ['Medicine', 'Object Location', 'Document Location', 'Appointment', 'Person', 'Instruction', 'Health', 'Family', 'Personal Event', 'Other'];
@@ -188,7 +201,7 @@ router.get('/:id', auth, requireOwned('memories'), (req, res) => {
   res.json(req.row);
 });
 
-router.patch('/:id', auth, requireOwned('memories'), async (req, res) => {
+router.patch('/:id', auth, requireRole(['Elderly', 'Caregiver', 'Admin']), requireOwned('memories'), async (req, res) => {
   if (
     req.user.role === 'Elderly' &&
     req.row.created_by !== req.user.id &&

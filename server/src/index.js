@@ -6,6 +6,9 @@ const config = require('./config');
 
 const app = express();
 app.disable('x-powered-by');
+// Render (and most hosts) put the app behind one reverse proxy; without this every
+// client shares the proxy's IP and per-IP rate limits lock everyone out together.
+app.set('trust proxy', 1);
 
 // Lightweight security headers (Helmet-equivalent without extra dependency bloat)
 app.use((req, res, next) => {
@@ -42,17 +45,17 @@ function createRateLimiter(windowMs, maxRequests, message) {
 }
 
 app.use(cors());
-app.use(express.json({ limit: '15mb' }));
-app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(morgan('dev'));
 app.use('/api/auth/register', createRateLimiter(15 * 60 * 1000, 25, 'Too many registration attempts. Try again later.'));
+app.use('/api/auth/login', createRateLimiter(15 * 60 * 1000, 60, 'Too many login attempts. Try again later.'));
+app.use(['/api/auth/forgot-password', '/api/auth/reset-password'], createRateLimiter(15 * 60 * 1000, 20, 'Too many password reset attempts. Try again later.'));
+app.use('/api/care-spaces/join', createRateLimiter(15 * 60 * 1000, 30, 'Too many join attempts. Try again later.'));
 app.use('/api/ask', createRateLimiter(60 * 1000, 60, 'Too many AI requests. Please slow down.'));
 
 const { runMigrations } = require('./migrations');
 const { startBackgroundScheduler } = require('./scheduler');
-runMigrations()
-  .then(() => startBackgroundScheduler())
-  .catch(err => console.error('[Startup Migration Error]:', err.message));
 
 const authRoutes = require('./routes/auth');
 const meRoutes = require('./routes/me');
@@ -119,15 +122,18 @@ app.get(['/health', '/api/health'], async (req, res) => {
   res.json({
     ok: true,
     firebase: isFirebaseInitialized(),
-    ai: aiHealth.ok ? (aiHealth.model_loaded ? "ready" : "starting") : "offline",
-    debug: {
-      ai_url: config.aiEngineUrl ? config.aiEngineUrl.replace(/\/+$/, '') : 'default_localhost',
-      ai_ok: aiHealth.ok,
-      ai_err: aiHealth.error || null
-    }
+    ai: aiHealth.ok ? (aiHealth.model_loaded ? "ready" : "starting") : "offline"
   });
 });
 
-app.listen(config.port, () => {
-  console.log(`Server is running on port ${config.port}`);
-});
+// Open the port only after schema migrations finish, so the first requests after a
+// deploy never see a half-migrated database (e.g. a missing join_code column).
+// A migration failure is logged but does not keep the API down.
+runMigrations()
+  .catch(err => console.error('[Startup Migration Error]:', err.message))
+  .finally(() => {
+    app.listen(config.port, () => {
+      console.log(`Server is running on port ${config.port}`);
+      startBackgroundScheduler();
+    });
+  });

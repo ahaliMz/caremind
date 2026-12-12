@@ -168,9 +168,17 @@ router.get('/today', auth, async (req, res) => {
 
 // POST /api/cron/daily-summary
 router.post('/cron/daily-summary', async (req, res) => {
-  const cronSecret = req.headers['x-cron-secret'] || req.query.secret;
-  const expectedSecret = process.env.CRON_SECRET || 'caremind_cron_secret';
-  if (cronSecret !== expectedSecret && req.headers.authorization !== `Bearer ${expectedSecret}`) {
+  // The response contains every patient's summary, so the endpoint stays closed unless a
+  // real secret is configured. Secrets in the query string are not accepted (they get logged).
+  const expectedSecret = process.env.CRON_SECRET;
+  if (!expectedSecret || expectedSecret.length < 16) {
+    return res.status(503).json({ error: 'Cron endpoint disabled: CRON_SECRET is not configured' });
+  }
+  const provided = String(req.headers['x-cron-secret'] || '');
+  const bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const crypto = require('crypto');
+  const safeEq = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+  if (!safeEq(provided, expectedSecret) && !safeEq(bearer, expectedSecret)) {
     return res.status(401).json({ error: 'Unauthorized cron request' });
   }
 

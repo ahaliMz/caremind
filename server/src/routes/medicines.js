@@ -8,6 +8,17 @@ const { parseTzOffset, getLocalDayBounds, toUtcDateTimeSql } = require('../utils
 
 const router = express.Router();
 
+// A dose may still be logged if its time passed less than this long before the schedule
+// was created (e.g. caregiver adds the 9:00 dose at 9:10 and the patient takes it now).
+const NEW_SCHEDULE_GRACE_SECONDS = 30 * 60;
+
+function isBeforeScheduleCreated(scheduledForUtcSql, createdEpochSeconds) {
+  const created = Number(createdEpochSeconds);
+  if (!Number.isFinite(created) || created <= 0) return false;
+  const scheduledEpoch = Date.parse(`${String(scheduledForUtcSql).replace(' ', 'T')}Z`) / 1000;
+  return scheduledEpoch < created - NEW_SCHEDULE_GRACE_SECONDS;
+}
+
 router.get('/', auth, async (req, res) => {
   try {
     const [medicines] = await pool.execute(
@@ -52,7 +63,8 @@ async function ensureTodayMedicineLogs(careSpaceId, targetElderlyId = null, over
   try {
     let query = `
       SELECT ms.id as schedule_id, ms.time_of_day, m.care_space_id, m.elderly_id,
-             COALESCE(m.tz_offset_minutes, 360) as tz_offset_minutes
+             COALESCE(m.tz_offset_minutes, 360) as tz_offset_minutes,
+             UNIX_TIMESTAMP(ms.created_at) as sched_created_epoch
       FROM medicine_schedules ms
       JOIN medicines m ON ms.medicine_id = m.id
       WHERE m.care_space_id = ?
@@ -84,8 +96,11 @@ async function ensureTodayMedicineLogs(careSpaceId, targetElderlyId = null, over
       );
       if (!exists) {
         const scheduledForUtc = toUtcDateTimeSql(bounds.localDateStr, row.time_of_day, tz);
+        // A dose whose time had already passed when the schedule was created was never
+        // expected to be taken today; creating it would instantly raise a false "missed" alert.
+        if (isBeforeScheduleCreated(scheduledForUtc, row.sched_created_epoch)) continue;
         await pool.execute(
-          `INSERT INTO medicine_logs (care_space_id, schedule_id, scheduled_for, status)
+          `INSERT IGNORE INTO medicine_logs (care_space_id, schedule_id, scheduled_for, status)
            VALUES (?, ?, ?, 'Pending')`,
           [row.care_space_id, row.schedule_id, scheduledForUtc]
         );
@@ -156,20 +171,25 @@ router.post('/', auth, requireRole(['Elderly', 'Caregiver', 'Admin']), async (re
     const { localDateStr } = getLocalDayBounds(tzOffset);
 
     const createdSchedules = [];
+    const nowEpoch = Date.now() / 1000;
     for (const timeSql of normalizedTimes) {
       const [schedRes] = await connection.execute(
         'INSERT INTO medicine_schedules (medicine_id, time_of_day) VALUES (?, ?)',
         [medicineId, timeSql]
       );
       const scheduledForUtc = toUtcDateTimeSql(localDateStr, timeSql, tzOffset);
-      const [logRes] = await connection.execute(
-        `INSERT INTO medicine_logs (care_space_id, schedule_id, scheduled_for, status)
-         VALUES (?, ?, ?, 'Pending')`,
-        [req.user.care_space_id, schedRes.insertId, scheduledForUtc]
-      );
+      let logId = null;
+      if (!isBeforeScheduleCreated(scheduledForUtc, nowEpoch)) {
+        const [logRes] = await connection.execute(
+          `INSERT IGNORE INTO medicine_logs (care_space_id, schedule_id, scheduled_for, status)
+           VALUES (?, ?, ?, 'Pending')`,
+          [req.user.care_space_id, schedRes.insertId, scheduledForUtc]
+        );
+        logId = logRes.insertId || null;
+      }
       createdSchedules.push({
         schedule_id: schedRes.insertId,
-        log_id: logRes.insertId,
+        log_id: logId,
         time_of_day: timeSql.slice(0, 5),
       });
     }
@@ -185,7 +205,7 @@ router.post('/', auth, requireRole(['Elderly', 'Caregiver', 'Admin']), async (re
       schedules: JSON.stringify(createdSchedules),
     }).catch(() => {});
 
-    res.json({ success: true, id: medicineId, schedules: normalizedTimes });
+    res.json({ success: true, id: medicineId, schedules: normalizedTimes, created_schedules: createdSchedules });
   } catch (err) {
     try { await connection.rollback(); } catch (_) {}
     console.error('[POST /medicines Error]:', err);
@@ -337,15 +357,23 @@ async function autoEscalateMissedDoses(careSpaceId, targetElderlyId = null) {
     const [overdueLogs] = await pool.execute(query, params);
     if (overdueLogs.length === 0) return 0;
 
-    for (const log of overdueLogs) {
-      await pool.execute('UPDATE medicine_logs SET status = "Missed" WHERE id = ?', [log.id]);
+    const [caregivers] = await pool.execute(
+      `SELECT m.user_id FROM care_space_members m
+       JOIN users u ON m.user_id = u.id
+       WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
+      [careSpaceId]
+    );
 
-      const [caregivers] = await pool.execute(
-        `SELECT m.user_id FROM care_space_members m
-         JOIN users u ON m.user_id = u.id
-         WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
-        [careSpaceId]
+    let escalated = 0;
+    for (const log of overdueLogs) {
+      // Only flip rows that are STILL pending: the patient may have tapped "Taken" a moment
+      // ago, and a concurrent run (scheduler + app refresh) must not alert twice.
+      const [upd] = await pool.execute(
+        "UPDATE medicine_logs SET status = 'Missed' WHERE id = ? AND status = 'Pending'",
+        [log.id]
       );
+      if (!upd.affectedRows) continue;
+      escalated++;
 
       const patientName = `${log.first_name || ''} ${log.last_name || ''}`.trim() || 'প্রবীণ সদস্য';
       const notifTitle = '⚠️ ওষুধ গ্রহণের সময় অতিক্রান্ত (Missed Dose Alert)';
@@ -367,7 +395,7 @@ async function autoEscalateMissedDoses(careSpaceId, targetElderlyId = null) {
       }).catch(() => {});
     }
 
-    return overdueLogs.length;
+    return escalated;
   } catch (err) {
     console.warn('[Auto Escalate Missed Doses Error]:', err.message);
     return 0;
@@ -376,18 +404,19 @@ async function autoEscalateMissedDoses(careSpaceId, targetElderlyId = null) {
 
 router.get('/today', auth, async (req, res) => {
   let targetElderlyId = req.user.id;
-  if (req.user.role === 'Caregiver') {
-    if (req.query.elderly_id) {
-      targetElderlyId = parseInt(req.query.elderly_id, 10);
-    } else {
-      const [members] = await pool.execute(`
-        SELECT u.id FROM care_space_members m
-        JOIN users u ON m.user_id = u.id
-        WHERE m.care_space_id = ? AND u.role = 'Elderly' LIMIT 1
-      `, [req.user.care_space_id]);
-      if (members.length > 0) {
-        targetElderlyId = members[0].id;
-      }
+  if (req.user.role !== 'Elderly') {
+    // Caregivers, doctors and admins look at one elderly member of their care space.
+    const requested = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
+    const [members] = await pool.execute(`
+      SELECT u.id FROM care_space_members m
+      JOIN users u ON m.user_id = u.id
+      WHERE m.care_space_id = ? AND u.role = 'Elderly'
+      ORDER BY u.id ASC
+    `, [req.user.care_space_id]);
+    if (requested && members.some(m => m.id === requested)) {
+      targetElderlyId = requested;
+    } else if (members.length > 0) {
+      targetElderlyId = members[0].id;
     }
   }
 
@@ -424,12 +453,22 @@ router.post('/escalate-missed', auth, async (req, res) => {
 });
 
 router.post('/logs/:id/confirm', auth, requireRole(['Elderly', 'Caregiver', 'Admin']), requireOwned('medicine_logs'), async (req, res) => {
-  const { status } = req.body;
+  const { status } = req.body || {};
   if (!['Taken', 'Taken Late', 'Skipped'].includes(status)) {
     return res.status(400).json({ error: 'Invalid status' });
   }
 
   try {
+    if (req.user.role === 'Elderly') {
+      // An elderly user can only record their own doses.
+      const [own] = await pool.execute(
+        `SELECT m.elderly_id FROM medicine_schedules ms JOIN medicines m ON ms.medicine_id = m.id WHERE ms.id = ?`,
+        [req.row.schedule_id]
+      );
+      if (own.length > 0 && own[0].elderly_id && own[0].elderly_id !== req.user.id) {
+        return res.status(403).json({ error: 'Forbidden' });
+      }
+    }
     await pool.execute(
       'UPDATE medicine_logs SET status = ?, action_time = NOW(), action_by = ? WHERE id = ?',
       [status, req.user.id, req.row.id]

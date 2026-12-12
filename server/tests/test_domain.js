@@ -56,8 +56,19 @@ test('Domain API Tests', async (t) => {
         (1, 2, CONCAT(CURDATE(), ' 09:00:00'), 'Pending'),
         (1, 3, CONCAT(CURDATE(), ' 20:00:00'), 'Pending')
       `);
-    } else {
-      await pool.execute("UPDATE medicine_logs SET status = 'Pending' WHERE care_space_id = 1 AND DATE(scheduled_for) = CURDATE() LIMIT 1");
+    }
+    // Make one of today's doses due in the near future so the run does not depend on the
+    // time of day (doses more than 45 minutes overdue are escalated to Missed).
+    const [todayRows] = await pool.execute(`
+      SELECT ml.id FROM medicine_logs ml
+      JOIN medicine_schedules ms ON ms.id = ml.schedule_id
+      JOIN medicines m ON m.id = ms.medicine_id
+      WHERE ml.care_space_id = 1 AND m.elderly_id = 1 ORDER BY ml.id DESC LIMIT 1`);
+    if (todayRows.length > 0) {
+      await pool.execute(
+        "UPDATE medicine_logs SET status = 'Pending', scheduled_for = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 MINUTE) WHERE id = ?",
+        [todayRows[0].id]
+      );
     }
 
     // Get today's medicines
@@ -101,14 +112,20 @@ test('Domain API Tests', async (t) => {
     assertions += 3;
   });
 
-  await t.test('4. Elderly cannot create medicine', async () => {
+  await t.test('4. Elderly can add only their own medicine', async () => {
+    // Elderly users manage their own medicines (feature added in 58951d7); the server
+    // always attributes the medicine to the caller, whatever elderly_id is sent.
     const postRes = await fetch(`${API_URL}/medicines`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${elderlyToken}` },
-      body: JSON.stringify({ name: 'Vitamins', elderly_id: 1 })
+      body: JSON.stringify({ name: 'Vitamins', elderly_id: 999 })
     });
-    assert.strictEqual(postRes.status, 403);
-    assertions++;
+    assert.strictEqual(postRes.status, 200);
+    const data = await postRes.json();
+    const [rows] = await pool.execute('SELECT elderly_id FROM medicines WHERE id = ?', [data.id]);
+    assert.strictEqual(rows[0].elderly_id, 1, 'Medicine must belong to the calling elderly user');
+    await pool.execute('DELETE FROM medicines WHERE id = ?', [data.id]);
+    assertions += 2;
   });
 
   console.log(`\nTests passed. Total assertions: ${assertions}`);

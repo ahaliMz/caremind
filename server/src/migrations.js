@@ -45,6 +45,69 @@ async function ensureColumn(table, column, definition) {
   }
 }
 
+async function ensureUniqueIndex(table, indexName, columns) {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT COUNT(*) as cnt FROM information_schema.statistics
+       WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?`,
+      [table, indexName]
+    );
+    if (rows[0].cnt === 0) {
+      await pool.execute(`CREATE UNIQUE INDEX ${indexName} ON ${table} (${columns})`);
+      console.log(`[Migration] Created unique index ${indexName} on ${table}(${columns})`);
+    }
+  } catch (err) {
+    console.warn(`[Migration Notice] ensureUniqueIndex ${indexName}:`, err.message);
+  }
+}
+
+async function backfillFamilyCodes() {
+  try {
+    const { createUniqueFamilyCode } = require('./utils/familyCode');
+    const [spaces] = await pool.execute('SELECT id FROM care_spaces WHERE join_code IS NULL');
+    for (const s of spaces) {
+      const code = await createUniqueFamilyCode(pool);
+      await pool.execute('UPDATE care_spaces SET join_code = ? WHERE id = ? AND join_code IS NULL', [code, s.id]);
+    }
+    if (spaces.length > 0) console.log(`[Migration] Assigned random family codes to ${spaces.length} care space(s)`);
+  } catch (err) {
+    console.warn('[Migration Notice] backfillFamilyCodes:', err.message);
+  }
+}
+
+/**
+ * Removes duplicate medicine_logs rows (same schedule + same time) so a unique index
+ * can be added. Keeps the row that records what actually happened (Taken/Skipped/...)
+ * over a Pending duplicate, otherwise the oldest row.
+ */
+async function dedupeMedicineLogs() {
+  try {
+    const [dups] = await pool.execute(
+      `SELECT schedule_id, scheduled_for, COUNT(*) AS n
+       FROM medicine_logs GROUP BY schedule_id, scheduled_for HAVING COUNT(*) > 1`
+    );
+    let removed = 0;
+    for (const d of dups) {
+      const [rows] = await pool.execute(
+        'SELECT id, status FROM medicine_logs WHERE schedule_id = ? AND scheduled_for = ? ORDER BY id ASC',
+        [d.schedule_id, d.scheduled_for]
+      );
+      const keep = rows.find(r => r.status !== 'Pending' && r.status !== 'Missed')
+        || rows.find(r => r.status === 'Missed')
+        || rows[0];
+      for (const r of rows) {
+        if (r.id !== keep.id) {
+          await pool.execute('DELETE FROM medicine_logs WHERE id = ?', [r.id]);
+          removed++;
+        }
+      }
+    }
+    if (removed > 0) console.log(`[Migration] Removed ${removed} duplicate medicine log row(s)`);
+  } catch (err) {
+    console.warn('[Migration Notice] dedupeMedicineLogs:', err.message);
+  }
+}
+
 /**
  * Run Centralized Idempotent Migrations on Server Startup
  */
@@ -119,6 +182,20 @@ async function runMigrations() {
         INDEX idx_reset_user_exp (user_id, expires_at)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    // 8. Random family invite codes (old codes were the guessable CARE-<id>)
+    await ensureColumn('care_spaces', 'join_code', 'VARCHAR(20) NULL');
+    await backfillFamilyCodes();
+    await ensureUniqueIndex('care_spaces', 'uq_care_spaces_join_code', 'join_code');
+
+    // 9. One log row per scheduled dose. Without this, two devices opening "today" at the
+    //    same moment create duplicate doses (and duplicate missed-dose alerts).
+    await dedupeMedicineLogs();
+    await ensureUniqueIndex('medicine_logs', 'uq_med_logs_schedule_time', 'schedule_id, scheduled_for');
+
+    // 10. Lookups by elderly member
+    await ensureIndex('memories', 'idx_memories_elderly', 'elderly_id');
+    await ensureIndex('care_space_reminders', 'idx_reminders_space_active', 'care_space_id, is_active');
 
     console.log('[Migration] Schema migrations & index verification complete.');
     return true;

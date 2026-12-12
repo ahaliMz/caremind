@@ -1,5 +1,10 @@
 const http = require('http');
 
+if (!process.env.CRON_SECRET) {
+  console.error('[Daily Summary Cron] Set CRON_SECRET (same value as the API server) before running.');
+  process.exit(1);
+}
+
 const options = {
   hostname: '127.0.0.1',
   port: 4000,
@@ -7,7 +12,7 @@ const options = {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'x-cron-secret': process.env.CRON_SECRET || 'caremind_cron_secret'
+    'x-cron-secret': process.env.CRON_SECRET
   }
 };
 
