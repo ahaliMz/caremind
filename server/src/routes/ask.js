@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../db');
 const { recordMood } = require('../utils/mood');
+const reminisce = require('../utils/reminisce');
 const auth = require('../middleware/auth');
 const aiClient = require('../aiClient');
 const { sendAlertPushToCaregivers, sendReminderSyncToElderly, sendSosAlarmToCaregivers } = require('../firebase');
@@ -1201,6 +1202,40 @@ function moodFromSmallTalk(intent, text) {
   return null;
 }
 
+/**
+ * Saves a memory and, in the background, lets the AI engine categorise and embed
+ * it (the same path for every memory the assistant saves). Returns its id.
+ */
+async function saveMemoryRecord({ careSpaceId, userId, elderlyId, text, category = null }) {
+  const [ins] = await pool.execute(
+    'INSERT INTO memories (care_space_id, created_by, elderly_id, raw_text, category, extraction_status) VALUES (?, ?, ?, ?, ?, ?)',
+    [careSpaceId, userId, elderlyId, text, category || 'Other', 'pending']
+  );
+  const memoryId = ins.insertId;
+  (async () => {
+    try {
+      const [uRes, eRes] = await Promise.all([aiClient.understand(text), aiClient.embed(text)]);
+      // A known category (a reminiscence story) is kept; the guess only fills the default.
+      if (uRes.success && uRes.category && !category) {
+        await pool.execute('UPDATE memories SET category = ?, extraction_status = ? WHERE id = ?', [uRes.category, 'completed', memoryId]);
+      } else if (uRes.success) {
+        await pool.execute('UPDATE memories SET extraction_status = ? WHERE id = ?', ['completed', memoryId]);
+      }
+      if (eRes.success && Array.isArray(eRes.vector)) {
+        const buf = Buffer.from(new Float32Array(eRes.vector).buffer);
+        await pool.execute(
+          `INSERT INTO memory_embeddings (memory_id, vector_blob, model_name, dim)
+           VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE vector_blob = VALUES(vector_blob), updated_at = NOW()`,
+          [memoryId, buf, eRes.model_name || 'LightBengaliEmbedder', eRes.dim || 384]
+        );
+      }
+    } catch (err) {
+      console.error('[Memory extraction]', err.message);
+    }
+  })();
+  return memoryId;
+}
+
 async function resolveTargetElderlyId(req) {
   if (req.user.role === 'Elderly') return req.user.id;
   const reqId = req.body.elderly_id ? parseInt(req.body.elderly_id, 10) : null;
@@ -1396,7 +1431,10 @@ router.post('/', auth, async (req, res) => {
 
     const lowerRaw = rawText.toLowerCase();
     if (pendingIntent && CANCEL_PENDING_PHRASES.some(p => lowerRaw.includes(p))) {
-      const answer = isEn ? 'Okay, cancelled. Tell me if you need anything else.' : 'ঠিক আছে, বাতিল করলাম। আর কোনো সাহায্য লাগলে বলুন।';
+      // Ending a story chat is not "cancelling" anything: say goodbye warmly.
+      const answer = pendingIntent.startsWith('awaiting_reminiscence')
+        ? reminisce.text('goodbye', isEn)
+        : (isEn ? 'Okay, cancelled. Tell me if you need anything else.' : 'ঠিক আছে, বাতিল করলাম। আর কোনো সাহায্য লাগলে বলুন।');
       await logTurn({ careSpaceId, userId, rawText: userSaid, intent: 'cancelled', answer });
       return res.json({ success: true, intent: 'cancelled', action_taken: 'chat', answer, is_grounded: true });
     }
@@ -1493,6 +1531,97 @@ router.post('/', auth, async (req, res) => {
         answer,
         suggested_replies: elderlyList.map(e => e.full || e.first),
         is_grounded: true,
+      });
+    }
+
+    // =========================================================================
+    // 0b. REMINISCENCE (companion feature): talk about one of the person's own
+    //     memories, two gentle questions, then offer to save what they told.
+    // =========================================================================
+    const inReminiscence = typeof pendingIntent === 'string' && pendingIntent.startsWith('awaiting_reminiscence');
+    const wantsReminiscence = reminisce.isReminisceTrigger(rawText) || req.body.reminisce === true;
+    if (wantsReminiscence && req.user.role !== 'Elderly') {
+      const answer = reminisce.text('notElderly', isEn);
+      await logTurn({ careSpaceId, userId, rawText: userSaid, intent: 'reminisce_info', answer });
+      return res.json({ success: true, intent: 'reminisce_info', action_taken: 'chat', answer, is_grounded: true });
+    }
+    if (req.user.role === 'Elderly' && (wantsReminiscence || (inReminiscence && reminisce.isAnotherRequest(rawText)))) {
+      const excludeId = inReminiscence ? Number(pendingContext?.memory_id) || null : null;
+      const requestedId = Number.parseInt(req.body.reminisce_memory_id, 10);
+      const memory = await reminisce.pickMemory({
+        careSpaceId,
+        elderlyId: userId,
+        excludeId,
+        memoryId: Number.isFinite(requestedId) ? requestedId : null,
+      }) || (excludeId ? await reminisce.pickMemory({ careSpaceId, elderlyId: userId }) : null);
+      if (!memory) {
+        // Nothing to talk about yet: invite a first memory (the ask-back flow saves the reply).
+        const answer = reminisce.text('noMemories', isEn);
+        await logTurn({ careSpaceId, userId, rawText: userSaid, intent: 'awaiting_memory_details', answer });
+        return res.json({ success: true, intent: 'awaiting_memory_details', action_taken: 'ask_memory_details', answer, is_grounded: true });
+      }
+      const answer = reminisce.openerText(memory, isEn);
+      await logTurn({
+        careSpaceId, userId, rawText: userSaid, intent: 'awaiting_reminiscence_reply', answer,
+        pendingContext: { memory_id: memory.id, category: memory.category, step: 1, story: [] },
+      });
+      return res.json({
+        success: true,
+        intent: 'reminisce',
+        action_taken: 'reminisce',
+        answer,
+        matched_image_data: memory.photo,
+        matched_memory_id: memory.photo ? memory.id : null,
+        suggested_replies: reminisce.text('moreReplies', isEn),
+        contacts: [],
+        is_grounded: true,
+      });
+    }
+    if (req.user.role === 'Elderly' && pendingIntent === 'awaiting_reminiscence_save') {
+      const story = Array.isArray(pendingContext?.story) ? pendingContext.story.filter(s => typeof s === 'string') : [];
+      if (reminisce.isYes(rawText) && story.length) {
+        await saveMemoryRecord({
+          careSpaceId, userId, elderlyId: userId,
+          text: reminisce.storyText(story),
+          category: reminisce.storyCategory(pendingContext?.category),
+        });
+        const answer = reminisce.text('saved', isEn);
+        await logTurn({ careSpaceId, userId, rawText: userSaid, intent: 'reminisce', answer });
+        return res.json({ success: true, intent: 'reminisce', action_taken: 'memory_saved', answer, is_grounded: true });
+      }
+      if (reminisce.isNo(rawText)) {
+        const answer = reminisce.text('notSaved', isEn);
+        await logTurn({ careSpaceId, userId, rawText: userSaid, intent: 'reminisce', answer });
+        return res.json({ success: true, intent: 'reminisce', action_taken: 'chat', answer, is_grounded: true });
+      }
+      // Anything else is a new request; handled normally below.
+    }
+    if (req.user.role === 'Elderly' && pendingIntent === 'awaiting_reminiscence_reply'
+      && !hasQuestionForm(rawText) && ['question', 'save_memory'].includes(commandType)
+      && smallTalkPreview?.intent !== 'small_talk_comfort') {
+      // Their story. Fear or loneliness said mid-story is answered with comfort instead.
+      const memoryId = Number(pendingContext?.memory_id) || 0;
+      const step = Number(pendingContext?.step) || 1;
+      const story = [...(Array.isArray(pendingContext?.story) ? pendingContext.story : []), userSaid].slice(-5);
+      if (step < 2) {
+        const answer = reminisce.followUpText(memoryId, isEn);
+        await logTurn({
+          careSpaceId, userId, rawText: userSaid, intent: 'awaiting_reminiscence_reply', answer,
+          pendingContext: { memory_id: memoryId, category: pendingContext?.category, step: step + 1, story },
+        });
+        return res.json({
+          success: true, intent: 'reminisce', action_taken: 'reminisce', answer,
+          suggested_replies: reminisce.text('moreReplies', isEn), is_grounded: true,
+        });
+      }
+      const answer = reminisce.saveQuestionText(memoryId, isEn);
+      await logTurn({
+        careSpaceId, userId, rawText: userSaid, intent: 'awaiting_reminiscence_save', answer,
+        pendingContext: { memory_id: memoryId, category: pendingContext?.category, step: step + 1, story },
+      });
+      return res.json({
+        success: true, intent: 'reminisce', action_taken: 'reminisce', answer,
+        suggested_replies: reminisce.text('saveReplies', isEn), is_grounded: true,
       });
     }
 
@@ -1912,28 +2041,7 @@ router.post('/', auth, async (req, res) => {
         });
       }
 
-      const [ins] = await pool.execute(
-        'INSERT INTO memories (care_space_id, created_by, elderly_id, raw_text, category, extraction_status) VALUES (?, ?, ?, ?, ?, ?)',
-        [careSpaceId, userId, targetElderlyId, cleanMemory, 'Other', 'pending']
-      );
-      const memoryId = ins.insertId;
-
-      (async () => {
-        try {
-          const [uRes, eRes] = await Promise.all([aiClient.understand(cleanMemory), aiClient.embed(cleanMemory)]);
-          if (uRes.success && uRes.category) {
-            await pool.execute('UPDATE memories SET category = ?, extraction_status = ? WHERE id = ?', [uRes.category, 'completed', memoryId]);
-          }
-          if (eRes.success && Array.isArray(eRes.vector)) {
-            const buf = Buffer.from(new Float32Array(eRes.vector).buffer);
-            await pool.execute(
-              `INSERT INTO memory_embeddings (memory_id, vector_blob, model_name, dim)
-               VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE vector_blob = VALUES(vector_blob), updated_at = NOW()`,
-              [memoryId, buf, eRes.model_name || 'LightBengaliEmbedder', eRes.dim || 384]
-            );
-          }
-        } catch (_) {}
-      })();
+      const memoryId = await saveMemoryRecord({ careSpaceId, userId, elderlyId: targetElderlyId, text: cleanMemory });
 
       const answer = isEn
         ? (answeringAskBack

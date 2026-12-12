@@ -218,6 +218,9 @@ async function runMigrations() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    // 7d. Reminiscence: talk about the memories not talked about for longest first
+    await ensureColumn('memories', 'last_reminisced_at', 'DATETIME NULL');
+
     // 8. Random family invite codes (old codes were the guessable CARE-<id>)
     await ensureColumn('care_spaces', 'join_code', 'VARCHAR(20) NULL');
     await backfillFamilyCodes();
