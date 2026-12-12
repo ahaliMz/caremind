@@ -193,7 +193,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
     try {
       await _flutterTts.setLanguage("bn-BD");
       await _flutterTts.setPitch(1.0);
-      await _flutterTts.setSpeechRate(0.85);
+      await _flutterTts.setSpeechRate(0.46);
 
       _flutterTts.setStartHandler(() {
         if (mounted) setState(() => _isAiSpeaking = true);
@@ -211,6 +211,8 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
       try {
         final isBn = mounted ? context.isBn : true;
         await _flutterTts.setLanguage(isBn ? "bn-BD" : "en-US");
+        await _flutterTts.setPitch(1.0);
+        await _flutterTts.setSpeechRate(0.46);
         await _flutterTts.stop();
         await _flutterTts.speak(text);
       } catch (_) {}

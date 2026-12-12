@@ -146,7 +146,7 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
     try {
       await _flutterTts.setLanguage("bn-BD");
       await _flutterTts.setPitch(1.0);
-      await _flutterTts.setSpeechRate(0.86);
+      await _flutterTts.setSpeechRate(0.46);
 
       _flutterTts.setCompletionHandler(() {
         if (mounted) setState(() => _speakingMsgId = null);
@@ -230,6 +230,8 @@ class _ElderlyAskScreenState extends State<ElderlyAskScreen> {
       return;
     }
     await _flutterTts.setLanguage(isBn ? "bn-BD" : "en-US");
+    await _flutterTts.setPitch(1.0);
+    await _flutterTts.setSpeechRate(0.46);
     await _flutterTts.stop();
     if (mounted) setState(() => _speakingMsgId = msg.id);
     await _flutterTts.speak(msg.text);
