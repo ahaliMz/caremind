@@ -1,0 +1,30 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../l10n/l10n.dart';
+import '../navigation/app_paths.dart';
+import 'app_buttons.dart';
+import 'app_state_views.dart';
+
+/// The router's error page: an unknown or stale location.
+class NotFoundPage extends StatelessWidget {
+  const NotFoundPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.notFoundTitle)),
+      body: AppEmptyView(
+        icon: Icons.explore_off_rounded,
+        message: l10n.notFoundMessage,
+        // The redirect sends a signed-in person on to their own home.
+        action: AppFilledButton(
+          label: l10n.goHome,
+          icon: Icons.home_rounded,
+          onPressed: () => context.go(AppPaths.splash),
+        ),
+      ),
+    );
+  }
+}

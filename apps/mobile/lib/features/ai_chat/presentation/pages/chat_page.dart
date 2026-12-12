@@ -1,0 +1,231 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/navigation/app_paths.dart';
+import '../../../../core/theme/app_motion.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/app_state_views.dart';
+import '../../domain/chat_message.dart';
+import '../chat_destinations.dart';
+import '../state/chat_controller.dart';
+import '../state/chat_state.dart';
+import '../state/voice_controller.dart';
+import '../widgets/chat_composer.dart';
+import '../widgets/chat_skeleton.dart';
+import '../widgets/chat_thread.dart';
+import '../widgets/chat_welcome.dart';
+
+/// The assistant chat: text and voice, full screen (no bottom navigation).
+class ChatPage extends ConsumerWidget {
+  const ChatPage({super.key, required this.scope});
+
+  final ChatScope scope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+
+    // A new answer: read it aloud (and listen again in conversation mode); an
+    // "open …" answer opens its screen, but only while this page is on top.
+    ref.listen<ChatMessage?>(
+      chatControllerProvider(
+        scope,
+      ).select((s) => s.messages.isEmpty ? null : s.messages.last),
+      (previous, next) {
+        if (next == null ||
+            next.isUser ||
+            previous?.id == next.id ||
+            !next.id.startsWith('l')) {
+          return;
+        }
+        final languageCode = Localizations.localeOf(context).languageCode;
+        ref
+            .read(voiceControllerProvider(scope).notifier)
+            .onAssistantReply(next, languageCode: languageCode);
+        final destination = next.destination;
+        final path = destination == null
+            ? null
+            : destinationPath(destination, scope);
+        if (path != null && (ModalRoute.of(context)?.isCurrent ?? false)) {
+          context.push(path);
+        }
+      },
+    );
+    ref.listen<VoiceNotice?>(
+      voiceControllerProvider(scope).select((v) => v.notice),
+      (previous, next) {
+        if (next == null) return;
+        showAppSnackBar(
+          context,
+          next == VoiceNotice.micPermissionDenied
+              ? l10n.chatMicPermission
+              : l10n.chatSpeechUnavailable,
+        );
+        ref.read(voiceControllerProvider(scope).notifier).clearNotice();
+      },
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 0,
+        title: _ChatTitle(scope: scope),
+        actions: [
+          _ReadAloudButton(scope: scope),
+          IconButton(
+            tooltip: l10n.chatSearchTooltip,
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => context.push(
+              AppPaths.chatSearch(scope.owner, elderlyId: scope.elderlyId),
+            ),
+          ),
+          _NewChatButton(scope: scope),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppSizes.chatMaxWidth),
+            child: Column(
+              children: [
+                Expanded(child: _ChatBody(scope: scope)),
+                ChatComposer(
+                  scope: scope,
+                  keyboardOpen: MediaQuery.viewInsetsOf(context).bottom > 0,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Skeleton, error, welcome or conversation, cross-faded by state (9D-B.6).
+class _ChatBody extends ConsumerWidget {
+  const _ChatBody({required this.scope});
+
+  final ChatScope scope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final history = ref.watch(
+      chatControllerProvider(scope).select((s) => s.history),
+    );
+    final empty = ref.watch(
+      chatControllerProvider(
+        scope,
+      ).select((s) => s.messages.isEmpty && !s.isSending),
+    );
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Widget child = switch ((history, empty)) {
+      (HistoryStatus.loading, true) => ChatSkeleton(
+        key: const ValueKey('skeleton'),
+        scope: scope,
+      ),
+      (HistoryStatus.failed, true) => AppErrorView(
+        key: const ValueKey('error'),
+        message: context.l10n.chatHistoryFailed,
+        onRetry: ref.read(chatControllerProvider(scope).notifier).retryHistory,
+      ),
+      (_, true) => ChatWelcome(key: const ValueKey('welcome'), scope: scope),
+      _ => ChatThread(key: const ValueKey('thread'), scope: scope),
+    };
+    return AnimatedSwitcher(
+      duration: reduceMotion
+          ? Duration.zero
+          : AppMotion.fadeThroughIncomingFade,
+      switchInCurve: AppMotion.curve,
+      child: child,
+    );
+  }
+}
+
+class _ChatTitle extends ConsumerWidget {
+  const _ChatTitle({required this.scope});
+
+  final ChatScope scope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final connected = ref.watch(
+      chatControllerProvider(scope).select((s) => s.connected),
+    );
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            l10n.chatTitle,
+            overflow: TextOverflow.fade,
+            softWrap: false,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Semantics(
+          label: connected ? l10n.chatStatusReady : l10n.chatStatusConnecting,
+          child: Container(
+            width: AppSizes.statusDot,
+            height: AppSizes.statusDot,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: connected ? scheme.primary : scheme.outline,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReadAloudButton extends ConsumerWidget {
+  const _ReadAloudButton({required this.scope});
+
+  final ChatScope scope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(
+      voiceControllerProvider(scope).select((v) => v.readAloud),
+    );
+    final l10n = context.l10n;
+    return IconButton(
+      tooltip: on ? l10n.chatReadAloudOn : l10n.chatReadAloudOff,
+      isSelected: on,
+      icon: const Icon(Icons.volume_off_outlined),
+      selectedIcon: Icon(
+        Icons.volume_up_rounded,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+      onPressed: () =>
+          ref.read(voiceControllerProvider(scope).notifier).setReadAloud(!on),
+    );
+  }
+}
+
+class _NewChatButton extends ConsumerWidget {
+  const _NewChatButton({required this.scope});
+
+  final ChatScope scope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasMessages = ref.watch(
+      chatControllerProvider(scope).select((s) => s.messages.isNotEmpty),
+    );
+    if (!hasMessages) return const SizedBox.shrink();
+    return IconButton(
+      tooltip: context.l10n.chatNewTooltip,
+      icon: const Icon(Icons.edit_square),
+      onPressed: () => context.push(
+        AppPaths.chatNew(scope.owner, elderlyId: scope.elderlyId),
+      ),
+    );
+  }
+}

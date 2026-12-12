@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../core/navigation/app_paths.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
@@ -19,7 +21,6 @@ import 'caregiver_members_screen.dart';
 import 'caregiver_elderly_detail_screen.dart';
 import 'caregiver_add_reminder_screen.dart';
 import 'caregiver_adherence_report_screen.dart';
-import 'elderly_ask_screen.dart';
 import 'my_profile_screen.dart';
 import '../widgets/emergency_medical_card_dialog.dart';
 
@@ -403,15 +404,9 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
             icon: const Icon(Iconsax.magicpen, size: 20, color: AppTheme.primaryDark),
             tooltip: context.t('ভয়েস AI সহকারী', 'Voice AI Assistant'),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ElderlyAskScreen(
-                    elderlyId: _selectedElderly?['id'],
-                    isCaregiverMode: true,
-                  ),
-                ),
-              ).then((_) => _loadDashboard());
+              context
+                  .push(AppPaths.chat(ChatOwner.caregiver, elderlyId: _selectedElderly?['id'] as int?))
+                  .then((_) => _loadDashboard());
             },
           ),
           IconButton(
@@ -823,15 +818,9 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
                   label: context.t('AI সহকারী', 'Voice AI'),
                   color: AppTheme.primaryDark,
                   bg: const Color(0xFFF0FDFA),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ElderlyAskScreen(
-                        elderlyId: _selectedElderly?['id'],
-                        isCaregiverMode: true,
-                      ),
-                    ),
-                  ).then((_) => _loadDashboard()),
+                  onTap: () => context
+                      .push(AppPaths.chat(ChatOwner.caregiver, elderlyId: _selectedElderly?['id'] as int?))
+                      .then((_) => _loadDashboard()),
                 ),
               ),
               const SizedBox(width: 8),

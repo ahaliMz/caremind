@@ -1,0 +1,530 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_bn.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('bn'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'CareMind'**
+  String get appName;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @goHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home'**
+  String get goHome;
+
+  /// No description provided for @notFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get notFoundTitle;
+
+  /// No description provided for @notFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This page doesn\'t exist or is no longer available.'**
+  String get notFoundMessage;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please check your connection.'**
+  String get errorOffline;
+
+  /// No description provided for @errorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is taking too long. Please try again.'**
+  String get errorTimeout;
+
+  /// No description provided for @errorSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Please sign in again.'**
+  String get errorSession;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CareMind AI'**
+  String get chatTitle;
+
+  /// No description provided for @chatStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant is ready'**
+  String get chatStatusReady;
+
+  /// No description provided for @chatStatusConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the assistant'**
+  String get chatStatusConnecting;
+
+  /// No description provided for @chatReadAloudOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading answers aloud: on'**
+  String get chatReadAloudOn;
+
+  /// No description provided for @chatReadAloudOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading answers aloud: off'**
+  String get chatReadAloudOff;
+
+  /// No description provided for @chatSearchTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the chat'**
+  String get chatSearchTooltip;
+
+  /// No description provided for @chatNewTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get chatNewTooltip;
+
+  /// No description provided for @chatWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I help you?'**
+  String get chatWelcomeTitle;
+
+  /// No description provided for @chatWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me anything, or just talk with me. I\'m here with you.'**
+  String get chatWelcomeSubtitle;
+
+  /// No description provided for @chatPromptGlasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are my glasses?'**
+  String get chatPromptGlasses;
+
+  /// No description provided for @chatPromptTodayMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Which medicines today?'**
+  String get chatPromptTodayMedicine;
+
+  /// No description provided for @chatPromptSaveMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'I want to save a memory'**
+  String get chatPromptSaveMemory;
+
+  /// No description provided for @chatPromptHowAreYou.
+  ///
+  /// In en, this message translates to:
+  /// **'How are you?'**
+  String get chatPromptHowAreYou;
+
+  /// No description provided for @chatPromptSetMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Napa 500mg at 9 AM'**
+  String get chatPromptSetMedicine;
+
+  /// No description provided for @chatPromptMedicineStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s today\'s medicine status?'**
+  String get chatPromptMedicineStatus;
+
+  /// No description provided for @chatPromptWalkReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind to walk at 5 PM'**
+  String get chatPromptWalkReminder;
+
+  /// No description provided for @chatComposerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type, or tap the mic and speak…'**
+  String get chatComposerHint;
+
+  /// No description provided for @chatComposerListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… please speak'**
+  String get chatComposerListening;
+
+  /// No description provided for @chatMicStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get chatMicStart;
+
+  /// No description provided for @chatMicStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get chatMicStop;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatHandsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation mode'**
+  String get chatHandsFree;
+
+  /// No description provided for @chatHandsFreeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After each answer is read aloud, the mic opens again by itself.'**
+  String get chatHandsFreeHint;
+
+  /// No description provided for @chatThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get chatThinking;
+
+  /// No description provided for @chatReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get chatReadAloud;
+
+  /// No description provided for @chatStopReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get chatStopReading;
+
+  /// No description provided for @chatOfflineAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered offline'**
+  String get chatOfflineAnswer;
+
+  /// No description provided for @chatSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send this message.'**
+  String get chatSendFailed;
+
+  /// No description provided for @chatEarlierFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load earlier messages.'**
+  String get chatEarlierFailed;
+
+  /// No description provided for @chatHistoryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the conversation.'**
+  String get chatHistoryFailed;
+
+  /// No description provided for @chatViewMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'View medicines'**
+  String get chatViewMedicine;
+
+  /// No description provided for @chatReminderSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {title} at {time}'**
+  String chatReminderSet(String title, String time);
+
+  /// No description provided for @chatViewMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'View memories'**
+  String get chatViewMemories;
+
+  /// No description provided for @chatCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String chatCall(String name);
+
+  /// No description provided for @chatOpenPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the photo'**
+  String get chatOpenPhoto;
+
+  /// No description provided for @chatMicPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone permission is needed to talk. You can still type your question.'**
+  String get chatMicPermission;
+
+  /// No description provided for @chatSpeechUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input isn\'t available on this phone. Please type instead.'**
+  String get chatSpeechUnavailable;
+
+  /// No description provided for @chatMessageOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Message options'**
+  String get chatMessageOptions;
+
+  /// No description provided for @chatNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new chat?'**
+  String get chatNewTitle;
+
+  /// No description provided for @chatNewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation will be cleared. Saved memories, medicines and reminders stay as they are.'**
+  String get chatNewBody;
+
+  /// No description provided for @chatNewConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new'**
+  String get chatNewConfirm;
+
+  /// No description provided for @chatNewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t clear the chat. Please try again.'**
+  String get chatNewFailed;
+
+  /// No description provided for @chatSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your conversations'**
+  String get chatSearchHint;
+
+  /// No description provided for @chatSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a word to search past conversations.'**
+  String get chatSearchEmpty;
+
+  /// No description provided for @chatSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found for “{query}”.'**
+  String chatSearchNoResults(String query);
+
+  /// No description provided for @chatSearchYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatSearchYou;
+
+  /// No description provided for @chatSearchAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get chatSearchAssistant;
+
+  /// No description provided for @chatPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved photo'**
+  String get chatPhotoTitle;
+
+  /// No description provided for @chatPhotoMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is no longer available.'**
+  String get chatPhotoMissing;
+
+  /// No description provided for @chatMessageCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get chatMessageCopy;
+
+  /// No description provided for @chatMessageCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get chatMessageCopied;
+
+  /// No description provided for @chatMessageAskAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get chatMessageAskAgain;
+
+  /// No description provided for @chatMessageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This message is no longer in the chat.'**
+  String get chatMessageMissing;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['bn', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'bn':
+      return AppLocalizationsBn();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

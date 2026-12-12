@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../core/navigation/app_paths.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -10,7 +12,6 @@ import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
 import '../widgets/voice_spectrum_visualizer.dart';
 import 'dart:convert';
-import 'elderly_ask_screen.dart';
 import 'elderly_record_memory_screen.dart';
 import 'elderly_medicines_today_screen.dart';
 import 'elderly_reminders_screen.dart';
@@ -726,10 +727,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                           onPressed: () {
                             _stopTts();
                             Navigator.pop(bottomSheetCtx);
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => const ElderlyAskScreen()),
-                            );
+                            context.push(AppPaths.chat(ChatOwner.elderly));
                           },
                           icon: const Icon(Iconsax.messages_2, size: 18, color: AppTheme.primaryDark),
                           label: Text(
@@ -1313,10 +1311,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                           ),
                           if (!_isListening)
                             TextButton.icon(
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => ElderlyAskScreen(speakAnswer: _speakAnswers)),
-                              ),
+                              onPressed: () => context.push(AppPaths.chat(ChatOwner.elderly)),
                               style: TextButton.styleFrom(
                                 foregroundColor: AppTheme.primaryDark,
                                 backgroundColor: const Color(0xFFF0FDFA),

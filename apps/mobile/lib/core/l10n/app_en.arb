@@ -1,0 +1,85 @@
+{
+  "@@locale": "en",
+
+  "appName": "CareMind",
+  "loading": "Loading…",
+  "cancel": "Cancel",
+  "close": "Close",
+  "retry": "Try again",
+  "back": "Back",
+  "goHome": "Go to home",
+  "notFoundTitle": "Page not found",
+  "notFoundMessage": "This page doesn't exist or is no longer available.",
+
+  "errorOffline": "No internet connection. Please check your connection.",
+  "errorTimeout": "The server is taking too long. Please try again.",
+  "errorSession": "Your session has ended. Please sign in again.",
+  "errorGeneric": "Something went wrong. Please try again.",
+
+  "chatTitle": "CareMind AI",
+  "chatStatusReady": "Assistant is ready",
+  "chatStatusConnecting": "Connecting to the assistant",
+  "chatReadAloudOn": "Reading answers aloud: on",
+  "chatReadAloudOff": "Reading answers aloud: off",
+  "chatSearchTooltip": "Search the chat",
+  "chatNewTooltip": "New chat",
+  "chatWelcomeTitle": "How can I help you?",
+  "chatWelcomeSubtitle": "Ask me anything, or just talk with me. I'm here with you.",
+  "chatPromptGlasses": "Where are my glasses?",
+  "chatPromptTodayMedicine": "Which medicines today?",
+  "chatPromptSaveMemory": "I want to save a memory",
+  "chatPromptHowAreYou": "How are you?",
+  "chatPromptSetMedicine": "Set Napa 500mg at 9 AM",
+  "chatPromptMedicineStatus": "What's today's medicine status?",
+  "chatPromptWalkReminder": "Remind to walk at 5 PM",
+  "chatComposerHint": "Type, or tap the mic and speak…",
+  "chatComposerListening": "Listening… please speak",
+  "chatMicStart": "Speak",
+  "chatMicStop": "Stop listening",
+  "chatSend": "Send",
+  "chatHandsFree": "Conversation mode",
+  "chatHandsFreeHint": "After each answer is read aloud, the mic opens again by itself.",
+  "chatThinking": "Thinking…",
+  "chatReadAloud": "Read aloud",
+  "chatStopReading": "Stop reading",
+  "chatOfflineAnswer": "Answered offline",
+  "chatSendFailed": "Couldn't send this message.",
+  "chatEarlierFailed": "Couldn't load earlier messages.",
+  "chatHistoryFailed": "Couldn't load the conversation.",
+  "chatViewMedicine": "View medicines",
+  "chatReminderSet": "Reminder: {title} at {time}",
+  "@chatReminderSet": {
+    "placeholders": { "title": { "type": "String" }, "time": { "type": "String" } }
+  },
+  "chatViewMemories": "View memories",
+  "chatCall": "Call {name}",
+  "@chatCall": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "chatOpenPhoto": "Open the photo",
+  "chatMicPermission": "The microphone permission is needed to talk. You can still type your question.",
+  "chatSpeechUnavailable": "Voice input isn't available on this phone. Please type instead.",
+  "chatMessageOptions": "Message options",
+
+  "chatNewTitle": "Start a new chat?",
+  "chatNewBody": "This conversation will be cleared. Saved memories, medicines and reminders stay as they are.",
+  "chatNewConfirm": "Start new",
+  "chatNewFailed": "Couldn't clear the chat. Please try again.",
+
+  "chatSearchHint": "Search your conversations",
+  "chatSearchEmpty": "Type a word to search past conversations.",
+  "chatSearchNoResults": "Nothing found for “{query}”.",
+  "@chatSearchNoResults": {
+    "placeholders": { "query": { "type": "String" } }
+  },
+  "chatSearchYou": "You",
+  "chatSearchAssistant": "Assistant",
+
+  "chatPhotoTitle": "Saved photo",
+  "chatPhotoMissing": "This photo is no longer available.",
+
+  "chatMessageCopy": "Copy text",
+  "chatMessageCopied": "Copied",
+  "chatMessageAskAgain": "Ask again",
+  "chatMessageMissing": "This message is no longer in the chat."
+}

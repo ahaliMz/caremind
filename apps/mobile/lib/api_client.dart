@@ -55,6 +55,10 @@ class ApiClient {
 
   static Future<bool>? _refreshInFlight;
 
+  /// Refreshes the access token once for every caller waiting on it (the Dio
+  /// client in `core/network` shares this, so two clients never refresh twice).
+  static Future<bool> refreshAccessToken() => _refreshToken();
+
   static Future<bool> _refreshToken() {
     if (_refreshInFlight != null) {
       return _refreshInFlight!;

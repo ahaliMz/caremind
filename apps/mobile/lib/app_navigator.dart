@@ -1,3 +1,2 @@
-import 'package:flutter/material.dart';
-
-final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+// Kept so code written before the go_router migration keeps importing the same key.
+export 'core/navigation/navigator_keys.dart';

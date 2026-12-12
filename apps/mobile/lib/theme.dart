@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'core/animations/slide_fade_page_transitions_builder.dart';
+
 class AppTheme {
   // Primary Palette - Modern Healthcare Teal & Slate
   static const Color primary = Color(0xFF0D9488); // Modern Vibrant Teal
@@ -27,6 +29,13 @@ class AppTheme {
     
     return ThemeData(
       useMaterial3: true,
+      // One page transition for every pushed screen (CLAUDE.md 9D-B.1).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: SlideFadePageTransitionsBuilder(),
+          TargetPlatform.iOS: SlideFadePageTransitionsBuilder(),
+        },
+      ),
       scaffoldBackgroundColor: bg,
       primaryColor: primary,
       colorScheme: ColorScheme.light(
@@ -43,6 +52,11 @@ class AppTheme {
         surface: surface,
         onPrimary: Colors.white,
         onSurface: textDark,
+        // Without these, Material 3 borders and secondary text fall back to onSurface
+        // (near black).
+        onSurfaceVariant: textMuted,
+        outline: textSubtle,
+        outlineVariant: border,
       ),
       timePickerTheme: TimePickerThemeData(
         backgroundColor: Colors.white,
