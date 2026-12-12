@@ -203,6 +203,21 @@ async function runMigrations() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    // 7c. Calming sessions (breathing exercise), for the family's engagement view
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS calm_sessions (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        care_space_id BIGINT NOT NULL,
+        elderly_id BIGINT NOT NULL,
+        kind VARCHAR(20) NOT NULL,
+        cycles INT NOT NULL DEFAULT 0,
+        seconds INT NOT NULL DEFAULT 0,
+        completed TINYINT NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_calm_person (care_space_id, elderly_id, created_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     // 8. Random family invite codes (old codes were the guessable CARE-<id>)
     await ensureColumn('care_spaces', 'join_code', 'VARCHAR(20) NULL');
     await backfillFamilyCodes();

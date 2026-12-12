@@ -737,6 +737,23 @@ function detectSmallTalk(raw, isEn, tzOffset, contacts) {
     };
   }
 
+  // 1C2. "আমি কোথায়?" (disoriented, often in the evening): reassure, tell the day and
+  //      time, offer the calm space and family. Only when that is the whole sentence,
+  //      so "আমি কোথায় রেখেছি চশমা?" stays a memory question.
+  if (/^(?:আমি|আমরা)\s+(?:এখন\s+)?কোথায়(?:\s+আছি)?[\s?।!.]*$/u.test(lower)
+    || /^(?:এখন\s+)?কোথায়\s+আছি[\s?।!.]*$/u.test(lower)
+    || /^where\s+am\s+i(?:\s+now)?[\s?!.]*$/i.test(lower)) {
+    return {
+      intent: 'orientation',
+      action_taken: contacts.length > 0 ? 'offer_call' : 'chat',
+      contacts,
+      suggested_action: 'calm',
+      answer: isEn
+        ? `You are safe. ${describeNow(tzOffset, true)} Your family is close by. If you like, we can do a calm breathing exercise together, or you can call someone below.`
+        : `আপনি নিরাপদে আছেন। ${describeNow(tzOffset, false)} আপনার পরিবার আপনার পাশেই আছে। চাইলে আমার সাথে একটু শ্বাসের ব্যায়াম করতে পারেন, বা নিচের বাটনে চাপ দিয়ে পরিবারের কাউকে ফোন করতে পারেন।`,
+    };
+  }
+
   // 1D. Fear / loneliness / worry: calm the person first, then offer to call family.
   if (['ভয় পাচ্ছি', 'ভয় লাগছে', 'ভয় করছে', 'একা লাগছে', 'একা আছি', 'একা,', 'খুব একা', 'দুশ্চিন্তা', 'টেনশন', 'অস্থির লাগছে', 'ঘাবড়ে',
     'scared', 'afraid', 'frightened', 'lonely', 'anxious', 'worried'].some(p => hasWord(lower, p))) {
@@ -744,6 +761,8 @@ function detectSmallTalk(raw, isEn, tzOffset, contacts) {
       intent: 'small_talk_comfort',
       action_taken: contacts.length > 0 ? 'offer_call' : 'chat',
       contacts,
+      // The app shows a "breathing exercise" button under this answer.
+      suggested_action: 'calm',
       answer: isEn
         ? "You are safe, and I am right here with you. Take a slow, deep breath with me. If you would like to hear a familiar voice, tap Call below and I will connect you to your family."
         : 'চিন্তা করবেন না, আমি আপনার পাশেই আছি। ধীরে একটা লম্বা শ্বাস নিন। পরিচিত কারো সাথে কথা বলতে চাইলে নিচের কল বাটনে চাপ দিন, আমি পরিবারের কাউকে ফোন করিয়ে দেব।',
@@ -841,33 +860,37 @@ function detectSmallTalk(raw, isEn, tzOffset, contacts) {
 
   // 8. Date / Day / Time
   if (['কয়টা বাজে', 'সময় কত', 'আজ কি বার', 'আজ কী বার', 'আজকে কি বার', 'আজ কয় তারিখ', 'আজকে কত তারিখ', 'তারিখ কত', 'what time', 'what date', 'what day'].some(p => hasWord(lower, p))) {
-    const local = new Date(Date.now() + tzOffset * 60000);
-    const daysBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
-    const daysEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const dayIdx = local.getUTCDay();
-    const hh = local.getUTCHours();
-    const mm = String(local.getUTCMinutes()).padStart(2, '0');
-    const dd = String(local.getUTCDate()).padStart(2, '0');
-    const mo = String(local.getUTCMonth() + 1).padStart(2, '0');
-    const yyyy = local.getUTCFullYear();
-    const hour12 = hh % 12 || 12;
-    const ampmEn = hh >= 12 ? 'PM' : 'AM';
-    let periodBn = 'সকাল';
-    if (hh >= 12 && hh < 16) periodBn = 'দুপুর';
-    else if (hh >= 16 && hh < 18) periodBn = 'বিকাল';
-    else if (hh >= 18 && hh < 20) periodBn = 'সন্ধ্যা';
-    else if (hh >= 20 || hh < 5) periodBn = 'রাত';
-
     return {
       intent: 'date_time_query',
       action_taken: 'chat',
-      answer: isEn
-        ? `Today is ${daysEn[dayIdx]}, ${dd}/${mo}/${yyyy}, and the current time is ${hour12}:${mm} ${ampmEn}.`
-        : `আজ ${daysBn[dayIdx]}, তারিখ ${dd}/${mo}/${yyyy} এবং এখন সময় ${periodBn} ${hour12}:${mm}।`,
+      answer: describeNow(tzOffset, isEn),
     };
   }
 
   return null;
+}
+
+/** "আজ রবিবার, তারিখ ১৩/১২/২০২৬ এবং এখন সময় রাত ৩:১৫।" in the person's time zone. */
+function describeNow(tzOffset, isEn) {
+  const local = new Date(Date.now() + tzOffset * 60000);
+  const daysBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+  const daysEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const dayIdx = local.getUTCDay();
+  const hh = local.getUTCHours();
+  const mm = String(local.getUTCMinutes()).padStart(2, '0');
+  const dd = String(local.getUTCDate()).padStart(2, '0');
+  const mo = String(local.getUTCMonth() + 1).padStart(2, '0');
+  const yyyy = local.getUTCFullYear();
+  const hour12 = hh % 12 || 12;
+  const ampmEn = hh >= 12 ? 'PM' : 'AM';
+  let periodBn = 'সকাল';
+  if (hh >= 12 && hh < 16) periodBn = 'দুপুর';
+  else if (hh >= 16 && hh < 18) periodBn = 'বিকাল';
+  else if (hh >= 18 && hh < 20) periodBn = 'সন্ধ্যা';
+  else if (hh >= 20 || hh < 5) periodBn = 'রাত';
+  return isEn
+    ? `Today is ${daysEn[dayIdx]}, ${dd}/${mo}/${yyyy}, and the current time is ${hour12}:${mm} ${ampmEn}.`
+    : `আজ ${daysBn[dayIdx]}, তারিখ ${dd}/${mo}/${yyyy} এবং এখন সময় ${periodBn} ${hour12}:${mm}।`;
 }
 
 function detectHealthWellnessAnswer(raw, isEn, contacts) {
@@ -2109,6 +2132,7 @@ router.post('/', auth, async (req, res) => {
         action_taken: smallTalkPreview.action_taken,
         contacts: smallTalkPreview.contacts || [],
         suggested_replies: smallTalkPreview.suggested_replies || [],
+        suggested_action: smallTalkPreview.suggested_action || null,
         answer: smallTalkPreview.answer,
         is_grounded: true,
       });
