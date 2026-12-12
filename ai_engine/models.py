@@ -22,6 +22,29 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
 CACHE_DIR = os.path.join(os.path.dirname(__file__), 'models_cache')
 os.makedirs(CACHE_DIR, exist_ok=True)
 
+_KNOWLEDGE_STOPWORDS = {
+    'আমার', 'আমি', 'আমাকে', 'তুমি', 'আপনি', 'কি', 'কী', 'কে', 'কেন', 'কোথায়', 'কোথায়', 'কখন', 'কবে', 'কত', 'কিভাবে', 'কীভাবে',
+    'না', 'নাই', 'নেই', 'হয়', 'হয়', 'হচ্ছে', 'হচ্ছ', 'করছে', 'করছ', 'কর', 'করে', 'করো', 'করুন', 'কাজ', 'আছে', 'ছিল', 'এই', 'ওই',
+    'এবং', 'ও', 'আর', 'একটু', 'খুব', 'বলো', 'বলুন', 'জানাও', 'দাও', 'দিন', 'থেকে', 'জন্য', 'সাথে', 'মত', 'মতো',
+    'the', 'is', 'are', 'am', 'a', 'an', 'my', 'me', 'i', 'you', 'what', 'who', 'where', 'when', 'why', 'how', 'not',
+    'do', 'does', 'did', 'it', 'this', 'that', 'to', 'of', 'in', 'on', 'and', 'or', 'please', 'tell', 'working', 'work',
+}
+
+
+def _starts_word(text, term):
+    """True if `term` occurs in `text` at the start of a word (suffixes allowed)."""
+    term = unicodedata.normalize('NFC', (term or '').strip())
+    text = unicodedata.normalize('NFC', text or '')
+    if not term:
+        return False
+    start = text.find(term)
+    while start != -1:
+        if start == 0 or not re.match(r'[\w\u0980-\u09FF]', text[start - 1]):
+            return True
+        start = text.find(term, start + 1)
+    return False
+
+
 def _normalize_bn_token(word: str) -> str:
     w = unicodedata.normalize('NFC', word.lower().strip())
     for suffix in ('গুলো', 'গুলি', 'টায়', 'টার', 'টির', 'ের', 'তে', 'কে', 'টা', 'টি'):
@@ -30,6 +53,12 @@ def _normalize_bn_token(word: str) -> str:
     if len(w) > 3 and (w.endswith('ে') or w.endswith('র')):
         return w[:-1]
     return w
+
+
+# Compare stopwords in the same normalized form the tokenizer produces.
+_KNOWLEDGE_STOPWORDS = {_normalize_bn_token(w) for w in _KNOWLEDGE_STOPWORDS} | {
+    unicodedata.normalize('NFC', w) for w in _KNOWLEDGE_STOPWORDS
+}
 
 
 def inflect_bengali_locative(location: str) -> str:
@@ -704,19 +733,23 @@ class AIModelManager:
             best_item = None
             best_score = 0.0
             q_lower = question.lower()
+            # Content words only: generic words ("কাজ", "না", "করছে") used to make
+            # "my microphone is not working" match the knee-pain answer.
+            q_content = {t for t in q_set if t not in _KNOWLEDGE_STOPWORDS}
             for i, item in enumerate(self.knowledge):
                 item_id = str(item.get('id', ''))
                 tags_lower = [t.lower() for t in item.get('tags', [])]
-                tag_hit = any(
-                    re.search(r'(?<![\w\u0980-\u09FF])' + re.escape(t) + r'(?![\w\u0980-\u09FF])', q_lower)
-                    for t in tags_lower
-                )
+                # A tag must start a word ("পানি" must not match inside "জাপানি");
+                # Bengali suffixes after it are allowed ("মাথাব্যথায়" matches "মাথাব্যথা").
+                tag_hit = any(_starts_word(q_lower, t) for t in tags_lower)
                 # Entertainment (stories / jokes / riddles) must ONLY match when explicitly requested by tag!
                 if item_id.startswith(('story_', 'riddle_')) and not tag_hit:
                     continue
-                overlap = len(q_set.intersection(set(tokenized[i])))
+                tag_tokens = {_normalize_bn_token(w) for t in tags_lower for w in re.findall(r'[\w\u0980-\u09FF]+', t) if len(w) > 1}
+                overlap = len(q_content.intersection(set(tokenized[i])))
+                tag_overlap = len(q_content.intersection(tag_tokens))
                 score = (0.4 * (float(b_scores[i]) / max_b)) + (0.4 * max(0.0, float(cosine_scores[i]))) + (0.35 if tag_hit else 0.0) + (0.05 * min(overlap, 3))
-                if score > best_score and (tag_hit or overlap >= 2 or float(cosine_scores[i]) >= 0.58):
+                if score > best_score and (tag_hit or (tag_overlap >= 1 and overlap >= 2) or float(cosine_scores[i]) >= 0.6):
                     best_score = score
                     best_item = item
 
