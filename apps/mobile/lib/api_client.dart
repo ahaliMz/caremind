@@ -82,10 +82,23 @@ class ApiClient {
         return true;
       }
     }
-    await clearTokens();
-    onSessionExpired?.call();
+    // Only end the session when the server definitively rejects the refresh token.
+    // A cold-starting or briefly failing server (5xx) must not log the patient out and
+    // wipe the offline queue of medicines/memories they entered.
+    if (response.statusCode == 400 || response.statusCode == 401 || response.statusCode == 403) {
+      await clearTokens();
+      onSessionExpired?.call();
+    }
     return false;
   }
+
+  /// True when the request never reached the server (no network / timeout).
+  /// Server-side rejections (4xx) and errors (5xx) are NOT offline and must not be
+  /// queued for later retry.
+  static bool isOffline(http.Response response) =>
+      response.headers[offlineHeader] == '1';
+
+  static const String offlineHeader = 'x-caremind-offline';
 
   static Future<http.Response> get(String endpoint) async {
     return _request(endpoint, (headers) => http.get(Uri.parse('${AppConfig.apiBase}$endpoint'), headers: headers));
@@ -137,7 +150,11 @@ class ApiClient {
       return response;
     } catch (e) {
       // Graceful timeout or connection error response
-      return http.Response('{"error": "Network timeout or connection error"}', 504);
+      return http.Response(
+        '{"error": "Network timeout or connection error"}',
+        504,
+        headers: {offlineHeader: '1'},
+      );
     }
   }
 }

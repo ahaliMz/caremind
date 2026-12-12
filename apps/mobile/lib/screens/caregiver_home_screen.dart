@@ -516,7 +516,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
-    final familyCode = _careSpace?['family_code'] ?? 'CARE-${_careSpace?['id'] ?? '...'}';
+    final familyCode = _careSpace?['family_code']?.toString() ?? '...';
     return RefreshIndicator(
       onRefresh: _loadDashboard,
       child: ListView(

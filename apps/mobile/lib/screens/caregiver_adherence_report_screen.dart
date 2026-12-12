@@ -91,20 +91,17 @@ class _CaregiverAdherenceReportScreenState
   Future<void> _openPdfReport() async {
     setState(() => _downloadingPdf = true);
     try {
-      final token = await ApiClient.getAccessToken();
-      var url = '${AppConfig.apiBase}/reports/adherence.pdf';
-      final params = <String>[];
-      if (token != null && token.isNotEmpty) {
-        params.add('token=${Uri.encodeComponent(token)}');
+      // Ask the server for a 2-minute, PDF-only link instead of putting the login token
+      // in the URL (URLs end up in browser history and server logs).
+      final linkRes = await ApiClient.post('/reports/adherence-link', {
+        if (_selectedElderlyId != null) 'elderly_id': _selectedElderlyId,
+      });
+      if (linkRes.statusCode != 200) {
+        throw Exception('Could not create report link (${linkRes.statusCode})');
       }
-      if (_selectedElderlyId != null) {
-        params.add('elderly_id=$_selectedElderlyId');
-      }
-      if (params.isNotEmpty) {
-        url += '?${params.join('&')}';
-      }
-
-      final uri = Uri.parse(url);
+      final path = jsonDecode(linkRes.body)['path'] as String;
+      final origin = Uri.parse(AppConfig.apiBase).replace(path: '', query: null);
+      final uri = Uri.parse('${origin.toString().replaceAll(RegExp(r'/+$'), '')}$path');
       final launched = await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,
@@ -425,12 +422,17 @@ class _CaregiverAdherenceReportScreenState
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          spaceName,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
+                        // Long family names used to overflow this row.
+                        Expanded(
+                          child: Text(
+                            spaceName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF64748B),
+                            ),
                           ),
                         ),
                       ],

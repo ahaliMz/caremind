@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
 
 class OfflineCacheService {
   static const _storage = FlutterSecureStorage();
@@ -103,18 +106,27 @@ class OfflineCacheService {
     return [];
   }
 
-  // --- Pending Offline Memories Queue ---
-  static Future<void> queuePendingMemory(String rawText) async {
-    try {
-      final existing = await getPendingMemories();
-      existing.add({'raw_text': rawText, 'created_at': DateTime.now().toIso8601String()});
-      await _storage.write(key: _keyPendingMemories, value: jsonEncode(existing));
-    } catch (_) {}
+  // --- Pending offline queues -------------------------------------------------
+  //
+  // Every queue change runs through [_synchronized] so an item queued by the voice
+  // assistant while a sync is in progress is never overwritten, and each queued item
+  // carries a `_qid` so a sync can remove exactly the items the server accepted.
+
+  static Future<void> _queueLock = Future.value();
+
+  static Future<T> _synchronized<T>(Future<T> Function() action) {
+    final previous = _queueLock;
+    final done = Completer<void>();
+    _queueLock = done.future;
+    return previous.then((_) => action()).whenComplete(done.complete);
   }
 
-  static Future<List<dynamic>> getPendingMemories() async {
+  static String _newQueueId() =>
+      '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 32)}';
+
+  static Future<List<dynamic>> _readQueue(String key) async {
     try {
-      final raw = await _storage.read(key: _keyPendingMemories);
+      final raw = await _storage.read(key: key);
       if (raw != null) {
         final decoded = jsonDecode(raw);
         if (decoded is List) return decoded;
@@ -123,63 +135,118 @@ class OfflineCacheService {
     return [];
   }
 
-  static Future<void> clearPendingMemories() async {
-    try {
-      await _storage.delete(key: _keyPendingMemories);
-    } catch (_) {}
+  static Future<void> _append(String key, Map<String, dynamic> item) {
+    return _synchronized(() async {
+      try {
+        final existing = await _readQueue(key);
+        existing.add({...item, '_qid': _newQueueId()});
+        await _storage.write(key: key, value: jsonEncode(existing));
+      } catch (_) {}
+    });
   }
+
+  static Future<void> _removeById(String key, String? qid) {
+    return _synchronized(() async {
+      try {
+        final existing = await _readQueue(key);
+        existing.removeWhere((e) => e is Map && e['_qid'] == qid);
+        if (existing.isEmpty) {
+          await _storage.delete(key: key);
+        } else {
+          await _storage.write(key: key, value: jsonEncode(existing));
+        }
+      } catch (_) {}
+    });
+  }
+
+  static bool _isSyncing = false;
+
+  /// Sends every queued memory, medicine and reminder in order.
+  ///
+  /// [send] performs the request for one queue item (internal fields removed) and
+  /// returns its HTTP response. An item is removed as soon as the server accepts it, or
+  /// rejects it permanently (4xx other than 408/429) so one bad item cannot block the
+  /// queue forever. Syncing stops at the first offline/5xx response and resumes later
+  /// without re-sending anything already delivered.
+  /// Returns how many items were delivered.
+  static Future<int> flushQueues(
+    Future<http.Response> Function(String queue, Map<String, dynamic> item) send,
+  ) async {
+    if (_isSyncing) return 0;
+    _isSyncing = true;
+    var delivered = 0;
+    try {
+      for (final entry in const {
+        'memory': _keyPendingMemories,
+        'medicine': _keyPendingMedicines,
+        'reminder': _keyPendingReminders,
+      }.entries) {
+        final items = await _synchronized(() => _readQueue(entry.value));
+        for (final raw in items) {
+          if (raw is! Map) continue;
+          final item = Map<String, dynamic>.from(raw);
+          final qid = item['_qid']?.toString();
+          final payload = Map<String, dynamic>.from(item)
+            ..remove('_qid')
+            ..remove('queued_at')
+            ..remove('created_at');
+          final res = await send(entry.key, payload);
+          final ok = res.statusCode >= 200 && res.statusCode < 300;
+          final permanent = res.statusCode >= 400 &&
+              res.statusCode < 500 &&
+              res.statusCode != 401 &&
+              res.statusCode != 408 &&
+              res.statusCode != 429;
+          if (ok || permanent) {
+            if (qid != null) {
+              await _removeById(entry.value, qid);
+            } else {
+              // Item queued by an older app version (no id): drop it by content.
+              await _synchronized(() async {
+                final existing = await _readQueue(entry.value);
+                final idx = existing.indexWhere((e) => jsonEncode(e) == jsonEncode(raw));
+                if (idx >= 0) existing.removeAt(idx);
+                await _storage.write(key: entry.value, value: jsonEncode(existing));
+              });
+            }
+            if (ok) delivered++;
+          } else {
+            return delivered; // offline or server trouble: try again later
+          }
+        }
+      }
+      return delivered;
+    } finally {
+      _isSyncing = false;
+    }
+  }
+
+  // --- Pending Offline Memories Queue ---
+  static Future<void> queuePendingMemory(String rawText) =>
+      _append(_keyPendingMemories, {'raw_text': rawText, 'created_at': DateTime.now().toIso8601String()});
+
+  static Future<List<dynamic>> getPendingMemories() => _readQueue(_keyPendingMemories);
+
+  static Future<void> clearPendingMemories() =>
+      _synchronized(() async { try { await _storage.delete(key: _keyPendingMemories); } catch (_) {} });
 
   // --- Pending Offline Medicines Queue ---
-  static Future<void> queuePendingMedicine(Map<String, dynamic> medicine) async {
-    try {
-      final existing = await getPendingMedicines();
-      existing.add({...medicine, 'queued_at': DateTime.now().toIso8601String()});
-      await _storage.write(key: _keyPendingMedicines, value: jsonEncode(existing));
-    } catch (_) {}
-  }
+  static Future<void> queuePendingMedicine(Map<String, dynamic> medicine) =>
+      _append(_keyPendingMedicines, {...medicine, 'queued_at': DateTime.now().toIso8601String()});
 
-  static Future<List<dynamic>> getPendingMedicines() async {
-    try {
-      final raw = await _storage.read(key: _keyPendingMedicines);
-      if (raw != null) {
-        final decoded = jsonDecode(raw);
-        if (decoded is List) return decoded;
-      }
-    } catch (_) {}
-    return [];
-  }
+  static Future<List<dynamic>> getPendingMedicines() => _readQueue(_keyPendingMedicines);
 
-  static Future<void> clearPendingMedicines() async {
-    try {
-      await _storage.delete(key: _keyPendingMedicines);
-    } catch (_) {}
-  }
+  static Future<void> clearPendingMedicines() =>
+      _synchronized(() async { try { await _storage.delete(key: _keyPendingMedicines); } catch (_) {} });
 
   // --- Pending Offline Reminders Queue ---
-  static Future<void> queuePendingReminder(Map<String, dynamic> reminder) async {
-    try {
-      final existing = await getPendingReminders();
-      existing.add({...reminder, 'queued_at': DateTime.now().toIso8601String()});
-      await _storage.write(key: _keyPendingReminders, value: jsonEncode(existing));
-    } catch (_) {}
-  }
+  static Future<void> queuePendingReminder(Map<String, dynamic> reminder) =>
+      _append(_keyPendingReminders, {...reminder, 'queued_at': DateTime.now().toIso8601String()});
 
-  static Future<List<dynamic>> getPendingReminders() async {
-    try {
-      final raw = await _storage.read(key: _keyPendingReminders);
-      if (raw != null) {
-        final decoded = jsonDecode(raw);
-        if (decoded is List) return decoded;
-      }
-    } catch (_) {}
-    return [];
-  }
+  static Future<List<dynamic>> getPendingReminders() => _readQueue(_keyPendingReminders);
 
-  static Future<void> clearPendingReminders() async {
-    try {
-      await _storage.delete(key: _keyPendingReminders);
-    } catch (_) {}
-  }
+  static Future<void> clearPendingReminders() =>
+      _synchronized(() async { try { await _storage.delete(key: _keyPendingReminders); } catch (_) {} });
 
   static Future<void> clearAll() async {
     try {

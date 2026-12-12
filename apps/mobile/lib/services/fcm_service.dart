@@ -124,7 +124,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       );
     }
   } catch (e) {
-    debugPrint('[FCM Background Error]: $e');
+    if (kDebugMode) debugPrint('[FCM Background Error]: $e');
   }
 }
 
@@ -134,13 +134,24 @@ class FcmService {
   FcmService._internal();
 
   bool _initialized = false;
+  Future<void>? _initInFlight;
 
-  Future<void> init([BuildContext? _]) async {
-    if (_initialized) {
-      await syncDeviceToken();
-      return;
-    }
+  /// Safe to call from several screens at once: listeners are registered exactly once
+  /// (registering them twice opened every tapped notification's screen twice).
+  Future<void> init([BuildContext? _]) {
+    if (_initialized) return syncDeviceToken();
+    return _initInFlight ??= _init().whenComplete(() => _initInFlight = null);
+  }
 
+  /// Called on logout: the device token is deleted so this phone stops receiving the
+  /// previous user's alerts; the next login registers a fresh token.
+  Future<void> unregisterDevice() async {
+    try {
+      await FirebaseMessaging.instance.deleteToken();
+    } catch (_) {}
+  }
+
+  Future<void> _init() async {
     try {
       await Firebase.initializeApp();
 
@@ -162,16 +173,17 @@ class FcmService {
       );
 
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+      _initialized = true;
 
       // 1. FOREGROUND handler
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-        debugPrint('[FCM Foreground]: ${message.data}');
+        if (kDebugMode) debugPrint('[FCM Foreground]: ${message.data}');
         _handleForegroundMessage(message);
       });
 
       // 2. BACKGROUND -> Opened via Notification Tap
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        debugPrint('[FCM Opened from Background]: ${message.data}');
+        if (kDebugMode) debugPrint('[FCM Opened from Background]: ${message.data}');
         _handleNotificationNavigation(message.data);
       });
 
@@ -214,7 +226,7 @@ class FcmService {
 
       _initialized = true;
     } catch (e) {
-      debugPrint('[FCM Init Error]: $e');
+      if (kDebugMode) debugPrint('[FCM Init Error]: $e');
     }
   }
 
@@ -316,11 +328,11 @@ class FcmService {
 
       final token = await FirebaseMessaging.instance.getToken();
       if (token != null) {
-        debugPrint('[FCM Token]: $token');
+        if (kDebugMode) debugPrint('[FCM Token]: $token');
         await _sendTokenToBackend(token);
       }
     } catch (e) {
-      debugPrint('[FCM GetToken Error]: $e');
+      if (kDebugMode) debugPrint('[FCM GetToken Error]: $e');
     }
   }
 
@@ -330,9 +342,9 @@ class FcmService {
         'fcm_token': token,
         'device_type': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
       });
-      debugPrint('[FCM Token Registered with Server]');
+      if (kDebugMode) debugPrint('[FCM Token Registered with Server]');
     } catch (e) {
-      debugPrint('[FCM Token Register Failed]: $e');
+      if (kDebugMode) debugPrint('[FCM Token Register Failed]: $e');
     }
   }
 }

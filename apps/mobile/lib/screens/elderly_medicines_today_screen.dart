@@ -45,7 +45,8 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
   Future<void> _loadLogs() async {
     final pendingMeds = await OfflineCacheService.getPendingMedicines();
     try {
-      final response = await ApiClient.get('/medicines/today');
+      // Same timezone as the home screen, so both agree on which day "today" is.
+      final response = await ApiClient.get('/medicines/today?tz_offset_minutes=${DateTime.now().timeZoneOffset.inMinutes}');
       if (response.statusCode == 200 && mounted) {
         final List logs = jsonDecode(response.body);
         await OfflineCacheService.cacheTodayMedicines(logs);
@@ -71,7 +72,21 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
   }
 
   Future<void> _confirm(int id, String status) async {
-    await ApiClient.post('/medicines/logs/$id/confirm', {'status': status});
+    final res = await ApiClient.post('/medicines/logs/$id/confirm', {'status': status});
+    if (!mounted) return;
+    if (res.statusCode != 200) {
+      // The patient must know the dose was NOT recorded, otherwise the caregiver gets a
+      // missed-dose alert for a medicine that was actually taken.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(ApiClient.isOffline(res)
+              ? context.t('ইন্টারনেট নেই, তাই রেকর্ড করা যায়নি। সংযোগ পেলে আবার চাপুন।', 'No internet: not recorded. Please tap again when online.')
+              : context.t('রেকর্ড করা যায়নি। আবার চেষ্টা করুন।', 'Could not record. Please try again.')),
+          backgroundColor: AppTheme.dangerSOS,
+        ),
+      );
+      return;
+    }
     _loadLogs();
   }
 
@@ -169,10 +184,15 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                           final isBn = ctx.isBn;
                           if (res.statusCode == 200 || res.statusCode == 201) {
                             final body = jsonDecode(res.body);
-                            final medId = int.tryParse('${body['id'] ?? 0}') ?? 0;
-                            if (medId > 0) {
+                            // Alarm IDs are 200000 + schedule id everywhere else in the app
+                            // (home sync, FCM sync, cancel); using the medicine id here made
+                            // alarms of different medicines overwrite each other.
+                            final created = (body['created_schedules'] as List?) ?? const [];
+                            for (final s in created) {
+                              final schedId = int.tryParse('${s['schedule_id'] ?? 0}') ?? 0;
+                              if (schedId <= 0) continue;
                               await NotificationService().scheduleMedicineReminder(
-                                id: 200000 + medId,
+                                id: 200000 + schedId,
                                 medicineName: name,
                                 dosage: dosageCtrl.text.trim(),
                                 hour: selectedTime.hour,
@@ -181,10 +201,12 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                               );
                             }
                             if (ctx.mounted) Navigator.pop(ctx, true);
-                          } else {
+                          } else if (ApiClient.isOffline(res)) {
                             await OfflineCacheService.queuePendingMedicine(payload);
                             await NotificationService().scheduleMedicineReminder(
-                              id: 250000 + (DateTime.now().millisecondsSinceEpoch % 10000),
+                              // Offline-only alarms live in their own range (300000+) so the
+                              // stale-alarm cleanup for real schedules never cancels them.
+                              id: 300000 + (DateTime.now().millisecondsSinceEpoch % 50000),
                               medicineName: name,
                               dosage: dosageCtrl.text.trim(),
                               hour: selectedTime.hour,
@@ -192,6 +214,16 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                               isBn: isBn,
                             );
                             if (ctx.mounted) Navigator.pop(ctx, false);
+                          } else {
+                            setSheetState(() => saving = false);
+                            String msg = ctx.t('ওষুধ সেভ করা যায়নি। আবার চেষ্টা করুন।', 'Could not save the medicine. Please try again.');
+                            try {
+                              final err = jsonDecode(res.body)['error'];
+                              if (err is String && err.isNotEmpty) msg = err;
+                            } catch (_) {}
+                            if (ctx.mounted) {
+                              ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(msg), backgroundColor: AppTheme.dangerSOS));
+                            }
                           }
                         },
                 ),
@@ -495,6 +527,7 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                         final log = _logs[index];
                         final isPendingSync = log['is_pending_sync'] == true;
                         final isPending = !isPendingSync && log['status'] == 'Pending';
+                        final isMissed = !isPendingSync && log['status'] == 'Missed';
                         final isTaken = log['status'] == 'Taken' || log['status'] == 'Taken Late';
                         final isSkipped = log['status'] == 'Skipped';
 
@@ -505,10 +538,15 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                           statusText = context.t('সিঙ্ক অপেক্ষমাণ', 'Pending Sync');
                         } else if (isTaken) {
                           statusColor = const Color(0xFF059669);
-                          statusText = context.t('খাওয়া হয়েছে', 'Taken');
+                          statusText = log['status'] == 'Taken Late'
+                              ? context.t('দেরিতে খাওয়া', 'Taken late')
+                              : context.t('খাওয়া হয়েছে', 'Taken');
                         } else if (isSkipped) {
+                          statusColor = const Color(0xFF64748B);
+                          statusText = context.t('বাদ দেওয়া হয়েছে', 'Skipped');
+                        } else if (isMissed) {
                           statusColor = const Color(0xFFDC2626);
-                          statusText = context.t('বাদ দেওয়া হয়েছে', 'Skipped');
+                          statusText = context.t('মিস হয়েছে', 'Missed');
                         }
 
                         return Container(
@@ -559,10 +597,15 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                         ),
                                         const SizedBox(height: 3),
                                         Text(
-                                          '${context.t("ডোজ", "Dose")}: ${log['dosage']} • ${context.t("সময়", "Time")}: ${log['time_of_day']}',
+                                          '${context.t("ডোজ", "Dose")}: ${log['dosage'] ?? ''}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
+                                        ),
+                                        // Time on its own line so it is never cut off by the status chip.
+                                        Text(
+                                          '${context.t("সময়", "Time")}: ${log['time_of_day'] ?? ''}',
+                                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
                                         ),
                                       ],
                                     ),
@@ -643,6 +686,15 @@ class _ElderlyMedicinesTodayScreenState extends State<ElderlyMedicinesTodayScree
                                       ),
                                     ),
                                   ],
+                                ),
+                              ],
+                              if (isMissed) ...[
+                                const SizedBox(height: 16),
+                                AppButton(
+                                  text: context.t('দেরিতে খেয়েছি', 'Took it late'),
+                                  icon: const Icon(Iconsax.tick_circle, size: 18, color: Colors.white),
+                                  type: AppButtonType.primary,
+                                  onPressed: () => _confirm(log['id'], 'Taken Late'),
                                 ),
                               ],
                             ],

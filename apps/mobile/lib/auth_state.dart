@@ -19,6 +19,7 @@ class AuthState extends ChangeNotifier {
   Map<String, dynamic>? get user => _user;
 
   Future<void> _handleSessionExpired() async {
+    await FcmService().unregisterDevice();
     await NotificationService().cancelAll();
     EmergencyAlarmService().stopAlarm();
     await OfflineCacheService.clearAll();
@@ -263,6 +264,9 @@ class AuthState extends ChangeNotifier {
         if (fcmToken != null && fcmToken.isNotEmpty) 'fcm_token': fcmToken,
       });
     } catch (_) {}
+    // Even if the logout request failed (offline), drop this device's push token so the
+    // next person using the phone never receives this user's SOS or medicine alerts.
+    await FcmService().unregisterDevice();
     await NotificationService().cancelAll();
     EmergencyAlarmService().stopAlarm();
     await OfflineCacheService.clearAll();

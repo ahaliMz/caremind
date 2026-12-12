@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Debug only: allow http to a local API on 127.0.0.1 (see res/xml). -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
 </manifest>

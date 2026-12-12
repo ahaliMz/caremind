@@ -197,10 +197,22 @@ class _ElderlyRemindersScreenState extends State<ElderlyRemindersScreen> {
                                 );
                               }
                               if (ctx.mounted) Navigator.pop(ctx, 'saved');
+                            } else if (!ApiClient.isOffline(res)) {
+                              // The server answered but refused (e.g. invalid time): queueing
+                              // it would retry a request that can never succeed.
+                              setSheetState(() => saving = false);
+                              String msg = ctx.t('রিমাইন্ডার সেভ করা যায়নি। আবার চেষ্টা করুন।', 'Could not save the reminder. Please try again.');
+                              try {
+                                final err = jsonDecode(res.body)['error'];
+                                if (err is String && err.isNotEmpty) msg = err;
+                              } catch (_) {}
+                              if (ctx.mounted) {
+                                ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(msg)));
+                              }
                             } else {
                               await OfflineCacheService.queuePendingReminder(payload);
                               await NotificationService().scheduleHealthReminder(
-                                reminderId: 150000 + (DateTime.now().millisecondsSinceEpoch % 10000),
+                                reminderId: 250000 + (DateTime.now().millisecondsSinceEpoch % 50000),
                                 title: cleanTitle,
                                 hour: selectedTime.hour,
                                 minute: selectedTime.minute,

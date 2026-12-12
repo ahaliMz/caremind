@@ -367,6 +367,9 @@ class NotificationService {
     required int minute,
     String repeatType = 'daily',
     bool isBn = true,
+    /// For weekly reminders: the weekday (DateTime.monday..sunday) they repeat on.
+    /// The server anchors weekly reminders to the day they were created.
+    int? weekday,
   }) async {
     try {
       if (!_initialized) await init();
@@ -395,6 +398,13 @@ class NotificationService {
       var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
       if (scheduled.isBefore(now)) {
         scheduled = scheduled.add(const Duration(days: 1));
+      }
+      if (repeatType == 'weekly' && weekday != null) {
+        // First occurrence must already fall on the right weekday; otherwise a weekly
+        // reminder rang on "tomorrow's" weekday (and was re-armed almost daily).
+        while (scheduled.weekday != weekday || scheduled.isBefore(now)) {
+          scheduled = scheduled.add(const Duration(days: 1));
+        }
       }
 
       DateTimeComponents? matchComponents;

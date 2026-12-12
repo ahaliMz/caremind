@@ -265,7 +265,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                     textCapitalization: TextCapitalization.characters,
                     decoration: InputDecoration(
                       labelText: context.t('নতুন ফ্যামিলি কোড', 'New Family Code'),
-                      hintText: 'CARE-XXXX',
+                      hintText: 'CARE-XXXXXX',
                       prefixIcon: const Icon(Iconsax.key, color: Color(0xFF0F766E), size: 20),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

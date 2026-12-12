@@ -178,7 +178,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                               child: Row(
                                 children: [
                                   Text(
-                                    _careSpace?['family_code'] ?? 'CARE-${_careSpace?['id'] ?? '...'}',
+                                    _careSpace?['family_code']?.toString() ?? '...',
                                     style: const TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w800,
@@ -189,7 +189,7 @@ class _CaregiverMembersScreenState extends State<CaregiverMembersScreen> {
                                   const Spacer(),
                                   TextButton.icon(
                                     onPressed: () {
-                                      final code = _careSpace?['family_code'] ?? 'CARE-${_careSpace?['id'] ?? ''}';
+                                      final code = _careSpace?['family_code']?.toString() ?? '';
                                       Clipboard.setData(ClipboardData(text: code));
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(

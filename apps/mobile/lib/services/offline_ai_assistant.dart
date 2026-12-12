@@ -107,6 +107,30 @@ class OfflineAiAssistant {
       await launchUrl(uri);
     }
   }
+  /// Reads a spoken time such as "রাত ১০টায়", "বিকেল ৫টা", "8:30 pm".
+  /// Returns null when the sentence contains no time.
+  static ({int hour, int minute})? parseSpokenTime(String text) {
+    const bnDigits = '০১২৩৪৫৬৭৮৯';
+    var norm = text;
+    for (var i = 0; i < 10; i++) {
+      norm = norm.replaceAll(bnDigits[i], '$i');
+    }
+    final lower = norm.toLowerCase();
+    final m = RegExp(r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টায়|টা)', caseSensitive: false).firstMatch(lower) ??
+        RegExp(r'(\d{1,2}):(\d{2})\s*(am|pm)?', caseSensitive: false).firstMatch(lower);
+    if (m == null) return null;
+    var hour = int.tryParse(m.group(1) ?? '') ?? -1;
+    final minute = int.tryParse(m.group(2) ?? '0') ?? 0;
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+    final ampm = (m.group(3) ?? '').toLowerCase();
+    final evening = ['দুপুর', 'বিকাল', 'বিকেল', 'সন্ধ্যা', 'রাত'].any(lower.contains);
+    if ((ampm == 'pm' || evening) && hour < 12) hour += 12;
+    if (lower.contains('রাত') && hour == 24) hour = 0;
+    if (ampm == 'am' && hour == 12) hour = 0;
+    if (hour > 23) hour = 0;
+    return (hour: hour, minute: minute);
+  }
+
   static String _normalizeToken(String word) {
     var w = word.toLowerCase().trim();
     const suffixes = ['গুলো', 'গুলি', 'টায়', 'টার', 'টির', 'ের', 'তে', 'কে', 'টা', 'টি'];
@@ -272,7 +296,7 @@ class OfflineAiAssistant {
           'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
         });
         await NotificationService().scheduleMedicineReminder(
-          id: 250000 + (DateTime.now().millisecondsSinceEpoch % 10000),
+          id: 300000 + (DateTime.now().millisecondsSinceEpoch % 50000),
           medicineName: cleanName,
           dosage: '১টি ডোজ',
           hour: hour,
@@ -299,17 +323,22 @@ class OfflineAiAssistant {
     // 1.6 Offline Reminder Create -> queue locally & schedule alarm!
     const remAddPhrases = ['রিমাইন্ডার দাও', 'রিমাইন্ডার সেট', 'মনে করিয়ে দাও', 'মনে করিয়ে দাও', 'remind me', 'set reminder'];
     if (remAddPhrases.any((p) => lower.contains(p))) {
+      // Use the time the user said ("রাত ১০টায়"); 09:00 only if no time was spoken.
+      final spoken = parseSpokenTime(text) ?? (hour: 9, minute: 0);
+      final timeStr = '${spoken.hour.toString().padLeft(2, '0')}:${spoken.minute.toString().padLeft(2, '0')}';
       await OfflineCacheService.queuePendingReminder({
         'title': text,
-        'time_of_day': '09:00',
+        'time_of_day': timeStr,
         'repeat_type': 'daily',
         'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
       });
       await NotificationService().scheduleHealthReminder(
-        reminderId: 150000 + (DateTime.now().millisecondsSinceEpoch % 10000),
+        // 250000+ -> notification id 350000+: outside the 100000-299999 ranges that the
+        // server sync cleans up, so the alarm survives until the reminder is synced.
+        reminderId: 250000 + (DateTime.now().millisecondsSinceEpoch % 50000),
         title: text,
-        hour: 9,
-        minute: 0,
+        hour: spoken.hour,
+        minute: spoken.minute,
         repeatType: 'daily',
         isBn: isBn,
       );

@@ -178,8 +178,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     'A 6-digit code was sent to your caregiver app, or verify using your phone & family code.',
                                   )
                                 : dCtx.t(
-                                    'আপনার নিবন্ধিত ফোন নম্বর ও ফ্যামিলি কোড (CARE-X) দিয়ে পরিচয় যাচাই করুন।',
-                                    'Verify your identity using your registered phone number and Family Code (CARE-X).',
+                                    'আপনার নিবন্ধিত ফোন নম্বর ও ফ্যামিলি কোড (CARE-XXXXXX) দিয়ে পরিচয় যাচাই করুন।',
+                                    'Verify your identity using your registered phone number and Family Code (CARE-XXXXXX).',
                                   ),
                         style: const TextStyle(fontSize: 12, color: Color(0xFF0F766E), height: 1.35),
                       ),
@@ -237,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         textCapitalization: TextCapitalization.characters,
                         decoration: InputDecoration(
                           labelText: dCtx.t('ফ্যামিলি কানেক্ট কোড *', 'Family Connect Code *'),
-                          hintText: 'CARE-1',
+                          hintText: 'CARE-XXXXXX',
                           prefixIcon: const Icon(Iconsax.key, size: 18),
                         ),
                       ),
@@ -1095,7 +1095,7 @@ class _LoginScreenState extends State<LoginScreen> {
             controller: _regFamilyCodeCtrl,
             decoration: InputDecoration(
               labelText: context.t('পারিবারিক কানেক্ট কোড *', 'Family Connect Code *'),
-              hintText: context.t('সেবাকারীর শেয়ার করা কোড দিন (যেমন: CARE-1)', 'Enter invite code from Caregiver (e.g. CARE-1)'),
+              hintText: context.t('সেবাকারীর শেয়ার করা কোড দিন (যেমন: CARE-7KQ2PM)', 'Enter invite code from Caregiver (e.g. CARE-7KQ2PM)'),
               prefixIcon: const Icon(Iconsax.key, size: 20),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),

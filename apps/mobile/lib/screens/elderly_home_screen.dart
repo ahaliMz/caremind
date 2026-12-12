@@ -33,6 +33,7 @@ class ElderlyHomeScreen extends StatefulWidget {
 
 class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindingObserver {
   Map<String, dynamic>? _nextMedicine;
+  int _missedToday = 0;
   List _healthReminders = [];
   bool _speakAnswers = true;
   bool _loading = true;
@@ -67,57 +68,20 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
     if (_isSyncingOffline) return;
     _isSyncingOffline = true;
     try {
-      // 1. Flush any memories recorded while offline
-      final pending = await OfflineCacheService.getPendingMemories();
-      if (pending.isNotEmpty) {
-        bool allSynced = true;
-        for (final item in pending) {
-          final txt = (item['raw_text'] ?? '').toString().trim();
-          if (txt.isNotEmpty) {
-            final res = await ApiClient.post('/memories', {'raw_text': txt});
-            if (res.statusCode != 200 && res.statusCode != 201) {
-              allSynced = false;
-              break;
-            }
-          }
+      // 1. Deliver memories, medicines and reminders saved while offline. Each item is
+      //    removed from the queue as soon as it is delivered, so nothing is sent twice.
+      final delivered = await OfflineCacheService.flushQueues((queue, item) {
+        switch (queue) {
+          case 'memory':
+            return ApiClient.post('/memories', {'raw_text': (item['raw_text'] ?? '').toString()});
+          case 'medicine':
+            return ApiClient.post('/medicines', item);
+          default:
+            return ApiClient.post('/care-spaces/current/reminders', item);
         }
-        if (allSynced) {
-          await OfflineCacheService.clearPendingMemories();
-        }
-      }
-
-      // 1b. Flush any medicines added while offline
-      final pendingMeds = await OfflineCacheService.getPendingMedicines();
-      if (pendingMeds.isNotEmpty) {
-        bool allMedsSynced = true;
-        for (final med in pendingMeds) {
-          final res = await ApiClient.post('/medicines', Map<String, dynamic>.from(med as Map));
-          if (res.statusCode != 200 && res.statusCode != 201) {
-            allMedsSynced = false;
-            break;
-          }
-        }
-        if (allMedsSynced) {
-          await OfflineCacheService.clearPendingMedicines();
-          _loadNextMedicine();
-        }
-      }
-
-      // 1c. Flush any reminders added while offline
-      final pendingRems = await OfflineCacheService.getPendingReminders();
-      if (pendingRems.isNotEmpty) {
-        bool allRemsSynced = true;
-        for (final rem in pendingRems) {
-          final res = await ApiClient.post('/care-spaces/current/reminders', Map<String, dynamic>.from(rem as Map));
-          if (res.statusCode != 200 && res.statusCode != 201) {
-            allRemsSynced = false;
-            break;
-          }
-        }
-        if (allRemsSynced) {
-          await OfflineCacheService.clearPendingReminders();
-          _loadNextMedicine();
-        }
+      });
+      if (delivered > 0) {
+        _loadNextMedicine();
       }
 
       // 2. Cache recent memories (text-only) + caregiver/doctor contacts for offline fallback
@@ -268,6 +232,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
           minute: parsed.minute,
           repeatType: rem['repeat_type']?.toString() ?? 'daily',
           isBn: isBn,
+          weekday: DateTime.tryParse('${rem['created_at'] ?? ''}')?.toLocal().weekday,
         );
       } catch (_) {}
     }
@@ -282,6 +247,13 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
 
       final medResponse = results[0];
       final remResponse = results[1];
+
+      if (medResponse.statusCode != 200 && remResponse.statusCode != 200) {
+        // ApiClient never throws; an unreachable server comes back as a 504, so the
+        // offline fallback has to be chosen here rather than in a catch block.
+        await _loadCachedMedicines();
+        return;
+      }
 
       List logs = [];
       List reminders = [];
@@ -298,59 +270,59 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
         _scheduleHealthReminders(reminders);
       }
 
-      if (medResponse.statusCode == 200 || remResponse.statusCode == 200) {
-        final activeSchedIds = medResponse.statusCode == 200
-            ? logs
-                .map((m) => int.tryParse('${m['schedule_id'] ?? ''}'))
-                .whereType<int>()
-                .toSet()
-            : null;
-        final activeRemIds = remResponse.statusCode == 200
-            ? reminders
-                .map((r) => r['id'] is int ? r['id'] as int : int.tryParse('${r['id']}') ?? 0)
-                .where((id) => id > 0)
-                .toSet()
-            : null;
-        NotificationService().syncScheduledAlarms(
-          activeMedicineScheduleIds: activeSchedIds,
-          activeReminderIds: activeRemIds,
-        );
-      }
+      final activeSchedIds = medResponse.statusCode == 200
+          ? logs
+              .map((m) => int.tryParse('${m['schedule_id'] ?? ''}'))
+              .whereType<int>()
+              .toSet()
+          : null;
+      final activeRemIds = remResponse.statusCode == 200
+          ? reminders
+              .map((r) => r['id'] is int ? r['id'] as int : int.tryParse('${r['id']}') ?? 0)
+              .where((id) => id > 0)
+              .toSet()
+          : null;
+      NotificationService().syncScheduledAlarms(
+        activeMedicineScheduleIds: activeSchedIds,
+        activeReminderIds: activeRemIds,
+      );
 
-      if (medResponse.statusCode == 200 || remResponse.statusCode == 200) {
-        final pending = logs.where((l) => l['status'] == 'Pending').toList();
-        if (mounted) {
-          setState(() {
+      final pending = logs.where((l) => l['status'] == 'Pending').toList();
+      final missed = logs.where((l) => l['status'] == 'Missed').length;
+      if (mounted) {
+        setState(() {
+          if (medResponse.statusCode == 200) {
             _nextMedicine = pending.isNotEmpty ? pending.first : null;
-            if (remResponse.statusCode == 200) {
-              _healthReminders = reminders;
-            }
-            _isOffline = false;
-            _loading = false;
-          });
-        }
-        return;
+            _missedToday = missed;
+          }
+          if (remResponse.statusCode == 200) {
+            _healthReminders = reminders;
+          }
+          _isOffline = false;
+          _loading = false;
+        });
       }
     } catch (_) {
-      // Offline fallback: load cached medicines & reminders from local storage
-      final cachedLogs = await OfflineCacheService.getCachedTodayMedicines();
-      final cachedReminders = await OfflineCacheService.getCachedHealthReminders();
-      if (cachedLogs.isNotEmpty || cachedReminders.isNotEmpty) {
-        if (cachedLogs.isNotEmpty) _scheduleRemindersForMedicines(cachedLogs);
-        if (cachedReminders.isNotEmpty) _scheduleHealthReminders(cachedReminders);
-        final pending = cachedLogs.where((l) => l['status'] == 'Pending').toList();
-        if (mounted) {
-          setState(() {
-            _nextMedicine = pending.isNotEmpty ? pending.first : null;
-            _healthReminders = cachedReminders;
-            _isOffline = true;
-            _loading = false;
-          });
-          return;
-        }
-      }
+      await _loadCachedMedicines();
     }
-    if (mounted) setState(() => _loading = false);
+  }
+
+  /// Shows the last medicines/reminders saved on the device when the server is unreachable.
+  Future<void> _loadCachedMedicines() async {
+    final cachedLogs = await OfflineCacheService.getCachedTodayMedicines();
+    final cachedReminders = await OfflineCacheService.getCachedHealthReminders();
+    if (cachedLogs.isNotEmpty) _scheduleRemindersForMedicines(cachedLogs);
+    if (cachedReminders.isNotEmpty) _scheduleHealthReminders(cachedReminders);
+    final pending = cachedLogs.where((l) => l['status'] == 'Pending').toList();
+    final missed = cachedLogs.where((l) => l['status'] == 'Missed').length;
+    if (!mounted) return;
+    setState(() {
+      _nextMedicine = pending.isNotEmpty ? pending.first : null;
+      _missedToday = missed;
+      _healthReminders = cachedReminders;
+      _isOffline = true;
+      _loading = false;
+    });
   }
 
   void _markNextMedicineTaken() async {
@@ -778,7 +750,20 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
     });
   }
 
+  /// Bengali/English greeting for the current time of day.
+  String _timeGreeting(BuildContext context) {
+    final h = DateTime.now().hour;
+    if (h >= 5 && h < 12) return context.t('শুভ সকাল', 'Good Morning');
+    if (h >= 12 && h < 17) return context.t('শুভ দুপুর', 'Good Afternoon');
+    if (h >= 17 && h < 20) return context.t('শুভ সন্ধ্যা', 'Good Evening');
+    return context.t('শুভ রাত্রি', 'Good Night');
+  }
+
+  bool _sendingSos = false;
+
   void _triggerSos() async {
+    // A frightened user may tap repeatedly; only one alert may be in flight.
+    if (_sendingSos) return;
     final confirm = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: Colors.white,
@@ -844,7 +829,28 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
     );
 
     if (confirm == true) {
+      if (!mounted) return;
+      setState(() => _sendingSos = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+              const SizedBox(width: 12),
+              Expanded(child: Text(context.t('জরুরি অ্যালার্ট পাঠানো হচ্ছে...', 'Sending emergency alert...'))),
+            ],
+          ),
+          backgroundColor: AppTheme.dangerSOS,
+          duration: const Duration(seconds: 30),
+        ),
+      );
       final response = await ApiClient.post('/alerts/sos', {});
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        setState(() => _sendingSos = false);
+      } else {
+        _sendingSos = false;
+      }
       if (!mounted) return;
       if (response.statusCode == 200) {
         NotificationService().showInstantNotification(
@@ -866,7 +872,12 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
             context: context,
             builder: (dCtx) => AlertDialog(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              title: Text(dCtx.t('ইন্টারনেট সংযোগ নেই!', 'No Internet Connection!'), style: const TextStyle(color: AppTheme.dangerSOS, fontWeight: FontWeight.w800)),
+              title: Text(
+                ApiClient.isOffline(response)
+                    ? dCtx.t('ইন্টারনেট সংযোগ নেই!', 'No Internet Connection!')
+                    : dCtx.t('অ্যালার্ট পাঠানো যায়নি!', 'Alert could not be sent!'),
+                style: const TextStyle(color: AppTheme.dangerSOS, fontWeight: FontWeight.w800),
+              ),
               content: Text(dCtx.t(
                 'ইন্টারনেট না থাকায় অনলাইন অ্যালার্ট পাঠানো যায়নি। নিচের বাটনে চাপ দিয়ে সরাসরি ফোন কল করুন।',
                 'Could not send online SOS without internet. Tap below to call your caregiver directly via cellular network.',
@@ -1213,7 +1224,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              context.t('শুভ দিন, $firstName 👋', 'Good Day, $firstName 👋'),
+                              '${_timeGreeting(context)}, $firstName 👋',
                               style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
@@ -1512,6 +1523,32 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                           icon: const Icon(Iconsax.tick_circle, size: 18, color: Colors.white),
                           type: AppButtonType.warning,
                           onPressed: _markNextMedicineTaken,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                ] else if (!_loading && _missedToday > 0) ...[
+                  // Doses that were not taken on time must never be reported as "all done".
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF7ED),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFFED7AA)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Iconsax.warning_2, color: Color(0xFFC2410C), size: 22),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            context.t(
+                              'আজ $_missedToday টি ওষুধ সময়মতো খাওয়া হয়নি। দেরিতে খাওয়ার আগে সেবাকারী বা ডাক্তারের পরামর্শ নিন।',
+                              '$_missedToday dose(s) were not taken on time today. Ask your caregiver or doctor before taking a late dose.',
+                            ),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF9A3412)),
+                          ),
                         ),
                       ],
                     ),
