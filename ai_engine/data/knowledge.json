@@ -1,0 +1,104 @@
+[
+  {
+    "id": "story_1",
+    "tags": ["গল্প", "ছোট গল্প", "story", "moral", "উপদেশ"],
+    "answer_bn": "একবার এক বৃদ্ধ কৃষক প্রতিদিন ভোরে নদীর পাড় থেকে ভাঙা কলসিতে পানি আনতেন। ভাঙা কলসিটি দুঃখ করে বলল, 'আমার ফুটো দিয়ে অর্ধেক পানি পড়ে যায়।' কৃষক হেসে বললেন, 'তুমি কি নদীর পাশের পথের ফুলগুলো দেখোনি? তোমার ঝরে পড়া পানিতেই তো ওরা ফুটেছে।' প্রতিটি মানুষের নিজের সামর্থ্য অনুযায়ীই পৃথিবীতে সৌন্দর্য তৈরি হয়।",
+    "answer_en": "An old farmer carried water in a cracked pot. The pot felt ashamed, but the farmer smiled and showed the blooming flowers along its side of the path watered by the leaks. Every imperfection can still nurture beauty."
+  },
+  {
+    "id": "story_2",
+    "tags": ["গল্প", "হাঁসি", "জোকস", "মজার", "কৌতুক", "joke", "funny"],
+    "answer_bn": "একবার ডাক্তার রোগীকে বললেন, 'আপনাকে দিনে ৩টি করে ট্যাবলেট খেতে হবে — সকালে ১টা, দুপুরে ১টা, রাতে ১টা।' রোগী অবাক হয়ে বলল, 'ডাক্তার সাহেব, সকালে কি খেয়ে খাবো? আপনি তো আমার সকালের নাস্তা বন্ধ করে দিয়েছেন!' ডাক্তারও হেসে ফেললেন!",
+    "answer_en": "A patient asked the doctor, 'You told me to take one pill after breakfast, lunch, and dinner — what if I just eat snacks to qualify for the pills?' Even the doctor burst out laughing!"
+  },
+  {
+    "id": "riddle_1",
+    "tags": ["ধাঁধা", "puzzle", "riddle", "খেলা"],
+    "answer_bn": "একটি মজার ধাঁধা শুনুন: 'গাছ নেই, পাতা নেই, তবুও সে ফল দেয়; হাত নেই, পা নেই, তবুও সে ঘরে রয় — বলুন তো কী?' উত্তর হলো: বই (Book), যা আমাদের জ্ঞানের ফল দেয়!",
+    "answer_en": "Here is a fun riddle: 'I have leaves but I am not a tree, I have a spine but no bones — what am I?' Answer: A Book!"
+  },
+  {
+    "id": "dua_peace",
+    "tags": ["দোয়া", "মন শান্ত", "অস্থির", "চিন্তা", "শান্তি", "নামাজ", "dua", "prayer", "calm", "stress"],
+    "answer_bn": "মন অস্থির লাগলে গভীরভাবে ৩ বার শ্বাস নিন, এক গ্লাস পানি খান এবং মনে মনে পড়ুন: 'হাসবুনাল্লাহু ওয়া নি'মাল ওয়াকিল' (আল্লাহই আমার জন্য যথেষ্ট)। প্রিয়জনদের কথা ভাবুন বা কারও সাথে একটু কথা বলুন, মন হালকা হবে।",
+    "answer_en": "Take three slow deep breaths, sip some water, and remind yourself: you are safe and cared for. Talking with family or quiet prayer helps bring calm."
+  },
+  {
+    "id": "nutrition_elderly",
+    "tags": ["খাবার", "ডায়েট", "পুষ্টি", "ভাত", "ফল", "সবজি", "খিদে", "খেতে", "food", "diet", "eat", "nutrition"],
+    "answer_bn": "বয়স্কদের জন্য সহজপাচ্য ও পুষ্টিকর খাবার সবচেয়ে ভালো — নরম ভাত বা খিচুড়ি, ডাল, সবুজ শাকসবজি, ছোট মাছ, ডিমের সাদা অংশ, দুধ ও মৌসুমি ফল। অতিরিক্ত ভাজাপোড়া ও অতিরিক্ত লবণ-চিনি এড়িয়ে চলাই উত্তম।",
+    "answer_en": "Light, nutritious meals work best for seniors: soft rice or khichuri, lentils, leafy vegetables, small fish, milk, and seasonal fruits while limiting fried, salty, or sugary foods."
+  },
+  {
+    "id": "joint_pain",
+    "tags": ["হাঁটু", "কোমর", "ব্যথা", "বাত", "পায়ের ব্যথা", "joint", "knee", "arthritis", "pain"],
+    "answer_bn": "হাঁটু বা গিঁটে ব্যথা হলে ভারী কাজ না করে কুসুম গরম পানির সেঁক দিতে পারেন। হালকা হাঁটাচলা রাখুন ও দীর্ঘক্ষণ একভাবে বসে থাকবেন না। ব্যথা বাড়লে বা ফুলে গেলে চিকিৎসকের পরামর্শ নিন।",
+    "answer_en": "For joint or knee discomfort, apply a warm compress, avoid heavy strain, do gentle movement, and consult your doctor if swelling persists."
+  },
+  {
+    "id": "eye_care",
+    "tags": ["চোখ", "ঝাপসা", "দৃষ্টি", "চোখে ব্যথা", "eye", "vision", "blurry"],
+    "answer_bn": "চোখ ভালো রাখতে পর্যাপ্ত আলোর মধ্যে পড়াশোনা বা কাজ করুন, স্ক্রিনের দিকে একটানা না তাকিয়ে মাঝে মাঝে ২০ সেকেন্ড চোখ বন্ধ করে বিশ্রাম দিন এবং পরিষ্কার ঠান্ডা পানির ঝাপটা দিন। ঝাপসা দেখলে চোখের ডাক্তার দেখান।",
+    "answer_en": "Read in good lighting, rest your eyes every 20 minutes away from screens, splash cool clean water, and visit an eye specialist if vision feels blurry."
+  },
+  {
+    "id": "cold_cough",
+    "tags": ["সর্দি", "কাশি", "ঠান্ডা", "গলা ব্যথা", "cold", "cough", "throat"],
+    "answer_bn": "সর্দি বা কাশিতে কুসুম গরম পানি, আদা চা বা গরম লবণ-পানিতে গার্গল করলে আরাম পাওয়া যায়। ঠান্ডা পানীয় এড়িয়ে চলুন এবং শ্বাসকষ্ট বা জ্বর হলে চিকিৎসককে জানান।",
+    "answer_en": "For a mild cold or cough, sip warm water or ginger tea and gargle with warm salt water. Avoid cold drinks and contact a doctor if fever or breathing trouble appears."
+  },
+  {
+    "id": "acidity_gas",
+    "tags": ["গ্যাস", "গ্যাস্ট্রিক", "বুক জ্বালা", "অ্যাসিডিটি", "পেট", "acidity", "gas", "stomach"],
+    "answer_bn": "গ্যাস্ট্রিক বা বুক জ্বালা কমাতে অল্প অল্প করে সময়মতো খাবার খান, খাওয়ার সাথে সাথে শুয়ে পড়বেন না (অন্তত ৩০ মিনিট বসে থাকুন), ঝাল-তৈলাক্ত খাবার কমান ও পর্যাপ্ত পানি পান করুন।",
+    "answer_en": "To reduce acidity, eat smaller meals on time, stay upright for 30 minutes after eating, avoid spicy oily foods, and sip water."
+  },
+  {
+    "id": "bd_capital",
+    "tags": ["বাংলাদেশ", "রাজধানী", "ঢাকা", "bangladesh", "capital", "dhaka"],
+    "answer_bn": "বাংলাদেশের রাজধানী হলো ঢাকা। এটি দেশের বৃহত্তম শহর এবং বুড়িগঙ্গা নদীর তীরে অবস্থিত।",
+    "answer_en": "The capital of Bangladesh is Dhaka, located on the banks of the Buriganga River."
+  },
+  {
+    "id": "bd_national",
+    "tags": ["জাতীয় ফুল", "জাতীয় ফল", "জাতীয় পাখি", "জাতীয় পশু", "জাতীয় মাছ", "national flower", "national bird", "national fruit"],
+    "answer_bn": "বাংলাদেশের জাতীয় ফুল শাপলা, জাতীয় ফল কাঁঠাল, জাতীয় পাখি দোয়েল, জাতীয় পশু রয়েল বেঙ্গল টাইগার এবং জাতীয় মাছ ইলিশ।",
+    "answer_en": "Bangladesh's national symbols: Flower is Water Lily (Shapla), Fruit is Jackfruit, Bird is Oriental Magpie-Robin (Doyel), Animal is Royal Bengal Tiger, and Fish is Hilsa (Ilish)."
+  },
+  {
+    "id": "bd_independence",
+    "tags": ["স্বাধীনতা দিবস", "বিজয় দিবস", "ভাষা দিবস", "একুশে ফেব্রুয়ারি", "২৬ মার্চ", "১৬ ডিসেম্বর", "independence day", "victory day"],
+    "answer_bn": "বাংলাদেশের আন্তর্জাতিক মাতৃভাষা দিবস ২১ ফেব্রুয়ারি, মহান স্বাধীনতা দিবস ২৬ মার্চ (১৯৭১) এবং মহান বিজয় দিবস ১৬ ডিসেম্বর (১৯৭১)।",
+    "answer_en": "In Bangladesh, International Mother Language Day is 21 February, Independence Day is 26 March (1971), and Victory Day is 16 December (1971)."
+  },
+  {
+    "id": "bd_anthem",
+    "tags": ["জাতীয় সংগীত", "রবীন্দ্রনাথ", "আমার সোনার বাংলা", "national anthem", "tagore"],
+    "answer_bn": "বাংলাদেশের জাতীয় সংগীত 'আমার সোনার বাংলা', যা রচনা করেছেন বিশ্বকবি রবীন্দ্রনাথ ঠাকুর।",
+    "answer_en": "Bangladesh's national anthem is 'Amar Shonar Bangla', written by Rabindranath Tagore."
+  },
+  {
+    "id": "earth_sun",
+    "tags": ["সূর্য", "পৃথিবী", "চাঁদ", "সৌরজগৎ", "গ্রহ", "sun", "earth", "moon", "planet", "solar system"],
+    "answer_bn": "আমাদের সৌরজগতে সূর্যকে কেন্দ্র করে ৮টি গ্রহ ঘোরে, যার মধ্যে পৃথিবী তৃতীয় গ্রহ এবং বৃহস্পতি সবচেয়ে বড় গ্রহ। চাঁদ পৃথিবীর একমাত্র প্রাকৃতিক উপগ্রহ।",
+    "answer_en": "Our solar system has 8 planets orbiting the Sun. Earth is the third planet, Jupiter is the largest planet, and the Moon is Earth's natural satellite."
+  },
+  {
+    "id": "vitamin_sun",
+    "tags": ["ভিটামিন", "রোদ", "ভিটামিন ডি", "ক্যালসিয়াম", "হাড়", "vitamin", "sunlight", "bone"],
+    "answer_bn": "সকালের হালকা রোদে (সকাল ৮টা–১০টার মধ্যে ১৫ মিনিট) থাকলে শরীরে ভিটামিন ডি তৈরি হয়, যা বয়স্কদের হাড় মজবুত রাখতে ও ক্যালসিয়াম শোষণে খুব সাহায্য করে।",
+    "answer_en": "Gentle morning sunlight for 15 minutes helps produce Vitamin D, supporting strong bones and calcium absorption."
+  },
+  {
+    "id": "tea_coffee",
+    "tags": ["চা", "কফি", "লেবু চা", "রং চা", "tea", "coffee"],
+    "answer_bn": "অতিরিক্ত দুধ-চিনি চা বা কফির বদলে হালকা রং চা, আদা চা বা লেবু চা খাওয়া ভালো। তবে ঘুমের সমস্যা এড়াতে বিকেল ৫টার পর চা-কফি না খাওয়াই ভালো।",
+    "answer_en": "Light black tea, ginger tea, or lemon tea is better than sugary milk tea. Avoid tea or coffee after 5 PM to protect sleep."
+  },
+  {
+    "id": "paracetamol_info",
+    "tags": ["নাপা", "প্যারাসিটামল", "napa", "paracetamol", "acetaminophen"],
+    "answer_bn": "প্যারাসিটামল (যেমন নাপা) সাধারণত জ্বর কমানো ও হালকা-মাঝারি ব্যথা উপশমে ব্যবহৃত হয়। তবে ডাক্তারের নির্ধারিত ডোজের বেশি খাওয়া উচিত নয়।",
+    "answer_en": "Paracetamol (such as Napa) is commonly used for fever and mild-to-moderate pain. Always follow your doctor's prescribed dosage."
+  }
+]

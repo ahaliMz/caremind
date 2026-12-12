@@ -71,6 +71,7 @@ const aiClient = {
   understand: (text) => postAI('/v1/understand', { text }),
   ask: (careSpaceId, question, memoriesSnapshot = [], templates = null, lang = 'bn') =>
     postAI('/v1/ask', { care_space_id: careSpaceId, question, memories_snapshot: memoriesSnapshot, lang, ...(templates ? { templates } : {}) }),
+  chat: (question, lang = 'bn') => postAI('/v1/chat', { question, lang }),
   embed: (text) => postAI('/v1/embed', { text }),
   remindParse: (text) => postAI('/v1/remind-parse', { text }),
   detectConfusion: (question, recentQuestions = [], tzOffsetMinutes = 360) =>

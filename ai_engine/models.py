@@ -2,9 +2,13 @@ import os
 if os.environ.get("OFFLINE_MODE") == "1":
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+import ast
 import json
+import operator
 import re
 import unicodedata
+import urllib.parse
+import urllib.request
 from datetime import datetime, timedelta, timezone
 import numpy as np
 from rank_bm25 import BM25Okapi
@@ -121,11 +125,22 @@ class AIModelManager:
         self.category_pipeline = None
         self.embedder = None
         self.gazetteer = {"people": [], "objects": [], "locations": [], "relations": []}
+        self.knowledge = []
         self.model_loaded = False
         
         self._load_gazetteer()
+        self._load_knowledge()
         self._init_intent_classifier()
         self._init_category_classifier()
+
+    def _load_knowledge(self):
+        k_file = os.path.join(DATA_DIR, 'knowledge.json')
+        if os.path.exists(k_file):
+            try:
+                with open(k_file, 'r', encoding='utf-8') as f:
+                    self.knowledge = json.load(f)
+            except Exception as e:
+                print(f"[Knowledge Load Error]: {e}")
 
     def _load_gazetteer(self):
         gaz_file = os.path.join(DATA_DIR, 'gazetteer.json')
@@ -552,4 +567,129 @@ class AIModelManager:
             "clinical_notes": clinical_notes,
             "action_protocol": action_protocol
         }
+
+    def _try_solve_math(self, text: str, is_en: bool):
+        bn_map = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
+        expr = text.translate(bn_map).lower()
+        for word, op in [('যোগ', '+'), ('plus', '+'), ('আর', '+'), ('বিয়োগ', '-'), ('বিয়োগ', '-'), ('minus', '-'), ('গুণ', '*'), ('গুন', '*'), ('times', '*'), ('into', '*'), ('ভাগ', '/'), ('divided by', '/')]:
+            expr = re.sub(r'(?<!\w)' + re.escape(word) + r'(?!\w)', f' {op} ', expr)
+        m = re.search(r'(\d+(?:\.\d+)?(?:\s*[+\-*/]\s*\d+(?:\.\d+)?)+)', expr)
+        if not m:
+            return None
+        candidate = m.group(1).strip()
+        ops = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.USub: operator.neg}
+
+        def _eval(node):
+            if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+                return float(node.value)
+            if isinstance(node, ast.BinOp) and type(node.op) in ops:
+                right = _eval(node.right)
+                if isinstance(node.op, ast.Div) and right == 0:
+                    raise ZeroDivisionError()
+                return ops[type(node.op)](_eval(node.left), right)
+            if isinstance(node, ast.UnaryOp) and type(node.op) in ops:
+                return ops[type(node.op)](_eval(node.operand))
+            raise ValueError()
+
+        try:
+            res = _eval(ast.parse(candidate, mode='eval').body)
+            val_str = str(int(res)) if res.is_integer() else f"{res:.2f}"
+            if not is_en:
+                en_to_bn = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
+                return f"হিসাব অনুযায়ী উত্তর হলো: {val_str.translate(en_to_bn)} ({val_str})।"
+            return f"The result is {val_str}."
+        except Exception:
+            return None
+
+    def _fetch_wikipedia_summary(self, question: str, is_en: bool):
+        if os.environ.get("OFFLINE_MODE") == "1":
+            return None
+        topic = re.sub(
+            r'(?:কি|কী|কে|কোথায়|কোথায়|কবে|কখন|কেন|কত|সম্পর্কে|বলো|বলুন|জানাও|বলেন|মানে|কাকে বলে|কাকে|ছিলেন|হলো|হল|হয়|এর|what is|who is|who was|where is|tell me about|define|meaning of|\?|।)',
+            ' ',
+            question,
+            flags=re.IGNORECASE,
+        )
+        topic = re.sub(r'\s+', ' ', topic).strip(' ,.!:-')
+        if len(topic) < 2:
+            return None
+
+        langs = ['en', 'bn'] if is_en else ['bn', 'en']
+        headers = {'User-Agent': 'CareMindAI/1.0 (elderly-care-assistant)'}
+        for code in langs:
+            try:
+                search_url = f"https://{code}.wikipedia.org/w/api.php?action=opensearch&search={urllib.parse.quote(topic)}&limit=1&namespace=0&format=json"
+                req = urllib.request.Request(search_url, headers=headers)
+                with urllib.request.urlopen(req, timeout=4) as resp:
+                    data = json.loads(resp.read().decode('utf-8'))
+                titles = data[1] if isinstance(data, list) and len(data) > 1 else []
+                if not titles:
+                    continue
+                sum_url = f"https://{code}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(titles[0])}"
+                req2 = urllib.request.Request(sum_url, headers=headers)
+                with urllib.request.urlopen(req2, timeout=4) as resp2:
+                    info = json.loads(resp2.read().decode('utf-8'))
+                extract = (info.get('extract') or '').strip()
+                if extract:
+                    sentences = re.split(r'(?<=[.।!?])\s+', extract)
+                    short = ' '.join(sentences[:2]).strip()
+                    if len(short) > 420:
+                        short = short[:417].rsplit(' ', 1)[0] + '...'
+                    return {"answer": short, "source": f"wikipedia:{code}", "title": titles[0]}
+            except Exception:
+                continue
+        return None
+
+    def answer_open_question(self, question: str, lang: str = 'bn'):
+        is_en = str(lang).lower().startswith('en')
+
+        # 1. Exact arithmetic solver
+        math_ans = self._try_solve_math(question, is_en)
+        if math_ans:
+            return {"answered": True, "answer": math_ans, "source": "math_solver"}
+
+        # 2. Hybrid BM25 + Embedding matching over CareMind Knowledge Corpus
+        if self.knowledge:
+            q_tokens = [_normalize_bn_token(w) for w in re.findall(r'[\w\u0980-\u09FF]+', question) if len(w) > 1]
+            q_set = set(q_tokens)
+            corpus_docs = [
+                ' '.join(item.get('tags', [])) + ' ' + item.get('answer_bn', '') + ' ' + item.get('answer_en', '')
+                for item in self.knowledge
+            ]
+            tokenized = [[_normalize_bn_token(w) for w in re.findall(r'[\w\u0980-\u09FF]+', d) if len(w) > 1] for d in corpus_docs]
+            bm25 = BM25Okapi(tokenized)
+            b_scores = bm25.get_scores(q_tokens if q_tokens else ['none'])
+            max_b = float(max(b_scores)) if len(b_scores) > 0 and max(b_scores) > 0 else 1.0
+
+            cosine_scores = [0.0] * len(self.knowledge)
+            embedder = self.load_embedder()
+            if embedder:
+                try:
+                    q_emb = embedder.encode(question, normalize_embeddings=True)
+                    doc_embs = embedder.encode([' '.join(item.get('tags', [])) for item in self.knowledge], normalize_embeddings=True)
+                    cosine_scores = np.dot(doc_embs, q_emb).tolist()
+                except Exception:
+                    pass
+
+            best_item = None
+            best_score = 0.0
+            for i, item in enumerate(self.knowledge):
+                tags_lower = [t.lower() for t in item.get('tags', [])]
+                tag_hit = any(t in question.lower() for t in tags_lower)
+                overlap = len(q_set.intersection(set(tokenized[i])))
+                score = (0.4 * (float(b_scores[i]) / max_b)) + (0.4 * max(0.0, float(cosine_scores[i]))) + (0.35 if tag_hit else 0.0) + (0.05 * min(overlap, 3))
+                if score > best_score and (tag_hit or overlap >= 2 or float(cosine_scores[i]) >= 0.45):
+                    best_score = score
+                    best_item = item
+
+            if best_item and best_score >= 0.38:
+                ans = best_item.get('answer_en' if is_en else 'answer_bn') or best_item.get('answer_bn', '')
+                return {"answered": True, "answer": ans, "source": f"knowledge:{best_item.get('id')}"}
+
+        # 3. Free Open-World Wikipedia Summary Lookup
+        wiki = self._fetch_wikipedia_summary(question, is_en)
+        if wiki:
+            return {"answered": True, "answer": wiki["answer"], "source": wiki["source"]}
+
+        return {"answered": False, "answer": "", "source": "none"}
 

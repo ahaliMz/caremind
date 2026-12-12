@@ -12,6 +12,18 @@ class OfflineAiAssistant {
         return isBn ? 'স্মৃতি সেভ হয়েছে' : 'Memory Saved';
       case 'medicine_added':
         return isBn ? 'নতুন ওষুধ সেভ হয়েছে' : 'Medicine Saved';
+      case 'medicine_updated':
+        return isBn ? 'ওষুধ আপডেট হয়েছে' : 'Medicine Updated';
+      case 'medicine_deleted':
+        return isBn ? 'ওষুধ মুছে ফেলা হয়েছে' : 'Medicine Deleted';
+      case 'medicine_skipped':
+        return isBn ? 'ওষুধ স্কিপ হয়েছে' : 'Medicine Skipped';
+      case 'memory_updated':
+        return isBn ? 'স্মৃতি আপডেট হয়েছে' : 'Memory Updated';
+      case 'memory_deleted':
+        return isBn ? 'স্মৃতি মুছে ফেলা হয়েছে' : 'Memory Deleted';
+      case 'knowledge_answer':
+        return isBn ? 'জ্ঞানভাণ্ডার উত্তর' : 'Knowledge Answer';
       case 'medicine_taken':
       case 'no_pending_medicine':
         return isBn ? 'ওষুধ আপডেট' : 'Medicine Updated';

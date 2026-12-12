@@ -188,6 +188,22 @@ def detect_confusion_route():
         **result
     })
 
+
+@app.route('/v1/chat', methods=['POST'])
+def open_chat():
+    data = request.get_json(force=True, silent=True) or {}
+    question = data.get('question', '').strip()
+    lang = data.get('lang', 'bn')
+
+    if not question:
+        return jsonify({"error": "question is required"}), 400
+
+    result = manager.answer_open_question(question, lang=lang)
+    return jsonify({
+        "success": True,
+        **result
+    })
+
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5050))
     app.run(host='0.0.0.0', port=port)
