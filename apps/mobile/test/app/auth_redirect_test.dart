@@ -57,4 +57,19 @@ void main() {
     expect(go('/elderly', role: 'Doctor'), '/login');
     expect(go('/login', role: 'Doctor'), isNull);
   });
+
+  test('the sign-in tabs and dialogs are open to signed-out people', () {
+    expect(go('/login/sign-up', signedIn: false), isNull);
+    expect(go('/login/sign-in/forgot-password', signedIn: false), isNull);
+    expect(
+      go('/login/sign-in?from=%2Felderly%2Fcalm'),
+      '/elderly/calm',
+      reason: 'signing in on a tab still lands on the target',
+    );
+    expect(go('/login/sign-up'), '/elderly');
+  });
+
+  test('a login page is never remembered as the target', () {
+    expect(go('/login/sign-up', loading: true), '/splash');
+  });
 }

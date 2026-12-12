@@ -16,6 +16,7 @@ GoRoute appRoute({
   bool fullscreenDialog = false,
   GoRouterRedirect? redirect,
   List<RouteBase> routes = const [],
+  LocalKey Function(GoRouterState state)? pageKey,
 }) {
   assert(
     !fullscreenDialog || !showBottomNav,
@@ -34,7 +35,7 @@ GoRoute appRoute({
     parentNavigatorKey: showBottomNav ? null : rootNavigatorKey,
     redirect: redirect,
     pageBuilder: (context, state) => MaterialPage<Object?>(
-      key: state.pageKey,
+      key: pageKey?.call(state) ?? state.pageKey,
       fullscreenDialog: fullscreenDialog,
       child: builder(context, state),
     ),
@@ -77,10 +78,21 @@ List<RouteBase> appTabRoutes({
       appRoute(
         path: '$path/${tab.segment}',
         showBottomNav: showBottomNav,
+        // One page for all tabs of a host: `replace` between tabs then updates
+        // that page instead of swapping it, so the host keeps its state and no
+        // transition plays (9C-D.2). go_router would give each tab its own key.
+        pageKey: (state) =>
+            ValueKey<String>('tabs:${_hostLocation(state.matchedLocation)}'),
         builder: (context, state) => builder(context, state, index),
         routes: tab.routes,
       ),
   ];
+}
+
+/// The host part of a tab location: `/a/42/reviews` -> `/a/42`.
+String _hostLocation(String matchedLocation) {
+  final cut = matchedLocation.lastIndexOf('/');
+  return cut <= 0 ? matchedLocation : matchedLocation.substring(0, cut);
 }
 
 /// A dialog route on the root navigator (CLAUDE.md 9C-E). Never call showDialog.

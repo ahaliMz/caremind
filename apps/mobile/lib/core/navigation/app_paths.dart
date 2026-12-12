@@ -30,6 +30,27 @@ enum ChatStart {
   };
 }
 
+/// The two in-page tabs of the sign-in page.
+enum AuthTab {
+  signIn('sign-in'),
+  signUp('sign-up');
+
+  const AuthTab(this.segment);
+  final String segment;
+}
+
+/// The steps of the password-reset dialog (`?step=`).
+enum ResetStep {
+  email('email'),
+  reset('reset');
+
+  const ResetStep(this.wire);
+  final String wire;
+
+  static ResetStep fromQuery(String? value) =>
+      value == ResetStep.reset.wire ? ResetStep.reset : ResetStep.email;
+}
+
 /// Every location in the app. No path string is written outside `core/navigation`.
 abstract final class AppPaths {
   static const splash = '/splash';
@@ -129,6 +150,16 @@ abstract final class AppPaths {
   };
 
   static String loginFrom(String? from) => _withFrom(login, from);
+
+  /// A tab of the sign-in page, keeping where the person was going ([from]).
+  static String loginTab(AuthTab tab, {String? from}) =>
+      _withFrom('$login/${tab.segment}', from);
+
+  /// "Forgot password?" dialog over the sign-in tab.
+  static String forgotPassword({ResetStep step = ResetStep.email}) => Uri(
+    path: '$login/${AuthTab.signIn.segment}/forgot-password',
+    queryParameters: step == ResetStep.email ? null : {'step': step.wire},
+  ).toString();
   static String splashFrom(String? from) => _withFrom(splash, from);
 
   /// True for an in-app location: a single leading slash, never a scheme or host.
@@ -139,9 +170,15 @@ abstract final class AppPaths {
       !location.contains('://');
 
   static String _withFrom(String path, String? from) =>
-      isInternal(from) && from != splash && from != login
+      isInternal(from) && !_isEntry(from)
       ? Uri(path: path, queryParameters: {'from': from}).toString()
       : path;
+
+  /// The splash and sign-in pages: never a place to return to after sign-in.
+  static bool _isEntry(String? location) {
+    final path = Uri.tryParse(location ?? '')?.path ?? '';
+    return path == splash || path == login || path.startsWith('$login/');
+  }
 
   static String _withElderly(String path, int? elderlyId) => elderlyId == null
       ? path

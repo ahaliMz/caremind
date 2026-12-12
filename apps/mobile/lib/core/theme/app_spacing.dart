@@ -41,3 +41,12 @@ abstract final class AppSizes {
   /// Height of a photo preview inside a chat answer.
   static const double chatPhotoAspectRatio = 16 / 10;
 }
+
+/// Opacity of tinted surfaces built from a single accent colour.
+abstract final class AppOpacity {
+  /// Background of a tinted banner or chip.
+  static const double tint = 0.08;
+
+  /// Outline of a tinted banner or chip.
+  static const double outline = 0.3;
+}

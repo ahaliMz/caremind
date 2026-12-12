@@ -1,12 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../auth_state.dart';
 import '../core/navigation/app_paths.dart';
 import '../core/navigation/app_route.dart';
 import '../core/navigation/navigator_keys.dart';
 import '../core/widgets/not_found_page.dart';
 import '../features/ai_chat/presentation/chat_routes.dart';
+import '../features/auth/domain/app_user.dart';
+import '../features/auth/domain/session_state.dart';
+import '../features/auth/presentation/auth_routes.dart';
+import '../features/auth/presentation/state/session_controller.dart';
 import '../features/calm/presentation/calm_routes.dart';
 import '../features/mood/presentation/mood_routes.dart';
 import '../screens/admin_home_screen.dart';
@@ -20,24 +24,42 @@ import '../screens/elderly_home_screen.dart';
 import '../screens/elderly_medicines_today_screen.dart';
 import '../screens/elderly_reminders_screen.dart';
 import '../screens/elderly_timeline_screen.dart';
-import '../screens/login_screen.dart';
 import '../screens/my_profile_screen.dart';
 import 'auth_redirect.dart';
 import 'splash_page.dart';
 
-/// The single router, created once in `bootstrap` and provided here.
-final appRouterProvider = Provider<GoRouter>(
-  (ref) => throw StateError('appRouterProvider is set in bootstrap'),
-);
+/// Where the app opens. `bootstrap` overrides it with the location of the
+/// notification that launched the app, so a cold start lands there directly.
+final initialLocationProvider = Provider<String>((ref) => AppPaths.splash);
 
-/// Builds the app's route tree.
+/// The single router, created once for the app's lifetime (CLAUDE.md 9C-A.4).
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final session = ValueNotifier<SessionState>(
+    ref.read(sessionControllerProvider),
+  );
+  ref.listen<SessionState>(
+    sessionControllerProvider,
+    (_, next) => session.value = next,
+  );
+  final router = createAppRouter(
+    session: session,
+    initialLocation: ref.read(initialLocationProvider),
+  );
+  ref.onDispose(() {
+    router.dispose();
+    session.dispose();
+  });
+  return router;
+});
+
+/// Builds the app's route tree. The one auth redirect follows [session].
 ///
 /// Migration note: role homes and the screens below them are the pre-migration
 /// screens, mounted as routes so migrated features navigate through the router.
 /// They move into feature folders (and the caregiver tabs into a
 /// StatefulShellRoute) one feature at a time.
 GoRouter createAppRouter({
-  required AuthState auth,
+  required ValueListenable<SessionState> session,
   String initialLocation = AppPaths.splash,
 }) {
   int? elderlyOf(GoRouterState state) =>
@@ -46,13 +68,17 @@ GoRouter createAppRouter({
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
-    refreshListenable: auth,
-    redirect: (context, state) => authRedirect(
-      isLoading: auth.isLoading,
-      isAuthenticated: auth.isAuthenticated,
-      role: auth.role,
-      location: state.uri,
-    ),
+    refreshListenable: session,
+    redirect: (context, state) {
+      final current = session.value;
+      final role = current.user?.role;
+      return authRedirect(
+        isLoading: current is SessionRestoring,
+        isAuthenticated: current is SignedIn,
+        role: role == null || role == UserRole.unknown ? null : role.wire,
+        location: state.uri,
+      );
+    },
     errorBuilder: (context, state) => const NotFoundPage(),
     routes: [
       appRoute(
@@ -60,11 +86,7 @@ GoRouter createAppRouter({
         showBottomNav: false,
         builder: (_, _) => const SplashPage(),
       ),
-      appRoute(
-        path: AppPaths.login,
-        showBottomNav: false,
-        builder: (_, _) => const LoginScreen(),
-      ),
+      ...authRoutes(),
       appRoute(
         path: AppPaths.elderlyHome,
         // The elderly person's app has no bottom navigation (Decision Record).

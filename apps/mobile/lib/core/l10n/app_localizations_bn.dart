@@ -442,4 +442,279 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminisceEntryButton => 'গল্প শুরু করুন';
+
+  @override
+  String get languageBangla => 'বাংলা';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageToggleLabel => 'অ্যাপের ভাষা';
+
+  @override
+  String get authTagline => 'স্মৃতি ও সেবার ডিজিটাল সঙ্গী';
+
+  @override
+  String get authTabSignIn => 'লগইন';
+
+  @override
+  String get authTabSignUp => 'নিবন্ধন';
+
+  @override
+  String get authWelcomeTitle => 'স্বাগতম';
+
+  @override
+  String get authWelcomeSubtitle => 'আপনার অ্যাকাউন্টে প্রবেশ করতে তথ্য দিন';
+
+  @override
+  String get authEmailLabel => 'ইমেইল অ্যাড্রেস';
+
+  @override
+  String get authEmailHint => 'name@caremind.app';
+
+  @override
+  String get authPasswordLabel => 'পাসওয়ার্ড';
+
+  @override
+  String get authShowPassword => 'পাসওয়ার্ড দেখান';
+
+  @override
+  String get authHidePassword => 'পাসওয়ার্ড লুকান';
+
+  @override
+  String get authForgotPassword => 'পাসওয়ার্ড ভুলে গেছেন?';
+
+  @override
+  String get authSignInButton => 'লগইন করুন';
+
+  @override
+  String get authNoAccount => 'অ্যাকাউন্ট নেই?';
+
+  @override
+  String get authCreateAccountLink => 'নতুন অ্যাকাউন্ট তৈরি করুন';
+
+  @override
+  String get authHaveAccount => 'ইতিমধ্যে অ্যাকাউন্ট আছে?';
+
+  @override
+  String get authSignInLink => 'লগইন করুন';
+
+  @override
+  String get authSignUpTitle => 'নতুন অ্যাকাউন্ট তৈরি';
+
+  @override
+  String get authSignUpSubtitle => 'আপনার ভূমিকার প্রয়োজনীয় তথ্য প্রদান করুন';
+
+  @override
+  String get authRoleQuestion => 'আপনার ভূমিকা নির্বাচন করুন:';
+
+  @override
+  String get authRoleCaregiver => 'সেবাকারী';
+
+  @override
+  String get authRoleElderly => 'বয়োজ্যেষ্ঠ';
+
+  @override
+  String get authRoleCaregiverInfo =>
+      'পরিচর্যাকারী হিসেবে পরিবারের সদস্যদের ওষুধ ও বিভ্রান্তি ট্র্যাক করতে পারবেন।';
+
+  @override
+  String get authRoleElderlyInfo =>
+      'বয়োজ্যেষ্ঠ হিসেবে যোগ দিতে সেবাকারীর ফ্যামিলি কোড দিয়ে নিবন্ধন সম্পন্ন করুন।';
+
+  @override
+  String get authFirstNameLabel => 'প্রথম নাম *';
+
+  @override
+  String get authFirstNameHint => 'যেমন: নিরা';
+
+  @override
+  String get authLastNameLabel => 'শেষ নাম';
+
+  @override
+  String get authLastNameHint => 'যেমন: রহমান';
+
+  @override
+  String get authSignUpEmailLabel => 'ইমেইল অ্যাড্রেস *';
+
+  @override
+  String get authSignUpEmailHint => 'example@caremind.app';
+
+  @override
+  String get authSignUpPasswordLabel => 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *';
+
+  @override
+  String get authCaregiverPhoneLabel => 'জরুরি ফোন নম্বর (অ্যালার্টের জন্য) *';
+
+  @override
+  String get authPhoneHint => '017XXXXXXXX';
+
+  @override
+  String get authRelationshipLabel => 'বয়োজ্যেষ্ঠের সাথে সম্পর্ক';
+
+  @override
+  String get authRelationshipHint => 'যেমন: সন্তান, মেয়ে, নাতি, সেবিকা';
+
+  @override
+  String get authCareSpaceLabel => 'পরিবার / কেয়ার স্পেস নাম';
+
+  @override
+  String get authCareSpaceHint => 'যেমন: রহমান পরিবার';
+
+  @override
+  String authDefaultCareSpaceName(String name) {
+    return '$name পরিবার';
+  }
+
+  @override
+  String get authAgeLabel => 'বয়স (বছর) *';
+
+  @override
+  String get authAgeHint => 'যেমন: ৭২';
+
+  @override
+  String get authEmergencyContactLabel => 'জরুরি সেবাকারীর নম্বর *';
+
+  @override
+  String get authMedicalConditionLabel => 'স্মৃতি বা শারীরিক অবস্থা';
+
+  @override
+  String get authMedicalConditionHint =>
+      'যেমন: মৃদু স্মৃতিভ্রম, প্রাথমিক ডিমেনশিয়া';
+
+  @override
+  String get authFamilyCodeLabel => 'পারিবারিক কানেক্ট কোড *';
+
+  @override
+  String get authFamilyCodeHint =>
+      'সেবাকারীর শেয়ার করা কোড দিন (যেমন: CARE-7KQ2PM)';
+
+  @override
+  String get authSignUpButton => 'নিবন্ধন সম্পন্ন করুন';
+
+  @override
+  String get authFooter => 'CareMind v1.0 • BUBT Capstone Project';
+
+  @override
+  String get authErrorMissingCredentials => 'ইমেইল এবং পাসওয়ার্ড উভয়ই আবশ্যক';
+
+  @override
+  String get authErrorWrongCredentials =>
+      'ভুল ইমেইল বা পাসওয়ার্ড। অনুগ্রহ করে সঠিক তথ্য দিন।';
+
+  @override
+  String get authErrorLocked =>
+      'অতিরিক্ত ভুল প্রচেষ্টার কারণে অ্যাকাউন্টটি সাময়িকভাবে লক হয়েছে (১৫ মিনিট অপেক্ষা করুন)';
+
+  @override
+  String get authErrorDeactivated =>
+      'অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।';
+
+  @override
+  String get authErrorFirstName => 'অনুগ্রহ করে আপনার নাম প্রদান করুন';
+
+  @override
+  String get authErrorSignUpCredentials =>
+      'ইমেইল এবং পাসওয়ার্ড উভয়ই পূরণ করুন';
+
+  @override
+  String get authErrorInvalidEmail =>
+      'সঠিক ইমেইল ফরম্যাট দিন (যেমন: name@example.com)';
+
+  @override
+  String get authErrorShortPassword => 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে';
+
+  @override
+  String get authErrorCaregiverPhone =>
+      'জরুরি সতর্কবার্তা পাওয়ার জন্য সেবাকারীর ফোন নম্বর আবশ্যক';
+
+  @override
+  String get authErrorAge => 'বয়োজ্যেষ্ঠের বয়স প্রদান করা আবশ্যক';
+
+  @override
+  String get authErrorEmergencyContact =>
+      'জরুরি যোগাযোগ বা সেবাকারীর নম্বর প্রদান করা আবশ্যক';
+
+  @override
+  String get authErrorFamilyCode =>
+      'বয়োজ্যেষ্ঠ নিবন্ধনের জন্য ফ্যামিলি কানেক্ট কোড আবশ্যক';
+
+  @override
+  String get authResetTitle => 'পাসওয়ার্ড পুনরুদ্ধার';
+
+  @override
+  String get authResetIntro =>
+      'আপনার নিবন্ধিত ইমেইল অ্যাড্রেস লিখুন। এরপর OTP কোড অথবা ফোন ও ফ্যামিলি কোড দিয়ে পাসওয়ার্ড রিসেট করতে পারবেন।';
+
+  @override
+  String get authResetCodeToEmail =>
+      'আপনার ইমেইলে ৬-অঙ্কের ভেরিফিকেশন কোড পাঠানো হয়েছে।';
+
+  @override
+  String get authResetCodeToCaregiver =>
+      'আপনার কেয়ারগিভারের অ্যাপে ৬-অঙ্কের কোড পাঠানো হয়েছে, অথবা নিবন্ধিত ফোন ও ফ্যামিলি কোড দিয়ে রিসেট করুন।';
+
+  @override
+  String get authResetPhoneOnly =>
+      'আপনার নিবন্ধিত ফোন নম্বর ও ফ্যামিলি কোড (CARE-XXXXXX) দিয়ে পরিচয় যাচাই করুন।';
+
+  @override
+  String get authResetUseCode => 'OTP কোড';
+
+  @override
+  String get authResetUsePhone => 'ফোন + কোড';
+
+  @override
+  String get authResetCodeLabel => '৬-অঙ্কের OTP কোড *';
+
+  @override
+  String get authResetCodeHint => '123456';
+
+  @override
+  String get authResetPhoneLabel => 'নিবন্ধিত ফোন নম্বর *';
+
+  @override
+  String get authResetFamilyCodeLabel => 'ফ্যামিলি কানেক্ট কোড *';
+
+  @override
+  String get authResetFamilyCodeHint => 'CARE-XXXXXX';
+
+  @override
+  String get authResetNewPasswordLabel => 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *';
+
+  @override
+  String get authResetConfirmPasswordLabel => 'নতুন পাসওয়ার্ড নিশ্চিত করুন *';
+
+  @override
+  String get authResetContinue => 'পরবর্তী ধাপ';
+
+  @override
+  String get authResetSubmit => 'পাসওয়ার্ড পরিবর্তন';
+
+  @override
+  String get authResetInvalidEmail => 'সঠিক ইমেইল লিখুন';
+
+  @override
+  String get authResetPasswordMismatch => 'দুটি পাসওয়ার্ড মেলেনি';
+
+  @override
+  String get authResetMissingCode => 'OTP কোড প্রদান করুন';
+
+  @override
+  String get authResetMissingPhone => 'ফোন নম্বর ও ফ্যামিলি কোড উভয়ই দিন';
+
+  @override
+  String get authResetDone =>
+      'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে! নতুন পাসওয়ার্ড দিয়ে লগইন করুন।';
+
+  @override
+  String get languageBanglaShort => 'বাং';
+
+  @override
+  String get languageEnglishShort => 'EN';
+
+  @override
+  String get authErrorRoleWithoutApp =>
+      'এই ধরনের অ্যাকাউন্ট দিয়ে এখনো মোবাইল অ্যাপ ব্যবহার করা যায় না।';
 }

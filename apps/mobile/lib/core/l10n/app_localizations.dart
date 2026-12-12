@@ -883,6 +883,516 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start talking'**
   String get reminisceEntryButton;
+
+  /// Language option, always written in Bangla
+  ///
+  /// In en, this message translates to:
+  /// **'বাংলা'**
+  String get languageBangla;
+
+  /// Language option, always written in English
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageToggleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get languageToggleLabel;
+
+  /// No description provided for @authTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Memory & Care Assistant'**
+  String get authTagline;
+
+  /// No description provided for @authTabSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get authTabSignIn;
+
+  /// No description provided for @authTabSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get authTabSignUp;
+
+  /// No description provided for @authWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome Back'**
+  String get authWelcomeTitle;
+
+  /// No description provided for @authWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and password to log in'**
+  String get authWelcomeSubtitle;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get authEmailLabel;
+
+  /// No description provided for @authEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@caremind.app'**
+  String get authEmailHint;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get authForgotPassword;
+
+  /// No description provided for @authSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Log In'**
+  String get authSignInButton;
+
+  /// No description provided for @authNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get authNoAccount;
+
+  /// No description provided for @authCreateAccountLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Account'**
+  String get authCreateAccountLink;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get authHaveAccount;
+
+  /// No description provided for @authSignInLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get authSignInLink;
+
+  /// No description provided for @authSignUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Account'**
+  String get authSignUpTitle;
+
+  /// No description provided for @authSignUpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide the required information for your role'**
+  String get authSignUpSubtitle;
+
+  /// No description provided for @authRoleQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Your Account Role:'**
+  String get authRoleQuestion;
+
+  /// No description provided for @authRoleCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver'**
+  String get authRoleCaregiver;
+
+  /// No description provided for @authRoleElderly.
+  ///
+  /// In en, this message translates to:
+  /// **'Elderly'**
+  String get authRoleElderly;
+
+  /// No description provided for @authRoleCaregiverInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'As a Caregiver, you can monitor medications, memory confusion, and receive alerts.'**
+  String get authRoleCaregiverInfo;
+
+  /// No description provided for @authRoleElderlyInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'As an Elderly member, register with your family connect code to connect with your caregiver.'**
+  String get authRoleElderlyInfo;
+
+  /// No description provided for @authFirstNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'First Name *'**
+  String get authFirstNameLabel;
+
+  /// No description provided for @authFirstNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Nira'**
+  String get authFirstNameHint;
+
+  /// No description provided for @authLastNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Name'**
+  String get authLastNameLabel;
+
+  /// No description provided for @authLastNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Rahman'**
+  String get authLastNameHint;
+
+  /// No description provided for @authSignUpEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address *'**
+  String get authSignUpEmailLabel;
+
+  /// No description provided for @authSignUpEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'example@caremind.app'**
+  String get authSignUpEmailHint;
+
+  /// No description provided for @authSignUpPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (min 6 characters) *'**
+  String get authSignUpPasswordLabel;
+
+  /// No description provided for @authCaregiverPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver Phone Number (For Alerts) *'**
+  String get authCaregiverPhoneLabel;
+
+  /// No description provided for @authPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'017XXXXXXXX'**
+  String get authPhoneHint;
+
+  /// No description provided for @authRelationshipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship to Elderly'**
+  String get authRelationshipLabel;
+
+  /// No description provided for @authRelationshipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Son, Daughter, Grandchild, Nurse'**
+  String get authRelationshipHint;
+
+  /// No description provided for @authCareSpaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Care Space / Family Name'**
+  String get authCareSpaceLabel;
+
+  /// No description provided for @authCareSpaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Rahman Family Care'**
+  String get authCareSpaceHint;
+
+  /// Care space name used when the caregiver leaves it empty
+  ///
+  /// In en, this message translates to:
+  /// **'{name} Family'**
+  String authDefaultCareSpaceName(String name);
+
+  /// No description provided for @authAgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Age (Years) *'**
+  String get authAgeLabel;
+
+  /// No description provided for @authAgeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 72'**
+  String get authAgeHint;
+
+  /// No description provided for @authEmergencyContactLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver Phone *'**
+  String get authEmergencyContactLabel;
+
+  /// No description provided for @authMedicalConditionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory or Health Condition'**
+  String get authMedicalConditionLabel;
+
+  /// No description provided for @authMedicalConditionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Mild Memory Loss, Early Dementia'**
+  String get authMedicalConditionHint;
+
+  /// No description provided for @authFamilyCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Connect Code *'**
+  String get authFamilyCodeLabel;
+
+  /// No description provided for @authFamilyCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter invite code from Caregiver (e.g. CARE-7KQ2PM)'**
+  String get authFamilyCodeHint;
+
+  /// No description provided for @authSignUpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Registration'**
+  String get authSignUpButton;
+
+  /// No description provided for @authFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'CareMind v1.0 • BUBT Capstone Project'**
+  String get authFooter;
+
+  /// No description provided for @authErrorMissingCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Both email and password are required'**
+  String get authErrorMissingCredentials;
+
+  /// No description provided for @authErrorWrongCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password. Please try again.'**
+  String get authErrorWrongCredentials;
+
+  /// No description provided for @authErrorLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Account temporarily locked due to multiple failed attempts (wait 15 min)'**
+  String get authErrorLocked;
+
+  /// No description provided for @authErrorDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account is deactivated. Please contact admin.'**
+  String get authErrorDeactivated;
+
+  /// No description provided for @authErrorFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please provide your first name'**
+  String get authErrorFirstName;
+
+  /// No description provided for @authErrorSignUpCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Please provide both email and password'**
+  String get authErrorSignUpCredentials;
+
+  /// No description provided for @authErrorInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email (e.g. name@example.com)'**
+  String get authErrorInvalidEmail;
+
+  /// No description provided for @authErrorShortPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters'**
+  String get authErrorShortPassword;
+
+  /// No description provided for @authErrorCaregiverPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver phone number is required for emergency alerts'**
+  String get authErrorCaregiverPhone;
+
+  /// No description provided for @authErrorAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age is required for Elderly registration'**
+  String get authErrorAge;
+
+  /// No description provided for @authErrorEmergencyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact phone number is required'**
+  String get authErrorEmergencyContact;
+
+  /// No description provided for @authErrorFamilyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Connect Code is required for Elderly registration'**
+  String get authErrorFamilyCode;
+
+  /// No description provided for @authResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get authResetTitle;
+
+  /// No description provided for @authResetIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your registered email address to receive an OTP or verify with phone & family code.'**
+  String get authResetIntro;
+
+  /// No description provided for @authResetCodeToEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'A 6-digit verification code has been sent to your email.'**
+  String get authResetCodeToEmail;
+
+  /// No description provided for @authResetCodeToCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'A 6-digit code was sent to your caregiver app, or verify using your phone & family code.'**
+  String get authResetCodeToCaregiver;
+
+  /// No description provided for @authResetPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your identity using your registered phone number and Family Code (CARE-XXXXXX).'**
+  String get authResetPhoneOnly;
+
+  /// No description provided for @authResetUseCode.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP Code'**
+  String get authResetUseCode;
+
+  /// No description provided for @authResetUsePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone + Code'**
+  String get authResetUsePhone;
+
+  /// No description provided for @authResetCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-Digit OTP Code *'**
+  String get authResetCodeLabel;
+
+  /// No description provided for @authResetCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'123456'**
+  String get authResetCodeHint;
+
+  /// No description provided for @authResetPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Phone *'**
+  String get authResetPhoneLabel;
+
+  /// No description provided for @authResetFamilyCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Connect Code *'**
+  String get authResetFamilyCodeLabel;
+
+  /// No description provided for @authResetFamilyCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'CARE-XXXXXX'**
+  String get authResetFamilyCodeHint;
+
+  /// No description provided for @authResetNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password (min 6 chars) *'**
+  String get authResetNewPasswordLabel;
+
+  /// No description provided for @authResetConfirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password *'**
+  String get authResetConfirmPasswordLabel;
+
+  /// No description provided for @authResetContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get authResetContinue;
+
+  /// No description provided for @authResetSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get authResetSubmit;
+
+  /// No description provided for @authResetInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get authResetInvalidEmail;
+
+  /// No description provided for @authResetPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get authResetPasswordMismatch;
+
+  /// No description provided for @authResetMissingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter OTP code'**
+  String get authResetMissingCode;
+
+  /// No description provided for @authResetMissingPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both phone number and family code'**
+  String get authResetMissingPhone;
+
+  /// No description provided for @authResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset successfully! Please log in with your new password.'**
+  String get authResetDone;
+
+  /// Short Bangla option in the language toggle
+  ///
+  /// In en, this message translates to:
+  /// **'বাং'**
+  String get languageBanglaShort;
+
+  /// Short English option in the language toggle
+  ///
+  /// In en, this message translates to:
+  /// **'EN'**
+  String get languageEnglishShort;
+
+  /// No description provided for @authErrorRoleWithoutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This type of account can\'t use the mobile app yet.'**
+  String get authErrorRoleWithoutApp;
 }
 
 class _AppLocalizationsDelegate

@@ -13,3 +13,15 @@ enum WindowSize {
     return WindowSize.compact;
   }
 }
+
+/// Small layout switches inside the compact size class.
+abstract final class AppLayout {
+  /// Below this width two text fields stack instead of sitting side by side.
+  static const double pairedFieldsMinWidth = 360;
+
+  /// Readable width of a form (sign-in, settings) on wide windows.
+  static const double formMaxWidth = 480;
+
+  /// Readable width of a list or dashboard on wide windows.
+  static const double contentMaxWidth = 680;
+}

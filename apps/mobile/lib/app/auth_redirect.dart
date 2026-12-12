@@ -10,7 +10,9 @@ String? authRedirect({
 }) {
   final path = location.path;
   final atSplash = path == AppPaths.splash;
-  final atLogin = path == AppPaths.login;
+  // The sign-in page, its tabs and its dialogs are open to signed-out people.
+  final atLogin =
+      path == AppPaths.login || path.startsWith('${AppPaths.login}/');
 
   // Session still being restored: wait on the splash, remembering where to go.
   if (isLoading) {

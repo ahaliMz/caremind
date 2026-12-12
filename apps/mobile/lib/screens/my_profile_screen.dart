@@ -332,7 +332,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                               Navigator.pop(ctx);
                               _fetchProfile();
                               if (mounted) {
-                                context.read<AuthState>().init();
+                                context.read<AuthState>().refresh();
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(successMsg),

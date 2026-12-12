@@ -1,0 +1,36 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
+
+import '../core/logger/app_logger.dart';
+import '../features/auth/domain/session_effects.dart';
+import '../services/emergency_alarm_service.dart';
+import '../services/fcm_service.dart';
+import '../services/notification_service.dart';
+import '../services/offline_cache_service.dart';
+
+/// Push registration, alarms and offline data around a session on this phone.
+class DeviceSessionEffects implements SessionEffects {
+  const DeviceSessionEffects();
+
+  @override
+  Future<void> onSignedIn() => FcmService().syncDeviceToken();
+
+  @override
+  Future<void> onSignedOut() async {
+    // The next person using this phone must never get this user's SOS or
+    // medicine alerts, so the push token goes first.
+    await FcmService().unregisterDevice();
+    await NotificationService().cancelAll();
+    EmergencyAlarmService().stopAlarm();
+    await OfflineCacheService.clearAll();
+  }
+
+  @override
+  Future<String?> pushToken() async {
+    try {
+      return await FirebaseMessaging.instance.getToken();
+    } on Exception catch (error) {
+      AppLogger.warn('Push token unavailable', error);
+      return null;
+    }
+  }
+}

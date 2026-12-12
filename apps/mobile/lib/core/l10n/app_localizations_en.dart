@@ -443,4 +443,281 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminisceEntryButton => 'Start talking';
+
+  @override
+  String get languageBangla => 'বাংলা';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageToggleLabel => 'App language';
+
+  @override
+  String get authTagline => 'Digital Memory & Care Assistant';
+
+  @override
+  String get authTabSignIn => 'Sign In';
+
+  @override
+  String get authTabSignUp => 'Sign Up';
+
+  @override
+  String get authWelcomeTitle => 'Welcome Back';
+
+  @override
+  String get authWelcomeSubtitle => 'Enter your email and password to log in';
+
+  @override
+  String get authEmailLabel => 'Email Address';
+
+  @override
+  String get authEmailHint => 'name@caremind.app';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authForgotPassword => 'Forgot Password?';
+
+  @override
+  String get authSignInButton => 'Log In';
+
+  @override
+  String get authNoAccount => 'Don\'t have an account?';
+
+  @override
+  String get authCreateAccountLink => 'Create New Account';
+
+  @override
+  String get authHaveAccount => 'Already have an account?';
+
+  @override
+  String get authSignInLink => 'Sign In';
+
+  @override
+  String get authSignUpTitle => 'Create New Account';
+
+  @override
+  String get authSignUpSubtitle =>
+      'Provide the required information for your role';
+
+  @override
+  String get authRoleQuestion => 'Select Your Account Role:';
+
+  @override
+  String get authRoleCaregiver => 'Caregiver';
+
+  @override
+  String get authRoleElderly => 'Elderly';
+
+  @override
+  String get authRoleCaregiverInfo =>
+      'As a Caregiver, you can monitor medications, memory confusion, and receive alerts.';
+
+  @override
+  String get authRoleElderlyInfo =>
+      'As an Elderly member, register with your family connect code to connect with your caregiver.';
+
+  @override
+  String get authFirstNameLabel => 'First Name *';
+
+  @override
+  String get authFirstNameHint => 'e.g. Nira';
+
+  @override
+  String get authLastNameLabel => 'Last Name';
+
+  @override
+  String get authLastNameHint => 'e.g. Rahman';
+
+  @override
+  String get authSignUpEmailLabel => 'Email Address *';
+
+  @override
+  String get authSignUpEmailHint => 'example@caremind.app';
+
+  @override
+  String get authSignUpPasswordLabel => 'Password (min 6 characters) *';
+
+  @override
+  String get authCaregiverPhoneLabel => 'Caregiver Phone Number (For Alerts) *';
+
+  @override
+  String get authPhoneHint => '017XXXXXXXX';
+
+  @override
+  String get authRelationshipLabel => 'Relationship to Elderly';
+
+  @override
+  String get authRelationshipHint => 'e.g. Son, Daughter, Grandchild, Nurse';
+
+  @override
+  String get authCareSpaceLabel => 'Care Space / Family Name';
+
+  @override
+  String get authCareSpaceHint => 'e.g. Rahman Family Care';
+
+  @override
+  String authDefaultCareSpaceName(String name) {
+    return '$name Family';
+  }
+
+  @override
+  String get authAgeLabel => 'Age (Years) *';
+
+  @override
+  String get authAgeHint => 'e.g. 72';
+
+  @override
+  String get authEmergencyContactLabel => 'Caregiver Phone *';
+
+  @override
+  String get authMedicalConditionLabel => 'Memory or Health Condition';
+
+  @override
+  String get authMedicalConditionHint =>
+      'e.g. Mild Memory Loss, Early Dementia';
+
+  @override
+  String get authFamilyCodeLabel => 'Family Connect Code *';
+
+  @override
+  String get authFamilyCodeHint =>
+      'Enter invite code from Caregiver (e.g. CARE-7KQ2PM)';
+
+  @override
+  String get authSignUpButton => 'Complete Registration';
+
+  @override
+  String get authFooter => 'CareMind v1.0 • BUBT Capstone Project';
+
+  @override
+  String get authErrorMissingCredentials =>
+      'Both email and password are required';
+
+  @override
+  String get authErrorWrongCredentials =>
+      'Incorrect email or password. Please try again.';
+
+  @override
+  String get authErrorLocked =>
+      'Account temporarily locked due to multiple failed attempts (wait 15 min)';
+
+  @override
+  String get authErrorDeactivated =>
+      'Account is deactivated. Please contact admin.';
+
+  @override
+  String get authErrorFirstName => 'Please provide your first name';
+
+  @override
+  String get authErrorSignUpCredentials =>
+      'Please provide both email and password';
+
+  @override
+  String get authErrorInvalidEmail =>
+      'Please enter a valid email (e.g. name@example.com)';
+
+  @override
+  String get authErrorShortPassword => 'Password must be at least 6 characters';
+
+  @override
+  String get authErrorCaregiverPhone =>
+      'Caregiver phone number is required for emergency alerts';
+
+  @override
+  String get authErrorAge => 'Age is required for Elderly registration';
+
+  @override
+  String get authErrorEmergencyContact =>
+      'Emergency contact phone number is required';
+
+  @override
+  String get authErrorFamilyCode =>
+      'Family Connect Code is required for Elderly registration';
+
+  @override
+  String get authResetTitle => 'Reset Password';
+
+  @override
+  String get authResetIntro =>
+      'Enter your registered email address to receive an OTP or verify with phone & family code.';
+
+  @override
+  String get authResetCodeToEmail =>
+      'A 6-digit verification code has been sent to your email.';
+
+  @override
+  String get authResetCodeToCaregiver =>
+      'A 6-digit code was sent to your caregiver app, or verify using your phone & family code.';
+
+  @override
+  String get authResetPhoneOnly =>
+      'Verify your identity using your registered phone number and Family Code (CARE-XXXXXX).';
+
+  @override
+  String get authResetUseCode => 'OTP Code';
+
+  @override
+  String get authResetUsePhone => 'Phone + Code';
+
+  @override
+  String get authResetCodeLabel => '6-Digit OTP Code *';
+
+  @override
+  String get authResetCodeHint => '123456';
+
+  @override
+  String get authResetPhoneLabel => 'Registered Phone *';
+
+  @override
+  String get authResetFamilyCodeLabel => 'Family Connect Code *';
+
+  @override
+  String get authResetFamilyCodeHint => 'CARE-XXXXXX';
+
+  @override
+  String get authResetNewPasswordLabel => 'New Password (min 6 chars) *';
+
+  @override
+  String get authResetConfirmPasswordLabel => 'Confirm New Password *';
+
+  @override
+  String get authResetContinue => 'Continue';
+
+  @override
+  String get authResetSubmit => 'Reset Password';
+
+  @override
+  String get authResetInvalidEmail => 'Enter a valid email';
+
+  @override
+  String get authResetPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get authResetMissingCode => 'Enter OTP code';
+
+  @override
+  String get authResetMissingPhone => 'Enter both phone number and family code';
+
+  @override
+  String get authResetDone =>
+      'Password reset successfully! Please log in with your new password.';
+
+  @override
+  String get languageBanglaShort => 'বাং';
+
+  @override
+  String get languageEnglishShort => 'EN';
+
+  @override
+  String get authErrorRoleWithoutApp =>
+      'This type of account can\'t use the mobile app yet.';
 }
