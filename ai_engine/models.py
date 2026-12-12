@@ -450,6 +450,10 @@ class AIModelManager:
         matched_text = best['raw_text']
         if is_en:
             answer = f"From your saved memories: {matched_text}"
+        elif not re.search(r'[\u0980-\u09FF]', matched_text):
+            # An English note: Bengali templates would glue Bengali suffixes onto
+            # English words ("drawerে"), so quote the note as it was saved.
+            answer = f"সংরক্ষিত তথ্য অনুযায়ী: {matched_text}"
         else:
             extracted = self.extract_entities(matched_text)
             objects = [e['name'] for e in extracted if e['type'] == 'OBJECT']

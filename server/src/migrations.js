@@ -155,6 +155,10 @@ async function runMigrations() {
 
     // 5. Ensure elderly_profiles has ICE & clinical fields
     await ensureColumn('elderly_profiles', 'blood_group', 'VARCHAR(10)');
+    // The person a caregiver's AI turn was about, so a follow-up reply stays with them.
+    await ensureColumn('ai_questions', 'target_elderly_id', 'BIGINT NULL');
+    // The command (and any question it interrupted) waiting for a "কার জন্য?" answer.
+    await ensureColumn('ai_questions', 'pending_context', 'TEXT NULL');
     await ensureColumn('elderly_profiles', 'allergies', 'TEXT');
     await ensureColumn('elderly_profiles', 'chronic_conditions', 'TEXT');
     await ensureColumn('elderly_profiles', 'emergency_contact_name', 'VARCHAR(100)');
