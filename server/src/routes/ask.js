@@ -1256,17 +1256,33 @@ async function logAiTurn({ careSpaceId, userId, rawText, intent, answer, isGroun
 }
 
 // GET /api/ask/history - Recent AI chat messages for persistent conversation UI
+// ?limit=   page size (1-50)
+// ?before=  only turns older than this id (loading earlier messages while scrolling up)
+// ?q=       only turns whose question or answer contains this text (chat search)
 router.get('/history', auth, async (req, res) => {
   const limit = Math.max(1, Math.min(50, parseInt(req.query.limit, 10) || 25));
+  const before = parseInt(req.query.before, 10);
+  const q = typeof req.query.q === 'string' ? nfc(req.query.q.trim()).slice(0, 100) : '';
+  const where = ['care_space_id = ?', 'user_id = ?', "intent NOT IN ('cancelled')"];
+  const params = [req.user.care_space_id, req.user.id];
+  if (Number.isFinite(before) && before > 0) {
+    where.push('id < ?');
+    params.push(before);
+  }
+  if (q) {
+    // The search text is matched literally: % and _ typed by the user are not wildcards.
+    const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+    where.push('(question_text LIKE ? OR answer_text LIKE ?)');
+    params.push(like, like);
+  }
   try {
     const [rows] = await pool.query(
       `SELECT id, question_text, answer_text, intent, created_at
        FROM ai_questions
-       WHERE care_space_id = ? AND user_id = ?
-         AND intent NOT IN ('cancelled')
+       WHERE ${where.join(' AND ')}
        ORDER BY id DESC
        LIMIT ${limit}`,
-      [req.user.care_space_id, req.user.id]
+      params
     );
     res.json(rows.reverse());
   } catch (err) {
@@ -1291,6 +1307,19 @@ router.delete('/history', auth, async (req, res) => {
 
 router.post('/', auth, async (req, res) => {
   const { question, lang = 'bn', tz_offset_minutes } = req.body;
+  // Every answer carries the id of its logged turn (question_id), so the app can
+  // page through earlier history without duplicating this conversation.
+  let turnId = null;
+  const logTurn = async (args) => {
+    turnId = await logAiTurn(args);
+    return turnId;
+  };
+  const sendJson = res.json.bind(res);
+  res.json = (payload) => sendJson(
+    payload && typeof payload === 'object' && !Array.isArray(payload) && payload.success !== false && turnId
+      ? { ...payload, question_id: turnId }
+      : payload
+  );
   if (!question || typeof question !== 'string' || !question.trim()) {
     return res.status(400).json({ error: 'question is required' });
   }
@@ -1331,7 +1360,7 @@ router.post('/', auth, async (req, res) => {
     const lowerRaw = rawText.toLowerCase();
     if (pendingIntent && CANCEL_PENDING_PHRASES.some(p => lowerRaw.includes(p))) {
       const answer = isEn ? 'Okay, cancelled. Tell me if you need anything else.' : 'ঠিক আছে, বাতিল করলাম। আর কোনো সাহায্য লাগলে বলুন।';
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, intent: 'cancelled', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, intent: 'cancelled', answer });
       return res.json({ success: true, intent: 'cancelled', action_taken: 'chat', answer, is_grounded: true });
     }
 
@@ -1419,7 +1448,7 @@ router.post('/', auth, async (req, res) => {
       && pendingContext && typeof pendingContext.cmd === 'string') {
       const answer = (isEn ? "Sorry, I couldn't tell who you meant. " : 'দুঃখিত, কার কথা বলছেন বুঝতে পারিনি। ')
         + buildWhoForQuestion(elderlyList, isEn);
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, intent: 'awaiting_target_elderly', answer, pendingContext });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, intent: 'awaiting_target_elderly', answer, pendingContext });
       return res.json({
         success: true,
         intent: 'awaiting_target_elderly',
@@ -1434,7 +1463,7 @@ router.post('/', auth, async (req, res) => {
     if (elderlyList.length > 1 && !confirmedTarget && MUTATING_COMMANDS.has(commandType)) {
       const answer = buildWhoForQuestion(elderlyList, isEn);
       // The command itself is stored, so the next reply ("Rahim") can run it unchanged.
-      await logAiTurn({
+      await logTurn({
         careSpaceId, userId, rawText: userSaid, intent: 'awaiting_target_elderly', answer,
         pendingContext: { cmd: rawText, intent: pendingIntent, question: pendingQuestion },
       });
@@ -1489,7 +1518,7 @@ router.post('/', auth, async (req, res) => {
         const failAnswer = isEn
           ? 'I could not send the emergency alert right now. Please tap Call below to phone your caregiver directly.'
           : 'এই মুহূর্তে জরুরি অ্যালার্ট পাঠানো যায়নি। অনুগ্রহ করে নিচের কল বাটনে চাপ দিয়ে সরাসরি কেয়ারগিভারকে ফোন করুন।';
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'trigger_sos', answer: failAnswer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'trigger_sos', answer: failAnswer });
         return res.json({
           success: false,
           intent: 'trigger_sos',
@@ -1505,7 +1534,7 @@ router.post('/', auth, async (req, res) => {
         ? 'Emergency SOS alert has been sent to your caregiver and family! You can also tap Call below.'
         : 'আপনার পরিবার ও কেয়ারগিভারের কাছে জরুরি SOS অ্যালার্ট পাঠানো হয়েছে! চাইলে নিচের বাটনে চাপ দিয়ে সরাসরি কলও করতে পারেন।';
 
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'trigger_sos', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'trigger_sos', answer });
       return res.json({
         success: true,
         intent: 'trigger_sos',
@@ -1526,7 +1555,7 @@ router.post('/', auth, async (req, res) => {
         const answer = isEn
           ? "Sure! Please tell me the medicine name and what time to take it — for example: 'Save Napa 500mg at 9 AM'."
           : "অবশ্যই! কোন ওষুধ, কতটুকু ডোজ এবং কয়টায় খাবেন বলুন — যেমন: 'সকাল ৯টায় নাপা ৫০০mg সেট কর'।";
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'awaiting_medicine_details', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'awaiting_medicine_details', answer });
         return res.json({
           success: true,
           intent: 'awaiting_medicine_details',
@@ -1576,7 +1605,7 @@ router.post('/', auth, async (req, res) => {
           ? `Medicine "${parsedMed.name}" (${parsedMed.dosage}) has been saved${forPatientEn} for ${timesLabel}.`
           : `${forPatientBn}ওষুধ "${parsedMed.name}" (${parsedMed.dosage}) প্রতিদিন ${timesLabel} সময়ের জন্য সেভ ও অ্যালার্ম সেট করা হয়েছে।`;
 
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'add_medicine', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'add_medicine', answer });
         return res.json({
           success: true,
           intent: 'add_medicine',
@@ -1618,7 +1647,7 @@ router.post('/', auth, async (req, res) => {
         const answer = isEn
           ? 'All scheduled medicines for today are already marked as taken!'
           : 'আজকের নির্ধারিত সবগুলো ওষুধ আগেই খাওয়া সম্পন্ন হয়েছে।';
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'mark_medicine_taken', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'mark_medicine_taken', answer });
         return res.json({
           success: true,
           intent: 'mark_medicine_taken',
@@ -1639,7 +1668,7 @@ router.post('/', auth, async (req, res) => {
         ? `Great! Marked "${matchedLog.name}" (${matchedLog.time_of_day}) as taken.`
         : `দারুণ! "${matchedLog.name}" (${matchedLog.time_of_day}) ওষুধ খাওয়া সম্পন্ন হিসেবে রেকর্ড করেছি।`;
 
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'mark_medicine_taken', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'mark_medicine_taken', answer });
       return res.json({
         success: true,
         intent: 'mark_medicine_taken',
@@ -1667,7 +1696,7 @@ router.post('/', auth, async (req, res) => {
       );
       if (pendingLogs.length === 0) {
         const answer = isEn ? 'No pending medicine to skip today.' : 'বাদ দেওয়ার মতো কোনো বাকি ওষুধ নেই।';
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'skip_medicine', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'skip_medicine', answer });
         return res.json({ success: true, intent: 'skip_medicine', action_taken: 'chat', answer, is_grounded: true });
       }
       const lower = rawText.toLowerCase();
@@ -1676,7 +1705,7 @@ router.post('/', auth, async (req, res) => {
       const answer = isEn
         ? `Marked "${matchedLog.name}" (${matchedLog.time_of_day}) as skipped for today.`
         : `"${matchedLog.name}" (${matchedLog.time_of_day}) আজকের জন্য বাদ (Skipped) হিসেবে চিহ্নিত করা হয়েছে।`;
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'skip_medicine', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'skip_medicine', answer });
       return res.json({ success: true, intent: 'skip_medicine', action_taken: 'medicine_skipped', answer, is_grounded: true });
     }
 
@@ -1690,7 +1719,7 @@ router.post('/', auth, async (req, res) => {
       );
       if (meds.length === 0) {
         const answer = isEn ? 'You have no medicines saved to delete.' : 'মুছে ফেলার মতো কোনো ওষুধ তালিকাতে নেই।';
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_medicine', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_medicine', answer });
         return res.json({ success: true, intent: 'delete_medicine', action_taken: 'chat', answer, is_grounded: true });
       }
       const { item: match } = pickReferencedItem(meds, m => m.name, rawText);
@@ -1698,7 +1727,7 @@ router.post('/', auth, async (req, res) => {
         const answer = isEn
           ? `Which medicine should I delete? Please say its name: ${listForPrompt(meds, m => m.name)}.`
           : `কোন ওষুধটি মুছবো? অনুগ্রহ করে নামটি বলুন: ${listForPrompt(meds, m => m.name)}।`;
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_medicine', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_medicine', answer });
         return res.json({ success: true, intent: 'delete_medicine', action_taken: 'needs_clarification', answer, is_grounded: true });
       }
       const [scheds] = await pool.execute('SELECT id as schedule_id FROM medicine_schedules WHERE medicine_id = ?', [match.id]);
@@ -1710,7 +1739,7 @@ router.post('/', auth, async (req, res) => {
         }).catch(() => {});
       }
       const answer = isEn ? `Deleted medicine "${match.name}".` : `"${match.name}" ওষুধটি তালিকা থেকে মুছে ফেলা হয়েছে।`;
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_medicine', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_medicine', answer });
       return res.json({ success: true, intent: 'delete_medicine', action_taken: 'medicine_deleted', answer, is_grounded: true });
     }
 
@@ -1724,7 +1753,7 @@ router.post('/', auth, async (req, res) => {
       );
       if (meds.length === 0) {
         const answer = isEn ? 'No saved medicine found to edit.' : 'এডিট করার মতো কোনো ওষুধ এখনো সেভ করা নেই।';
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_medicine', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_medicine', answer });
         return res.json({ success: true, intent: 'edit_medicine', action_taken: 'chat', answer, is_grounded: true });
       }
       const { item: match } = pickReferencedItem(meds, m => m.name, rawText);
@@ -1732,7 +1761,7 @@ router.post('/', auth, async (req, res) => {
         const answer = isEn
           ? `Which medicine should I change? Please say its name: ${listForPrompt(meds, m => m.name)}.`
           : `কোন ওষুধটি পরিবর্তন করবো? অনুগ্রহ করে নামটি বলুন: ${listForPrompt(meds, m => m.name)}।`;
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_medicine', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_medicine', answer });
         return res.json({ success: true, intent: 'edit_medicine', action_taken: 'needs_clarification', answer, is_grounded: true });
       }
       const newTimes = extractTimesFromText(cmdText);
@@ -1759,7 +1788,7 @@ router.post('/', auth, async (req, res) => {
       const answer = isEn
         ? `Updated medicine "${match.name}"${nextDosage ? ` (${nextDosage})` : ''}${timeLabel ? ` for ${timeLabel}` : ''}.`
         : `"${match.name}" ওষুধটি${nextDosage ? ` (${nextDosage})` : ''}${timeLabel ? ` ${timeLabel} সময়ের জন্য` : ''} আপডেট করা হয়েছে।`;
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_medicine', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_medicine', answer });
       return res.json({ success: true, intent: 'edit_medicine', action_taken: 'medicine_updated', answer, is_grounded: true });
     }
 
@@ -1773,7 +1802,7 @@ router.post('/', auth, async (req, res) => {
       );
       if (mems.length === 0) {
         const answer = isEn ? 'No saved memory found to delete.' : 'মুছে ফেলার মতো কোনো সংরক্ষিত স্মৃতি পাওয়া যায়নি।';
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_memory', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_memory', answer });
         return res.json({ success: true, intent: 'delete_memory', action_taken: 'chat', answer, is_grounded: true });
       }
       const { item: match } = pickReferencedItem(mems, m => m.raw_text, rawText);
@@ -1781,12 +1810,12 @@ router.post('/', auth, async (req, res) => {
         const answer = isEn
           ? `Which memory should I delete? Please mention a word from it, e.g. ${listForPrompt(mems, m => m.raw_text, 3)}.`
           : `কোন স্মৃতিটি মুছবো? স্মৃতির ভেতরের কোনো শব্দ বলুন, যেমন: ${listForPrompt(mems, m => m.raw_text, 3)}।`;
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_memory', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_memory', answer });
         return res.json({ success: true, intent: 'delete_memory', action_taken: 'needs_clarification', answer, is_grounded: true });
       }
       await pool.execute('DELETE FROM memories WHERE id = ?', [match.id]);
       const answer = isEn ? `Deleted memory: "${match.raw_text}".` : `স্মৃতিটি মুছে ফেলা হয়েছে: "${match.raw_text}"।`;
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_memory', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_memory', answer });
       return res.json({ success: true, intent: 'delete_memory', action_taken: 'memory_deleted', answer, is_grounded: true });
     }
 
@@ -1803,13 +1832,13 @@ router.post('/', auth, async (req, res) => {
         const answer = isEn
           ? 'Which memory should I change? Say "edit my last memory to ..." or edit it from the Memories screen.'
           : 'কোন স্মৃতিটি পরিবর্তন করবো? "আমার শেষের স্মৃতি এডিট করে লেখো ..." এভাবে বলুন, অথবা স্মৃতি পাতায় গিয়ে এডিট করুন।';
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_memory', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_memory', answer });
         return res.json({ success: true, intent: 'edit_memory', action_taken: 'needs_clarification', answer, is_grounded: true });
       }
       if (mems.length > 0 && updatedText.length >= 3 && updatedText !== rawText.trim()) {
         await pool.execute('UPDATE memories SET raw_text = ? WHERE id = ?', [updatedText, mems[0].id]);
         const answer = isEn ? `Updated your memory to: "${updatedText}".` : `আপনার স্মৃতিটি আপডেট করা হয়েছে: "${updatedText}"।`;
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_memory', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_memory', answer });
         return res.json({ success: true, intent: 'edit_memory', action_taken: 'memory_updated', answer, is_grounded: true });
       }
     }
@@ -1824,7 +1853,7 @@ router.post('/', auth, async (req, res) => {
         const answer = isEn
           ? "That's alright, no problem at all. Whenever you remember, just tell me and I'll keep it safe for you."
           : 'ঠিক আছে, কোনো সমস্যা নেই। যখন মনে পড়বে, শুধু আমাকে বলবেন — আমি মনে রেখে দেব।';
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'chat', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'chat', answer });
         return res.json({ success: true, intent: 'chat', action_taken: 'chat', answer, is_grounded: true });
       }
       const spoken = stripMemoryCommand(targetless) || targetless;
@@ -1833,7 +1862,7 @@ router.post('/', auth, async (req, res) => {
         const answer = isEn
           ? "Sure! Please tell me what memory or detail you want to save — for example: 'My son Rahim visited yesterday'."
           : "অবশ্যই! কোন কথা বা স্মৃতি সেভ করতে চান তা বলুন — যেমন: 'আমার ছেলে রহিম গতকাল এসেছিল'।";
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'awaiting_memory_details', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'awaiting_memory_details', answer });
         return res.json({
           success: true,
           intent: 'awaiting_memory_details',
@@ -1879,7 +1908,7 @@ router.post('/', auth, async (req, res) => {
                 ? `ধন্যবাদ! মনে রাখলাম — ${toSecondPerson(cleanMemory)}। পরে জিজ্ঞেস করলেই বলে দিতে পারব।`
                 : `ঠিক আছে, আমি আপনার এই কথাটি স্মৃতি হিসেবে সেভ করে রেখেছি: "${cleanMemory}"`));
 
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'save_memory', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'save_memory', answer });
       return res.json({
         success: true,
         intent: 'save_memory',
@@ -1907,7 +1936,7 @@ router.post('/', auth, async (req, res) => {
           const answer = isEn
             ? `Which reminder should I turn off? ${listForPrompt(rems, r => r.title)}.`
             : `কোন রিমাইন্ডারটি বন্ধ করবো? ${listForPrompt(rems, r => r.title)}।`;
-          await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'cancel_reminder', answer });
+          await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'cancel_reminder', answer });
           return res.json({ success: true, intent: 'cancel_reminder', action_taken: 'needs_clarification', answer, is_grounded: true });
         }
         await pool.execute('UPDATE care_space_reminders SET is_active = FALSE WHERE id = ?', [match.id]);
@@ -1915,7 +1944,7 @@ router.post('/', auth, async (req, res) => {
         const answer = isEn
           ? `Cancelled reminder "${match.title}".`
           : `"${match.title}" রিমাইন্ডারটি বন্ধ করে দেওয়া হয়েছে।`;
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'cancel_reminder', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'cancel_reminder', answer });
         return res.json({
           success: true,
           intent: 'cancel_reminder',
@@ -1926,7 +1955,7 @@ router.post('/', auth, async (req, res) => {
         });
       }
       const answer = isEn ? 'You have no active reminders to cancel.' : 'বন্ধ করার মতো কোনো সক্রিয় রিমাইন্ডার নেই।';
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'cancel_reminder', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'cancel_reminder', answer });
       return res.json({ success: true, intent: 'cancel_reminder', action_taken: 'chat', answer, is_grounded: true });
     }
 
@@ -1939,7 +1968,7 @@ router.post('/', auth, async (req, res) => {
         const answer = isEn
           ? "Sure! What reminder should I set and at what time? For example: 'Remind me to walk at 5 PM'."
           : "অবশ্যই! কী বিষয়ে এবং কয়টায় রিমাইন্ডার সেট করবো? যেমন: 'বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও'।";
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'awaiting_reminder_details', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'awaiting_reminder_details', answer });
         return res.json({
           success: true,
           intent: 'awaiting_reminder_details',
@@ -1987,7 +2016,7 @@ router.post('/', auth, async (req, res) => {
         ? `Done! I scheduled a daily reminder "${title}"${forPatientEn} for ${timeStr}.`
         : `ঠিক আছে! ${forPatientBn}${timeStr}-এ "${title}" রিমাইন্ডার সেট করে দিয়েছি।`;
 
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'create_reminder', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'create_reminder', answer });
       return res.json({
         success: true,
         intent: 'create_reminder',
@@ -2012,7 +2041,7 @@ router.post('/', auth, async (req, res) => {
         report: 'ক্লিনিক্যাল অ্যাডহেরেন্স রিপোর্ট খুলে দিচ্ছি।',
       };
       const answer = isEn ? `Opening ${target} for you.` : (labelsBn[target] || 'পাতাটি খুলে দিচ্ছি।');
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'navigate_screen', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'navigate_screen', answer });
       return res.json({
         success: true,
         intent: 'navigate_screen',
@@ -2035,7 +2064,7 @@ router.post('/', auth, async (req, res) => {
             ? 'No emergency phone number is saved yet. Please tap the red SOS button on your home screen.'
             : 'জরুরি ফোন নম্বর এখনো সেভ করা নেই। হোম স্ক্রিনের লাল SOS বাটনে চাপ দিন।');
 
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'call_help', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'call_help', answer });
       return res.json({
         success: true,
         intent: 'call_help',
@@ -2050,7 +2079,7 @@ router.post('/', auth, async (req, res) => {
     // 9. SMALL TALK, GREETINGS, WELL-BEING, HELP, DATE/TIME
     // =========================================================================
     if (smallTalkPreview) {
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: smallTalkPreview.intent, answer: smallTalkPreview.answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: smallTalkPreview.intent, answer: smallTalkPreview.answer });
       return res.json({
         success: true,
         intent: smallTalkPreview.intent,
@@ -2072,7 +2101,7 @@ router.post('/', auth, async (req, res) => {
       const answer = isEn
         ? `Your name is ${patientName}${patientPhone ? ` (${patientPhone})` : ''}.`
         : `আপনার নাম ${patientName}${patientPhone ? ` এবং আপনার ফোন নম্বর ${patientPhone}` : ''}।`;
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'user_identity', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'user_identity', answer });
       return res.json({ success: true, intent: 'user_identity', action_taken: 'chat', answer, is_grounded: true });
     }
 
@@ -2083,7 +2112,7 @@ router.post('/', auth, async (req, res) => {
         [careSpaceId, targetElderlyId]
       );
       if (sumRows.length > 0 && sumRows[0].summary_text) {
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'daily_summary', answer: sumRows[0].summary_text });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'daily_summary', answer: sumRows[0].summary_text });
         return res.json({ success: true, intent: 'daily_summary', answer: sumRows[0].summary_text, is_grounded: true });
       }
     }
@@ -2107,7 +2136,7 @@ router.post('/', auth, async (req, res) => {
           ? `${m.name}${m.dosage ? ` (${m.dosage})` : ''}: ${m.times || 'no time set'}${m.instructions ? ` — ${m.instructions}` : ''}`
           : `${m.name}${m.dosage ? ` (${m.dosage})` : ''} খাবেন প্রতিদিন ${m.times || '(সময় সেট করা নেই)'}${m.instructions ? ` — ${m.instructions}` : ''}`);
         const answer = isEn ? `Here is your schedule: ${lines.join('; ')}.` : `${lines.join('। ')}।`;
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'medication', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'medication', answer });
         return res.json({ success: true, intent: 'medication', answer, is_grounded: true });
       }
     }
@@ -2171,7 +2200,7 @@ router.post('/', auth, async (req, res) => {
             : "আপনার এখনো কোনো ওষুধ সেভ করা নেই। নতুন ওষুধ যোগ করতে চাইলে বলুন, যেমন: 'সকাল ৯টায় নাপা ৫০০mg সেট কর'।";
         }
       }
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'medication', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'medication', answer });
       return res.json({ success: true, intent: 'medication', answer, is_grounded: true });
     }
 
@@ -2190,7 +2219,7 @@ router.post('/', auth, async (req, res) => {
         : (isEn
             ? "No active reminders right now. Tell me 'Remind me to walk at 5 PM' to set one."
             : "আপনার এখনো কোনো সক্রিয় রিমাইন্ডার নেই। নতুন রিমাইন্ডার দিতে চাইলে বলুন, যেমন: 'বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও'।");
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'reminder_query', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'reminder_query', answer });
       return res.json({ success: true, intent: 'reminder_query', answer, is_grounded: true });
     }
 
@@ -2233,7 +2262,7 @@ router.post('/', auth, async (req, res) => {
       }
       if (parts.length > 0 && !isScheduleQuestion) {
         const answer = parts.join(' ');
-        await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'care_profile', answer });
+        await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'care_profile', answer });
         return res.json({ success: true, intent: 'care_profile', answer, contacts, is_grounded: true });
       }
     }
@@ -2255,7 +2284,7 @@ router.post('/', auth, async (req, res) => {
         : (isEn
             ? 'No memories saved yet. Tell me something and say save to store it.'
             : 'এখনো কোনো স্মৃতি সেভ করা নেই। কোনো কিছু মনে রাখতে চাইলে আমাকে বলুন।');
-      await logAiTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'memory_list', answer });
+      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'memory_list', answer });
       return res.json({ success: true, intent: 'memory_list', answer, is_grounded: true });
     }
 
@@ -2397,7 +2426,7 @@ router.post('/', auth, async (req, res) => {
       } catch (_) {}
     }
 
-    const questionId = await logAiTurn({
+    const questionId = await logTurn({
       careSpaceId,
       userId,
       rawText: userSaid,
@@ -2416,7 +2445,12 @@ router.post('/', auth, async (req, res) => {
       action_taken: actionTaken,
       matches,
       matched_image_data: matchedImageData,
-      contacts: extraContacts.length > 0 ? extraContacts : contacts,
+      // Lets the app open the photo again later by its memory id.
+      matched_memory_id: matchedImageData ? matchedMemoryId : null,
+      // Call buttons only where calling family helps: an urgent or health answer
+      // (extraContacts), or "I don't know this, maybe ask your family" (ask-back).
+      // A plain answer from memory does not need them.
+      contacts: extraContacts.length > 0 ? extraContacts : (actionTaken === 'ask_memory_details' ? contacts : []),
       is_grounded: isGrounded,
       confusion: { detected: false }
     });
