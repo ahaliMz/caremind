@@ -493,6 +493,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This message is no longer in the chat.'**
   String get chatMessageMissing;
+
+  /// No description provided for @moodQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How are you feeling today?'**
+  String get moodQuestion;
+
+  /// No description provided for @moodQuestionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one. Your family will know how you are.'**
+  String get moodQuestionHint;
+
+  /// No description provided for @moodGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get moodGood;
+
+  /// No description provided for @moodOkay.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay'**
+  String get moodOkay;
+
+  /// No description provided for @moodLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get moodLow;
+
+  /// No description provided for @moodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today you feel: {mood}'**
+  String moodToday(String mood);
+
+  /// No description provided for @moodChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get moodChange;
+
+  /// No description provided for @moodSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your answer.'**
+  String get moodSaveFailed;
+
+  /// No description provided for @moodLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load today\'s mood.'**
+  String get moodLoadFailed;
+
+  /// No description provided for @moodCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String moodCall(String name);
+
+  /// No description provided for @moodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get moodTitle;
+
+  /// No description provided for @moodWeekTab.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get moodWeekTab;
+
+  /// No description provided for @moodMonthTab.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get moodMonthTab;
+
+  /// No description provided for @moodNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No mood check-ins in these days yet.'**
+  String get moodNoData;
+
+  /// No description provided for @moodLowStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Low for {days} days in a row. Please call and check on them.'**
+  String moodLowStreak(String days);
+
+  /// No description provided for @moodDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String moodDays(String days);
+
+  /// No description provided for @moodLatestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'In their words: “{note}”'**
+  String moodLatestNote(String note);
+
+  /// No description provided for @moodFromChat.
+  ///
+  /// In en, this message translates to:
+  /// **'said to the assistant'**
+  String get moodFromChat;
+
+  /// No description provided for @moodNoEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'No check-in'**
+  String get moodNoEntry;
+
+  /// No description provided for @moodDayByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day by day'**
+  String get moodDayByDay;
+
+  /// No description provided for @moodCellLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: {mood}'**
+  String moodCellLabel(String date, String mood);
+
+  /// No description provided for @moodSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood, last 7 days'**
+  String get moodSummaryTitle;
+
+  /// No description provided for @moodSeeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get moodSeeDetails;
+
+  /// No description provided for @moodTodayNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked in today'**
+  String get moodTodayNotYet;
+
+  /// No description provided for @moodLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Legend'**
+  String get moodLegend;
 }
 
 class _AppLocalizationsDelegate

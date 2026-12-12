@@ -2,16 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/navigation/app_paths.dart';
+import '../../../../core/utils/clock.dart';
 import '../../data/chat_repository_impl.dart';
 import '../../domain/chat_message.dart';
 import '../../domain/chat_repository.dart';
 import 'chat_state.dart';
-
-/// Supplies the phone's UTC offset; replaced in tests.
-final tzOffsetProvider = Provider<int Function()>(
-  (ref) =>
-      () => DateTime.now().timeZoneOffset.inMinutes,
-);
 
 final chatControllerProvider = NotifierProvider.autoDispose
     .family<ChatController, ChatState, ChatScope>(ChatController.new);

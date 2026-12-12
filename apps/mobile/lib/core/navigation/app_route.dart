@@ -42,6 +42,47 @@ GoRoute appRoute({
   );
 }
 
+/// One in-page tab: its path segment and the routes drilled into from it.
+class AppTab {
+  const AppTab(this.segment, {this.routes = const []});
+
+  final String segment;
+  final List<RouteBase> routes;
+}
+
+/// In-page tabs with one path per tab (CLAUDE.md 9C-D). `tabs.first` is the
+/// default tab. Switch tabs with `context.replace`, so the host page is reused
+/// (no transition, no back entry).
+List<RouteBase> appTabRoutes({
+  required String path,
+  required List<AppTab> tabs,
+  required Widget Function(
+    BuildContext context,
+    GoRouterState state,
+    int tabIndex,
+  )
+  builder,
+  bool showBottomNav = true,
+}) {
+  return [
+    // The bare host path opens the default tab and keeps any query parameters.
+    GoRoute(
+      path: path,
+      parentNavigatorKey: showBottomNav ? null : rootNavigatorKey,
+      redirect: (context, state) => state.uri
+          .replace(path: '${state.uri.path}/${tabs.first.segment}')
+          .toString(),
+    ),
+    for (final (index, tab) in tabs.indexed)
+      appRoute(
+        path: '$path/${tab.segment}',
+        showBottomNav: showBottomNav,
+        builder: (context, state) => builder(context, state, index),
+        routes: tab.routes,
+      ),
+  ];
+}
+
 /// A dialog route on the root navigator (CLAUDE.md 9C-E). Never call showDialog.
 GoRoute appDialogRoute({
   required String path,

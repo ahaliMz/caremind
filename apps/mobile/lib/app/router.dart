@@ -7,6 +7,7 @@ import '../core/navigation/app_route.dart';
 import '../core/navigation/navigator_keys.dart';
 import '../core/widgets/not_found_page.dart';
 import '../features/ai_chat/presentation/chat_routes.dart';
+import '../features/mood/presentation/mood_routes.dart';
 import '../screens/admin_home_screen.dart';
 import '../screens/caregiver_add_reminder_screen.dart';
 import '../screens/caregiver_adherence_report_screen.dart';
@@ -99,6 +100,7 @@ GoRouter createAppRouter({
         builder: (_, _) => const CaregiverHomeScreen(),
         routes: [
           chatRoute(ChatOwner.caregiver),
+          ...caregiverMoodRoutes(),
           appRoute(
             path: 'medicines',
             showBottomNav: false,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'core/animations/slide_fade_page_transitions_builder.dart';
+import 'core/theme/app_status_colors.dart';
 
 class AppTheme {
   // Primary Palette - Modern Healthcare Teal & Slate
@@ -37,6 +38,7 @@ class AppTheme {
         },
       ),
       scaffoldBackgroundColor: bg,
+      extensions: const [AppStatusColors.fallback],
       primaryColor: primary,
       colorScheme: ColorScheme.light(
         primary: primary,
@@ -126,10 +128,12 @@ class AppTheme {
           color: textMuted,
           height: 1.4,
         ),
+        // Buttons take their text colour from foregroundColor; plain labels
+        // (tiles, chips) need dark text, so labelLarge is not white.
         labelLarge: GoogleFonts.hindSiliguri(
           fontSize: 16, 
           fontWeight: FontWeight.w600, 
-          color: Colors.white,
+          color: textDark,
         ),
       ),
       appBarTheme: AppBarTheme(

@@ -216,4 +216,92 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get chatMessageMissing => 'এই বার্তাটি আর চ্যাটে নেই।';
+
+  @override
+  String get moodQuestion => 'আজ মনটা কেমন?';
+
+  @override
+  String get moodQuestionHint =>
+      'একটা বেছে নিন। আপনি কেমন আছেন, পরিবার জানতে পারবে।';
+
+  @override
+  String get moodGood => 'ভালো';
+
+  @override
+  String get moodOkay => 'মোটামুটি';
+
+  @override
+  String get moodLow => 'মন খারাপ';
+
+  @override
+  String moodToday(String mood) {
+    return 'আজ আপনার মন: $mood';
+  }
+
+  @override
+  String get moodChange => 'বদলান';
+
+  @override
+  String get moodSaveFailed => 'উত্তরটা সেভ করা যায়নি।';
+
+  @override
+  String get moodLoadFailed => 'আজকের মন আনা যায়নি।';
+
+  @override
+  String moodCall(String name) {
+    return '$name-কে কল করুন';
+  }
+
+  @override
+  String get moodTitle => 'মনের অবস্থা';
+
+  @override
+  String get moodWeekTab => '৭ দিন';
+
+  @override
+  String get moodMonthTab => '৩০ দিন';
+
+  @override
+  String get moodNoData => 'এই কয় দিনে এখনো মন জানানো হয়নি।';
+
+  @override
+  String moodLowStreak(String days) {
+    return 'টানা $days দিন মন খারাপ। সময় করে একটু ফোন করে খোঁজ নিন।';
+  }
+
+  @override
+  String moodDays(String days) {
+    return '$days দিন';
+  }
+
+  @override
+  String moodLatestNote(String note) {
+    return 'নিজের কথায়: “$note”';
+  }
+
+  @override
+  String get moodFromChat => 'সহকারীকে বলেছেন';
+
+  @override
+  String get moodNoEntry => 'জানানো হয়নি';
+
+  @override
+  String get moodDayByDay => 'প্রতিদিনের হিসাব';
+
+  @override
+  String moodCellLabel(String date, String mood) {
+    return '$date: $mood';
+  }
+
+  @override
+  String get moodSummaryTitle => 'মনের অবস্থা, গত ৭ দিন';
+
+  @override
+  String get moodSeeDetails => 'বিস্তারিত দেখুন';
+
+  @override
+  String get moodTodayNotYet => 'আজ এখনো জানাননি';
+
+  @override
+  String get moodLegend => 'চিহ্নের মানে';
 }

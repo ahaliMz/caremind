@@ -7,6 +7,16 @@ enum ChatOwner {
   final String homePath;
 }
 
+/// The in-page tabs of the mood page.
+enum MoodRange {
+  week('week', 7),
+  month('month', 30);
+
+  const MoodRange(this.segment, this.days);
+  final String segment;
+  final int days;
+}
+
 /// Every location in the app. No path string is written outside `core/navigation`.
 abstract final class AppPaths {
   static const splash = '/splash';
@@ -33,6 +43,12 @@ abstract final class AppPaths {
   static String caregiverReport({int? elderlyId}) =>
       _withElderly('$caregiverHome/report', elderlyId);
   static const caregiverAlerts = '$caregiverHome/alerts';
+
+  /// An elderly person's mood over 7 or 30 days (in-page tabs).
+  static String caregiverMood({
+    int? elderlyId,
+    MoodRange range = MoodRange.week,
+  }) => _withElderly('$caregiverHome/mood/${range.segment}', elderlyId);
   static const caregiverProfile = '$caregiverHome/profile';
 
   /// Query parameter naming the elderly person a caregiver screen is about.

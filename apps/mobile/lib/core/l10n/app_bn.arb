@@ -1,6 +1,5 @@
 {
   "@@locale": "bn",
-
   "appName": "CareMind",
   "loading": "লোড হচ্ছে…",
   "cancel": "বাতিল",
@@ -10,12 +9,10 @@
   "goHome": "হোমে যান",
   "notFoundTitle": "পাতাটি পাওয়া যায়নি",
   "notFoundMessage": "এই পাতাটি নেই, অথবা আর পাওয়া যাচ্ছে না।",
-
   "errorOffline": "ইন্টারনেট সংযোগ নেই। সংযোগটা একবার দেখে নিন।",
   "errorTimeout": "সার্ভার সাড়া দিতে দেরি করছে। আবার চেষ্টা করুন।",
   "errorSession": "আপনার সেশন শেষ হয়ে গেছে। আবার লগইন করুন।",
   "errorGeneric": "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
-
   "chatTitle": "CareMind এআই",
   "chatStatusReady": "সহকারী প্রস্তুত",
   "chatStatusConnecting": "সহকারীর সাথে সংযোগ হচ্ছে",
@@ -54,23 +51,44 @@
   "chatMicPermission": "কথা বলতে মাইকের অনুমতি লাগবে। চাইলে লিখেও জিজ্ঞেস করতে পারেন।",
   "chatSpeechUnavailable": "এই ফোনে ভয়েস ইনপুট পাওয়া যাচ্ছে না। লিখে জিজ্ঞেস করুন।",
   "chatMessageOptions": "বার্তার অপশন",
-
   "chatNewTitle": "নতুন চ্যাট শুরু করবেন?",
   "chatNewBody": "এখনকার কথোপকথন মুছে যাবে। সেভ করা স্মৃতি, ওষুধ আর রিমাইন্ডার যেমন আছে তেমনই থাকবে।",
   "chatNewConfirm": "নতুন শুরু করুন",
   "chatNewFailed": "চ্যাট মোছা যায়নি। আবার চেষ্টা করুন।",
-
   "chatSearchHint": "আগের কথাবার্তায় খুঁজুন",
   "chatSearchEmpty": "আগের কথাবার্তায় খুঁজতে একটা শব্দ লিখুন।",
   "chatSearchNoResults": "“{query}” দিয়ে কিছু পাওয়া যায়নি।",
   "chatSearchYou": "আপনি",
   "chatSearchAssistant": "সহকারী",
-
   "chatPhotoTitle": "সংরক্ষিত ছবি",
   "chatPhotoMissing": "ছবিটি আর পাওয়া যাচ্ছে না।",
-
   "chatMessageCopy": "লেখাটা কপি করুন",
   "chatMessageCopied": "কপি হয়েছে",
   "chatMessageAskAgain": "আবার জিজ্ঞেস করুন",
-  "chatMessageMissing": "এই বার্তাটি আর চ্যাটে নেই।"
+  "chatMessageMissing": "এই বার্তাটি আর চ্যাটে নেই।",
+  "moodQuestion": "আজ মনটা কেমন?",
+  "moodQuestionHint": "একটা বেছে নিন। আপনি কেমন আছেন, পরিবার জানতে পারবে।",
+  "moodGood": "ভালো",
+  "moodOkay": "মোটামুটি",
+  "moodLow": "মন খারাপ",
+  "moodToday": "আজ আপনার মন: {mood}",
+  "moodChange": "বদলান",
+  "moodSaveFailed": "উত্তরটা সেভ করা যায়নি।",
+  "moodLoadFailed": "আজকের মন আনা যায়নি।",
+  "moodCall": "{name}-কে কল করুন",
+  "moodTitle": "মনের অবস্থা",
+  "moodWeekTab": "৭ দিন",
+  "moodMonthTab": "৩০ দিন",
+  "moodNoData": "এই কয় দিনে এখনো মন জানানো হয়নি।",
+  "moodLowStreak": "টানা {days} দিন মন খারাপ। সময় করে একটু ফোন করে খোঁজ নিন।",
+  "moodDays": "{days} দিন",
+  "moodLatestNote": "নিজের কথায়: “{note}”",
+  "moodFromChat": "সহকারীকে বলেছেন",
+  "moodNoEntry": "জানানো হয়নি",
+  "moodDayByDay": "প্রতিদিনের হিসাব",
+  "moodCellLabel": "{date}: {mood}",
+  "moodSummaryTitle": "মনের অবস্থা, গত ৭ দিন",
+  "moodSeeDetails": "বিস্তারিত দেখুন",
+  "moodTodayNotYet": "আজ এখনো জানাননি",
+  "moodLegend": "চিহ্নের মানে"
 }

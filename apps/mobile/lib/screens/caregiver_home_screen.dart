@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+import '../features/mood/presentation/state/mood_history_provider.dart';
+import '../features/mood/presentation/widgets/mood_summary_card.dart';
 import 'package:go_router/go_router.dart';
 import '../core/navigation/app_paths.dart';
 import 'package:flutter/services.dart';
@@ -223,6 +226,8 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
   }
 
   Future<void> _loadDashboard() async {
+    // The mood card (Riverpod) refreshes together with the rest of the dashboard.
+    ProviderScope.containerOf(context, listen: false).invalidate(moodHistoryProvider);
     try {
       // 1. Fetch elderly list first so we know who is selected
       final elderlyRes = await ApiClient.get('/care-spaces/current/elderly-list');
@@ -836,6 +841,13 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> with WidgetsB
             ],
           ),
           const SizedBox(height: 16),
+
+          // 4b. Mood of the selected elderly person (companion feature)
+          if (_selectedElderly?['id'] case final int elderlyId)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: MoodSummaryCard(elderlyId: elderlyId),
+            ),
 
           // 5. Daily AI Care Summary
           if (_dailySummary != null && _dailySummary!['summary_text'] != null)

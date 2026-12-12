@@ -218,4 +218,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatMessageMissing => 'This message is no longer in the chat.';
+
+  @override
+  String get moodQuestion => 'How are you feeling today?';
+
+  @override
+  String get moodQuestionHint => 'Pick one. Your family will know how you are.';
+
+  @override
+  String get moodGood => 'Good';
+
+  @override
+  String get moodOkay => 'Okay';
+
+  @override
+  String get moodLow => 'Low';
+
+  @override
+  String moodToday(String mood) {
+    return 'Today you feel: $mood';
+  }
+
+  @override
+  String get moodChange => 'Change';
+
+  @override
+  String get moodSaveFailed => 'Couldn\'t save your answer.';
+
+  @override
+  String get moodLoadFailed => 'Couldn\'t load today\'s mood.';
+
+  @override
+  String moodCall(String name) {
+    return 'Call $name';
+  }
+
+  @override
+  String get moodTitle => 'Mood';
+
+  @override
+  String get moodWeekTab => '7 days';
+
+  @override
+  String get moodMonthTab => '30 days';
+
+  @override
+  String get moodNoData => 'No mood check-ins in these days yet.';
+
+  @override
+  String moodLowStreak(String days) {
+    return 'Low for $days days in a row. Please call and check on them.';
+  }
+
+  @override
+  String moodDays(String days) {
+    return '$days days';
+  }
+
+  @override
+  String moodLatestNote(String note) {
+    return 'In their words: “$note”';
+  }
+
+  @override
+  String get moodFromChat => 'said to the assistant';
+
+  @override
+  String get moodNoEntry => 'No check-in';
+
+  @override
+  String get moodDayByDay => 'Day by day';
+
+  @override
+  String moodCellLabel(String date, String mood) {
+    return '$date: $mood';
+  }
+
+  @override
+  String get moodSummaryTitle => 'Mood, last 7 days';
+
+  @override
+  String get moodSeeDetails => 'See details';
+
+  @override
+  String get moodTodayNotYet => 'Not checked in today';
+
+  @override
+  String get moodLegend => 'Legend';
 }

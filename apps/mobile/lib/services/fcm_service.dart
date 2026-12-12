@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../core/navigation/deep_link_resolver.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'notification_service.dart';
@@ -292,6 +294,14 @@ class FcmService {
           _handleNotificationNavigation(data, retry: retry + 1);
         });
       }
+      return;
+    }
+
+    // Types already migrated to the router: the allow-listed resolver gives the
+    // full location and `go` builds the whole stack beneath it (CLAUDE.md 9C-F).
+    final location = resolveNotificationLocation(data);
+    if (location != null) {
+      GoRouter.of(ctx).go(location);
       return;
     }
 

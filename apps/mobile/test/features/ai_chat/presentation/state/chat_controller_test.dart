@@ -6,6 +6,7 @@ import 'package:caremind/features/ai_chat/data/chat_repository_impl.dart';
 import 'package:caremind/features/ai_chat/domain/chat_message.dart';
 import 'package:caremind/features/ai_chat/presentation/state/chat_controller.dart';
 import 'package:caremind/features/ai_chat/presentation/state/chat_state.dart';
+import 'package:caremind/core/utils/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

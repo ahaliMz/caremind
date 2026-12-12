@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-
   "appName": "CareMind",
   "loading": "Loading…",
   "cancel": "Cancel",
@@ -10,12 +9,10 @@
   "goHome": "Go to home",
   "notFoundTitle": "Page not found",
   "notFoundMessage": "This page doesn't exist or is no longer available.",
-
   "errorOffline": "No internet connection. Please check your connection.",
   "errorTimeout": "The server is taking too long. Please try again.",
   "errorSession": "Your session has ended. Please sign in again.",
   "errorGeneric": "Something went wrong. Please try again.",
-
   "chatTitle": "CareMind AI",
   "chatStatusReady": "Assistant is ready",
   "chatStatusConnecting": "Connecting to the assistant",
@@ -49,37 +46,118 @@
   "chatViewMedicine": "View medicines",
   "chatReminderSet": "Reminder: {title} at {time}",
   "@chatReminderSet": {
-    "placeholders": { "title": { "type": "String" }, "time": { "type": "String" } }
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "chatViewMemories": "View memories",
   "chatCall": "Call {name}",
   "@chatCall": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "chatOpenPhoto": "Open the photo",
   "chatMicPermission": "The microphone permission is needed to talk. You can still type your question.",
   "chatSpeechUnavailable": "Voice input isn't available on this phone. Please type instead.",
   "chatMessageOptions": "Message options",
-
   "chatNewTitle": "Start a new chat?",
   "chatNewBody": "This conversation will be cleared. Saved memories, medicines and reminders stay as they are.",
   "chatNewConfirm": "Start new",
   "chatNewFailed": "Couldn't clear the chat. Please try again.",
-
   "chatSearchHint": "Search your conversations",
   "chatSearchEmpty": "Type a word to search past conversations.",
   "chatSearchNoResults": "Nothing found for “{query}”.",
   "@chatSearchNoResults": {
-    "placeholders": { "query": { "type": "String" } }
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
   },
   "chatSearchYou": "You",
   "chatSearchAssistant": "Assistant",
-
   "chatPhotoTitle": "Saved photo",
   "chatPhotoMissing": "This photo is no longer available.",
-
   "chatMessageCopy": "Copy text",
   "chatMessageCopied": "Copied",
   "chatMessageAskAgain": "Ask again",
-  "chatMessageMissing": "This message is no longer in the chat."
+  "chatMessageMissing": "This message is no longer in the chat.",
+  "moodQuestion": "How are you feeling today?",
+  "moodQuestionHint": "Pick one. Your family will know how you are.",
+  "moodGood": "Good",
+  "moodOkay": "Okay",
+  "moodLow": "Low",
+  "moodToday": "Today you feel: {mood}",
+  "@moodToday": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "moodChange": "Change",
+  "moodSaveFailed": "Couldn't save your answer.",
+  "moodLoadFailed": "Couldn't load today's mood.",
+  "moodCall": "Call {name}",
+  "@moodCall": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moodTitle": "Mood",
+  "moodWeekTab": "7 days",
+  "moodMonthTab": "30 days",
+  "moodNoData": "No mood check-ins in these days yet.",
+  "moodLowStreak": "Low for {days} days in a row. Please call and check on them.",
+  "@moodLowStreak": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "moodDays": "{days} days",
+  "@moodDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "moodLatestNote": "In their words: “{note}”",
+  "@moodLatestNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "moodFromChat": "said to the assistant",
+  "moodNoEntry": "No check-in",
+  "moodDayByDay": "Day by day",
+  "moodCellLabel": "{date}: {mood}",
+  "@moodCellLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "moodSummaryTitle": "Mood, last 7 days",
+  "moodSeeDetails": "See details",
+  "moodTodayNotYet": "Not checked in today",
+  "moodLegend": "Legend"
 }

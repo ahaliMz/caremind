@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../features/mood/presentation/widgets/mood_check_in_card.dart';
 import 'package:go_router/go_router.dart';
 import '../core/navigation/app_paths.dart';
 import 'package:iconsax/iconsax.dart';
@@ -1466,6 +1467,12 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                       ],
                     ),
                   ),
+
+                // Daily mood check-in (companion feature)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 20),
+                  child: MoodCheckInCard(),
+                ),
 
                 // Next Medicine Card
                 if (_nextMedicine != null) ...[

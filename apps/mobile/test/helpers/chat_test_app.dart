@@ -7,12 +7,15 @@ import 'package:caremind/core/voice/speech_input.dart';
 import 'package:caremind/core/voice/speech_output.dart';
 import 'package:caremind/features/ai_chat/data/chat_repository_impl.dart';
 import 'package:caremind/features/ai_chat/presentation/chat_routes.dart';
-import 'package:caremind/features/ai_chat/presentation/state/chat_controller.dart';
+import 'package:caremind/features/mood/data/mood_repository_impl.dart';
+import 'package:caremind/features/mood/presentation/mood_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:caremind/core/utils/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'chat_fakes.dart';
+import 'mood_fakes.dart';
 
 /// Stand-in for a role's home screen under which the chat is mounted.
 class StubHome extends StatelessWidget {
@@ -41,7 +44,7 @@ GoRouter buildChatTestRouter({String initialLocation = '/elderly/chat'}) =>
           path: AppPaths.caregiverHome,
           showBottomNav: false,
           builder: (_, _) => const StubHome(label: 'caregiver home'),
-          routes: [chatRoute(ChatOwner.caregiver)],
+          routes: [chatRoute(ChatOwner.caregiver), ...caregiverMoodRoutes()],
         ),
       ],
     );
@@ -60,6 +63,7 @@ final ThemeData testTheme = ThemeData(
 Widget chatTestApp({
   required GoRouter router,
   required FakeChatRepository repository,
+  FakeMoodRepository? moodRepository,
   FakeSpeechInput? speechIn,
   FakeSpeechOutput? speechOut,
   double textScale = 1.0,
@@ -68,6 +72,9 @@ Widget chatTestApp({
   return ProviderScope(
     overrides: [
       chatRepositoryProvider.overrideWithValue(repository),
+      moodRepositoryProvider.overrideWithValue(
+        moodRepository ?? FakeMoodRepository(),
+      ),
       speechInputProvider.overrideWithValue(speechIn ?? FakeSpeechInput()),
       speechOutputProvider.overrideWithValue(speechOut ?? FakeSpeechOutput()),
       tzOffsetProvider.overrideWithValue(() => 360),
