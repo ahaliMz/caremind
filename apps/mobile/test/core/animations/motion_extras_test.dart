@@ -3,7 +3,9 @@ import 'package:caremind/core/animations/staggered_reveal.dart';
 import 'package:caremind/core/animations/state_switcher.dart';
 import 'package:caremind/core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:caremind/core/widgets/app_skeleton.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class _Probe extends StatefulWidget {
   const _Probe(this.label);
@@ -177,5 +179,21 @@ void main() {
       tester.widget<AnimatedSize>(find.byType(AnimatedSize)).duration,
       Duration.zero,
     );
+  });
+
+  testWidgets('skeletons stand still and stay hidden from screen readers '
+      'when animations are off', (tester) async {
+    for (final skeleton in const [
+      AppSkeleton(child: Text('xxxx')),
+      AppFormSkeleton(),
+      AppBoxSkeleton(aspectRatio: 1),
+    ]) {
+      await tester.pumpWidget(_app(skeleton, reduceMotion: true));
+      final s = tester.widget<Skeletonizer>(
+        find.byWidgetPredicate((w) => w is Skeletonizer),
+      );
+      expect(s.effect, isA<SolidColorEffect>());
+      expect(find.bySemanticsLabel('xxxx'), findsNothing);
+    }
   });
 }
