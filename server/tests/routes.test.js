@@ -14,6 +14,7 @@ const state = {
   memDeletes: 0,
   historyCleared: 0,
   elderlyProfileUpdated: 0,
+  todayLogs: null,
 };
 
 const fakeConn = {
@@ -33,6 +34,7 @@ const fakeConn = {
 const fakePool = {
   getConnection: async () => fakeConn,
   execute: async (sql, params) => {
+    if (sql.includes('SELECT ml.status, ml.scheduled_for')) return [state.todayLogs || []];
     if (sql.includes('SELECT intent FROM ai_questions')) return [lastIntent ? [{ intent: lastIntent }] : []];
     if (sql.includes('DELETE FROM ai_questions')) { state.historyCleared++; return [{}]; }
     if (sql.includes('INSERT INTO ai_questions')) { lastIntent = params[3]; return [{ insertId: 1 }]; }
@@ -144,6 +146,25 @@ function runRoute(router, method, routePath, req) {
 
   const blkEld = await runRoute(spaceRouter, 'patch', '/current/elderly', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { blood_group: 'A+' } });
   assert.strictEqual(blkEld.code, 403);
+
+  // A pending dose whose time has passed is "due now", not "upcoming".
+  state.todayLogs = [
+    { status: 'Pending', scheduled_for: new Date(Date.now() - 10 * 60000), name: 'Napa', dosage: '500mg', time_of_day: '08:00' },
+    { status: 'Pending', scheduled_for: new Date(Date.now() + 60 * 60000), name: 'Metformin', dosage: '500mg', time_of_day: '20:00' },
+  ];
+  const status = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: "What's today's medicine status?", lang: 'en', tz_offset_minutes: 360 } });
+  assert.ok(status.out.answer.includes('Due now, not taken yet: Napa (500mg - 08:00).'), status.out.answer);
+  assert.ok(status.out.answer.includes('Upcoming medicines today: Metformin (500mg - 20:00).'), status.out.answer);
+  state.todayLogs = null;
+  await new Promise((r) => setTimeout(r, 30));
+
+  // The PDF report shows dose times and its date on Bangladesh time, not UTC.
+  const reportsRouter = require('../src/routes/reports');
+  const plain = (text) => text.replace(/\s/g, ' ');
+  assert.strictEqual(plain(reportsRouter.formatReportTime('2026-12-13T14:00:00.000Z')), 'Dec 13, 08:00 PM');
+  assert.strictEqual(plain(reportsRouter.formatReportTime('2026-12-13T18:26:00.000Z')), 'Dec 14, 12:26 AM');
+  assert.strictEqual(reportsRouter.reportDate(new Date('2026-12-13T18:36:00.000Z')), '2026-12-14');
+  assert.strictEqual(reportsRouter.reportDate(new Date('2026-12-13T12:00:00.000Z')), '2026-12-13');
 
   console.log('SERVER_TEST_SUITE_PASSED');
 })();

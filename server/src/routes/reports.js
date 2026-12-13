@@ -7,6 +7,23 @@ const { signDownloadToken } = require('../utils/tokens');
 
 const router = express.Router();
 
+// Reports are read on Bangladesh time, the same calendar the daily breakdown
+// below uses. The database stores UTC.
+const REPORT_TIME_ZONE = 'Asia/Dhaka';
+
+/** A dose time as the family reads it, for example "Dec 14, 08:00 PM". */
+function formatReportTime(value) {
+  return new Date(value).toLocaleString('en-US', {
+    timeZone: REPORT_TIME_ZONE,
+    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
+}
+
+/** Today's local date as YYYY-MM-DD. */
+function reportDate(now = new Date()) {
+  return now.toLocaleDateString('en-CA', { timeZone: REPORT_TIME_ZONE });
+}
+
 async function getAdherenceData(careSpaceId, targetElderlyId) {
   // 1. Get Care Space Info
   const [spaceRows] = await pool.execute('SELECT name FROM care_spaces WHERE id = ?', [careSpaceId]);
@@ -221,7 +238,7 @@ router.get('/adherence.pdf', auth, requireRole(['Doctor', 'Caregiver', 'Admin'])
     
     doc.fillColor('#555555')
        .fontSize(10)
-       .text(`Generated on: ${new Date().toISOString().split('T')[0]} | Confidential Medical Record`, { align: 'left' });
+       .text(`Generated on: ${reportDate()} | Confidential Medical Record`, { align: 'left' });
     
     doc.moveDown(1);
     doc.strokeColor('#cccccc').lineWidth(1).moveTo(50, doc.y).lineTo(545, doc.y).stroke();
@@ -295,9 +312,7 @@ router.get('/adherence.pdf', auth, requireRole(['Doctor', 'Caregiver', 'Admin'])
       currentY += 20;
     } else {
       data.logs.slice(0, 15).forEach((log) => {
-        const timeStr = new Date(log.scheduled_for).toLocaleString('en-US', {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
+        const timeStr = formatReportTime(log.scheduled_for);
 
         const medName = safeText(log.medicine_name, 'Prescription Med');
         const medDose = safeText(log.dosage, '1 dose');
@@ -333,3 +348,5 @@ router.get('/adherence.pdf', auth, requireRole(['Doctor', 'Caregiver', 'Admin'])
 });
 
 module.exports = router;
+module.exports.formatReportTime = formatReportTime;
+module.exports.reportDate = reportDate;

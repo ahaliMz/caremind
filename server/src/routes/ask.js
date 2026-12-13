@@ -2419,7 +2419,7 @@ router.post('/', auth, async (req, res) => {
     if (MEDICINE_KEYWORDS.some(k => hasWord(qLower, k)) && !isWhereQuestion) {
       const { startUtcSql, endUtcSql } = getLocalDayBounds(tzOffset);
       const [medLogs] = await pool.execute(
-        `SELECT ml.status, m.name, m.dosage, TIME_FORMAT(ms.time_of_day, '%H:%i') as time_of_day
+        `SELECT ml.status, ml.scheduled_for, m.name, m.dosage, TIME_FORMAT(ms.time_of_day, '%H:%i') as time_of_day
          FROM medicine_logs ml
          JOIN medicine_schedules ms ON ml.schedule_id = ms.id
          JOIN medicines m ON ms.medicine_id = m.id
@@ -2433,11 +2433,20 @@ router.post('/', auth, async (req, res) => {
       if (medLogs.length > 0) {
         const fmt = l => `${l.name} (${l.dosage || (isEn ? '1 dose' : '১টি')} - ${l.time_of_day})`;
         const pending = medLogs.filter(l => l.status === 'Pending');
+        // A pending dose whose time has passed is due now, not upcoming. It
+        // becomes "Missed" only after the scheduler's grace period.
+        const now = Date.now();
+        const dueNow = pending.filter(l => new Date(l.scheduled_for).getTime() <= now);
+        const upcoming = pending.filter(l => new Date(l.scheduled_for).getTime() > now);
         const missed = medLogs.filter(l => l.status === 'Missed');
         const taken = medLogs.filter(l => l.status === 'Taken' || l.status === 'Taken Late');
         const parts = [];
-        if (pending.length > 0) {
-          const listStr = pending.slice(0, 4).map(fmt).join(', ');
+        if (dueNow.length > 0) {
+          const listStr = dueNow.slice(0, 4).map(fmt).join(', ');
+          parts.push(isEn ? `Due now, not taken yet: ${listStr}.` : `এখন খাওয়ার সময় হয়েছে, এখনো খাওয়া হয়নি: ${listStr}।`);
+        }
+        if (upcoming.length > 0) {
+          const listStr = upcoming.slice(0, 4).map(fmt).join(', ');
           parts.push(isEn ? `Upcoming medicines today: ${listStr}.` : `আজকের বাকি থাকা ওষুধগুলো হলো: ${listStr}।`);
         }
         if (missed.length > 0) {
