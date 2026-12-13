@@ -674,5 +674,54 @@
   "doseRecorded": "Recorded",
   "doseNotRecordedOffline": "No internet: not recorded. Please tap again when online.",
   "doseNotRecorded": "Could not record. Please try again.",
-  "doseNotFound": "This dose is no longer on today's list."
+  "doseNotFound": "This dose is no longer on today's list.",
+  "remindersTitle": "Health Reminders",
+  "remindersActive": "{count} active",
+  "@remindersActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersEmpty": "No active reminders",
+  "remindersEmptyCaregiver": "No reminders saved yet. Add one with the button below.",
+  "reminderNew": "New Reminder",
+  "reminderAddTitle": "Add New Reminder",
+  "reminderEditTitle": "Edit Reminder",
+  "reminderFor": "Reminder For",
+  "reminderEveryone": "All Elderly Members",
+  "reminderTitleLabel": "Reminder Title",
+  "reminderTitleHint": "What needs to be reminded?",
+  "reminderTimeLabel": "Time of Day",
+  "reminderRepeatLabel": "Frequency",
+  "repeatDaily": "Daily",
+  "repeatWeekly": "Weekly",
+  "repeatOnce": "Once only",
+  "reminderSuggestions": "Quick Suggestions",
+  "reminderSuggestBloodPressure": "Check blood pressure",
+  "reminderSuggestSugar": "Insulin & blood sugar test",
+  "reminderSuggestWalk": "Afternoon light walk",
+  "reminderSuggestWater": "Drink enough water",
+  "reminderSuggestCheckup": "Regular health checkup",
+  "reminderSave": "Save Reminder",
+  "reminderErrorTitle": "Please enter a reminder title",
+  "reminderErrorPerson": "Choose who this reminder is for",
+  "reminderSaved": "Reminder scheduled & saved successfully!",
+  "reminderQueued": "Saved offline — will sync when online.",
+  "reminderUpdated": "Reminder updated",
+  "reminderDeleteTitle": "Delete Reminder?",
+  "reminderDeleteBody": "Remove \"{title}\"?",
+  "@reminderDeleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDeleted": "Reminder removed",
+  "reminderNotFound": "This reminder is no longer active.",
+  "reminderOfflineBanner": "Offline mode: showing cached reminders",
+  "reminderDueTitle": "Time for your reminder",
+  "reminderDueOk": "OK, got it"
 }

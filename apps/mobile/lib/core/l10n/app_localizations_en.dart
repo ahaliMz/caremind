@@ -1246,4 +1246,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doseNotFound => 'This dose is no longer on today\'s list.';
+
+  @override
+  String get remindersTitle => 'Health Reminders';
+
+  @override
+  String remindersActive(int count) {
+    return '$count active';
+  }
+
+  @override
+  String get remindersEmpty => 'No active reminders';
+
+  @override
+  String get remindersEmptyCaregiver =>
+      'No reminders saved yet. Add one with the button below.';
+
+  @override
+  String get reminderNew => 'New Reminder';
+
+  @override
+  String get reminderAddTitle => 'Add New Reminder';
+
+  @override
+  String get reminderEditTitle => 'Edit Reminder';
+
+  @override
+  String get reminderFor => 'Reminder For';
+
+  @override
+  String get reminderEveryone => 'All Elderly Members';
+
+  @override
+  String get reminderTitleLabel => 'Reminder Title';
+
+  @override
+  String get reminderTitleHint => 'What needs to be reminded?';
+
+  @override
+  String get reminderTimeLabel => 'Time of Day';
+
+  @override
+  String get reminderRepeatLabel => 'Frequency';
+
+  @override
+  String get repeatDaily => 'Daily';
+
+  @override
+  String get repeatWeekly => 'Weekly';
+
+  @override
+  String get repeatOnce => 'Once only';
+
+  @override
+  String get reminderSuggestions => 'Quick Suggestions';
+
+  @override
+  String get reminderSuggestBloodPressure => 'Check blood pressure';
+
+  @override
+  String get reminderSuggestSugar => 'Insulin & blood sugar test';
+
+  @override
+  String get reminderSuggestWalk => 'Afternoon light walk';
+
+  @override
+  String get reminderSuggestWater => 'Drink enough water';
+
+  @override
+  String get reminderSuggestCheckup => 'Regular health checkup';
+
+  @override
+  String get reminderSave => 'Save Reminder';
+
+  @override
+  String get reminderErrorTitle => 'Please enter a reminder title';
+
+  @override
+  String get reminderErrorPerson => 'Choose who this reminder is for';
+
+  @override
+  String get reminderSaved => 'Reminder scheduled & saved successfully!';
+
+  @override
+  String get reminderQueued => 'Saved offline — will sync when online.';
+
+  @override
+  String get reminderUpdated => 'Reminder updated';
+
+  @override
+  String get reminderDeleteTitle => 'Delete Reminder?';
+
+  @override
+  String reminderDeleteBody(String title) {
+    return 'Remove \"$title\"?';
+  }
+
+  @override
+  String get reminderDeleted => 'Reminder removed';
+
+  @override
+  String get reminderNotFound => 'This reminder is no longer active.';
+
+  @override
+  String get reminderOfflineBanner => 'Offline mode: showing cached reminders';
+
+  @override
+  String get reminderDueTitle => 'Time for your reminder';
+
+  @override
+  String get reminderDueOk => 'OK, got it';
 }

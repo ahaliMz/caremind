@@ -1246,4 +1246,116 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get doseNotFound => 'এই ডোজটি আজকের তালিকায় আর নেই।';
+
+  @override
+  String get remindersTitle => 'স্বাস্থ্য রিমাইন্ডার';
+
+  @override
+  String remindersActive(int count) {
+    return '$countটি সক্রিয়';
+  }
+
+  @override
+  String get remindersEmpty => 'কোনো সক্রিয় রিমাইন্ডার নেই';
+
+  @override
+  String get remindersEmptyCaregiver =>
+      'এখনো কোনো রিমাইন্ডার সংরক্ষিত নেই। নিচের বাটন দিয়ে নতুন রিমাইন্ডার যোগ করুন।';
+
+  @override
+  String get reminderNew => 'নতুন রিমাইন্ডার';
+
+  @override
+  String get reminderAddTitle => 'নতুন রিমাইন্ডার যোগ করুন';
+
+  @override
+  String get reminderEditTitle => 'রিমাইন্ডার সম্পাদনা';
+
+  @override
+  String get reminderFor => 'কার জন্য রিমাইন্ডার';
+
+  @override
+  String get reminderEveryone => 'সব বয়োজ্যেষ্ঠ (সবার জন্য)';
+
+  @override
+  String get reminderTitleLabel => 'রিমাইন্ডার বিষয়';
+
+  @override
+  String get reminderTitleHint => 'কী বিষয়ে মনে করিয়ে দিতে হবে?';
+
+  @override
+  String get reminderTimeLabel => 'সময় নির্ধারণ';
+
+  @override
+  String get reminderRepeatLabel => 'পুনরাবৃত্তি';
+
+  @override
+  String get repeatDaily => 'প্রতিদিন';
+
+  @override
+  String get repeatWeekly => 'সাপ্তাহিক';
+
+  @override
+  String get repeatOnce => 'শুধুমাত্র একবার';
+
+  @override
+  String get reminderSuggestions => 'নমুনা রিমাইন্ডার তালিকা';
+
+  @override
+  String get reminderSuggestBloodPressure => 'রক্তচাপ পরিমাপ করা';
+
+  @override
+  String get reminderSuggestSugar => 'ইনসুলিন ও ব্লাড সুগার টেস্ট';
+
+  @override
+  String get reminderSuggestWalk => 'বিকেলের হালকা হাঁটাহাঁটি';
+
+  @override
+  String get reminderSuggestWater => 'পর্যাপ্ত পানি পান করা';
+
+  @override
+  String get reminderSuggestCheckup => 'নিয়মিত স্বাস্থ্য পরীক্ষা';
+
+  @override
+  String get reminderSave => 'রিমাইন্ডার সংরক্ষণ করুন';
+
+  @override
+  String get reminderErrorTitle => 'অনুগ্রহ করে রিমাইন্ডারের বিষয় লিখুন';
+
+  @override
+  String get reminderErrorPerson => 'রিমাইন্ডারটি কার জন্য, আগে বেছে নিন';
+
+  @override
+  String get reminderSaved => 'রিমাইন্ডার সফলভাবে শিডিউল ও সেভ করা হয়েছে!';
+
+  @override
+  String get reminderQueued =>
+      'অফলাইনে সেভ হয়েছে — নেট এলে সার্ভারে যুক্ত হবে।';
+
+  @override
+  String get reminderUpdated => 'রিমাইন্ডার আপডেট হয়েছে';
+
+  @override
+  String get reminderDeleteTitle => 'রিমাইন্ডার মুছে ফেলবেন?';
+
+  @override
+  String reminderDeleteBody(String title) {
+    return 'আপনি কি \"$title\" রিমাইন্ডারটি বন্ধ করতে চান?';
+  }
+
+  @override
+  String get reminderDeleted => 'রিমাইন্ডার মুছে ফেলা হয়েছে';
+
+  @override
+  String get reminderNotFound => 'এই রিমাইন্ডারটি আর সক্রিয় নেই।';
+
+  @override
+  String get reminderOfflineBanner =>
+      'অফলাইন মোড: সংরক্ষিত রিমাইন্ডার দেখানো হচ্ছে';
+
+  @override
+  String get reminderDueTitle => 'রিমাইন্ডারের সময় হয়েছে';
+
+  @override
+  String get reminderDueOk => 'ঠিক আছে';
 }

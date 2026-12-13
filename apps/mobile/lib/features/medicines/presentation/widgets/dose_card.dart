@@ -10,7 +10,7 @@ import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../domain/medicine.dart';
 import '../state/medicines_providers.dart';
-import 'time_text.dart';
+import '../../../../core/utils/clock_time_format.dart';
 
 /// One dose of today: what, when, its status, and the buttons to record it.
 /// Edit and delete are offered only online, for a dose already on the server.

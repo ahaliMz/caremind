@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../domain/medicine.dart';
+import 'clock_time.dart';
 
 /// A dose time in the app's language and the phone's 12/24-hour setting.
 String formatClockTime(BuildContext context, ClockTime time) =>

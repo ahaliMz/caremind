@@ -2323,6 +2323,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This dose is no longer on today\'s list.'**
   String get doseNotFound;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Reminders'**
+  String get remindersTitle;
+
+  /// No description provided for @remindersActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active'**
+  String remindersActive(int count);
+
+  /// No description provided for @remindersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No active reminders'**
+  String get remindersEmpty;
+
+  /// No description provided for @remindersEmptyCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders saved yet. Add one with the button below.'**
+  String get remindersEmptyCaregiver;
+
+  /// No description provided for @reminderNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New Reminder'**
+  String get reminderNew;
+
+  /// No description provided for @reminderAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Reminder'**
+  String get reminderAddTitle;
+
+  /// No description provided for @reminderEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Reminder'**
+  String get reminderEditTitle;
+
+  /// No description provided for @reminderFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder For'**
+  String get reminderFor;
+
+  /// No description provided for @reminderEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'All Elderly Members'**
+  String get reminderEveryone;
+
+  /// No description provided for @reminderTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Title'**
+  String get reminderTitleLabel;
+
+  /// No description provided for @reminderTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs to be reminded?'**
+  String get reminderTitleHint;
+
+  /// No description provided for @reminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of Day'**
+  String get reminderTimeLabel;
+
+  /// No description provided for @reminderRepeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get reminderRepeatLabel;
+
+  /// No description provided for @repeatDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get repeatDaily;
+
+  /// No description provided for @repeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get repeatWeekly;
+
+  /// No description provided for @repeatOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once only'**
+  String get repeatOnce;
+
+  /// No description provided for @reminderSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Suggestions'**
+  String get reminderSuggestions;
+
+  /// No description provided for @reminderSuggestBloodPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Check blood pressure'**
+  String get reminderSuggestBloodPressure;
+
+  /// No description provided for @reminderSuggestSugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Insulin & blood sugar test'**
+  String get reminderSuggestSugar;
+
+  /// No description provided for @reminderSuggestWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon light walk'**
+  String get reminderSuggestWalk;
+
+  /// No description provided for @reminderSuggestWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink enough water'**
+  String get reminderSuggestWater;
+
+  /// No description provided for @reminderSuggestCheckup.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular health checkup'**
+  String get reminderSuggestCheckup;
+
+  /// No description provided for @reminderSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Reminder'**
+  String get reminderSave;
+
+  /// No description provided for @reminderErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a reminder title'**
+  String get reminderErrorTitle;
+
+  /// No description provided for @reminderErrorPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who this reminder is for'**
+  String get reminderErrorPerson;
+
+  /// No description provided for @reminderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder scheduled & saved successfully!'**
+  String get reminderSaved;
+
+  /// No description provided for @reminderQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved offline — will sync when online.'**
+  String get reminderQueued;
+
+  /// No description provided for @reminderUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder updated'**
+  String get reminderUpdated;
+
+  /// No description provided for @reminderDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Reminder?'**
+  String get reminderDeleteTitle;
+
+  /// No description provided for @reminderDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{title}\"?'**
+  String reminderDeleteBody(String title);
+
+  /// No description provided for @reminderDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder removed'**
+  String get reminderDeleted;
+
+  /// No description provided for @reminderNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder is no longer active.'**
+  String get reminderNotFound;
+
+  /// No description provided for @reminderOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode: showing cached reminders'**
+  String get reminderOfflineBanner;
+
+  /// No description provided for @reminderDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for your reminder'**
+  String get reminderDueTitle;
+
+  /// No description provided for @reminderDueOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, got it'**
+  String get reminderDueOk;
 }
 
 class _AppLocalizationsDelegate

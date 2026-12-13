@@ -24,12 +24,12 @@ import '../features/auth/presentation/state/session_controller.dart';
 import '../features/calm/presentation/calm_routes.dart';
 import '../features/medicines/presentation/medicines_routes.dart';
 import '../features/mood/presentation/mood_routes.dart';
+import '../features/reminders/presentation/reminders_routes.dart';
+import '../features/reminders/presentation/state/reminders_providers.dart';
 import '../screens/admin_home_screen.dart';
-import '../screens/caregiver_add_reminder_screen.dart';
 import '../screens/caregiver_adherence_report_screen.dart';
 import '../screens/caregiver_memory_bank_screen.dart';
 import '../screens/elderly_home_screen.dart';
-import '../screens/elderly_reminders_screen.dart';
 import '../screens/elderly_timeline_screen.dart';
 import '../screens/my_profile_screen.dart';
 import 'auth_redirect.dart';
@@ -103,11 +103,7 @@ GoRouter createAppRouter({
           chatRoute(ChatOwner.elderly),
           calmRoute(),
           elderlyMedicinesRoute(),
-          appRoute(
-            path: 'reminders',
-            showBottomNav: false,
-            builder: (_, _) => const ElderlyRemindersScreen(),
-          ),
+          remindersRoute(ReminderOwner.elderly),
           appRoute(
             path: 'timeline',
             showBottomNav: false,
@@ -151,14 +147,7 @@ GoRouter createAppRouter({
                           0,
                     ),
                   ),
-                  // A long form with its own save button: full screen.
-                  appRoute(
-                    path: 'reminders',
-                    showBottomNav: false,
-                    builder: (_, s) => CaregiverAddReminderScreen(
-                      initialElderlyId: elderlyOf(s),
-                    ),
-                  ),
+                  remindersRoute(ReminderOwner.caregiver),
                   appRoute(
                     path: 'report',
                     builder: (_, s) =>

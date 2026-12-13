@@ -16,7 +16,6 @@ import '../widgets/app_button.dart';
 import '../widgets/voice_spectrum_visualizer.dart';
 import 'dart:convert';
 import 'elderly_record_memory_screen.dart';
-import 'elderly_reminders_screen.dart';
 import 'elderly_timeline_screen.dart';
 import 'my_profile_screen.dart';
 import '../services/notification_service.dart';
@@ -454,7 +453,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
               } else if (navTarget == 'medicines') {
                 context.push(AppPaths.elderlyMedicines);
               } else if (navTarget == 'reminders') {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyRemindersScreen()));
+                context.push(AppPaths.elderlyReminders);
               } else if (navTarget == 'profile') {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
               } else if (navTarget == 'medical_card') {
@@ -1119,7 +1118,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
               ),
               onTap: () async {
                 Navigator.pop(context);
-                await Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyRemindersScreen()));
+                await context.push(AppPaths.elderlyReminders);
                 _loadNextMedicine();
               },
             ),
@@ -1625,10 +1624,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                             ),
                             TextButton(
                               onPressed: () async {
-                                await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => const ElderlyRemindersScreen()),
-                                );
+                                await context.push(AppPaths.elderlyReminders);
                                 _loadNextMedicine();
                               },
                               style: TextButton.styleFrom(

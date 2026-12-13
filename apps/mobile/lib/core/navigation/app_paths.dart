@@ -77,6 +77,15 @@ abstract final class AppPaths {
   static String elderlyDoseDelete(int logId) =>
       '$elderlyMedicines/delete/$logId';
   static const elderlyReminders = '$elderlyHome/reminders';
+  static const elderlyReminderNew = '$elderlyReminders/new';
+
+  /// A reminder's dialog (where a health-reminder notification opens).
+  static String elderlyReminder(int reminderId) =>
+      '$elderlyReminders/$reminderId';
+  static String elderlyReminderEdit(int reminderId) =>
+      '$elderlyReminders/$reminderId/edit';
+  static String elderlyReminderDelete(int reminderId) =>
+      '$elderlyReminders/$reminderId/delete';
   static const elderlyTimeline = '$elderlyHome/timeline';
   static const elderlyProfile = '$elderlyHome/profile';
 
@@ -99,7 +108,13 @@ abstract final class AppPaths {
 
   // Screens of the home tab.
   static String caregiverReminders({int? elderlyId}) =>
-      _withElderly('$caregiverHome/reminders', elderlyId);
+      _withElderly(caregiverRemindersRoot, elderlyId);
+  static const caregiverRemindersRoot = '$caregiverHome/reminders';
+  static const caregiverReminderNew = '$caregiverRemindersRoot/new';
+  static String caregiverReminderEdit(int reminderId) =>
+      '$caregiverRemindersRoot/$reminderId/edit';
+  static String caregiverReminderDelete(int reminderId) =>
+      '$caregiverRemindersRoot/$reminderId/delete';
   static String caregiverReport({int? elderlyId}) =>
       _withElderly('$caregiverHome/report', elderlyId);
 

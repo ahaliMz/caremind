@@ -5,7 +5,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/medicine.dart';
-import 'time_text.dart';
+import '../../../../core/utils/clock_time_format.dart';
 
 /// A medicine on the caregiver's list: name, dosage, for whom, and its times.
 class CaregiverMedicineCard extends StatelessWidget {

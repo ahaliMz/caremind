@@ -12,7 +12,7 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../care_space/domain/care_space.dart';
 import '../../domain/medicine.dart';
 import '../state/medicine_editor.dart';
-import 'time_text.dart';
+import '../../../../core/utils/clock_time_format.dart';
 
 /// The medicine form: who it is for (caregiver, several people), name, dosage,
 /// instructions and times. The inputs live here, so a failed save keeps them.
