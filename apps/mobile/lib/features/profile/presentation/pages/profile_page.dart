@@ -5,6 +5,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/responsive/breakpoints.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_language_toggle.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../state/profile_providers.dart';
@@ -22,7 +23,10 @@ class ProfilePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.profileTitle),
-        actions: const [AppLanguageToggle()],
+        actions: const [
+          AppLanguageToggle(),
+          SizedBox(width: AppSpacing.sm),
+        ],
       ),
       body: SafeArea(
         top: false,

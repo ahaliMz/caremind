@@ -25,6 +25,7 @@ abstract final class AppLayout {
   /// Readable width of a list or dashboard on wide windows.
   static const double contentMaxWidth = 680;
 
-  /// Below this width a grid of tiles becomes one column.
-  static const double twoColumnMinWidth = 360;
+  /// Below this content width a grid of tiles becomes one column (two
+  /// columns on a 360 dp phone, one on a 320 dp phone).
+  static const double twoColumnMinWidth = 300;
 }

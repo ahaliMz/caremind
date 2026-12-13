@@ -26,13 +26,11 @@ class SecureStorageContactCache implements ContactCache {
   Future<List<dynamic>> read() => _store.read(CacheKey.careContacts);
 
   @override
-  Future<void> write(List<dynamic> contacts) => _store.write(
-    CacheKey.careContacts,
-    [
-      for (final c in contacts)
-        if (c is Map) Map<String, dynamic>.from(c),
-    ],
-  );
+  Future<void> write(List<dynamic> contacts) =>
+      _store.write(CacheKey.careContacts, [
+        for (final c in contacts)
+          if (c is Map) Map<String, dynamic>.from(c),
+      ]);
 }
 
 final contactCacheProvider = Provider<ContactCache>(

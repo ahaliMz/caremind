@@ -97,6 +97,7 @@ class _UserCard extends ConsumerWidget {
             }, color: muted ?? scheme.primary),
             const SizedBox(width: AppSpacing.md),
             Expanded(
+              flex: 3,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -124,10 +125,13 @@ class _UserCard extends ConsumerWidget {
             const SizedBox(width: AppSpacing.sm),
             if (isSelf)
               Flexible(
-                child: Text(
-                  l10n.adminSelf,
-                  textAlign: TextAlign.end,
-                  style: theme.textTheme.labelMedium,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(
+                    l10n.adminSelf,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.labelMedium,
+                  ),
                 ),
               )
             else

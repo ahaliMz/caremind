@@ -64,8 +64,12 @@ class OfflineAiAssistant {
     final action = data['action_taken']?.toString();
     if (action == 'reminder_created' && data['created_reminder'] is Map) {
       final rem = Map<String, dynamic>.from(data['created_reminder']);
-      final parsed = NotificationService.parseTimeOfDay(rem['time_of_day']?.toString());
-      final remId = rem['id'] is int ? rem['id'] as int : int.tryParse('${rem['id']}') ?? 0;
+      final parsed = NotificationService.parseTimeOfDay(
+        rem['time_of_day']?.toString(),
+      );
+      final remId = rem['id'] is int
+          ? rem['id'] as int
+          : int.tryParse('${rem['id']}') ?? 0;
       if (parsed != null && remId > 0) {
         await NotificationService().scheduleHealthReminder(
           reminderId: remId,
@@ -85,10 +89,14 @@ class OfflineAiAssistant {
       final med = Map<String, dynamic>.from(data['created_medicine']);
       final medName = med['name']?.toString() ?? 'Medicine';
       final dosage = med['dosage']?.toString() ?? '1 dose';
-      final scheds = (med['schedules'] is List) ? List.from(med['schedules']) : [];
+      final scheds = (med['schedules'] is List)
+          ? List.from(med['schedules'])
+          : [];
       for (final s in scheds) {
         final schedId = int.tryParse('${s['schedule_id'] ?? 0}') ?? 0;
-        final parsed = NotificationService.parseTimeOfDay(s['time_of_day']?.toString());
+        final parsed = NotificationService.parseTimeOfDay(
+          s['time_of_day']?.toString(),
+        );
         if (schedId > 0 && parsed != null) {
           await NotificationService().scheduleMedicineReminder(
             id: 200000 + schedId,
@@ -112,14 +120,27 @@ class OfflineAiAssistant {
       norm = norm.replaceAll(bnDigits[i], '$i');
     }
     final lower = norm.toLowerCase();
-    final m = RegExp(r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টায়|টা)', caseSensitive: false).firstMatch(lower) ??
-        RegExp(r'(\d{1,2}):(\d{2})\s*(am|pm)?', caseSensitive: false).firstMatch(lower);
+    final m =
+        RegExp(
+          r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টায়|টা)',
+          caseSensitive: false,
+        ).firstMatch(lower) ??
+        RegExp(
+          r'(\d{1,2}):(\d{2})\s*(am|pm)?',
+          caseSensitive: false,
+        ).firstMatch(lower);
     if (m == null) return null;
     var hour = int.tryParse(m.group(1) ?? '') ?? -1;
     final minute = int.tryParse(m.group(2) ?? '0') ?? 0;
     if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
     final ampm = (m.group(3) ?? '').toLowerCase();
-    final evening = ['দুপুর', 'বিকাল', 'বিকেল', 'সন্ধ্যা', 'রাত'].any(lower.contains);
+    final evening = [
+      'দুপুর',
+      'বিকাল',
+      'বিকেল',
+      'সন্ধ্যা',
+      'রাত',
+    ].any(lower.contains);
     if ((ampm == 'pm' || evening) && hour < 12) hour += 12;
     if (lower.contains('রাত') && hour == 24) hour = 0;
     if (ampm == 'am' && hour == 12) hour = 0;
@@ -129,7 +150,18 @@ class OfflineAiAssistant {
 
   static String _normalizeToken(String word) {
     var w = word.toLowerCase().trim();
-    const suffixes = ['গুলো', 'গুলি', 'টায়', 'টার', 'টির', 'ের', 'তে', 'কে', 'টা', 'টি'];
+    const suffixes = [
+      'গুলো',
+      'গুলি',
+      'টায়',
+      'টার',
+      'টির',
+      'ের',
+      'তে',
+      'কে',
+      'টা',
+      'টি',
+    ];
     for (final s in suffixes) {
       if (w.length > s.length + 1 && w.endsWith(s)) {
         return w.substring(0, w.length - s.length);
@@ -144,9 +176,31 @@ class OfflineAiAssistant {
   static bool _hasQuestionForm(String text) {
     final lower = ' ${text.toLowerCase()} ';
     const markers = [
-      '?', 'কি ', ' কি', 'কী', 'কোথায়', 'কোথায়', 'কবে', 'কখন', 'কে ', ' কে',
-      'কার ', 'কোন ', 'কত', 'কেন', 'বলো', 'বলুন', 'জানাও', 'where', 'what',
-      'when', 'who', 'how', 'which', 'tell me', 'is my'
+      '?',
+      'কি ',
+      ' কি',
+      'কী',
+      'কোথায়',
+      'কোথায়',
+      'কবে',
+      'কখন',
+      'কে ',
+      ' কে',
+      'কার ',
+      'কোন ',
+      'কত',
+      'কেন',
+      'বলো',
+      'বলুন',
+      'জানাও',
+      'where',
+      'what',
+      'when',
+      'who',
+      'how',
+      'which',
+      'tell me',
+      'is my',
     ];
     return markers.any((m) => lower.contains(m));
   }
@@ -159,13 +213,22 @@ class OfflineAiAssistant {
       .replaceAll('\u09DC', '\u09A1\u09BC')
       .replaceAll('\u09DD', '\u09A2\u09BC');
 
-  Future<Map<String, dynamic>> handleQuery(String rawInput, {bool isBn = true}) async {
+  Future<Map<String, dynamic>> handleQuery(
+    String rawInput, {
+    bool isBn = true,
+  }) async {
     final text = normalizeBengali(rawInput.trim());
     final lower = text.toLowerCase();
     final contacts = await _store.read(CacheKey.careContacts);
 
     // 0. Small talk / Greetings / Time (works even 100% offline!)
-    if (['কেমন আছো', 'কেমন আছেন', 'কেমন আছ', 'ভালো আছো', 'how are you'].any((p) => lower.contains(p))) {
+    if ([
+      'কেমন আছো',
+      'কেমন আছেন',
+      'কেমন আছ',
+      'ভালো আছো',
+      'how are you',
+    ].any((p) => lower.contains(p))) {
       return {
         'answer': isBn
             ? 'আমি ভালো আছি, ধন্যবাদ! আপনি কেমন আছেন? কোনো ওষুধ, স্মৃতি বা সাহায্যের দরকার হলে আমাকে বলুন।'
@@ -174,7 +237,18 @@ class OfflineAiAssistant {
         'offline': true,
       };
     }
-    if (['কি করছো', 'কী করছো', 'কি করছ', 'কী করছ', 'কি করো', 'কী করো', 'কি করছেন', 'what are you doing', 'what r u doing', "what's up"].any((p) => lower.contains(p))) {
+    if ([
+      'কি করছো',
+      'কী করছো',
+      'কি করছ',
+      'কী করছ',
+      'কি করো',
+      'কী করো',
+      'কি করছেন',
+      'what are you doing',
+      'what r u doing',
+      "what's up",
+    ].any((p) => lower.contains(p))) {
       return {
         'answer': isBn
             ? 'আমি এখন আপনার সাথেই আছি এবং আপনার কথা শুনছি! যেকোনো কিছু জানতে, ওষুধ বা রিমাইন্ডার সেট করতে আমাকে বলতে পারেন। আপনি এখন কী করছেন?'
@@ -183,7 +257,13 @@ class OfflineAiAssistant {
         'offline': true,
       };
     }
-    if (['খেয়েছ', 'নাস্তা করেছ', 'ভাত খেয়েছ', 'have you eaten', 'did you eat'].any((p) => lower.contains(p))) {
+    if ([
+      'খেয়েছ',
+      'নাস্তা করেছ',
+      'ভাত খেয়েছ',
+      'have you eaten',
+      'did you eat',
+    ].any((p) => lower.contains(p))) {
       return {
         'answer': isBn
             ? 'আমি তো আপনার ডিজিটাল AI সহকারী — আমার খাবারের প্রয়োজন হয় না, তবে আশা করি আপনি সময়মতো খাবার ও পানি খেয়েছেন!'
@@ -192,7 +272,13 @@ class OfflineAiAssistant {
         'offline': true,
       };
     }
-    if (['তুমি কোথায়', 'কোথায় থাকো', 'তোমার বাড়ি', 'where do you live', 'where are you'].any((p) => lower.contains(p))) {
+    if ([
+      'তুমি কোথায়',
+      'কোথায় থাকো',
+      'তোমার বাড়ি',
+      'where do you live',
+      'where are you',
+    ].any((p) => lower.contains(p))) {
       return {
         'answer': isBn
             ? 'আমি আপনার এই CareMind অ্যাপের ভেতরেই থাকি, যাতে যখনই ডাকবেন তখনই সাহায্য করতে পারি!'
@@ -201,7 +287,13 @@ class OfflineAiAssistant {
         'offline': true,
       };
     }
-    if (['আমি ভালো আছি', 'ভালো আছি', 'আলহামদুলিল্লাহ', 'i am fine', 'i am good'].any((p) => lower.contains(p))) {
+    if ([
+      'আমি ভালো আছি',
+      'ভালো আছি',
+      'আলহামদুলিল্লাহ',
+      'i am fine',
+      'i am good',
+    ].any((p) => lower.contains(p))) {
       return {
         'answer': isBn
             ? 'শুনে খুব ভালো লাগলো! দোয়া করি সবসময় সুস্থ থাকুন। কোনো সাহায্য লাগলে বলবেন।'
@@ -210,7 +302,15 @@ class OfflineAiAssistant {
         'offline': true,
       };
     }
-    if (['হ্যালো', 'হাই', 'সালাম', 'আসসালামু আলাইকুম', 'hello', 'hi ', 'hey'].any((p) => lower == p.trim() || lower.startsWith(p))) {
+    if ([
+      'হ্যালো',
+      'হাই',
+      'সালাম',
+      'আসসালামু আলাইকুম',
+      'hello',
+      'hi ',
+      'hey',
+    ].any((p) => lower == p.trim() || lower.startsWith(p))) {
       return {
         'answer': isBn
             ? 'আসসালামু আলাইকুম / হ্যালো! আমি CareMind সহকারী। কীভাবে সাহায্য করতে পারি?'
@@ -219,14 +319,26 @@ class OfflineAiAssistant {
         'offline': true,
       };
     }
-    if (['ধন্যবাদ', 'থ্যাংক', 'thanks', 'thank you'].any((p) => lower.contains(p))) {
+    if ([
+      'ধন্যবাদ',
+      'থ্যাংক',
+      'thanks',
+      'thank you',
+    ].any((p) => lower.contains(p))) {
       return {
-        'answer': isBn ? 'আপনাকেও অনেক ধন্যবাদ! সবসময় পাশে আছি।' : "You're very welcome!",
+        'answer': isBn
+            ? 'আপনাকেও অনেক ধন্যবাদ! সবসময় পাশে আছি।'
+            : "You're very welcome!",
         'action_taken': 'chat',
         'offline': true,
       };
     }
-    if (['তুমি কে', 'আপনি কে', 'তোমার নাম', 'who are you'].any((p) => lower.contains(p))) {
+    if ([
+      'তুমি কে',
+      'আপনি কে',
+      'তোমার নাম',
+      'who are you',
+    ].any((p) => lower.contains(p))) {
       return {
         'answer': isBn
             ? 'আমি CareMind AI — আপনার ব্যক্তিগত স্মৃতি ও স্বাস্থ্য সহকারী।'
@@ -235,9 +347,24 @@ class OfflineAiAssistant {
         'offline': true,
       };
     }
-    if (['কয়টা বাজে', 'সময় কত', 'আজ কি বার', 'আজ কয় তারিখ', 'what time', 'what date'].any((p) => lower.contains(p))) {
+    if ([
+      'কয়টা বাজে',
+      'সময় কত',
+      'আজ কি বার',
+      'আজ কয় তারিখ',
+      'what time',
+      'what date',
+    ].any((p) => lower.contains(p))) {
       final now = DateTime.now();
-      const daysBn = ['সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার', 'রবিবার'];
+      const daysBn = [
+        'সোমবার',
+        'মঙ্গলবার',
+        'বুধবার',
+        'বৃহস্পতিবার',
+        'শুক্রবার',
+        'শনিবার',
+        'রবিবার',
+      ];
       final dayName = daysBn[(now.weekday - 1).clamp(0, 6)];
       final hh = now.hour % 12 == 0 ? 12 : now.hour % 12;
       final mm = now.minute.toString().padLeft(2, '0');
@@ -251,43 +378,107 @@ class OfflineAiAssistant {
     }
 
     // 1. Call / Urgent Help offline
-    const callPhrases = ['কল কর', 'কল দাও', 'ফোন কর', 'ফোন দাও', 'call', 'বাঁচাও', 'অসুস্থ', 'emergency'];
+    const callPhrases = [
+      'কল কর',
+      'কল দাও',
+      'ফোন কর',
+      'ফোন দাও',
+      'call',
+      'বাঁচাও',
+      'অসুস্থ',
+      'emergency',
+    ];
     if (callPhrases.any((p) => lower.contains(p))) {
       final answer = contacts.isNotEmpty
           ? (isBn
-              ? 'নিচের কল বাটনে চাপ দিয়ে ${contacts.first['name'] ?? 'কেয়ারগিভার'}-কে কল করতে পারবেন।'
-              : 'Tap Call below to dial ${contacts.first['name'] ?? 'Caregiver'} directly.')
+                ? 'নিচের কল বাটনে চাপ দিয়ে ${contacts.first['name'] ?? 'কেয়ারগিভার'}-কে কল করতে পারবেন।'
+                : 'Tap Call below to dial ${contacts.first['name'] ?? 'Caregiver'} directly.')
           : (isBn
-              ? 'জরুরি নম্বর এখনো পাওয়া যায়নি। ফোনের ডায়ালার থেকে পরিবারকে কল করুন।'
-              : 'No emergency number is cached.');
-      return {'answer': answer, 'action_taken': 'offer_call', 'contacts': contacts, 'offline': true};
+                ? 'জরুরি নম্বর এখনো পাওয়া যায়নি। ফোনের ডায়ালার থেকে পরিবারকে কল করুন।'
+                : 'No emergency number is cached.');
+      return {
+        'answer': answer,
+        'action_taken': 'offer_call',
+        'contacts': contacts,
+        'offline': true,
+      };
     }
 
     // 1.5 Offline Medicine Add/Set -> queue locally & schedule local alarm!
-    const medWords = ['ওষুধ', 'ঔষধ', 'মেডিসিন', 'ট্যাবলেট', 'ডোজ', 'medicine', 'tablet', 'dose'];
-    const addVerbs = ['সেভ', 'সেট', 'অ্যাড', 'যোগ', 'add', 'save', 'set', 'schedule'];
-    if (medWords.any((k) => lower.contains(k)) && addVerbs.any((v) => lower.contains(v))) {
+    const medWords = [
+      'ওষুধ',
+      'ঔষধ',
+      'মেডিসিন',
+      'ট্যাবলেট',
+      'ডোজ',
+      'medicine',
+      'tablet',
+      'dose',
+    ];
+    const addVerbs = [
+      'সেভ',
+      'সেট',
+      'অ্যাড',
+      'যোগ',
+      'add',
+      'save',
+      'set',
+      'schedule',
+    ];
+    if (medWords.any((k) => lower.contains(k)) &&
+        addVerbs.any((v) => lower.contains(v))) {
       final norm = text
-          .replaceAll('০', '0').replaceAll('১', '1').replaceAll('২', '2').replaceAll('৩', '3').replaceAll('৪', '4')
-          .replaceAll('৫', '5').replaceAll('৬', '6').replaceAll('৭', '7').replaceAll('৮', '8').replaceAll('৯', '9');
+          .replaceAll('০', '0')
+          .replaceAll('১', '1')
+          .replaceAll('২', '2')
+          .replaceAll('৩', '3')
+          .replaceAll('৪', '4')
+          .replaceAll('৫', '5')
+          .replaceAll('৬', '6')
+          .replaceAll('৭', '7')
+          .replaceAll('৮', '8')
+          .replaceAll('৯', '9');
       int hour = 9, minute = 0;
-      final tMatch = RegExp(r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টায়|টা)?', caseSensitive: false).firstMatch(norm);
+      final tMatch = RegExp(
+        r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টায়|টা)?',
+        caseSensitive: false,
+      ).firstMatch(norm);
       if (tMatch != null) {
         hour = int.tryParse(tMatch.group(1) ?? '9') ?? 9;
         minute = int.tryParse(tMatch.group(2) ?? '0') ?? 0;
         final ampm = (tMatch.group(3) ?? '').toLowerCase();
         if (ampm == 'pm' && hour < 12) hour += 12;
-        if ((lower.contains('বিকাল') || lower.contains('বিকেল') || lower.contains('সন্ধ্যা') || lower.contains('রাত')) && hour < 12) {
+        if ((lower.contains('বিকাল') ||
+                lower.contains('বিকেল') ||
+                lower.contains('সন্ধ্যা') ||
+                lower.contains('রাত')) &&
+            hour < 12) {
           hour += 12;
         }
         hour = hour.clamp(0, 23);
         minute = minute.clamp(0, 59);
       }
-      final timeStr = '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+      final timeStr =
+          '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
       var cleanName = norm
-          .replaceAll(RegExp(r'(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত)?\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|টায়|টায়|টা)?', caseSensitive: false), ' ')
-          .replaceAll(RegExp(r'(?:\d+\s*(?:mg|ml|mcg|gm|g))', caseSensitive: false), ' ')
-          .replaceAll(RegExp(r'(?:আমার|ওষুধ(?:টা|টি)?|মেডিসিন|সেভ|সেট|অ্যাড|যোগ|করো|কর|দাও|তুমি|একটা|medicine|add|save|set)', caseSensitive: false), ' ')
+          .replaceAll(
+            RegExp(
+              r'(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত)?\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|টায়|টায়|টা)?',
+              caseSensitive: false,
+            ),
+            ' ',
+          )
+          .replaceAll(
+            RegExp(r'(?:\d+\s*(?:mg|ml|mcg|gm|g))', caseSensitive: false),
+            ' ',
+          )
+          .replaceAll(
+            RegExp(
+              r'(?:আমার|ওষুধ(?:টা|টি)?|মেডিসিন|সেভ|সেট|অ্যাড|যোগ|করো|কর|দাও|তুমি|একটা|medicine|add|save|set)',
+              caseSensitive: false,
+            ),
+            ' ',
+          )
           .replaceAll(RegExp(r'\s+'), ' ')
           .trim();
 
@@ -325,11 +516,18 @@ class OfflineAiAssistant {
     }
 
     // 1.6 Offline Reminder Create -> queue locally & schedule alarm!
-    const remAddPhrases = ['রিমাইন্ডার দাও', 'রিমাইন্ডার সেট', 'মনে করিয়ে দাও', 'remind me', 'set reminder'];
+    const remAddPhrases = [
+      'রিমাইন্ডার দাও',
+      'রিমাইন্ডার সেট',
+      'মনে করিয়ে দাও',
+      'remind me',
+      'set reminder',
+    ];
     if (remAddPhrases.any((p) => lower.contains(p))) {
       // Use the time the user said ("রাত ১০টায়"); 09:00 only if no time was spoken.
       final spoken = parseSpokenTime(text) ?? (hour: 9, minute: 0);
-      final timeStr = '${spoken.hour.toString().padLeft(2, '0')}:${spoken.minute.toString().padLeft(2, '0')}';
+      final timeStr =
+          '${spoken.hour.toString().padLeft(2, '0')}:${spoken.minute.toString().padLeft(2, '0')}';
       await _store.enqueue(QueueKey.reminder, {
         'title': text,
         'time_of_day': timeStr,
@@ -356,11 +554,31 @@ class OfflineAiAssistant {
     }
 
     // 2. Save memory offline -> queue for auto-sync
-    const savePhrases = ['সেভ', 'সংরক্ষণ', 'মনে রাখ', 'লিখে রাখ', 'save', 'remember', 'note'];
-    const declarativeMarkers = ['এসেছিল', 'রেখেছি', 'রাখলাম', 'রেখেছে', 'গিয়েছিলাম', 'visited', 'put ', 'kept '];
+    const savePhrases = [
+      'সেভ',
+      'সংরক্ষণ',
+      'মনে রাখ',
+      'লিখে রাখ',
+      'save',
+      'remember',
+      'note',
+    ];
+    const declarativeMarkers = [
+      'এসেছিল',
+      'রেখেছি',
+      'রাখলাম',
+      'রেখেছে',
+      'গিয়েছিলাম',
+      'visited',
+      'put ',
+      'kept ',
+    ];
     final isQ = _hasQuestionForm(text);
-    final isSave = savePhrases.any((p) => lower.contains(p)) ||
-        (!isQ && text.split(RegExp(r'\s+')).length >= 3 && declarativeMarkers.any((m) => lower.contains(m)));
+    final isSave =
+        savePhrases.any((p) => lower.contains(p)) ||
+        (!isQ &&
+            text.split(RegExp(r'\s+')).length >= 3 &&
+            declarativeMarkers.any((m) => lower.contains(m)));
 
     if (isSave) {
       await _store.enqueue(QueueKey.memory, {'raw_text': text});
@@ -381,15 +599,22 @@ class OfflineAiAssistant {
         if (pending.isNotEmpty) {
           final summary = pending
               .take(3)
-              .map((m) => '${m['medicine_name'] ?? m['name']} (${m['time_of_day'] ?? ''})')
+              .map(
+                (m) =>
+                    '${m['medicine_name'] ?? m['name']} (${m['time_of_day'] ?? ''})',
+              )
               .join(', ');
           return {
-            'answer': isBn ? 'অফলাইন তালিকা অনুযায়ী বাকি ওষুধ: $summary।' : 'Pending medicines (offline): $summary.',
+            'answer': isBn
+                ? 'অফলাইন তালিকা অনুযায়ী বাকি ওষুধ: $summary।'
+                : 'Pending medicines (offline): $summary.',
             'offline': true,
           };
         }
         return {
-          'answer': isBn ? 'ক্যাশ করা তথ্য অনুযায়ী আজকের সব ওষুধ নেওয়া হয়েছে।' : 'All cached medicines for today are marked taken.',
+          'answer': isBn
+              ? 'ক্যাশ করা তথ্য অনুযায়ী আজকের সব ওষুধ নেওয়া হয়েছে।'
+              : 'All cached medicines for today are marked taken.',
           'offline': true,
         };
       }
@@ -400,9 +625,14 @@ class OfflineAiAssistant {
     if (remWords.any((k) => lower.contains(k))) {
       final rems = await _store.read(CacheKey.reminders);
       if (rems.isNotEmpty) {
-        final listStr = rems.take(4).map((r) => '${r['title']} (${r['time_of_day']})').join(', ');
+        final listStr = rems
+            .take(4)
+            .map((r) => '${r['title']} (${r['time_of_day']})')
+            .join(', ');
         return {
-          'answer': isBn ? 'সংরক্ষিত রিমাইন্ডার: $listStr।' : 'Cached reminders: $listStr.',
+          'answer': isBn
+              ? 'সংরক্ষিত রিমাইন্ডার: $listStr।'
+              : 'Cached reminders: $listStr.',
           'offline': true,
         };
       }
@@ -414,7 +644,21 @@ class OfflineAiAssistant {
       ...(await _store.read(CacheKey.memories)),
     ];
     if (memories.isNotEmpty) {
-      const stopWords = {'আমার', 'আমি', 'কি', 'কী', 'কোথায়', 'কখন', 'কে', 'আছে', 'where', 'what', 'when', 'is', 'my'};
+      const stopWords = {
+        'আমার',
+        'আমি',
+        'কি',
+        'কী',
+        'কোথায়',
+        'কখন',
+        'কে',
+        'আছে',
+        'where',
+        'what',
+        'when',
+        'is',
+        'my',
+      };
       final qTokens = text
           .replaceAll(RegExp(r'[.,/#!$%^&*;:{}=\-_`~()?।]'), ' ')
           .split(RegExp(r'\s+'))
