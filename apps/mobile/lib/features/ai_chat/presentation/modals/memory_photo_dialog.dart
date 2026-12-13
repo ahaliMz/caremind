@@ -8,7 +8,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_dialog_content.dart';
-import '../../../../widgets/memory_image_view.dart';
+import '../../../../core/widgets/app_memory_image.dart';
 import '../../data/chat_repository_impl.dart';
 
 /// A saved memory's photo, loaded by id (works when opened from a link too).
@@ -62,10 +62,9 @@ class _PhotoBody extends ConsumerWidget {
           data: (base64) => base64 == null
               ? Text(l10n.chatPhotoMissing)
               : InteractiveViewer(
-                  child: MemoryImageView(
+                  child: AppMemoryImage(
                     base64Data: base64,
                     fit: BoxFit.contain,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                 ),
         );

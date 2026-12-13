@@ -2533,6 +2533,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK, got it'**
   String get reminderDueOk;
+
+  /// No description provided for @memoryCategoryMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get memoryCategoryMedicine;
+
+  /// No description provided for @memoryCategoryObjectLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Object Location'**
+  String get memoryCategoryObjectLocation;
+
+  /// No description provided for @memoryCategoryDocumentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Location'**
+  String get memoryCategoryDocumentLocation;
+
+  /// No description provided for @memoryCategoryAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get memoryCategoryAppointment;
+
+  /// No description provided for @memoryCategoryPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get memoryCategoryPerson;
+
+  /// No description provided for @memoryCategoryInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Instruction'**
+  String get memoryCategoryInstruction;
+
+  /// No description provided for @memoryCategoryHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get memoryCategoryHealth;
+
+  /// No description provided for @memoryCategoryFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get memoryCategoryFamily;
+
+  /// No description provided for @memoryCategoryPersonalEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Event'**
+  String get memoryCategoryPersonalEvent;
+
+  /// No description provided for @memoryCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get memoryCategoryOther;
+
+  /// No description provided for @memoryCategoryGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get memoryCategoryGeneral;
+
+  /// No description provided for @memoryCategoryAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto (AI Detect)'**
+  String get memoryCategoryAuto;
+
+  /// No description provided for @memoryFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String memoryFilterAll(int count);
+
+  /// No description provided for @memoriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No memories saved'**
+  String get memoriesEmpty;
+
+  /// No description provided for @memoriesEmptyCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No memories in this category'**
+  String get memoriesEmptyCategory;
+
+  /// No description provided for @memoriesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Memories appear here when elderly speak or when you add them using the button below.'**
+  String get memoriesEmptyBody;
+
+  /// No description provided for @memoryFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For: {name}'**
+  String memoryFor(String name);
+
+  /// No description provided for @memoryByCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'By Caregiver'**
+  String get memoryByCaregiver;
+
+  /// No description provided for @memoryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Memory'**
+  String get memoryAdd;
+
+  /// No description provided for @memoryAddForElderly.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Memory for Elderly'**
+  String get memoryAddForElderly;
+
+  /// No description provided for @memoryAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'AI will recall this to help elderly'**
+  String get memoryAddHint;
+
+  /// No description provided for @memoryWhoFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Elderly Member'**
+  String get memoryWhoFor;
+
+  /// No description provided for @memoryEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone (Care Space)'**
+  String get memoryEveryone;
+
+  /// No description provided for @memoryCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get memoryCategoryLabel;
+
+  /// No description provided for @memoryTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory Details'**
+  String get memoryTextLabel;
+
+  /// No description provided for @memoryTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter details (e.g. Glasses and keys are in the second drawer)'**
+  String get memoryTextHint;
+
+  /// No description provided for @memoryVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Input'**
+  String get memoryVoice;
+
+  /// No description provided for @memoryVoiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get memoryVoiceStop;
+
+  /// No description provided for @memoryVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input is not available. Please type instead.'**
+  String get memoryVoiceUnavailable;
+
+  /// No description provided for @memoryCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get memoryCamera;
+
+  /// No description provided for @memoryGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get memoryGallery;
+
+  /// No description provided for @memoryRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get memoryRemovePhoto;
+
+  /// No description provided for @memorySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Memory Bank'**
+  String get memorySave;
+
+  /// No description provided for @memoryErrorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter text or attach a photo'**
+  String get memoryErrorEmpty;
+
+  /// No description provided for @memoryErrorPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who this memory is for'**
+  String get memoryErrorPerson;
+
+  /// No description provided for @memoryErrorOfflinePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo can\'t be saved offline. Remove it or try again when online.'**
+  String get memoryErrorOfflinePhoto;
+
+  /// No description provided for @memorySavedForElderly.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory saved for elderly!'**
+  String get memorySavedForElderly;
+
+  /// No description provided for @memorySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory saved successfully!'**
+  String get memorySaved;
+
+  /// No description provided for @memoryQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved offline — will sync when online.'**
+  String get memoryQueued;
+
+  /// No description provided for @memoryPhotoOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved photo'**
+  String get memoryPhotoOnly;
+
+  /// No description provided for @memoryEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Memory'**
+  String get memoryEditTitle;
+
+  /// No description provided for @memoryUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory updated'**
+  String get memoryUpdated;
+
+  /// No description provided for @memoryDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete memory?'**
+  String get memoryDeleteTitle;
+
+  /// No description provided for @memoryDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to delete this saved memory?'**
+  String get memoryDeleteBody;
+
+  /// No description provided for @memoryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory deleted'**
+  String get memoryDeleted;
+
+  /// No description provided for @memoryNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This memory is no longer available.'**
+  String get memoryNotFound;
+
+  /// No description provided for @memoryOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode: Showing cached memories'**
+  String get memoryOfflineBanner;
+
+  /// No description provided for @memoryOpenPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the photo'**
+  String get memoryOpenPhoto;
+
+  /// No description provided for @timelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Memories'**
+  String get timelineTitle;
+
+  /// No description provided for @timelineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No memories saved yet'**
+  String get timelineEmpty;
+
+  /// No description provided for @timelineWriteNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Write New Memory'**
+  String get timelineWriteNew;
+
+  /// No description provided for @loadMoreMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'Load More Memories'**
+  String get loadMoreMemories;
+
+  /// No description provided for @loadMoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load more. Tap to try again.'**
+  String get loadMoreFailed;
+
+  /// No description provided for @recordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Memory'**
+  String get recordTitle;
+
+  /// No description provided for @recordQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to remember?'**
+  String get recordQuestion;
+
+  /// No description provided for @recordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak or type... e.g., I put my glasses on the table.'**
+  String get recordHint;
+
+  /// No description provided for @recordExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested Examples:'**
+  String get recordExamples;
+
+  /// No description provided for @recordExampleGlasses.
+  ///
+  /// In en, this message translates to:
+  /// **'I kept my glasses in the table drawer'**
+  String get recordExampleGlasses;
+
+  /// No description provided for @recordExampleKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Door key is on top of the wardrobe'**
+  String get recordExampleKey;
+
+  /// No description provided for @recordExampleWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Drank water after taking blood pressure medicine'**
+  String get recordExampleWater;
+
+  /// No description provided for @recordSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Memory'**
+  String get recordSave;
+
+  /// No description provided for @recordFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'From Gallery'**
+  String get recordFromGallery;
 }
 
 class _AppLocalizationsDelegate

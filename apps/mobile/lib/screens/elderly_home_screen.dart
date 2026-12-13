@@ -15,15 +15,14 @@ import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
 import '../widgets/voice_spectrum_visualizer.dart';
 import 'dart:convert';
-import 'elderly_record_memory_screen.dart';
-import 'elderly_timeline_screen.dart';
 import 'my_profile_screen.dart';
 import '../services/notification_service.dart';
 import '../services/offline_cache_service.dart';
 import '../services/offline_ai_assistant.dart';
 import '../services/fcm_service.dart';
 import '../widgets/emergency_medical_card_dialog.dart';
-import '../widgets/memory_image_view.dart';
+import '../core/widgets/app_memory_image.dart';
+import '../core/theme/app_spacing.dart';
 import '../locale_state.dart';
 
 class ElderlyHomeScreen extends StatefulWidget {
@@ -449,7 +448,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
               if (!mounted) return;
               if (Navigator.canPop(context)) Navigator.pop(context);
               if (navTarget == 'timeline') {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
+                context.push(AppPaths.elderlyTimeline);
               } else if (navTarget == 'medicines') {
                 context.push(AppPaths.elderlyMedicines);
               } else if (navTarget == 'reminders') {
@@ -632,13 +631,9 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                             ),
                             if (_aiMatchedImageBase64 != null) ...[
                               const SizedBox(height: 12),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: MemoryImageView(
-                                  base64Data: _aiMatchedImageBase64!,
-                                  height: 150,
-                                  width: double.infinity,
-                                ),
+                              AspectRatio(
+                                aspectRatio: AppSizes.chatPhotoAspectRatio,
+                                child: AppMemoryImage(base64Data: _aiMatchedImageBase64!),
                               ),
                             ],
                             if (_aiContacts.isNotEmpty) ...[
@@ -1127,7 +1122,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
               title: Text(context.t('স্মৃতি ও গুরুত্বপূর্ণ তথ্য', 'Memory Timeline')),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
+                context.push(AppPaths.elderlyTimeline);
               },
             ),
             ListTile(
@@ -1701,10 +1696,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                         icon: Iconsax.book_saved,
                         color: const Color(0xFF4F46E5),
                         bgColor: const Color(0xFFEEF2FF),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const ElderlyRecordMemoryScreen()),
-                        ),
+                        onTap: () => context.push(AppPaths.elderlyRecordMemory),
                       ),
                     ),
                   ],
@@ -1719,10 +1711,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                         icon: Iconsax.gallery,
                         color: const Color(0xFF0D9488),
                         bgColor: const Color(0xFFCCFBF1),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()),
-                        ),
+                        onTap: () => context.push(AppPaths.elderlyTimeline),
                       ),
                     ),
                     const SizedBox(width: 12),

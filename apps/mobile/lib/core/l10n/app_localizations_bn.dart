@@ -1358,4 +1358,201 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderDueOk => 'ঠিক আছে';
+
+  @override
+  String get memoryCategoryMedicine => 'ওষুধ';
+
+  @override
+  String get memoryCategoryObjectLocation => 'জিনিসের অবস্থান';
+
+  @override
+  String get memoryCategoryDocumentLocation => 'কাগজপত্রের অবস্থান';
+
+  @override
+  String get memoryCategoryAppointment => 'অ্যাপয়েন্টমেন্ট';
+
+  @override
+  String get memoryCategoryPerson => 'পরিচিত ব্যক্তি';
+
+  @override
+  String get memoryCategoryInstruction => 'নির্দেশনা';
+
+  @override
+  String get memoryCategoryHealth => 'স্বাস্থ্য';
+
+  @override
+  String get memoryCategoryFamily => 'পরিবার';
+
+  @override
+  String get memoryCategoryPersonalEvent => 'ব্যক্তিগত ঘটনা';
+
+  @override
+  String get memoryCategoryOther => 'অন্যান্য';
+
+  @override
+  String get memoryCategoryGeneral => 'সাধারণ';
+
+  @override
+  String get memoryCategoryAuto => 'স্বয়ংক্রিয় (এআই নির্ধারণ করবে)';
+
+  @override
+  String memoryFilterAll(int count) {
+    return 'সব স্মৃতি ($count)';
+  }
+
+  @override
+  String get memoriesEmpty => 'কোনো স্মৃতি সংরক্ষিত নেই';
+
+  @override
+  String get memoriesEmptyCategory => 'এই ক্যাটাগরিতে কোনো স্মৃতি নেই';
+
+  @override
+  String get memoriesEmptyBody =>
+      'বয়োজ্যেষ্ঠরা কথা বললে বা আপনি নিচের বাটন থেকে নতুন স্মৃতি যোগ করলে তা এখানে জমা হবে।';
+
+  @override
+  String memoryFor(String name) {
+    return 'জন্য: $name';
+  }
+
+  @override
+  String get memoryByCaregiver => 'সেবাকারী যোগ করেছেন';
+
+  @override
+  String get memoryAdd => 'নতুন স্মৃতি যোগ করুন';
+
+  @override
+  String get memoryAddForElderly => 'বয়োজ্যেষ্ঠের জন্য স্মৃতি যোগ করুন';
+
+  @override
+  String get memoryAddHint => 'এআই এই তথ্য প্রবীণকে মনে করিয়ে দেবে';
+
+  @override
+  String get memoryWhoFor => 'কোন বয়োজ্যেষ্ঠের জন্য';
+
+  @override
+  String get memoryEveryone => 'সবাই (পুরো পরিবার)';
+
+  @override
+  String get memoryCategoryLabel => 'ক্যাটাগরি';
+
+  @override
+  String get memoryTextLabel => 'স্মৃতির বিবরণ';
+
+  @override
+  String get memoryTextHint =>
+      'স্মৃতির বিবরণ লিখুন (যেমন: আলমারির দ্বিতীয় ড্রয়ারে আপনার চশমা ও পাসপোর্ট রাখা আছে)';
+
+  @override
+  String get memoryVoice => 'ভয়েস দিয়ে লিখুন';
+
+  @override
+  String get memoryVoiceStop => 'শোনা বন্ধ করুন';
+
+  @override
+  String get memoryVoiceUnavailable =>
+      'ভয়েস ইনপুট পাওয়া যাচ্ছে না। অনুগ্রহ করে লিখে দিন।';
+
+  @override
+  String get memoryCamera => 'ছবি তুলুন';
+
+  @override
+  String get memoryGallery => 'গ্যালারি';
+
+  @override
+  String get memoryRemovePhoto => 'ছবি বাদ দিন';
+
+  @override
+  String get memorySave => 'মেমরিতে সংরক্ষণ করুন';
+
+  @override
+  String get memoryErrorEmpty => 'দয়া করে কিছু লিখুন বা ছবি যোগ করুন';
+
+  @override
+  String get memoryErrorPerson => 'স্মৃতিটি কার জন্য, আগে বেছে নিন';
+
+  @override
+  String get memoryErrorOfflinePhoto =>
+      'অফলাইনে ছবি সংরক্ষণ করা যায় না। ছবিটি বাদ দিন অথবা নেট এলে আবার চেষ্টা করুন।';
+
+  @override
+  String get memorySavedForElderly =>
+      'বয়োজ্যেষ্ঠের জন্য স্মৃতি সংরক্ষিত হয়েছে!';
+
+  @override
+  String get memorySaved => 'স্মৃতি সফলভাবে সংরক্ষিত হয়েছে!';
+
+  @override
+  String get memoryQueued =>
+      'অফলাইনে সংরক্ষিত হয়েছে — নেট এলে সার্ভারে যুক্ত হবে।';
+
+  @override
+  String get memoryPhotoOnly => 'সংরক্ষিত ছবি';
+
+  @override
+  String get memoryEditTitle => 'স্মৃতি সম্পাদনা করুন';
+
+  @override
+  String get memoryUpdated => 'স্মৃতি আপডেট হয়েছে';
+
+  @override
+  String get memoryDeleteTitle => 'স্মৃতি মুছে ফেলবেন?';
+
+  @override
+  String get memoryDeleteBody => 'আপনি কি এই সংরক্ষিত স্মৃতিটি মুছে ফেলতে চান?';
+
+  @override
+  String get memoryDeleted => 'স্মৃতি মুছে ফেলা হয়েছে';
+
+  @override
+  String get memoryNotFound => 'এই স্মৃতিটি আর পাওয়া যাচ্ছে না।';
+
+  @override
+  String get memoryOfflineBanner => 'অফলাইন মোড: সংরক্ষিত স্মৃতি দেখানো হচ্ছে';
+
+  @override
+  String get memoryOpenPhoto => 'ছবি বড় করে দেখুন';
+
+  @override
+  String get timelineTitle => 'সংরক্ষিত স্মৃতিকথা';
+
+  @override
+  String get timelineEmpty => 'কোনো স্মৃতি এখনও সংরক্ষিত নেই';
+
+  @override
+  String get timelineWriteNew => 'নতুন স্মৃতি লিখুন';
+
+  @override
+  String get loadMoreMemories => 'আরও স্মৃতি দেখুন';
+
+  @override
+  String get loadMoreFailed => 'আরও আনা যায়নি। আবার চেষ্টা করতে ট্যাপ করুন।';
+
+  @override
+  String get recordTitle => 'স্মৃতি সংরক্ষণ করুন';
+
+  @override
+  String get recordQuestion => 'কী মনে রাখতে চান?';
+
+  @override
+  String get recordHint =>
+      'মুখে বলুন বা লিখে রাখুন... যেমন: আমার চশমা টেবিলের ওপর রেখেছি।';
+
+  @override
+  String get recordExamples => 'নমুনা উদাহরণ:';
+
+  @override
+  String get recordExampleGlasses => 'আমার চশমা টেবিলের ড্রয়ারে রেখেছি';
+
+  @override
+  String get recordExampleKey => 'দরজার চাবি আলমারির উপরে আছে';
+
+  @override
+  String get recordExampleWater => 'প্রেসারের ওষুধ খাওয়ার পর পানি খেয়েছি';
+
+  @override
+  String get recordSave => 'সংরক্ষণ করুন';
+
+  @override
+  String get recordFromGallery => 'গ্যালারি থেকে';
 }

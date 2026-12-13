@@ -1356,4 +1356,200 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderDueOk => 'OK, got it';
+
+  @override
+  String get memoryCategoryMedicine => 'Medicine';
+
+  @override
+  String get memoryCategoryObjectLocation => 'Object Location';
+
+  @override
+  String get memoryCategoryDocumentLocation => 'Document Location';
+
+  @override
+  String get memoryCategoryAppointment => 'Appointment';
+
+  @override
+  String get memoryCategoryPerson => 'Person';
+
+  @override
+  String get memoryCategoryInstruction => 'Instruction';
+
+  @override
+  String get memoryCategoryHealth => 'Health';
+
+  @override
+  String get memoryCategoryFamily => 'Family';
+
+  @override
+  String get memoryCategoryPersonalEvent => 'Personal Event';
+
+  @override
+  String get memoryCategoryOther => 'Other';
+
+  @override
+  String get memoryCategoryGeneral => 'General';
+
+  @override
+  String get memoryCategoryAuto => 'Auto (AI Detect)';
+
+  @override
+  String memoryFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String get memoriesEmpty => 'No memories saved';
+
+  @override
+  String get memoriesEmptyCategory => 'No memories in this category';
+
+  @override
+  String get memoriesEmptyBody =>
+      'Memories appear here when elderly speak or when you add them using the button below.';
+
+  @override
+  String memoryFor(String name) {
+    return 'For: $name';
+  }
+
+  @override
+  String get memoryByCaregiver => 'By Caregiver';
+
+  @override
+  String get memoryAdd => 'Add Memory';
+
+  @override
+  String get memoryAddForElderly => 'Add Memory for Elderly';
+
+  @override
+  String get memoryAddHint => 'AI will recall this to help elderly';
+
+  @override
+  String get memoryWhoFor => 'Select Elderly Member';
+
+  @override
+  String get memoryEveryone => 'Everyone (Care Space)';
+
+  @override
+  String get memoryCategoryLabel => 'Category';
+
+  @override
+  String get memoryTextLabel => 'Memory Details';
+
+  @override
+  String get memoryTextHint =>
+      'Enter details (e.g. Glasses and keys are in the second drawer)';
+
+  @override
+  String get memoryVoice => 'Voice Input';
+
+  @override
+  String get memoryVoiceStop => 'Stop listening';
+
+  @override
+  String get memoryVoiceUnavailable =>
+      'Voice input is not available. Please type instead.';
+
+  @override
+  String get memoryCamera => 'Camera';
+
+  @override
+  String get memoryGallery => 'Gallery';
+
+  @override
+  String get memoryRemovePhoto => 'Remove photo';
+
+  @override
+  String get memorySave => 'Save to Memory Bank';
+
+  @override
+  String get memoryErrorEmpty => 'Please enter text or attach a photo';
+
+  @override
+  String get memoryErrorPerson => 'Choose who this memory is for';
+
+  @override
+  String get memoryErrorOfflinePhoto =>
+      'A photo can\'t be saved offline. Remove it or try again when online.';
+
+  @override
+  String get memorySavedForElderly => 'Memory saved for elderly!';
+
+  @override
+  String get memorySaved => 'Memory saved successfully!';
+
+  @override
+  String get memoryQueued => 'Saved offline — will sync when online.';
+
+  @override
+  String get memoryPhotoOnly => 'Saved photo';
+
+  @override
+  String get memoryEditTitle => 'Edit Memory';
+
+  @override
+  String get memoryUpdated => 'Memory updated';
+
+  @override
+  String get memoryDeleteTitle => 'Delete memory?';
+
+  @override
+  String get memoryDeleteBody => 'Do you want to delete this saved memory?';
+
+  @override
+  String get memoryDeleted => 'Memory deleted';
+
+  @override
+  String get memoryNotFound => 'This memory is no longer available.';
+
+  @override
+  String get memoryOfflineBanner => 'Offline mode: Showing cached memories';
+
+  @override
+  String get memoryOpenPhoto => 'Open the photo';
+
+  @override
+  String get timelineTitle => 'Saved Memories';
+
+  @override
+  String get timelineEmpty => 'No memories saved yet';
+
+  @override
+  String get timelineWriteNew => 'Write New Memory';
+
+  @override
+  String get loadMoreMemories => 'Load More Memories';
+
+  @override
+  String get loadMoreFailed => 'Couldn\'t load more. Tap to try again.';
+
+  @override
+  String get recordTitle => 'Record Memory';
+
+  @override
+  String get recordQuestion => 'What do you want to remember?';
+
+  @override
+  String get recordHint =>
+      'Speak or type... e.g., I put my glasses on the table.';
+
+  @override
+  String get recordExamples => 'Suggested Examples:';
+
+  @override
+  String get recordExampleGlasses => 'I kept my glasses in the table drawer';
+
+  @override
+  String get recordExampleKey => 'Door key is on top of the wardrobe';
+
+  @override
+  String get recordExampleWater =>
+      'Drank water after taking blood pressure medicine';
+
+  @override
+  String get recordSave => 'Save Memory';
+
+  @override
+  String get recordFromGallery => 'From Gallery';
 }

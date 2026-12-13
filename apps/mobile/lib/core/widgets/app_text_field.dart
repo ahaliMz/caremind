@@ -23,6 +23,9 @@ class AppTextField extends StatelessWidget {
     this.obscureText = false,
     this.suffix,
     this.enabled = true,
+    this.minLines,
+    this.maxLines = 1,
+    this.hintMaxLines = 2,
   });
 
   final TextEditingController controller;
@@ -40,6 +43,11 @@ class AppTextField extends StatelessWidget {
   final Widget? suffix;
   final bool enabled;
 
+  /// For longer text (a memory, a note): the field grows between these.
+  final int? minLines;
+  final int? maxLines;
+  final int hintMaxLines;
+
   @override
   Widget build(BuildContext context) {
     return TextField(
@@ -53,11 +61,13 @@ class AppTextField extends StatelessWidget {
       inputFormatters: inputFormatters,
       obscureText: obscureText,
       onSubmitted: onSubmitted,
+      minLines: minLines,
+      maxLines: obscureText ? 1 : maxLines,
       decoration: InputDecoration(
         // A long label wraps instead of being cut off at large text sizes.
         label: Text(label, maxLines: 2),
         hintText: hint,
-        hintMaxLines: 2,
+        hintMaxLines: hintMaxLines,
         counterText: '',
         prefixIcon: icon == null ? null : Icon(icon, size: AppSizes.iconSm),
         suffixIcon: suffix,

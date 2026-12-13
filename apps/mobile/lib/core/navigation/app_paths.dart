@@ -87,6 +87,15 @@ abstract final class AppPaths {
   static String elderlyReminderDelete(int reminderId) =>
       '$elderlyReminders/$reminderId/delete';
   static const elderlyTimeline = '$elderlyHome/timeline';
+
+  /// "Record a memory" (full screen, voice and photo).
+  static const elderlyRecordMemory = '$elderlyTimeline/new';
+  static String elderlyMemoryEdit(int memoryId) =>
+      '$elderlyTimeline/$memoryId/edit';
+  static String elderlyMemoryDelete(int memoryId) =>
+      '$elderlyTimeline/$memoryId/delete';
+  static String elderlyMemoryPhoto(int memoryId) =>
+      '$elderlyTimeline/$memoryId/photo';
   static const elderlyProfile = '$elderlyHome/profile';
 
   /// The calm space: orientation, breathing exercise, people to call.
@@ -102,9 +111,26 @@ abstract final class AppPaths {
   static String caregiverMedicineDelete(int medicineId) =>
       '$caregiverMedicinesRoot/$medicineId/delete';
 
-  /// Memory tab root.
-  static String caregiverMemories({int? elderlyId}) =>
-      _withElderly('$caregiverArea/memories', elderlyId);
+  /// Memory tab root. [category]: the filter (`?category=`).
+  static String caregiverMemories({int? elderlyId, String? category}) {
+    final params = {
+      if (elderlyId != null) elderlyParam: '$elderlyId',
+      'category': ?category,
+    };
+    return Uri(
+      path: caregiverMemoriesRoot,
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
+  }
+
+  static const caregiverMemoriesRoot = '$caregiverArea/memories';
+  static const caregiverMemoryNew = '$caregiverMemoriesRoot/new';
+  static String caregiverMemoryEdit(int memoryId) =>
+      '$caregiverMemoriesRoot/$memoryId/edit';
+  static String caregiverMemoryDelete(int memoryId) =>
+      '$caregiverMemoriesRoot/$memoryId/delete';
+  static String caregiverMemoryPhoto(int memoryId) =>
+      '$caregiverMemoriesRoot/$memoryId/photo';
 
   // Screens of the home tab.
   static String caregiverReminders({int? elderlyId}) =>

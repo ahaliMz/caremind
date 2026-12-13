@@ -23,14 +23,13 @@ import '../features/auth/presentation/auth_routes.dart';
 import '../features/auth/presentation/state/session_controller.dart';
 import '../features/calm/presentation/calm_routes.dart';
 import '../features/medicines/presentation/medicines_routes.dart';
+import '../features/memories/presentation/memories_routes.dart';
 import '../features/mood/presentation/mood_routes.dart';
 import '../features/reminders/presentation/reminders_routes.dart';
 import '../features/reminders/presentation/state/reminders_providers.dart';
 import '../screens/admin_home_screen.dart';
 import '../screens/caregiver_adherence_report_screen.dart';
-import '../screens/caregiver_memory_bank_screen.dart';
 import '../screens/elderly_home_screen.dart';
-import '../screens/elderly_timeline_screen.dart';
 import '../screens/my_profile_screen.dart';
 import 'auth_redirect.dart';
 import 'splash_page.dart';
@@ -104,11 +103,7 @@ GoRouter createAppRouter({
           calmRoute(),
           elderlyMedicinesRoute(),
           remindersRoute(ReminderOwner.elderly),
-          appRoute(
-            path: 'timeline',
-            showBottomNav: false,
-            builder: (_, _) => const ElderlyTimelineScreen(),
-          ),
+          elderlyTimelineRoute(),
           appRoute(
             path: 'profile',
             showBottomNav: false,
@@ -158,15 +153,7 @@ GoRouter createAppRouter({
             ],
           ),
           StatefulShellBranch(routes: [caregiverMedicinesRoute()]),
-          StatefulShellBranch(
-            routes: [
-              appRoute(
-                path: '${AppPaths.caregiverArea}/memories',
-                builder: (_, s) =>
-                    CaregiverMemoryBankScreen(initialElderlyId: elderlyOf(s)),
-              ),
-            ],
-          ),
+          StatefulShellBranch(routes: [caregiverMemoriesRoute()]),
           StatefulShellBranch(
             routes: [
               appRoute(

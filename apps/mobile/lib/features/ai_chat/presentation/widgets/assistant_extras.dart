@@ -7,7 +7,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_dialer.dart';
-import '../../../../widgets/memory_image_view.dart';
+import '../../../../core/widgets/app_memory_image.dart';
 import '../../domain/assistant_destination.dart';
 import '../../domain/chat_message.dart';
 import '../chat_destinations.dart';
@@ -205,12 +205,7 @@ class _PhotoPreview extends StatelessWidget {
                 ),
           child: AspectRatio(
             aspectRatio: AppSizes.chatPhotoAspectRatio,
-            child: MemoryImageView(
-              base64Data: base64,
-              width: double.infinity,
-              height: double.infinity,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
+            child: AppMemoryImage(base64Data: base64),
           ),
         ),
       ),
