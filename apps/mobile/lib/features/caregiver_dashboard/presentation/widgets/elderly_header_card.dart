@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_inline_message.dart';
+import '../../../../core/widgets/app_select_chip.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../care_space/domain/care_space.dart';
 import '../../../care_space/presentation/state/care_space_providers.dart';
@@ -48,12 +50,9 @@ class ElderlyHeaderCard extends ConsumerWidget {
                     button: true,
                     label: l10n.dashboardFamilyCode(code),
                     excludeSemantics: true,
-                    child: ActionChip(
-                      avatar: const Icon(
-                        Icons.copy_rounded,
-                        size: AppSizes.iconSm,
-                      ),
-                      label: Text(code),
+                    child: AppOutlinedButton(
+                      label: code,
+                      icon: Icons.copy_rounded,
                       onPressed: () async {
                         await Clipboard.setData(ClipboardData(text: code));
                         if (context.mounted) {
@@ -66,13 +65,9 @@ class ElderlyHeaderCard extends ConsumerWidget {
                     ),
                   ),
                 if (selected case final person?)
-                  ActionChip(
-                    avatar: Icon(
-                      Icons.medical_services_rounded,
-                      size: AppSizes.iconSm,
-                      color: theme.colorScheme.error,
-                    ),
-                    label: Text(l10n.dashboardMedicalId),
+                  AppOutlinedButton(
+                    label: l10n.dashboardMedicalId,
+                    icon: Icons.medical_services_rounded,
                     onPressed: () =>
                         context.push(AppPaths.caregiverMedicalCard(person.id)),
                   ),
@@ -90,20 +85,15 @@ class ElderlyHeaderCard extends ConsumerWidget {
                 runSpacing: AppSpacing.sm,
                 children: [
                   for (final person in people)
-                    ChoiceChip(
+                    AppSelectChip(
                       key: ValueKey(person.id),
-                      label: Text(
-                        person.fullName.isEmpty
-                            ? l10n.alertsUnknownPerson
-                            : person.fullName,
-                      ),
+                      label: person.fullName.isEmpty
+                          ? l10n.alertsUnknownPerson
+                          : person.fullName,
                       selected: person.id == selected?.id,
-                      onSelected: (_) {
-                        HapticFeedback.selectionClick();
-                        ref
-                            .read(selectedElderlyIdProvider.notifier)
-                            .select(person.id);
-                      },
+                      onSelected: () => ref
+                          .read(selectedElderlyIdProvider.notifier)
+                          .select(person.id),
                     ),
                 ],
               ),

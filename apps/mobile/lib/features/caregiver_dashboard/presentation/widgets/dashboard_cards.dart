@@ -45,8 +45,11 @@ class DashboardSection extends StatelessWidget {
                     child: Text(title, style: theme.textTheme.titleMedium),
                   ),
                 ),
+                // The action may wrap instead of pushing past the edge.
                 if (actionLabel case final label?)
-                  AppTextButton(label: label, onPressed: onAction),
+                  Flexible(
+                    child: AppTextButton(label: label, onPressed: onAction),
+                  ),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
