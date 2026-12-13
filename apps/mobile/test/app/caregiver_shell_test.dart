@@ -1,6 +1,8 @@
+import 'package:caremind/app/caregiver_shell.dart';
 import 'package:caremind/app/router.dart';
 import 'package:caremind/core/navigation/app_paths.dart';
 import 'package:caremind/core/utils/clock.dart';
+import 'package:caremind/core/widgets/app_snackbar.dart';
 import 'package:caremind/core/voice/speech_input.dart';
 import 'package:caremind/core/voice/speech_output.dart';
 import 'package:caremind/features/ai_chat/data/chat_repository_impl.dart';
@@ -249,4 +251,90 @@ void main() {
     expect(find.text('Penicillin'), findsOneWidget);
     await close(tester);
   });
+
+  GoRouter fabPageRouter() => GoRouter(
+    initialLocation: '/page',
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => CaregiverShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/page', builder: (_, _) => const _FabPage()),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+
+  testWidgets('the nav bar takes only the gesture bar inset, also with the '
+      'keyboard up', (tester) async {
+    useTestWindow(tester, testSizes.first);
+    addTearDown(tester.view.reset);
+    final r = fabPageRouter();
+    double barHeight() => tester.getSize(find.byType(NavigationBar)).height;
+
+    await tester.pumpWidget(app(r));
+    await tester.pumpAndSettle();
+    final plain = barHeight();
+
+    // Physical pixels at a device pixel ratio of 3: status bar 24, gesture
+    // bar 16 logical pixels.
+    tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(top: 72, bottom: 48);
+    await tester.pumpAndSettle();
+    expect(barHeight(), plain + 16, reason: 'no status bar inset on top');
+    final pageBottom = tester.getBottomLeft(find.byType(_FabPage)).dy;
+    expect(pageBottom, tester.getTopLeft(find.byType(NavigationBar)).dy);
+
+    // The keyboard: the platform reports no bottom padding any more.
+    tester.view.padding = const FakeViewPadding(top: 72);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await tester.pumpAndSettle();
+    expect(barHeight(), plain + 16, reason: 'the bar keeps its height');
+    await close(tester);
+  });
+
+  testWidgets('a snackbar on a tab page sits above the page button', (
+    tester,
+  ) async {
+    // The shell must not be a Scaffold: Flutter draws a snackbar on the
+    // outermost Scaffold only, and the shell's would cover the page's button.
+    useTestWindow(tester, testSizes.first);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app(fabPageRouter()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('show'));
+    await tester.pumpAndSettle();
+
+    final snackBar = tester.getRect(find.byType(SnackBar));
+    final button = tester.getRect(find.byType(FloatingActionButton));
+    final navBar = tester.getRect(find.byType(NavigationBar));
+    expect(snackBar.overlaps(button), isFalse);
+    expect(snackBar.bottom, lessThanOrEqualTo(button.top));
+    expect(snackBar.bottom, lessThanOrEqualTo(navBar.top));
+    await close(tester);
+  });
+}
+
+class _FabPage extends StatelessWidget {
+  const _FabPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showAppSnackBar(context, 'saved'),
+          child: const Text('show'),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
 }

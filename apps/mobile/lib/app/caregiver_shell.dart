@@ -25,45 +25,90 @@ class CaregiverShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
     final onHome = navigationShell.currentIndex == 0;
     return PopScope(
       canPop: onHome,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) navigationShell.goBranch(0);
       },
-      child: Scaffold(
-        // The keyboard covers the nav bar instead of lifting it (9B-F).
-        resizeToAvoidBottomInset: false,
-        body: SosWatcher(child: navigationShell),
-        bottomNavigationBar: ClampedTextScale(
-          child: NavigationBar(
-            selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: (i) => _select(ref, i),
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home_rounded),
-                label: l10n.tabHome,
+      // Not a Scaffold on purpose: Flutter shows a snackbar only on the
+      // outermost Scaffold, so a shell Scaffold would draw it over the page's
+      // own button (New Reminder, New Medicine). Each page's Scaffold is the
+      // outermost one instead and lifts the snackbar above its button.
+      child: Material(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Column(
+          children: [
+            Expanded(
+              // The nav bar below owns the bottom safe area. Keyboard insets
+              // stay, so the keyboard covers the nav bar instead of lifting
+              // it, and the page resizes itself (9B-F).
+              child: MediaQuery.removePadding(
+                context: context,
+                removeBottom: true,
+                child: SosWatcher(child: navigationShell),
               ),
-              NavigationDestination(
-                icon: const Icon(Icons.medication_outlined),
-                selectedIcon: const Icon(Icons.medication_rounded),
-                label: l10n.tabMedicine,
+            ),
+            // As Scaffold's bottom bar slot: no status bar inset on top, and
+            // the gesture bar inset kept while the keyboard is up, so the bar
+            // keeps its height behind the keyboard.
+            MediaQuery(
+              data: _navBarInsets(MediaQuery.of(context)),
+              child: _NavBar(
+                navigationShell: navigationShell,
+                onSelect: (i) => _select(ref, i),
               ),
-              NavigationDestination(
-                icon: const Icon(Icons.photo_library_outlined),
-                selectedIcon: const Icon(Icons.photo_library_rounded),
-                label: l10n.tabMemory,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.grid_view_outlined),
-                selectedIcon: const Icon(Icons.grid_view_rounded),
-                label: l10n.tabMore,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+MediaQueryData _navBarInsets(MediaQueryData data) {
+  final bar = data.removePadding(removeTop: true);
+  if (bar.viewInsets.bottom == 0) return bar;
+  return bar.copyWith(
+    padding: bar.padding.copyWith(bottom: bar.viewPadding.bottom),
+  );
+}
+
+class _NavBar extends StatelessWidget {
+  const _NavBar({required this.navigationShell, required this.onSelect});
+
+  final StatefulNavigationShell navigationShell;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ClampedTextScale(
+      child: NavigationBar(
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: onSelect,
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
+            label: l10n.tabHome,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.medication_outlined),
+            selectedIcon: const Icon(Icons.medication_rounded),
+            label: l10n.tabMedicine,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.photo_library_outlined),
+            selectedIcon: const Icon(Icons.photo_library_rounded),
+            label: l10n.tabMemory,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.grid_view_outlined),
+            selectedIcon: const Icon(Icons.grid_view_rounded),
+            label: l10n.tabMore,
+          ),
+        ],
       ),
     );
   }
