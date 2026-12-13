@@ -1,6 +1,8 @@
 import 'package:caremind/core/error/failure.dart';
 import 'package:caremind/core/navigation/deep_link_resolver.dart';
 import 'package:caremind/core/storage/offline_store.dart';
+import 'package:caremind/features/auth/domain/session_state.dart';
+import 'package:caremind/features/auth/presentation/state/session_controller.dart';
 import 'package:caremind/features/medicines/data/device_medicine_alarms.dart';
 import 'package:caremind/features/medicines/data/medicine_dtos.dart';
 import 'package:caremind/features/medicines/data/medicines_repository_impl.dart';
@@ -11,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/auth_fakes.dart';
 import '../../helpers/medicine_fakes.dart';
 import '../../helpers/stub_dio.dart';
 
@@ -252,17 +255,40 @@ void main() {
     late FakeMedicinesRepository repo;
     late FakeMedicineAlarms alarms;
     late ProviderContainer container;
+    late _TestSession session;
 
     setUp(() {
       repo = FakeMedicinesRepository();
       alarms = FakeMedicineAlarms();
+      session = _TestSession(const SignedIn(rahim));
       container = ProviderContainer(
         overrides: [
           medicinesRepositoryProvider.overrideWithValue(repo),
           medicineAlarmsProvider.overrideWithValue(alarms),
+          sessionControllerProvider.overrideWith(() => session),
         ],
       );
       addTearDown(container.dispose);
+    });
+
+    test('after sign-out the list reloads but nothing rings again', () async {
+      await container.read(todayDosesProvider.future);
+      await pumpEventQueue();
+      expect(alarms.calls, isNotEmpty);
+      alarms.calls.clear();
+
+      session.set(const SignedOut());
+      await container.read(todayDosesProvider.future);
+      await pumpEventQueue();
+      expect(alarms.calls, isEmpty);
+    });
+
+    test('a caregiver\'s phone never rings for doses', () async {
+      container.read(sessionControllerProvider);
+      session.set(const SignedIn(nira));
+      await container.read(todayDosesProvider.future);
+      await pumpEventQueue();
+      expect(alarms.calls, isEmpty);
     });
 
     test('loading rings pending doses and drops stale alarms', () async {
@@ -338,4 +364,16 @@ void main() {
       '/elderly/medicines',
     );
   });
+}
+
+/// A session that a test can sign in and out.
+class _TestSession extends SessionController {
+  _TestSession(this._initial);
+
+  final SessionState _initial;
+
+  @override
+  SessionState build() => _initial;
+
+  void set(SessionState next) => state = next;
 }

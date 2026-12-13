@@ -44,11 +44,15 @@ class RemindersController extends AsyncNotifier<Cached<List<HealthReminder>>> {
 
   /// On an elderly person's phone every active reminder rings, including
   /// ones a caregiver added; alarms of removed reminders are cancelled when
-  /// the list came from the server. A caregiver's phone never rings for them.
+  /// the list came from the server. A caregiver's phone never rings for them,
+  /// and nothing is scheduled once this person has signed out.
   Future<void> _syncAlarms(Cached<List<HealthReminder>> reminders) async {
-    if (ref.read(currentUserProvider)?.role != UserRole.elderly) return;
+    final user = ref.read(currentUserProvider);
+    if (user == null || user.role != UserRole.elderly) return;
+    bool stillSignedIn() => ref.read(currentUserProvider)?.id == user.id;
     final alarms = ref.read(reminderAlarmsProvider);
     for (final r in reminders.value) {
+      if (!stillSignedIn()) return;
       if (r case HealthReminder(id: final id?, time: final time?)) {
         await alarms.schedule(
           reminderId: id,
@@ -58,7 +62,7 @@ class RemindersController extends AsyncNotifier<Cached<List<HealthReminder>>> {
         );
       }
     }
-    if (!reminders.fromCache) {
+    if (!reminders.fromCache && stillSignedIn()) {
       await alarms.keepOnly({
         for (final r in reminders.value)
           if (r.id case final id?) id,

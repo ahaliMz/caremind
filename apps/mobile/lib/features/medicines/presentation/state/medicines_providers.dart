@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/cached.dart';
+import '../../../auth/domain/app_user.dart';
 import '../../../auth/presentation/state/session_controller.dart';
 import '../../data/device_medicine_alarms.dart';
 import '../../data/medicines_repository_impl.dart';
@@ -69,9 +70,17 @@ class TodayDosesController extends AsyncNotifier<Cached<List<TodayDose>>> {
   /// Every pending dose rings on this phone, including medicines a caregiver
   /// added from their own phone. Alarms of removed schedules are cancelled,
   /// but only when the list came from the server.
+  ///
+  /// Only while the elderly person this list belongs to is signed in: signing
+  /// out rebuilds this list from the cache, and its alarms must not come back
+  /// after sign-out has cancelled them.
   Future<void> _syncAlarms(Cached<List<TodayDose>> today) async {
+    final user = ref.read(currentUserProvider);
+    if (user == null || user.role != UserRole.elderly) return;
+    bool stillSignedIn() => ref.read(currentUserProvider)?.id == user.id;
     final alarms = ref.read(medicineAlarmsProvider);
     for (final dose in today.value) {
+      if (!stillSignedIn()) return;
       if (dose case TodayDose(
         status: DoseStatus.pending,
         scheduleId: final id?,
@@ -85,7 +94,7 @@ class TodayDosesController extends AsyncNotifier<Cached<List<TodayDose>>> {
         );
       }
     }
-    if (!today.fromCache) {
+    if (!today.fromCache && stillSignedIn()) {
       await alarms.keepOnly(
         {
           for (final dose in today.value)
