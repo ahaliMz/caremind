@@ -14,7 +14,7 @@ import '../../../../core/widgets/app_state_views.dart';
 import '../../../auth/domain/app_user.dart';
 import '../../domain/care_space.dart';
 import '../state/care_space_providers.dart';
-import '../widgets/role_label.dart';
+import '../../../auth/presentation/role_label.dart';
 
 /// The care space, its family code and its members (`/caregiver/more/members`).
 class MembersPage extends ConsumerWidget {

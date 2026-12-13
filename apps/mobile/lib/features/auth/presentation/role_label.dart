@@ -1,5 +1,5 @@
-import '../../../../core/l10n/l10n.dart';
-import '../../../auth/domain/app_user.dart';
+import '../../../core/l10n/l10n.dart';
+import '../domain/app_user.dart';
 
 String roleLabel(AppLocalizations l10n, UserRole role) => switch (role) {
   UserRole.elderly => l10n.roleElderly,

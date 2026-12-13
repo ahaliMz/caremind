@@ -34,7 +34,7 @@ class AlertsController extends AsyncNotifier<List<CareAlert>> {
 
   @override
   Future<List<CareAlert>> build() {
-    ref.watch(currentUserIdProvider);
+    ref.watch(sessionScopeProvider);
     return ref.read(alertsRepositoryProvider).alerts();
   }
 

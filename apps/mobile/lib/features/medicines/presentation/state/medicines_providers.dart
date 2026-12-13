@@ -8,7 +8,7 @@ import '../../domain/medicine.dart';
 
 /// Every medicine of the care space (the caregiver's Medicine tab).
 final caregiverMedicinesProvider = FutureProvider<List<Medicine>>((ref) {
-  ref.watch(currentUserIdProvider);
+  ref.watch(sessionScopeProvider);
   return ref.watch(medicinesRepositoryProvider).medicines();
 });
 
@@ -37,7 +37,7 @@ class TodayDosesController extends AsyncNotifier<Cached<List<TodayDose>>> {
 
   @override
   Future<Cached<List<TodayDose>>> build() {
-    ref.watch(currentUserIdProvider);
+    ref.watch(sessionScopeProvider);
     return ref.read(medicinesRepositoryProvider).today();
   }
 

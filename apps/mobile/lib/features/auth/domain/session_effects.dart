@@ -8,6 +8,10 @@ abstract interface class SessionEffects {
   /// this person may stay on the phone.
   Future<void> onSignedOut();
 
+  /// After the person moved to another care space: alarms and cached data of
+  /// the old space go, the push registration stays.
+  Future<void> onCareSpaceChanged();
+
   /// This device's push token, if any, so the server can forget it.
   Future<String?> pushToken();
 }

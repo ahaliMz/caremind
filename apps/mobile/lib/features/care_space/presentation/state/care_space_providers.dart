@@ -8,7 +8,7 @@ import '../../../../core/utils/cached.dart';
 /// The care space's elderly people, shared by every caregiver tab. Offline it
 /// holds the saved copy.
 final elderlyListProvider = FutureProvider<Cached<List<ElderlyMember>>>((ref) {
-  ref.watch(currentUserIdProvider);
+  ref.watch(sessionScopeProvider);
   return ref.watch(careSpaceRepositoryProvider).elderly();
 });
 
@@ -22,7 +22,7 @@ final selectedElderlyIdProvider =
 class SelectedElderlyController extends Notifier<int?> {
   @override
   int? build() {
-    ref.watch(currentUserIdProvider);
+    ref.watch(sessionScopeProvider);
     return null;
   }
 
@@ -42,11 +42,11 @@ final selectedElderlyProvider = Provider<AsyncValue<ElderlyMember?>>((ref) {
 });
 
 final careSpaceProvider = FutureProvider<CareSpace>((ref) {
-  ref.watch(currentUserIdProvider);
+  ref.watch(sessionScopeProvider);
   return ref.watch(careSpaceRepositoryProvider).current();
 });
 
 final careMembersProvider = FutureProvider<List<CareMember>>((ref) {
-  ref.watch(currentUserIdProvider);
+  ref.watch(sessionScopeProvider);
   return ref.watch(careSpaceRepositoryProvider).members();
 });

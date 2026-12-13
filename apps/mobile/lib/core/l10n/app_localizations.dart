@@ -3295,6 +3295,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No medicine logs found for the last 7 days'**
   String get reportLogsEmpty;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get profileTitle;
+
+  /// No description provided for @profileSpaceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Care space: {space}'**
+  String profileSpaceLine(String space);
+
+  /// No description provided for @profileSwitchSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Change family code / caregiver'**
+  String get profileSwitchSpace;
+
+  /// No description provided for @profilePersonalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get profilePersonalSection;
+
+  /// No description provided for @profilePhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get profilePhoneLabel;
+
+  /// No description provided for @profileEmailReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address (cannot be changed)'**
+  String get profileEmailReadOnly;
+
+  /// No description provided for @profileHealthSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Health & care level'**
+  String get profileHealthSection;
+
+  /// No description provided for @profileCareLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Care level'**
+  String get profileCareLevel;
+
+  /// No description provided for @profileNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. mild memory loss, high blood pressure'**
+  String get profileNotesHint;
+
+  /// No description provided for @profileContactsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency & doctor contacts'**
+  String get profileContactsSection;
+
+  /// No description provided for @profilePasswordSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password (optional)'**
+  String get profilePasswordSection;
+
+  /// No description provided for @profilePasswordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current password'**
+  String get profilePasswordHide;
+
+  /// No description provided for @profileCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get profileCurrentPassword;
+
+  /// No description provided for @profileNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password (at least 6 characters)'**
+  String get profileNewPassword;
+
+  /// No description provided for @profileConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get profileConfirmPassword;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated.'**
+  String get profileSaved;
+
+  /// No description provided for @profileFirstNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'First name is required.'**
+  String get profileFirstNameMissing;
+
+  /// No description provided for @profilePasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The new password must be at least 6 characters.'**
+  String get profilePasswordShort;
+
+  /// No description provided for @profilePasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The new passwords do not match.'**
+  String get profilePasswordMismatch;
+
+  /// No description provided for @profileCurrentPasswordMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password to change it.'**
+  String get profileCurrentPasswordMissing;
+
+  /// No description provided for @switchSpaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch care space'**
+  String get switchSpaceTitle;
+
+  /// No description provided for @switchSpaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the family connect code from your new caregiver to move to their care space. Your medicines and memories move with you.'**
+  String get switchSpaceBody;
+
+  /// No description provided for @switchSpaceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'New family code'**
+  String get switchSpaceCode;
+
+  /// No description provided for @switchSpaceConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch space'**
+  String get switchSpaceConfirm;
+
+  /// No description provided for @switchSpaceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the family code.'**
+  String get switchSpaceEmpty;
+
+  /// No description provided for @switchSpaceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You moved to the new care space.'**
+  String get switchSpaceDone;
 }
 
 class _AppLocalizationsDelegate

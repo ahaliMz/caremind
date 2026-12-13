@@ -15,7 +15,6 @@ import '../widgets/app_shell.dart';
 import '../widgets/app_button.dart';
 import '../widgets/voice_spectrum_visualizer.dart';
 import 'dart:convert';
-import 'my_profile_screen.dart';
 import '../services/notification_service.dart';
 import '../services/offline_cache_service.dart';
 import '../services/offline_ai_assistant.dart';
@@ -454,7 +453,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
               } else if (navTarget == 'reminders') {
                 context.push(AppPaths.elderlyReminders);
               } else if (navTarget == 'profile') {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
+                context.push(AppPaths.elderlyProfile);
               } else if (navTarget == 'medical_card') {
                 _openMedicalId();
               }
@@ -1032,7 +1031,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
             icon: const Icon(Iconsax.user, color: AppTheme.primaryDark),
             tooltip: context.t('আমার প্রোফাইল', 'My Profile'),
             onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
+              context.push(AppPaths.elderlyProfile);
             },
           ),
           const SizedBox(width: 4),
@@ -1093,7 +1092,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
               ),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
+                context.push(AppPaths.elderlyProfile);
               },
             ),
             ListTile(

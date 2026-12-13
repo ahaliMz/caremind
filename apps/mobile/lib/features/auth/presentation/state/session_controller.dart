@@ -85,6 +85,15 @@ class SessionController extends Notifier<SessionState> {
     if (updated != null && state is SignedIn) state = SignedIn(updated);
   }
 
+  /// The person joined another care space: the old space's alarms and cached
+  /// data go, shared state reloads (see [sessionScopeProvider]) and the user
+  /// is read again.
+  Future<void> careSpaceChanged() async {
+    await _effects.onCareSpaceChanged();
+    ref.read(careSpaceVersionProvider.notifier).bump();
+    await refresh();
+  }
+
   Future<void> signOut() async {
     final pushToken = await _effects.pushToken();
     await _repository.signOut(pushToken: pushToken);
@@ -108,6 +117,28 @@ class SessionController extends Notifier<SessionState> {
 /// (and the previous person's data dropped) when someone else signs in.
 final currentUserIdProvider = Provider<int?>(
   (ref) => ref.watch(sessionControllerProvider.select((s) => s.user?.id)),
+);
+
+/// Counts care space changes in this session, so state of the old space is
+/// rebuilt even though the user stays the same.
+final careSpaceVersionProvider = NotifierProvider<CareSpaceVersion, int>(
+  CareSpaceVersion.new,
+);
+
+class CareSpaceVersion extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+/// What shared per-user state depends on: the person and their care space.
+/// Watching it drops the previous data when either changes.
+final sessionScopeProvider = Provider<({int? userId, int careSpace})>(
+  (ref) => (
+    userId: ref.watch(currentUserIdProvider),
+    careSpace: ref.watch(careSpaceVersionProvider),
+  ),
 );
 
 /// The signed-in user, or null.

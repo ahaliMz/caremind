@@ -25,6 +25,14 @@ class DeviceSessionEffects implements SessionEffects {
   }
 
   @override
+  Future<void> onCareSpaceChanged() async {
+    // Alarms of the old space must not ring; the new space's are scheduled
+    // again when its medicines and reminders load.
+    await NotificationService().cancelAll();
+    await OfflineCacheService.clearAll();
+  }
+
+  @override
   Future<String?> pushToken() async {
     try {
       return await FirebaseMessaging.instance.getToken();

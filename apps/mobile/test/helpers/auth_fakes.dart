@@ -121,5 +121,8 @@ class FakeSessionEffects implements SessionEffects {
   Future<void> onSignedOut() async => calls.add('signedOut');
 
   @override
+  Future<void> onCareSpaceChanged() async => calls.add('careSpaceChanged');
+
+  @override
   Future<String?> pushToken() async => 'push-token';
 }

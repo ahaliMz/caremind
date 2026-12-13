@@ -1766,4 +1766,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportLogsEmpty => 'No medicine logs found for the last 7 days';
+
+  @override
+  String get profileTitle => 'My Profile';
+
+  @override
+  String profileSpaceLine(String space) {
+    return 'Care space: $space';
+  }
+
+  @override
+  String get profileSwitchSpace => 'Change family code / caregiver';
+
+  @override
+  String get profilePersonalSection => 'Personal information';
+
+  @override
+  String get profilePhoneLabel => 'Phone number';
+
+  @override
+  String get profileEmailReadOnly => 'Email address (cannot be changed)';
+
+  @override
+  String get profileHealthSection => 'Health & care level';
+
+  @override
+  String get profileCareLevel => 'Care level';
+
+  @override
+  String get profileNotesHint => 'e.g. mild memory loss, high blood pressure';
+
+  @override
+  String get profileContactsSection => 'Emergency & doctor contacts';
+
+  @override
+  String get profilePasswordSection => 'Change password (optional)';
+
+  @override
+  String get profilePasswordHide => 'Keep current password';
+
+  @override
+  String get profileCurrentPassword => 'Current password';
+
+  @override
+  String get profileNewPassword => 'New password (at least 6 characters)';
+
+  @override
+  String get profileConfirmPassword => 'Confirm new password';
+
+  @override
+  String get profileSave => 'Save changes';
+
+  @override
+  String get profileSaved => 'Profile updated.';
+
+  @override
+  String get profileFirstNameMissing => 'First name is required.';
+
+  @override
+  String get profilePasswordShort =>
+      'The new password must be at least 6 characters.';
+
+  @override
+  String get profilePasswordMismatch => 'The new passwords do not match.';
+
+  @override
+  String get profileCurrentPasswordMissing =>
+      'Enter your current password to change it.';
+
+  @override
+  String get switchSpaceTitle => 'Switch care space';
+
+  @override
+  String get switchSpaceBody =>
+      'Enter the family connect code from your new caregiver to move to their care space. Your medicines and memories move with you.';
+
+  @override
+  String get switchSpaceCode => 'New family code';
+
+  @override
+  String get switchSpaceConfirm => 'Switch space';
+
+  @override
+  String get switchSpaceEmpty => 'Please enter the family code.';
+
+  @override
+  String get switchSpaceDone => 'You moved to the new care space.';
 }

@@ -56,7 +56,7 @@ final memoryProvider = Provider.family<AsyncValue<Memory?>, int>(
 class MemoriesController extends AsyncNotifier<MemoryListState> {
   @override
   Future<MemoryListState> build() async {
-    ref.watch(currentUserIdProvider);
+    ref.watch(sessionScopeProvider);
     return _first();
   }
 

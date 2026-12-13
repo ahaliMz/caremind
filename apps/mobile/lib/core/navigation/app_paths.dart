@@ -58,6 +58,7 @@ abstract final class AppPaths {
 
   static const elderlyHome = '/elderly';
   static const adminHome = '/admin';
+  static const adminProfile = '$adminHome/profile';
 
   /// Everything a caregiver can reach starts with this; it opens the home tab.
   static const caregiverArea = '/caregiver';
@@ -97,6 +98,9 @@ abstract final class AppPaths {
   static String elderlyMemoryPhoto(int memoryId) =>
       '$elderlyTimeline/$memoryId/photo';
   static const elderlyProfile = '$elderlyHome/profile';
+
+  /// Join another care space with a family code (dialog over the profile).
+  static const elderlyProfileSwitchSpace = '$elderlyProfile/switch-space';
 
   /// The calm space: orientation, breathing exercise, people to call.
   static const elderlyCalm = '$elderlyHome/calm';

@@ -7,7 +7,8 @@ import '../auth_state.dart';
 import '../theme.dart';
 import '../widgets/app_shell.dart';
 import '../locale_state.dart';
-import 'my_profile_screen.dart';
+import 'package:go_router/go_router.dart';
+import '../core/navigation/app_paths.dart';
 
 class AdminHomeScreen extends StatefulWidget {
   const AdminHomeScreen({super.key});
@@ -275,7 +276,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
             icon: const Icon(Iconsax.user, color: AppTheme.primary),
             tooltip: context.t('আমার প্রোফাইল', 'My Profile'),
             onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
+              context.push(AppPaths.adminProfile);
             },
           ),
         ],
@@ -355,7 +356,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> with SingleTickerProv
               title: Text(context.t('আমার প্রোফাইল', 'My Profile')),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const MyProfileScreen()));
+                context.push(AppPaths.adminProfile);
               },
             ),
             const Divider(height: 24, thickness: 1, color: Color(0xFFF1F5F9)),

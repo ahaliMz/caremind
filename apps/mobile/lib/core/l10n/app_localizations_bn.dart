@@ -1770,4 +1770,90 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reportLogsEmpty => 'বিগত ৭ দিনে কোনো ওষুধের লগ পাওয়া যায়নি';
+
+  @override
+  String get profileTitle => 'আমার প্রোফাইল';
+
+  @override
+  String profileSpaceLine(String space) {
+    return 'কেয়ার স্পেস: $space';
+  }
+
+  @override
+  String get profileSwitchSpace => 'ফ্যামিলি কোড বা সেবাকারী পরিবর্তন করুন';
+
+  @override
+  String get profilePersonalSection => 'ব্যক্তিগত তথ্য';
+
+  @override
+  String get profilePhoneLabel => 'ফোন নম্বর';
+
+  @override
+  String get profileEmailReadOnly => 'ইমেইল ঠিকানা (পরিবর্তনযোগ্য নয়)';
+
+  @override
+  String get profileHealthSection => 'স্বাস্থ্য ও কেয়ার লেভেল';
+
+  @override
+  String get profileCareLevel => 'কেয়ার লেভেল';
+
+  @override
+  String get profileNotesHint => 'যেমন: হালকা স্মৃতিভ্রম, উচ্চ রক্তচাপ';
+
+  @override
+  String get profileContactsSection => 'জরুরি যোগাযোগ ও চিকিৎসক';
+
+  @override
+  String get profilePasswordSection => 'পাসওয়ার্ড পরিবর্তন করুন (ঐচ্ছিক)';
+
+  @override
+  String get profilePasswordHide => 'বর্তমান পাসওয়ার্ড রাখুন';
+
+  @override
+  String get profileCurrentPassword => 'বর্তমান পাসওয়ার্ড';
+
+  @override
+  String get profileNewPassword => 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)';
+
+  @override
+  String get profileConfirmPassword => 'নতুন পাসওয়ার্ড নিশ্চিত করুন';
+
+  @override
+  String get profileSave => 'পরিবর্তন সংরক্ষণ করুন';
+
+  @override
+  String get profileSaved => 'প্রোফাইল আপডেট করা হয়েছে।';
+
+  @override
+  String get profileFirstNameMissing => 'নামের প্রথম অংশ আবশ্যক।';
+
+  @override
+  String get profilePasswordShort =>
+      'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
+
+  @override
+  String get profilePasswordMismatch => 'নতুন পাসওয়ার্ড দুটি মিলছে না।';
+
+  @override
+  String get profileCurrentPasswordMissing =>
+      'পাসওয়ার্ড পরিবর্তন করতে বর্তমান পাসওয়ার্ড দিন।';
+
+  @override
+  String get switchSpaceTitle => 'কেয়ার স্পেস পরিবর্তন';
+
+  @override
+  String get switchSpaceBody =>
+      'নতুন সেবাকারীর কাছ থেকে পাওয়া ফ্যামিলি কানেক্ট কোডটি দিন। আপনার ওষুধ ও স্মৃতি আপনার সাথেই যাবে।';
+
+  @override
+  String get switchSpaceCode => 'নতুন ফ্যামিলি কোড';
+
+  @override
+  String get switchSpaceConfirm => 'স্থানান্তরিত হন';
+
+  @override
+  String get switchSpaceEmpty => 'ফ্যামিলি কোড দিন।';
+
+  @override
+  String get switchSpaceDone => 'নতুন কেয়ার স্পেসে স্থানান্তরিত হয়েছেন।';
 }

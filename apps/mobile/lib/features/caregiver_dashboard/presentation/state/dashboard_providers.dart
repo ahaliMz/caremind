@@ -10,6 +10,6 @@ final dashboardProvider = FutureProvider.family<DashboardSnapshot, int?>((
   ref,
   elderlyId,
 ) {
-  ref.watch(currentUserIdProvider);
+  ref.watch(sessionScopeProvider);
   return ref.watch(dashboardRepositoryProvider).snapshot(elderlyId: elderlyId);
 });

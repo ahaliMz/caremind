@@ -24,7 +24,7 @@ final reminderProvider = Provider.family<AsyncValue<HealthReminder?>, int>(
 class RemindersController extends AsyncNotifier<Cached<List<HealthReminder>>> {
   @override
   Future<Cached<List<HealthReminder>>> build() {
-    ref.watch(currentUserIdProvider);
+    ref.watch(sessionScopeProvider);
     return ref.read(remindersRepositoryProvider).reminders();
   }
 

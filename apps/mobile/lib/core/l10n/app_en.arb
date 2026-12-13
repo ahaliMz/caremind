@@ -942,5 +942,39 @@
       }
     }
   },
-  "reportLogsEmpty": "No medicine logs found for the last 7 days"
+  "reportLogsEmpty": "No medicine logs found for the last 7 days",
+  "profileTitle": "My Profile",
+  "profileSpaceLine": "Care space: {space}",
+  "@profileSpaceLine": {
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSwitchSpace": "Change family code / caregiver",
+  "profilePersonalSection": "Personal information",
+  "profilePhoneLabel": "Phone number",
+  "profileEmailReadOnly": "Email address (cannot be changed)",
+  "profileHealthSection": "Health & care level",
+  "profileCareLevel": "Care level",
+  "profileNotesHint": "e.g. mild memory loss, high blood pressure",
+  "profileContactsSection": "Emergency & doctor contacts",
+  "profilePasswordSection": "Change password (optional)",
+  "profilePasswordHide": "Keep current password",
+  "profileCurrentPassword": "Current password",
+  "profileNewPassword": "New password (at least 6 characters)",
+  "profileConfirmPassword": "Confirm new password",
+  "profileSave": "Save changes",
+  "profileSaved": "Profile updated.",
+  "profileFirstNameMissing": "First name is required.",
+  "profilePasswordShort": "The new password must be at least 6 characters.",
+  "profilePasswordMismatch": "The new passwords do not match.",
+  "profileCurrentPasswordMissing": "Enter your current password to change it.",
+  "switchSpaceTitle": "Switch care space",
+  "switchSpaceBody": "Enter the family connect code from your new caregiver to move to their care space. Your medicines and memories move with you.",
+  "switchSpaceCode": "New family code",
+  "switchSpaceConfirm": "Switch space",
+  "switchSpaceEmpty": "Please enter the family code.",
+  "switchSpaceDone": "You moved to the new care space."
 }

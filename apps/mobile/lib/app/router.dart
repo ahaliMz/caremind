@@ -24,12 +24,12 @@ import '../features/calm/presentation/calm_routes.dart';
 import '../features/medicines/presentation/medicines_routes.dart';
 import '../features/memories/presentation/memories_routes.dart';
 import '../features/mood/presentation/mood_routes.dart';
+import '../features/profile/presentation/profile_routes.dart';
 import '../features/reminders/presentation/reminders_routes.dart';
 import '../features/reports/presentation/reports_routes.dart';
 import '../features/reminders/presentation/state/reminders_providers.dart';
 import '../screens/admin_home_screen.dart';
 import '../screens/elderly_home_screen.dart';
-import '../screens/my_profile_screen.dart';
 import 'auth_redirect.dart';
 import 'splash_page.dart';
 
@@ -100,11 +100,7 @@ GoRouter createAppRouter({
           elderlyMedicinesRoute(),
           remindersRoute(ReminderOwner.elderly),
           elderlyTimelineRoute(),
-          appRoute(
-            path: 'profile',
-            showBottomNav: false,
-            builder: (_, _) => const MyProfileScreen(),
-          ),
+          profileRoute(showBottomNav: false, canSwitchSpace: true),
         ],
       ),
       // The bare area path opens the home tab.
@@ -153,10 +149,7 @@ GoRouter createAppRouter({
                 builder: (_, _) =>
                     const ScrollToTopOnReselect(tab: 3, child: MorePage()),
                 routes: [
-                  appRoute(
-                    path: 'profile',
-                    builder: (_, _) => const MyProfileScreen(),
-                  ),
+                  profileRoute(showBottomNav: true),
                   ...careSpaceRoutes(),
                   appDialogRoute(
                     path: 'sign-out',
@@ -172,6 +165,7 @@ GoRouter createAppRouter({
         path: AppPaths.adminHome,
         showBottomNav: false,
         builder: (_, _) => const AdminHomeScreen(),
+        routes: [profileRoute(showBottomNav: false)],
       ),
     ],
   );
