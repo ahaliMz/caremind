@@ -1,11 +1,16 @@
-import 'package:url_launcher/url_launcher.dart';
-import 'offline_cache_service.dart';
-import 'notification_service.dart';
+import '../../../core/notifications/notification_service.dart';
+import '../../../core/storage/offline_store.dart';
 
 /// On-device offline fallback assistant + shared AI side-effect helpers
 /// so Elderly & Caregiver users get local answers, voice scheduling,
 /// and direct SOS calls seamlessly.
 class OfflineAiAssistant {
+  /// Reads what the phone saved for offline use and queues what the person
+  /// asks for while offline.
+  OfflineAiAssistant(this._store);
+
+  final OfflineStore _store;
+
   static String actionLabel(String? action, {bool isBn = true}) {
     switch (action) {
       case 'memory_saved':
@@ -98,15 +103,6 @@ class OfflineAiAssistant {
     }
   }
 
-  static Future<void> dialPhone(String? rawPhone) async {
-    if (rawPhone == null || rawPhone.trim().isEmpty) return;
-    final clean = rawPhone.replaceAll(RegExp(r'[^0-9+]'), '');
-    if (clean.isEmpty) return;
-    final uri = Uri.parse('tel:$clean');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    }
-  }
   /// Reads a spoken time such as "রাত ১০টায়", "বিকেল ৫টা", "8:30 pm".
   /// Returns null when the sentence contains no time.
   static ({int hour, int minute})? parseSpokenTime(String text) {
@@ -163,10 +159,10 @@ class OfflineAiAssistant {
       .replaceAll('\u09DC', '\u09A1\u09BC')
       .replaceAll('\u09DD', '\u09A2\u09BC');
 
-  static Future<Map<String, dynamic>> handleQuery(String rawInput, {bool isBn = true}) async {
+  Future<Map<String, dynamic>> handleQuery(String rawInput, {bool isBn = true}) async {
     final text = normalizeBengali(rawInput.trim());
     final lower = text.toLowerCase();
-    final contacts = await OfflineCacheService.getCachedCareContacts();
+    final contacts = await _store.read(CacheKey.careContacts);
 
     // 0. Small talk / Greetings / Time (works even 100% offline!)
     if (['কেমন আছো', 'কেমন আছেন', 'কেমন আছ', 'ভালো আছো', 'how are you'].any((p) => lower.contains(p))) {
@@ -296,7 +292,7 @@ class OfflineAiAssistant {
           .trim();
 
       if (cleanName.length >= 2) {
-        await OfflineCacheService.queuePendingMedicine({
+        await _store.enqueue(QueueKey.medicine, {
           'name': cleanName,
           'dosage': '১টি ডোজ',
           'instructions': 'Added offline via Voice AI',
@@ -334,7 +330,7 @@ class OfflineAiAssistant {
       // Use the time the user said ("রাত ১০টায়"); 09:00 only if no time was spoken.
       final spoken = parseSpokenTime(text) ?? (hour: 9, minute: 0);
       final timeStr = '${spoken.hour.toString().padLeft(2, '0')}:${spoken.minute.toString().padLeft(2, '0')}';
-      await OfflineCacheService.queuePendingReminder({
+      await _store.enqueue(QueueKey.reminder, {
         'title': text,
         'time_of_day': timeStr,
         'repeat_type': 'daily',
@@ -367,7 +363,7 @@ class OfflineAiAssistant {
         (!isQ && text.split(RegExp(r'\s+')).length >= 3 && declarativeMarkers.any((m) => lower.contains(m)));
 
     if (isSave) {
-      await OfflineCacheService.queuePendingMemory(text);
+      await _store.enqueue(QueueKey.memory, {'raw_text': text});
       return {
         'answer': isBn
             ? 'ইন্টারনেট সংযোগ না থাকায় কথাটি ফোনে সেভ রাখা হয়েছে। নেট এলেই সার্ভারে যুক্ত হয়ে যাবে।'
@@ -379,7 +375,7 @@ class OfflineAiAssistant {
 
     // 3. Medicines offline Q&A
     if (medWords.any((k) => lower.contains(k))) {
-      final meds = await OfflineCacheService.getCachedTodayMedicines();
+      final meds = await _store.read(CacheKey.todayMedicines);
       if (meds.isNotEmpty) {
         final pending = meds.where((m) => m['status'] == 'Pending').toList();
         if (pending.isNotEmpty) {
@@ -402,7 +398,7 @@ class OfflineAiAssistant {
     // 4. Reminders offline Q&A
     const remWords = ['রিমাইন্ডার', 'রুটিন', 'reminder', 'routine'];
     if (remWords.any((k) => lower.contains(k))) {
-      final rems = await OfflineCacheService.getCachedHealthReminders();
+      final rems = await _store.read(CacheKey.reminders);
       if (rems.isNotEmpty) {
         final listStr = rems.take(4).map((r) => '${r['title']} (${r['time_of_day']})').join(', ');
         return {
@@ -414,8 +410,8 @@ class OfflineAiAssistant {
 
     // 5. Search cached + pending memories locally
     final memories = [
-      ...(await OfflineCacheService.getPendingMemories()),
-      ...(await OfflineCacheService.getCachedMemories()),
+      ...(await _store.queued(QueueKey.memory)),
+      ...(await _store.read(CacheKey.memories)),
     ];
     if (memories.isNotEmpty) {
       const stopWords = {'আমার', 'আমি', 'কি', 'কী', 'কোথায়', 'কখন', 'কে', 'আছে', 'where', 'what', 'when', 'is', 'my'};

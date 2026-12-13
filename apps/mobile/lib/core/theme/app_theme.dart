@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'core/animations/slide_fade_page_transitions_builder.dart';
-import 'core/theme/app_status_colors.dart';
+import '../animations/slide_fade_page_transitions_builder.dart';
+import 'app_status_colors.dart';
 
 class AppTheme {
   // Primary Palette - Modern Healthcare Teal & Slate
@@ -13,13 +13,13 @@ class AppTheme {
   static const Color amber = Color(0xFFF59E0B); // Warm Amber for reminders
   static const Color dangerSOS = Color(0xFFE11D48); // Rose Red
   static const Color success = Color(0xFF10B981); // Emerald Green
-  
+
   // Backgrounds & Surfaces
   static const Color bg = Color(0xFFF8FAFC); // Clean Slate 50
   static const Color surface = Colors.white;
   static const Color cardBg = Colors.white;
   static const Color border = Color(0xFFE2E8F0); // Slate 200
-  
+
   // Text Colors
   static const Color textDark = Color(0xFF0F172A); // Slate 900
   static const Color textMuted = Color(0xFF64748B); // Slate 500
@@ -27,7 +27,7 @@ class AppTheme {
 
   static ThemeData get lightTheme {
     final baseTextTheme = GoogleFonts.hindSiliguriTextTheme();
-    
+
     return ThemeData(
       useMaterial3: true,
       // One page transition for every pushed screen (CLAUDE.md 9D-B.1).
@@ -66,19 +66,25 @@ class AppTheme {
         dialBackgroundColor: const Color(0xFFF1F5F9),
         dialHandColor: primary,
         dialTextColor: WidgetStateColor.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? Colors.white : textDark,
+          (states) =>
+              states.contains(WidgetState.selected) ? Colors.white : textDark,
         ),
         hourMinuteColor: WidgetStateColor.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? primary : const Color(0xFFF1F5F9),
+          (states) => states.contains(WidgetState.selected)
+              ? primary
+              : const Color(0xFFF1F5F9),
         ),
         hourMinuteTextColor: WidgetStateColor.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? Colors.white : textDark,
+          (states) =>
+              states.contains(WidgetState.selected) ? Colors.white : textDark,
         ),
         dayPeriodColor: WidgetStateColor.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? primary : Colors.white,
+          (states) =>
+              states.contains(WidgetState.selected) ? primary : Colors.white,
         ),
         dayPeriodTextColor: WidgetStateColor.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? Colors.white : textDark,
+          (states) =>
+              states.contains(WidgetState.selected) ? Colors.white : textDark,
         ),
         dayPeriodBorderSide: const BorderSide(color: border, width: 1.2),
         entryModeIconColor: primaryDark,
@@ -98,14 +104,14 @@ class AppTheme {
       ),
       textTheme: baseTextTheme.copyWith(
         displayLarge: GoogleFonts.hindSiliguri(
-          fontSize: 32, 
-          fontWeight: FontWeight.w700, 
+          fontSize: 32,
+          fontWeight: FontWeight.w700,
           color: textDark,
           letterSpacing: -0.5,
         ),
         displayMedium: GoogleFonts.hindSiliguri(
-          fontSize: 26, 
-          fontWeight: FontWeight.w700, 
+          fontSize: 26,
+          fontWeight: FontWeight.w700,
           color: textDark,
         ),
         headlineMedium: GoogleFonts.hindSiliguri(
@@ -114,25 +120,25 @@ class AppTheme {
           color: textDark,
         ),
         titleLarge: GoogleFonts.hindSiliguri(
-          fontSize: 18, 
-          fontWeight: FontWeight.w600, 
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
           color: textDark,
         ),
         bodyLarge: GoogleFonts.hindSiliguri(
-          fontSize: 17, 
+          fontSize: 17,
           color: textDark,
           height: 1.5,
         ),
         bodyMedium: GoogleFonts.hindSiliguri(
-          fontSize: 15, 
+          fontSize: 15,
           color: textMuted,
           height: 1.4,
         ),
         // Buttons take their text colour from foregroundColor; plain labels
         // (tiles, chips) need dark text, so labelLarge is not white.
         labelLarge: GoogleFonts.hindSiliguri(
-          fontSize: 16, 
-          fontWeight: FontWeight.w600, 
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
           color: textDark,
         ),
       ),
@@ -161,7 +167,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: const Color(0xFFF1F5F9),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 16,
+        ),
         labelStyle: GoogleFonts.hindSiliguri(color: textMuted, fontSize: 15),
         hintStyle: GoogleFonts.hindSiliguri(color: textSubtle, fontSize: 14),
         border: OutlineInputBorder(
@@ -188,8 +197,13 @@ class AppTheme {
           elevation: 2,
           shadowColor: primary.withValues(alpha: 0.3),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: GoogleFonts.hindSiliguri(fontSize: 17, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: GoogleFonts.hindSiliguri(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(

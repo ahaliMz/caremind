@@ -3,19 +3,18 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:provider/provider.dart' as legacy;
 
-import '../api_client.dart';
-import '../auth_state.dart';
 import '../core/l10n/locale_provider.dart';
 import '../core/logger/app_logger.dart';
-import '../features/auth/presentation/state/session_controller.dart';
-import '../locale_state.dart';
-import '../services/fcm_service.dart';
-import '../services/notification_service.dart';
+import '../core/network/dio_client.dart';
+import '../core/notifications/notification_service.dart';
+import '../core/storage/offline_store.dart';
+import '../core/storage/token_store.dart';
 import '../features/alerts/presentation/state/alerts_controller.dart';
+import '../features/auth/presentation/state/session_controller.dart';
 import 'app.dart';
 import 'device_session_effects.dart';
+import 'push_messaging.dart';
 import 'router.dart';
 
 /// Starts the app: error handlers, notifications, session, router, then the UI.
@@ -34,41 +33,46 @@ Future<void> bootstrap() async {
   await NotificationService().init();
   // A tap on a notification that launched the app opens its target directly.
   final launchLocation = await FcmService().launchLocation();
-  FcmService().init();
 
-  // The language state is still the pre-migration LocaleState (see
-  // localeStateProvider); one instance serves both state systems.
-  final locale = LocaleState()..init();
-  final container = ProviderContainer(
+  late final ProviderContainer container;
+  container = ProviderContainer(
     overrides: [
-      sessionEffectsProvider.overrideWithValue(const DeviceSessionEffects()),
-      localeStateProvider.overrideWith((ref) => locale),
+      sessionEffectsProvider.overrideWithValue(
+        DeviceSessionEffects(OfflineStore()),
+      ),
+      // The server refused to refresh the session: sign out on this phone.
+      sessionExpiredCallbackProvider.overrideWithValue(
+        () => unawaited(
+          container.read(sessionControllerProvider.notifier).sessionExpired(),
+        ),
+      ),
       if (launchLocation != null)
         initialLocationProvider.overrideWithValue(launchLocation),
     ],
   );
-  final session = container.read(sessionControllerProvider.notifier);
-  // The pre-migration HTTP client reports a refused token refresh here.
-  ApiClient.onSessionExpired = () => unawaited(session.sessionExpired());
-  FcmService().onSosPush = () =>
-      unawaited(container.read(alertsControllerProvider.notifier).refresh());
-  unawaited(session.restore());
-  // Created once; it follows the session through the controller.
-  container.read(appRouterProvider);
+  // The saved language before the first frame, so nothing flips on start.
+  await container.read(localeProvider.notifier).restore();
 
-  // Shared with the screens that still use provider.
-  final auth = AuthState(container);
+  // Created once; it follows the session through the controller.
+  final router = container.read(appRouterProvider);
+  final push = FcmService()
+    ..openLocation = router.go
+    ..hasSession = (() async =>
+        await container.read(tokenStoreProvider).accessToken() != null)
+    ..tokenSender = ((token, deviceType) async {
+      await container
+          .read(dioProvider)
+          .post<Object?>(
+            '/alerts/device-token',
+            data: {'fcm_token': token, 'device_type': deviceType},
+          );
+    })
+    ..onSosPush = () =>
+        unawaited(container.read(alertsControllerProvider.notifier).refresh());
+  unawaited(push.init());
+  unawaited(container.read(sessionControllerProvider.notifier).restore());
 
   runApp(
-    UncontrolledProviderScope(
-      container: container,
-      child: legacy.MultiProvider(
-        providers: [
-          legacy.ChangeNotifierProvider<AuthState>.value(value: auth),
-          legacy.ChangeNotifierProvider<LocaleState>.value(value: locale),
-        ],
-        child: const CareMindApp(),
-      ),
-    ),
+    UncontrolledProviderScope(container: container, child: const CareMindApp()),
   );
 }

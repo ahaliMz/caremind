@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/logger/app_logger.dart';
-import '../../../services/notification_service.dart';
+import '../../../core/notifications/notification_service.dart';
 import '../domain/alert.dart';
 import '../domain/alerts_repository.dart';
 

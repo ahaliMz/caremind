@@ -5,16 +5,22 @@ import 'package:caremind_device/caremind_device.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../logger/app_logger.dart';
+
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _notificationsPlugin =
+      FlutterLocalNotificationsPlugin();
   bool _initialized = false;
   void Function(String? payload)? onNotificationTap;
 
-  Future<void> init({void Function(String? payload)? onTap, bool requestPermissions = true}) async {
+  Future<void> init({
+    void Function(String? payload)? onTap,
+    bool requestPermissions = true,
+  }) async {
     if (onTap != null) {
       onNotificationTap = onTap;
     }
@@ -27,11 +33,12 @@ class NotificationService {
       const AndroidInitializationSettings androidSettings =
           AndroidInitializationSettings('@mipmap/ic_launcher');
 
-      const DarwinInitializationSettings iosSettings = DarwinInitializationSettings(
-        requestAlertPermission: true,
-        requestBadgePermission: true,
-        requestSoundPermission: true,
-      );
+      const DarwinInitializationSettings iosSettings =
+          DarwinInitializationSettings(
+            requestAlertPermission: true,
+            requestBadgePermission: true,
+            requestSoundPermission: true,
+          );
 
       const InitializationSettings initSettings = InitializationSettings(
         android: androidSettings,
@@ -45,29 +52,38 @@ class NotificationService {
         },
       );
 
-      final androidPlatform = _notificationsPlugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final androidPlatform = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (androidPlatform != null) {
         await _createChannels(androidPlatform);
         if (requestPermissions) {
           try {
             await androidPlatform.requestNotificationsPermission();
-          } catch (_) {}
+          } on Object catch (e) {
+            AppLogger.warn('Notification permission request failed', e);
+          }
           try {
-            final canExact = await androidPlatform.canScheduleExactNotifications();
+            final canExact = await androidPlatform
+                .canScheduleExactNotifications();
             if (canExact != true) {
               await androidPlatform.requestExactAlarmsPermission();
             }
-          } catch (_) {}
+          } on Object catch (e) {
+            AppLogger.warn('Exact alarm permission failed', e);
+          }
           try {
             await androidPlatform.requestFullScreenIntentPermission();
-          } catch (_) {}
+          } on Object catch (e) {
+            AppLogger.warn('Full-screen intent permission failed', e);
+          }
         }
       }
 
       _initialized = true;
     } catch (e) {
-      debugPrint('[NotificationService Init Error]: $e');
+      AppLogger.warn('NotificationService Init Error', e);
     }
   }
 
@@ -75,7 +91,8 @@ class NotificationService {
   void _configureLocalTimeZone() {
     try {
       final offsetMs = DateTime.now().timeZoneOffset.inMilliseconds;
-      if (offsetMs == 6 * 3600 * 1000 && tz.timeZoneDatabase.locations.containsKey('Asia/Dhaka')) {
+      if (offsetMs == 6 * 3600 * 1000 &&
+          tz.timeZoneDatabase.locations.containsKey('Asia/Dhaka')) {
         tz.setLocalLocation(tz.getLocation('Asia/Dhaka'));
         return;
       }
@@ -86,19 +103,31 @@ class NotificationService {
           return;
         }
       }
-    } catch (_) {}
+    } on Object catch (e) {
+      AppLogger.warn('Time zone setup failed', e);
+    }
   }
 
   /// Explicitly register all high-priority channels on Android 8+
   /// so Background/Terminated FCM & scheduled alarms always ring loudly.
-  Future<void> _createChannels(AndroidFlutterLocalNotificationsPlugin androidPlatform) async {
-    final Int64List sosVib = Int64List.fromList(<int>[0, 600, 250, 600, 250, 800]);
+  Future<void> _createChannels(
+    AndroidFlutterLocalNotificationsPlugin androidPlatform,
+  ) async {
+    final Int64List sosVib = Int64List.fromList(<int>[
+      0,
+      600,
+      250,
+      600,
+      250,
+      800,
+    ]);
     final Int64List remVib = Int64List.fromList(<int>[0, 350, 200, 350]);
 
     final emergencyChannel = AndroidNotificationChannel(
       'caremind_emergency_alarm_v2',
       'CareMind Emergency & SOS Alarm',
-      description: 'Critical SOS emergency alarms that ring loudly even when screen is locked or app is closed',
+      description:
+          'Critical SOS emergency alarms that ring loudly even when screen is locked or app is closed',
       importance: Importance.max,
       playSound: true,
       sound: const RawResourceAndroidNotificationSound('sos_alarm'),
@@ -147,28 +176,36 @@ class NotificationService {
 
     try {
       await androidPlatform.createNotificationChannel(emergencyChannel);
-      await androidPlatform.createNotificationChannel(AndroidNotificationChannel(
-        _sosVibrateChannelId,
-        'CareMind SOS Alarm (silent / vibrate mode)',
-        description: 'Used for SOS alarms while the phone is on silent or vibrate: no sound, the phone vibrates until the alarm is acknowledged',
-        importance: Importance.max,
-        playSound: false,
-        enableVibration: false,
-        enableLights: true,
-      ));
+      await androidPlatform.createNotificationChannel(
+        AndroidNotificationChannel(
+          _sosVibrateChannelId,
+          'CareMind SOS Alarm (silent / vibrate mode)',
+          description:
+              'Used for SOS alarms while the phone is on silent or vibrate: no sound, the phone vibrates until the alarm is acknowledged',
+          importance: Importance.max,
+          playSound: false,
+          enableVibration: false,
+          enableLights: true,
+        ),
+      );
       await androidPlatform.createNotificationChannel(medicineChannel);
       await androidPlatform.createNotificationChannel(reminderChannel);
       await androidPlatform.createNotificationChannel(alertsChannel);
-    } catch (_) {}
+    } on Object catch (e) {
+      AppLogger.warn('Notification channel setup failed', e);
+    }
   }
 
   Future<String?> getLaunchPayload() async {
     try {
-      final details = await _notificationsPlugin.getNotificationAppLaunchDetails();
+      final details = await _notificationsPlugin
+          .getNotificationAppLaunchDetails();
       if (details != null && details.didNotificationLaunchApp) {
         return details.notificationResponse?.payload;
       }
-    } catch (_) {}
+    } on Object catch (e) {
+      AppLogger.warn('Launch payload read failed', e);
+    }
     return null;
   }
 
@@ -183,21 +220,25 @@ class NotificationService {
   }) async {
     try {
       if (!_initialized) await init(requestPermissions: false);
-      final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        channelId,
-        channelName,
-        channelDescription: 'Urgent notifications from CareMind',
-        importance: Importance.max,
-        priority: Priority.max,
-        playSound: true,
-        sound: const RawResourceAndroidNotificationSound('reminder_chime'),
-        enableVibration: true,
-        visibility: NotificationVisibility.public,
-      );
+      final AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+            channelId,
+            channelName,
+            channelDescription: 'Urgent notifications from CareMind',
+            importance: Importance.max,
+            priority: Priority.max,
+            playSound: true,
+            sound: const RawResourceAndroidNotificationSound('reminder_chime'),
+            enableVibration: true,
+            visibility: NotificationVisibility.public,
+          );
 
       final NotificationDetails platformDetails = NotificationDetails(
         android: androidDetails,
-        iOS: const DarwinNotificationDetails(presentAlert: true, presentSound: true),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentSound: true,
+        ),
       );
 
       await _notificationsPlugin.show(
@@ -207,7 +248,9 @@ class NotificationService {
         notificationDetails: platformDetails,
         payload: payload,
       );
-    } catch (_) {}
+    } on Object catch (e) {
+      AppLogger.warn('Instant notification failed', e);
+    }
   }
 
   static const String _sosVibrateChannelId = 'caremind_sos_vibrate_v1';
@@ -231,33 +274,48 @@ class NotificationService {
       // silenced by mistake.
       final quiet = mode == RingerMode.vibrate || mode == RingerMode.silent;
       if (quiet) {
-        await _showQuietEmergencyNotification(id: id, title: title, body: body, data: data);
+        await _showQuietEmergencyNotification(
+          id: id,
+          title: title,
+          body: body,
+          data: data,
+        );
         await CaremindDevice.startAlarmVibration();
         return;
       }
-      final Int32List insistentFlag = Int32List.fromList(<int>[4]); // FLAG_INSISTENT
-      final Int64List sosVib = Int64List.fromList(<int>[0, 600, 250, 600, 250, 800]);
+      final Int32List insistentFlag = Int32List.fromList(<int>[
+        4,
+      ]); // FLAG_INSISTENT
+      final Int64List sosVib = Int64List.fromList(<int>[
+        0,
+        600,
+        250,
+        600,
+        250,
+        800,
+      ]);
 
-      final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        'caremind_emergency_alarm_v2',
-        'CareMind Emergency & SOS Alarm',
-        channelDescription: 'Critical SOS emergency alarms',
-        importance: Importance.max,
-        priority: Priority.max,
-        fullScreenIntent: true,
-        category: AndroidNotificationCategory.alarm,
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        visibility: NotificationVisibility.public,
-        playSound: true,
-        sound: const RawResourceAndroidNotificationSound('sos_alarm'),
-        enableVibration: true,
-        vibrationPattern: sosVib,
-        enableLights: true,
-        ongoing: true,
-        autoCancel: false,
-        onlyAlertOnce: true,
-        additionalFlags: insistentFlag,
-      );
+      final AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+            'caremind_emergency_alarm_v2',
+            'CareMind Emergency & SOS Alarm',
+            channelDescription: 'Critical SOS emergency alarms',
+            importance: Importance.max,
+            priority: Priority.max,
+            fullScreenIntent: true,
+            category: AndroidNotificationCategory.alarm,
+            audioAttributesUsage: AudioAttributesUsage.alarm,
+            visibility: NotificationVisibility.public,
+            playSound: true,
+            sound: const RawResourceAndroidNotificationSound('sos_alarm'),
+            enableVibration: true,
+            vibrationPattern: sosVib,
+            enableLights: true,
+            ongoing: true,
+            autoCancel: false,
+            onlyAlertOnce: true,
+            additionalFlags: insistentFlag,
+          );
 
       final NotificationDetails platformDetails = NotificationDetails(
         android: androidDetails,
@@ -276,7 +334,7 @@ class NotificationService {
         payload: data != null ? jsonEncode(data) : null,
       );
     } catch (e) {
-      debugPrint('[Emergency Notification Error]: $e');
+      AppLogger.warn('Emergency Notification Error', e);
     }
   }
 
@@ -328,7 +386,7 @@ class NotificationService {
         );
         return;
       } catch (e) {
-        debugPrint('[Schedule mode $mode failed for id=$id]: $e');
+        AppLogger.warn('Schedule mode $mode failed for id=$id', e);
       }
     }
   }
@@ -345,20 +403,22 @@ class NotificationService {
     try {
       if (!_initialized) await init();
 
-      const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        'caremind_medicines_channel_v2',
-        'CareMind Medicine Reminders',
-        channelDescription: 'Timely alarm reminders for scheduled medicines',
-        importance: Importance.max,
-        priority: Priority.max,
-        playSound: true,
-        sound: RawResourceAndroidNotificationSound('reminder_chime'),
-        enableVibration: true,
-        fullScreenIntent: true,
-        category: AndroidNotificationCategory.alarm,
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        visibility: NotificationVisibility.public,
-      );
+      const AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+            'caremind_medicines_channel_v2',
+            'CareMind Medicine Reminders',
+            channelDescription:
+                'Timely alarm reminders for scheduled medicines',
+            importance: Importance.max,
+            priority: Priority.max,
+            playSound: true,
+            sound: RawResourceAndroidNotificationSound('reminder_chime'),
+            enableVibration: true,
+            fullScreenIntent: true,
+            category: AndroidNotificationCategory.alarm,
+            audioAttributesUsage: AudioAttributesUsage.alarm,
+            visibility: NotificationVisibility.public,
+          );
 
       const NotificationDetails platformDetails = NotificationDetails(
         android: androidDetails,
@@ -366,22 +426,33 @@ class NotificationService {
       );
 
       final now = tz.TZDateTime.now(tz.local);
-      var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+      var scheduled = tz.TZDateTime(
+        tz.local,
+        now.year,
+        now.month,
+        now.day,
+        hour,
+        minute,
+      );
       if (scheduled.isBefore(now)) {
         scheduled = scheduled.add(const Duration(days: 1));
       }
 
       await _zonedScheduleWithFallback(
         id: id,
-        title: isBn ? '💊 ওষুধ খাবার সময়: $medicineName' : '💊 Medicine Time: $medicineName',
-        body: isBn ? 'দয়া করে আপনার নির্ধারিত মাত্রা ($dosage) গ্রহণ করুন।' : 'Please take your scheduled dose: $dosage.',
+        title: isBn
+            ? '💊 ওষুধ খাবার সময়: $medicineName'
+            : '💊 Medicine Time: $medicineName',
+        body: isBn
+            ? 'দয়া করে আপনার নির্ধারিত মাত্রা ($dosage) গ্রহণ করুন।'
+            : 'Please take your scheduled dose: $dosage.',
         scheduledDate: scheduled,
         details: platformDetails,
         matchDateTimeComponents: DateTimeComponents.time,
         payload: jsonEncode({'type': 'MEDICINE_REMINDER_DUE', 'log_id': id}),
       );
     } catch (e) {
-      debugPrint('[Schedule Medicine Error]: $e');
+      AppLogger.warn('Schedule Medicine Error', e);
     }
   }
 
@@ -393,6 +464,7 @@ class NotificationService {
     required int minute,
     String repeatType = 'daily',
     bool isBn = true,
+
     /// For weekly reminders: the weekday (DateTime.monday..sunday) they repeat on.
     /// The server anchors weekly reminders to the day they were created.
     int? weekday,
@@ -400,20 +472,21 @@ class NotificationService {
     try {
       if (!_initialized) await init();
 
-      const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        'caremind_reminders_channel_v2',
-        'CareMind Health Reminders',
-        channelDescription: 'Daily and scheduled health care reminders',
-        importance: Importance.max,
-        priority: Priority.max,
-        playSound: true,
-        sound: RawResourceAndroidNotificationSound('reminder_chime'),
-        enableVibration: true,
-        fullScreenIntent: true,
-        category: AndroidNotificationCategory.alarm,
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        visibility: NotificationVisibility.public,
-      );
+      const AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+            'caremind_reminders_channel_v2',
+            'CareMind Health Reminders',
+            channelDescription: 'Daily and scheduled health care reminders',
+            importance: Importance.max,
+            priority: Priority.max,
+            playSound: true,
+            sound: RawResourceAndroidNotificationSound('reminder_chime'),
+            enableVibration: true,
+            fullScreenIntent: true,
+            category: AndroidNotificationCategory.alarm,
+            audioAttributesUsage: AudioAttributesUsage.alarm,
+            visibility: NotificationVisibility.public,
+          );
 
       const NotificationDetails platformDetails = NotificationDetails(
         android: androidDetails,
@@ -421,7 +494,14 @@ class NotificationService {
       );
 
       final now = tz.TZDateTime.now(tz.local);
-      var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+      var scheduled = tz.TZDateTime(
+        tz.local,
+        now.year,
+        now.month,
+        now.day,
+        hour,
+        minute,
+      );
       if (scheduled.isBefore(now)) {
         scheduled = scheduled.add(const Duration(days: 1));
       }
@@ -449,10 +529,13 @@ class NotificationService {
         scheduledDate: scheduled,
         details: platformDetails,
         matchDateTimeComponents: matchComponents,
-        payload: jsonEncode({'type': 'HEALTH_REMINDER_DUE', 'reminder_id': reminderId}),
+        payload: jsonEncode({
+          'type': 'HEALTH_REMINDER_DUE',
+          'reminder_id': reminderId,
+        }),
       );
     } catch (e) {
-      debugPrint('[Schedule Health Reminder Error]: $e');
+      AppLogger.warn('Schedule Health Reminder Error', e);
     }
   }
 
@@ -465,22 +548,24 @@ class NotificationService {
     required String body,
     Map<String, dynamic>? data,
   }) async {
-    final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-      _sosVibrateChannelId,
-      'CareMind SOS Alarm (silent / vibrate mode)',
-      channelDescription: 'SOS alarms while the phone is on silent or vibrate',
-      importance: Importance.max,
-      priority: Priority.max,
-      fullScreenIntent: true,
-      category: AndroidNotificationCategory.alarm,
-      visibility: NotificationVisibility.public,
-      playSound: false,
-      enableVibration: false,
-      enableLights: true,
-      ongoing: true,
-      autoCancel: false,
-      onlyAlertOnce: true,
-    );
+    final AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          _sosVibrateChannelId,
+          'CareMind SOS Alarm (silent / vibrate mode)',
+          channelDescription:
+              'SOS alarms while the phone is on silent or vibrate',
+          importance: Importance.max,
+          priority: Priority.max,
+          fullScreenIntent: true,
+          category: AndroidNotificationCategory.alarm,
+          visibility: NotificationVisibility.public,
+          playSound: false,
+          enableVibration: false,
+          enableLights: true,
+          ongoing: true,
+          autoCancel: false,
+          onlyAlertOnce: true,
+        );
     await _notificationsPlugin.show(
       id: id,
       title: title,
@@ -493,7 +578,9 @@ class NotificationService {
   Future<void> cancelNotification(int id) async {
     try {
       await _notificationsPlugin.cancel(id: id);
-    } catch (_) {}
+    } on Object catch (e) {
+      AppLogger.warn('Cancel notification failed', e);
+    }
   }
 
   /// Cancel stale local alarms that were deleted on the server while offline
@@ -511,20 +598,26 @@ class NotificationService {
           if (!activeReminderIds.contains(remId)) {
             await cancelNotification(id);
           }
-        } else if (activeMedicineScheduleIds != null && id >= 200000 && id < 300000) {
+        } else if (activeMedicineScheduleIds != null &&
+            id >= 200000 &&
+            id < 300000) {
           final schedId = id - 200000;
           if (!activeMedicineScheduleIds.contains(schedId)) {
             await cancelNotification(id);
           }
         }
       }
-    } catch (_) {}
+    } on Object catch (e) {
+      AppLogger.warn('Alarm sync failed', e);
+    }
   }
 
   /// Cancel all scheduled reminders
   Future<void> cancelAll() async {
     try {
       await _notificationsPlugin.cancelAll();
-    } catch (_) {}
+    } on Object catch (e) {
+      AppLogger.warn('Cancel all notifications failed', e);
+    }
   }
 }

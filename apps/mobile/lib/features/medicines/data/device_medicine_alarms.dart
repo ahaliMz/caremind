@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/locale_provider.dart';
-import '../../../services/notification_service.dart';
+import '../../../core/notifications/notification_service.dart';
 import '../domain/medicine.dart';
 import '../domain/medicines_repository.dart';
 
 final medicineAlarmsProvider = Provider<MedicineAlarms>(
-  (ref) => DeviceMedicineAlarms(() => ref.read(localeStateProvider).isBengali),
+  (ref) => DeviceMedicineAlarms(() => ref.read(isBanglaProvider)),
 );
 
 /// Medicine alarms on this phone. Ids are 200000 + schedule id everywhere in

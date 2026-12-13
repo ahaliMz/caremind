@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/logger/app_logger.dart';
 import '../../../core/network/dio_client.dart';
-import '../../../services/offline_cache_service.dart';
+import '../../../core/storage/offline_store.dart';
 import '../domain/calm.dart';
 import '../domain/calm_repository.dart';
 import 'calm_dtos.dart';
@@ -18,18 +18,25 @@ abstract interface class ContactCache {
 }
 
 class SecureStorageContactCache implements ContactCache {
-  const SecureStorageContactCache();
+  const SecureStorageContactCache(this._store);
+
+  final OfflineStore _store;
 
   @override
-  Future<List<dynamic>> read() => OfflineCacheService.getCachedCareContacts();
+  Future<List<dynamic>> read() => _store.read(CacheKey.careContacts);
 
   @override
-  Future<void> write(List<dynamic> contacts) =>
-      OfflineCacheService.cacheCareContacts(contacts);
+  Future<void> write(List<dynamic> contacts) => _store.write(
+    CacheKey.careContacts,
+    [
+      for (final c in contacts)
+        if (c is Map) Map<String, dynamic>.from(c),
+    ],
+  );
 }
 
 final contactCacheProvider = Provider<ContactCache>(
-  (ref) => const SecureStorageContactCache(),
+  (ref) => SecureStorageContactCache(ref.watch(offlineStoreProvider)),
 );
 
 final calmRepositoryProvider = Provider<CalmRepository>(

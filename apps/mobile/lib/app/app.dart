@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/l10n/l10n.dart';
 import '../core/responsive/text_scale.dart';
 import '../core/l10n/locale_provider.dart';
-import '../theme.dart';
+import '../core/theme/app_theme.dart';
 import 'offline_sync.dart';
 import 'router.dart';
 
@@ -14,7 +14,7 @@ class CareMindApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-    final languageCode = ref.watch(localeStateProvider).locale;
+    final languageCode = ref.watch(localeProvider);
     return MaterialApp.router(
       routerConfig: router,
       onGenerateTitle: (context) => context.l10n.appName,

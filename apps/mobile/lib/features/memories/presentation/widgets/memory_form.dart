@@ -93,7 +93,7 @@ class _MemoryFormState extends ConsumerState<MemoryForm> {
       if (mounted) setState(() => _listening = false);
       return;
     }
-    final bangla = ref.read(localeStateProvider).isBengali;
+    final bangla = ref.read(isBanglaProvider);
     final result = await speech.start(
       localeId: bangla ? 'bn_BD' : 'en_US',
       onResult: (words, _) {

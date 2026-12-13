@@ -1,6 +1,5 @@
 import 'package:caremind/core/l10n/app_localizations.dart';
 import 'package:caremind/core/l10n/locale_provider.dart';
-import 'package:caremind/locale_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +20,7 @@ Widget routerTestApp({
 }) {
   return ProviderScope(
     overrides: [
-      localeStateProvider.overrideWith((ref) => LocaleState()),
+      localeStorageProvider.overrideWithValue(MemoryLocaleStorage()),
       ...overrides,
     ],
     child: MaterialApp.router(
@@ -44,4 +43,15 @@ Widget routerTestApp({
 void useTestWindow(WidgetTester tester, Size size) {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
+}
+
+/// Keeps the chosen language in memory instead of secure storage.
+class MemoryLocaleStorage implements LocaleStorage {
+  String? saved;
+
+  @override
+  Future<String?> read() async => saved;
+
+  @override
+  Future<void> write(String languageCode) async => saved = languageCode;
 }

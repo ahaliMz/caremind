@@ -16,7 +16,8 @@ class AppLanguageToggle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final locale = ref.watch(localeStateProvider);
+    final code = ref.watch(localeProvider);
+    final locale = ref.read(localeProvider.notifier);
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
       container: true,
@@ -35,14 +36,14 @@ class AppLanguageToggle extends ConsumerWidget {
               _LanguageOption(
                 label: l10n.languageBanglaShort,
                 semanticsLabel: l10n.languageBangla,
-                selected: locale.isBengali,
-                onTap: () => locale.setLocale('bn'),
+                selected: code == LocaleController.bangla,
+                onTap: () => locale.setLocale(LocaleController.bangla),
               ),
               _LanguageOption(
                 label: l10n.languageEnglishShort,
                 semanticsLabel: l10n.languageEnglish,
-                selected: locale.isEnglish,
-                onTap: () => locale.setLocale('en'),
+                selected: code == LocaleController.english,
+                onTap: () => locale.setLocale(LocaleController.english),
               ),
             ],
           ),

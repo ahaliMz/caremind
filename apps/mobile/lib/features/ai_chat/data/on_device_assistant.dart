@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../services/offline_ai_assistant.dart';
+import '../../../core/storage/offline_store.dart';
+import 'offline_assistant.dart';
 
 /// The assistant work done on the phone itself: offline answers and scheduling
 /// the alarms of medicines and reminders the server just saved.
@@ -15,18 +16,21 @@ abstract interface class OnDeviceAssistant {
 }
 
 final onDeviceAssistantProvider = Provider<OnDeviceAssistant>(
-  (ref) => const LegacyOnDeviceAssistant(),
+  (ref) => PhoneAssistant(OfflineAiAssistant(ref.watch(offlineStoreProvider))),
 );
 
-/// Uses the pre-migration offline assistant and alarm scheduling.
-class LegacyOnDeviceAssistant implements OnDeviceAssistant {
-  const LegacyOnDeviceAssistant();
+/// Offline answers from the phone's saved data, and the alarms of what the
+/// server just saved.
+class PhoneAssistant implements OnDeviceAssistant {
+  const PhoneAssistant(this._offline);
+
+  final OfflineAiAssistant _offline;
 
   @override
   Future<Map<String, dynamic>> answerOffline(
     String text, {
     required bool isBn,
-  }) => OfflineAiAssistant.handleQuery(text, isBn: isBn);
+  }) => _offline.handleQuery(text, isBn: isBn);
 
   @override
   Future<void> applyServerActions(

@@ -5,7 +5,7 @@ import '../../../core/error/failure.dart';
 import '../../../core/logger/app_logger.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/storage/offline_store.dart';
-import '../../../services/notification_service.dart';
+import '../../../core/notifications/notification_service.dart';
 import '../domain/sos.dart';
 
 final sosRepositoryProvider = Provider<SosRepository>(

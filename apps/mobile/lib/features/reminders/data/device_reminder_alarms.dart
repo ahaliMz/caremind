@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/utils/clock_time.dart';
-import '../../../services/notification_service.dart';
+import '../../../core/notifications/notification_service.dart';
 import '../domain/reminder.dart';
 import '../domain/reminders_repository.dart';
 
 final reminderAlarmsProvider = Provider<ReminderAlarms>(
-  (ref) => DeviceReminderAlarms(() => ref.read(localeStateProvider).isBengali),
+  (ref) => DeviceReminderAlarms(() => ref.read(isBanglaProvider)),
 );
 
 /// Health-reminder alarms on this phone, with the ids the app has always used
