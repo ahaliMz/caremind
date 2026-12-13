@@ -13,3 +13,14 @@ Future<void> dialPhone(String? rawPhone) async {
     AppLogger.warn('Dialer unavailable', error);
   }
 }
+
+/// Opens [uri] in the phone's browser. False when nothing could open it.
+Future<bool> openInBrowser(Uri uri) async {
+  try {
+    return await launchUrl(uri, mode: LaunchMode.externalApplication) ||
+        await launchUrl(uri);
+  } on Exception catch (error) {
+    AppLogger.warn('Browser unavailable', error);
+    return false;
+  }
+}

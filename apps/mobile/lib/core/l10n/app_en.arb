@@ -869,5 +869,78 @@
   "medicalDoctorName": "Primary Doctor Name",
   "medicalDoctorPhone": "Doctor Phone",
   "medicalNotes": "Medical Notes",
-  "medicalSaved": "Medical profile updated."
+  "medicalSaved": "Medical profile updated.",
+  "reportTitle": "Clinical Adherence Report",
+  "reportChoosePerson": "Select Elderly Member",
+  "reportPdf": "Download Doctor PDF Report",
+  "reportPdfOpened": "Clinical PDF report opened in browser",
+  "reportPdfFailed": "Failed to open PDF. Check network connection.",
+  "reportLastWeek": "Last 7 Days",
+  "reportScoreTitle": "7-Day Adherence Score",
+  "reportRate": "{rate}%",
+  "@reportRate": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "reportExcellent": "Excellent Adherence",
+  "reportModerate": "Moderate Compliance",
+  "reportPoor": "Needs Urgent Attention",
+  "reportDoneOf": "{taken} of {total} scheduled doses administered",
+  "@reportDoneOf": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reportScheduled": "Scheduled",
+  "reportOnTime": "Taken",
+  "reportLate": "Late",
+  "reportMissed": "Missed",
+  "reportAiTitle": "AI Clinical Observation",
+  "reportSafetyTitle": "Safety & Confusion Overview (7 Days)",
+  "reportConfusion": "Confusion events",
+  "reportSos": "SOS Alerts",
+  "reportDailyTitle": "7-Day Daily Adherence",
+  "reportDayLine": "{taken}/{total}",
+  "@reportDayLine": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reportDaySemantics": "{day}: {taken} of {total} doses taken",
+  "@reportDaySemantics": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reportLogsTitle": "Medication Logs (Last 7 Days)",
+  "reportLogsCount": "{count} doses",
+  "@reportLogsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportLogsEmpty": "No medicine logs found for the last 7 days"
 }

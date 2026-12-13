@@ -25,9 +25,9 @@ import '../features/medicines/presentation/medicines_routes.dart';
 import '../features/memories/presentation/memories_routes.dart';
 import '../features/mood/presentation/mood_routes.dart';
 import '../features/reminders/presentation/reminders_routes.dart';
+import '../features/reports/presentation/reports_routes.dart';
 import '../features/reminders/presentation/state/reminders_providers.dart';
 import '../screens/admin_home_screen.dart';
-import '../screens/caregiver_adherence_report_screen.dart';
 import '../screens/elderly_home_screen.dart';
 import '../screens/my_profile_screen.dart';
 import 'auth_redirect.dart';
@@ -67,9 +67,6 @@ GoRouter createAppRouter({
   required ValueListenable<SessionState> session,
   String initialLocation = AppPaths.splash,
 }) {
-  int? elderlyOf(GoRouterState state) =>
-      int.tryParse(state.uri.queryParameters[AppPaths.elderlyParam] ?? '');
-
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
@@ -142,11 +139,7 @@ GoRouter createAppRouter({
                     ),
                   ),
                   remindersRoute(ReminderOwner.caregiver),
-                  appRoute(
-                    path: 'report',
-                    builder: (_, s) =>
-                        CaregiverAdherenceReportScreen(elderlyId: elderlyOf(s)),
-                  ),
+                  reportRoute(),
                 ],
               ),
             ],

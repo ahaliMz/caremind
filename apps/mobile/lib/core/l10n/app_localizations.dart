@@ -3139,6 +3139,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Medical profile updated.'**
   String get medicalSaved;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Adherence Report'**
+  String get reportTitle;
+
+  /// No description provided for @reportChoosePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Elderly Member'**
+  String get reportChoosePerson;
+
+  /// No description provided for @reportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Doctor PDF Report'**
+  String get reportPdf;
+
+  /// No description provided for @reportPdfOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical PDF report opened in browser'**
+  String get reportPdfOpened;
+
+  /// No description provided for @reportPdfFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to open PDF. Check network connection.'**
+  String get reportPdfFailed;
+
+  /// No description provided for @reportLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 Days'**
+  String get reportLastWeek;
+
+  /// No description provided for @reportScoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'7-Day Adherence Score'**
+  String get reportScoreTitle;
+
+  /// No description provided for @reportRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate}%'**
+  String reportRate(int rate);
+
+  /// No description provided for @reportExcellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent Adherence'**
+  String get reportExcellent;
+
+  /// No description provided for @reportModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate Compliance'**
+  String get reportModerate;
+
+  /// No description provided for @reportPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Urgent Attention'**
+  String get reportPoor;
+
+  /// No description provided for @reportDoneOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{taken} of {total} scheduled doses administered'**
+  String reportDoneOf(int taken, int total);
+
+  /// No description provided for @reportScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get reportScheduled;
+
+  /// No description provided for @reportOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get reportOnTime;
+
+  /// No description provided for @reportLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get reportLate;
+
+  /// No description provided for @reportMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get reportMissed;
+
+  /// No description provided for @reportAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Clinical Observation'**
+  String get reportAiTitle;
+
+  /// No description provided for @reportSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety & Confusion Overview (7 Days)'**
+  String get reportSafetyTitle;
+
+  /// No description provided for @reportConfusion.
+  ///
+  /// In en, this message translates to:
+  /// **'Confusion events'**
+  String get reportConfusion;
+
+  /// No description provided for @reportSos.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS Alerts'**
+  String get reportSos;
+
+  /// No description provided for @reportDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'7-Day Daily Adherence'**
+  String get reportDailyTitle;
+
+  /// No description provided for @reportDayLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{taken}/{total}'**
+  String reportDayLine(int taken, int total);
+
+  /// No description provided for @reportDaySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: {taken} of {total} doses taken'**
+  String reportDaySemantics(String day, int taken, int total);
+
+  /// No description provided for @reportLogsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication Logs (Last 7 Days)'**
+  String get reportLogsTitle;
+
+  /// No description provided for @reportLogsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} doses'**
+  String reportLogsCount(int count);
+
+  /// No description provided for @reportLogsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicine logs found for the last 7 days'**
+  String get reportLogsEmpty;
 }
 
 class _AppLocalizationsDelegate

@@ -1681,4 +1681,93 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get medicalSaved => 'মেডিকেল তথ্য আপডেট হয়েছে।';
+
+  @override
+  String get reportTitle => 'ক্লিনিক্যাল অ্যাডহেরেন্স রিপোর্ট';
+
+  @override
+  String get reportChoosePerson => 'প্রবীণ সদস্য নির্বাচন করুন';
+
+  @override
+  String get reportPdf => 'ডাক্তারের জন্য PDF ডাউনলোড করুন';
+
+  @override
+  String get reportPdfOpened => 'ক্লিনিক্যাল PDF রিপোর্ট ব্রাউজারে খোলা হয়েছে';
+
+  @override
+  String get reportPdfFailed =>
+      'PDF ওপেন করতে সমস্যা হয়েছে। ইন্টারনেট চেক করুন।';
+
+  @override
+  String get reportLastWeek => '৭ দিনের রিপোর্ট';
+
+  @override
+  String get reportScoreTitle => '৭ দিনের ক্লিনিক্যাল অ্যাডহেরেন্স';
+
+  @override
+  String reportRate(int rate) {
+    return '$rate%';
+  }
+
+  @override
+  String get reportExcellent => 'চমৎকার ও নিয়মিত';
+
+  @override
+  String get reportModerate => 'মাঝারি - তদারকি কাম্য';
+
+  @override
+  String get reportPoor => 'অনিয়মিত - যত্ন প্রয়োজন';
+
+  @override
+  String reportDoneOf(int taken, int total) {
+    return 'সর্বমোট $total টি ডোজের মধ্যে $taken টি সম্পন্ন হয়েছে';
+  }
+
+  @override
+  String get reportScheduled => 'মোট শিডিউল';
+
+  @override
+  String get reportOnTime => 'সময়মতো গৃহীত';
+
+  @override
+  String get reportLate => 'দেরিতে গ্রহণ';
+
+  @override
+  String get reportMissed => 'মিসড ডোজ';
+
+  @override
+  String get reportAiTitle => 'এআই পরামর্শ ও পর্যবেক্ষণ';
+
+  @override
+  String get reportSafetyTitle => 'নিরাপত্তা ও মানসিক আচরণ (গত ৭ দিন)';
+
+  @override
+  String get reportConfusion => 'বিভ্রান্তি ঘটনা';
+
+  @override
+  String get reportSos => 'জরুরি অ্যালার্ট';
+
+  @override
+  String get reportDailyTitle => '৭ দিনের দৈনিক শিডিউল';
+
+  @override
+  String reportDayLine(int taken, int total) {
+    return '$taken/$total';
+  }
+
+  @override
+  String reportDaySemantics(String day, int taken, int total) {
+    return '$day: $totalটির মধ্যে $takenটি ডোজ নেওয়া হয়েছে';
+  }
+
+  @override
+  String get reportLogsTitle => 'ওষুধ সেবনের লগ (বিগত ৭ দিন)';
+
+  @override
+  String reportLogsCount(int count) {
+    return '$count ডোজ';
+  }
+
+  @override
+  String get reportLogsEmpty => 'বিগত ৭ দিনে কোনো ওষুধের লগ পাওয়া যায়নি';
 }

@@ -1678,4 +1678,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get medicalSaved => 'Medical profile updated.';
+
+  @override
+  String get reportTitle => 'Clinical Adherence Report';
+
+  @override
+  String get reportChoosePerson => 'Select Elderly Member';
+
+  @override
+  String get reportPdf => 'Download Doctor PDF Report';
+
+  @override
+  String get reportPdfOpened => 'Clinical PDF report opened in browser';
+
+  @override
+  String get reportPdfFailed => 'Failed to open PDF. Check network connection.';
+
+  @override
+  String get reportLastWeek => 'Last 7 Days';
+
+  @override
+  String get reportScoreTitle => '7-Day Adherence Score';
+
+  @override
+  String reportRate(int rate) {
+    return '$rate%';
+  }
+
+  @override
+  String get reportExcellent => 'Excellent Adherence';
+
+  @override
+  String get reportModerate => 'Moderate Compliance';
+
+  @override
+  String get reportPoor => 'Needs Urgent Attention';
+
+  @override
+  String reportDoneOf(int taken, int total) {
+    return '$taken of $total scheduled doses administered';
+  }
+
+  @override
+  String get reportScheduled => 'Scheduled';
+
+  @override
+  String get reportOnTime => 'Taken';
+
+  @override
+  String get reportLate => 'Late';
+
+  @override
+  String get reportMissed => 'Missed';
+
+  @override
+  String get reportAiTitle => 'AI Clinical Observation';
+
+  @override
+  String get reportSafetyTitle => 'Safety & Confusion Overview (7 Days)';
+
+  @override
+  String get reportConfusion => 'Confusion events';
+
+  @override
+  String get reportSos => 'SOS Alerts';
+
+  @override
+  String get reportDailyTitle => '7-Day Daily Adherence';
+
+  @override
+  String reportDayLine(int taken, int total) {
+    return '$taken/$total';
+  }
+
+  @override
+  String reportDaySemantics(String day, int taken, int total) {
+    return '$day: $taken of $total doses taken';
+  }
+
+  @override
+  String get reportLogsTitle => 'Medication Logs (Last 7 Days)';
+
+  @override
+  String reportLogsCount(int count) {
+    return '$count doses';
+  }
+
+  @override
+  String get reportLogsEmpty => 'No medicine logs found for the last 7 days';
 }
