@@ -24,7 +24,7 @@ Once filled, these choices are FINAL. Do not swap or mix alternatives without ex
 - Bottom navigation tabs (names, order, max 5; the first tab is the main/home tab): keep existing. Caregiver: Home (হোম), Medicine (ওষুধ), Memory (স্মৃতি), More (আরও). Elderly: no bottom nav (single home screen + drawer), as today.
 - Drawer (none / start / end / both; which screens show the menu button): keep existing — start drawer on the Elderly home and Admin home screens.
 - Android back behaviour at a non-first tab root (go to first tab first / exit app): go to first tab first.
-- Screens that hide the bottom nav (initial list, see Section 9B): login/registration/forgot-password, AI assistant chat, record memory, emergency/SOS alarm, PDF/report viewer; decide and state per screen during migration.
+- Screens that hide the bottom nav (final list after migration, 2026-12-13, see Section 9B): caregiver AI assistant chat and chat search, caregiver weekly mood view; outside the caregiver shell: splash, sign-in/sign-up (forgot password is a dialog), the whole elderly app (single home, no bottom nav), the admin panel and the elderly/admin profile. Dialogs, sheets and drawers (SOS alarm, medical card, dose sheet, menus) are modal routes that always cover the bar. The adherence report, members and elderly profile keep the bar.
 - Push notifications provider (FCM / OneSignal / none): FCM (existing `firebase_messaging` + `flutter_local_notifications` for alarms).
 - External deep links (custom scheme / Android App Links + iOS Universal Links domains / none): none (notification taps still route through the internal deep link resolver, Section 9C-F).
 - Notification tap targets (user requirement, 2026-12-13): tapping ANY push or local notification MUST open the exact related place — a screen, bottom sheet, dialog or alert dialog — through the deep link resolver, in foreground, background and terminated states, with the full parent stack so back works level by level. Planned mapping (finalize paths in `AppPaths` during migration):
@@ -1110,8 +1110,9 @@ Prefix with `fvm` if FVM is used.
 - `flutter analyze`
 - `flutter test`
 - `dart run build_runner build --delete-conflicting-outputs`
-- Run per flavor: (fill after flavor setup)
-- Build commands: (fill after flavor setup)
+- Run (single production flavor): `fvm flutter run`; against a local API: `fvm flutter run --dart-define=API_BASE=http://127.0.0.1:4000/api`
+- Build: `fvm flutter build apk --release`
+- Translations: `fvm flutter gen-l10n`
 
 ---
 
