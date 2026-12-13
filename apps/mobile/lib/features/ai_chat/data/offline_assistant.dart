@@ -1,3 +1,4 @@
+import '../../../core/notifications/alarm_ids.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/storage/offline_store.dart';
 
@@ -83,7 +84,9 @@ class OfflineAiAssistant {
     } else if (action == 'reminder_cancelled') {
       final remId = int.tryParse('${data['cancelled_reminder_id'] ?? 0}') ?? 0;
       if (remId > 0) {
-        await NotificationService().cancelNotification(100000 + remId);
+        await NotificationService().cancelNotification(
+          AlarmIds.reminder(remId),
+        );
       }
     } else if (action == 'medicine_added' && data['created_medicine'] is Map) {
       final med = Map<String, dynamic>.from(data['created_medicine']);
@@ -99,7 +102,8 @@ class OfflineAiAssistant {
         );
         if (schedId > 0 && parsed != null) {
           await NotificationService().scheduleMedicineReminder(
-            id: 200000 + schedId,
+            id: AlarmIds.medicine(schedId),
+            scheduleId: schedId,
             medicineName: medName,
             dosage: dosage,
             hour: parsed.hour,
@@ -491,7 +495,7 @@ class OfflineAiAssistant {
           'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
         });
         await NotificationService().scheduleMedicineReminder(
-          id: 300000 + (DateTime.now().millisecondsSinceEpoch % 50000),
+          id: AlarmIds.medicineOffline(DateTime.now()),
           medicineName: cleanName,
           dosage: '১টি ডোজ',
           hour: hour,
@@ -535,9 +539,8 @@ class OfflineAiAssistant {
         'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
       });
       await NotificationService().scheduleHealthReminder(
-        // 250000+ -> notification id 350000+: outside the 100000-299999 ranges that the
-        // server sync cleans up, so the alarm survives until the reminder is synced.
-        reminderId: 250000 + (DateTime.now().millisecondsSinceEpoch % 50000),
+        // Its own range: the clean-up keeps it until the reminder is synced.
+        notificationId: AlarmIds.reminderOffline(DateTime.now()),
         title: text,
         hour: spoken.hour,
         minute: spoken.minute,

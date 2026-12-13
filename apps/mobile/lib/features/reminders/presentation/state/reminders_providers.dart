@@ -62,7 +62,7 @@ class RemindersController extends AsyncNotifier<Cached<List<HealthReminder>>> {
       await alarms.keepOnly({
         for (final r in reminders.value)
           if (r.id case final id?) id,
-      });
+      }, dropOffline: !reminders.value.any((r) => r.waitingToSync));
     }
   }
 }

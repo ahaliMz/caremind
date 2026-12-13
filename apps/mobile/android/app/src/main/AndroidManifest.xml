@@ -36,6 +36,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- The server's push notifications open the app with this action
+                 (click_action). Without it, tapping a push while the app is in
+                 the background or closed opened nothing. -->
+            <intent-filter>
+                <action android:name="FLUTTER_NOTIFICATION_CLICK"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
         </activity>
         <!-- Default high-priority FCM channel for Background/Terminated notifications -->
         <meta-data

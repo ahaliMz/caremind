@@ -9,20 +9,30 @@ import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_sheet_content.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_state_views.dart';
+import '../../domain/medicine.dart';
 import '../state/medicines_providers.dart';
 import '../widgets/dose_card.dart';
 
 /// "Take this dose": one dose of today with its buttons. Where a medicine
-/// reminder opens (`/elderly/medicines/dose/:logId`).
+/// reminder opens: `/elderly/medicines/dose/:logId` from the server's push,
+/// `/elderly/medicines/schedule/:scheduleId` from the phone's own alarm.
 class DoseSheet extends ConsumerWidget {
-  const DoseSheet({super.key, required this.logId});
+  const DoseSheet({super.key, required int this.logId}) : scheduleId = null;
 
-  final int logId;
+  const DoseSheet.forSchedule({super.key, required int this.scheduleId})
+    : logId = null;
+
+  final int? logId;
+  final int? scheduleId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final dose = ref.watch(todayDoseProvider(logId));
+    final dose = switch ((logId, scheduleId)) {
+      (final log?, _) => ref.watch(todayDoseProvider(log)),
+      (_, final schedule?) => ref.watch(todayDoseForScheduleProvider(schedule)),
+      _ => const AsyncValue<TodayDose?>.data(null),
+    };
     final offline =
         ref.watch(todayDosesProvider).valueOrNull?.fromCache ?? false;
     return AppSheetContent(

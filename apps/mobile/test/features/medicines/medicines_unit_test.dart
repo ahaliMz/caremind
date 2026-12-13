@@ -322,5 +322,20 @@ void main() {
       resolveNotificationLocation({'type': 'MEDICINE_REMINDER_DUE'}),
       '/elderly/medicines',
     );
+    // The phone's own daily alarm knows the schedule, not today's log.
+    expect(
+      resolveNotificationLocation({
+        'type': 'MEDICINE_REMINDER_DUE',
+        'schedule_id': 21,
+      }),
+      '/elderly/medicines/schedule/21',
+    );
+    expect(
+      resolveNotificationLocation({
+        'type': 'MEDICINE_REMINDER_DUE',
+        'schedule_id': 'x',
+      }),
+      '/elderly/medicines',
+    );
   });
 }

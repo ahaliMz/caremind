@@ -67,6 +67,11 @@ GoRoute elderlyMedicinesRoute() => appRoute(
       builder: (_, s) => DoseSheet(logId: _id(s, 'logId')),
     ),
     appSheetRoute(
+      path: 'schedule/:scheduleId',
+      builder: (_, s) =>
+          DoseSheet.forSchedule(scheduleId: _id(s, 'scheduleId')),
+    ),
+    appSheetRoute(
       path: 'edit/:logId',
       builder: (_, s) => ElderlyMedicineSheet(logId: _id(s, 'logId')),
       routes: [timePickerRoute()],

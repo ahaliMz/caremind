@@ -122,6 +122,8 @@ class FakeMedicineAlarms implements MedicineAlarms {
   Future<void> cancel(int scheduleId) async => calls.add('cancel:$scheduleId');
 
   @override
-  Future<void> keepOnly(Set<int> scheduleIds) async =>
-      calls.add('keep:${(scheduleIds.toList()..sort()).join(',')}');
+  Future<void> keepOnly(
+    Set<int> scheduleIds, {
+    bool dropOffline = false,
+  }) async => calls.add('keep:${(scheduleIds.toList()..sort()).join(',')}');
 }

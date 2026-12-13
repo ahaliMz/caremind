@@ -35,6 +35,17 @@ final todayDoseProvider = Provider.family<AsyncValue<TodayDose?>, int>(
       .whenData((c) => c.value.where((d) => d.logId == logId).firstOrNull),
 );
 
+/// Today's dose of a schedule (the first one still to take, if several),
+/// null when that schedule has no dose today.
+final todayDoseForScheduleProvider =
+    Provider.family<AsyncValue<TodayDose?>, int>(
+      (ref, scheduleId) => ref.watch(todayDosesProvider).whenData((c) {
+        final doses = c.value.where((d) => d.scheduleId == scheduleId);
+        return doses.where((d) => d.status == DoseStatus.pending).firstOrNull ??
+            doses.firstOrNull;
+      }),
+    );
+
 class TodayDosesController extends AsyncNotifier<Cached<List<TodayDose>>> {
   final _recording = <int>{};
 
@@ -75,10 +86,15 @@ class TodayDosesController extends AsyncNotifier<Cached<List<TodayDose>>> {
       }
     }
     if (!today.fromCache) {
-      await alarms.keepOnly({
-        for (final dose in today.value)
-          if (dose.scheduleId case final id?) id,
-      });
+      await alarms.keepOnly(
+        {
+          for (final dose in today.value)
+            if (dose.scheduleId case final id?) id,
+        },
+        dropOffline: !today.value.any(
+          (d) => d.status == DoseStatus.waitingToSync,
+        ),
+      );
     }
   }
 

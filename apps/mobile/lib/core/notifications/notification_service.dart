@@ -6,6 +6,7 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../logger/app_logger.dart';
+import 'alarm_ids.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -392,8 +393,11 @@ class NotificationService {
   }
 
   /// Schedule a medicine reminder that works in Foreground, Background, and Terminated/Killed states
+  /// [id] comes from [AlarmIds]; [scheduleId] (null for a medicine saved
+  /// offline) lets a tap open today's dose of that schedule.
   Future<void> scheduleMedicineReminder({
     required int id,
+    int? scheduleId,
     required String medicineName,
     required String dosage,
     required int hour,
@@ -449,7 +453,10 @@ class NotificationService {
         scheduledDate: scheduled,
         details: platformDetails,
         matchDateTimeComponents: DateTimeComponents.time,
-        payload: jsonEncode({'type': 'MEDICINE_REMINDER_DUE', 'log_id': id}),
+        payload: jsonEncode({
+          'type': 'MEDICINE_REMINDER_DUE',
+          'schedule_id': ?scheduleId,
+        }),
       );
     } catch (e) {
       AppLogger.warn('Schedule Medicine Error', e);
@@ -457,8 +464,11 @@ class NotificationService {
   }
 
   /// Schedule a Care Space Health Reminder (daily / weekly / once) on Android AlarmManager
+  /// [reminderId] is the server's id (null for one saved offline, which then
+  /// needs [notificationId] from [AlarmIds.reminderOffline]).
   Future<void> scheduleHealthReminder({
-    required int reminderId,
+    int? reminderId,
+    int? notificationId,
     required String title,
     required int hour,
     required int minute,
@@ -523,7 +533,7 @@ class NotificationService {
       }
 
       await _zonedScheduleWithFallback(
-        id: 100000 + reminderId,
+        id: notificationId ?? AlarmIds.reminder(reminderId ?? 0),
         title: isBn ? '⏰ স্বাস্থ্য রিমাইন্ডার' : '⏰ Health Reminder',
         body: title,
         scheduledDate: scheduled,
@@ -531,7 +541,7 @@ class NotificationService {
         matchDateTimeComponents: matchComponents,
         payload: jsonEncode({
           'type': 'HEALTH_REMINDER_DUE',
-          'reminder_id': reminderId,
+          'reminder_id': ?reminderId,
         }),
       );
     } catch (e) {
@@ -583,29 +593,31 @@ class NotificationService {
     }
   }
 
-  /// Cancel stale local alarms that were deleted on the server while offline
-  Future<void> syncScheduledAlarms({
-    Set<int>? activeMedicineScheduleIds,
-    Set<int>? activeReminderIds,
+  /// Cancels alarms that should no longer ring: those of the given kind
+  /// whose schedule or reminder is gone, alarms of things saved offline once
+  /// they are on the server ([dropOffline]), and every alarm of the old id
+  /// scheme (they were scheduled again under [AlarmIds] just before).
+  Future<void> keepAlarms({
+    Set<int>? medicineSchedules,
+    Set<int>? reminders,
+    bool dropOffline = false,
   }) async {
     try {
       if (!_initialized) await init(requestPermissions: false);
+      final keepMedicines = medicineSchedules?.map(AlarmIds.medicine).toSet();
+      final keepReminders = reminders?.map(AlarmIds.reminder).toSet();
       final pending = await _notificationsPlugin.pendingNotificationRequests();
       for (final req in pending) {
         final id = req.id;
-        if (activeReminderIds != null && id >= 100000 && id < 200000) {
-          final remId = id - 100000;
-          if (!activeReminderIds.contains(remId)) {
-            await cancelNotification(id);
-          }
-        } else if (activeMedicineScheduleIds != null &&
-            id >= 200000 &&
-            id < 300000) {
-          final schedId = id - 200000;
-          if (!activeMedicineScheduleIds.contains(schedId)) {
-            await cancelNotification(id);
-          }
-        }
+        final stale =
+            AlarmIds.isLegacy(id) ||
+            (keepMedicines != null &&
+                ((AlarmIds.isMedicine(id) && !keepMedicines.contains(id)) ||
+                    (dropOffline && AlarmIds.isMedicineOffline(id)))) ||
+            (keepReminders != null &&
+                ((AlarmIds.isReminder(id) && !keepReminders.contains(id)) ||
+                    (dropOffline && AlarmIds.isReminderOffline(id))));
+        if (stale) await cancelNotification(id);
       }
     } on Object catch (e) {
       AppLogger.warn('Alarm sync failed', e);

@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../core/logger/app_logger.dart';
 import '../core/navigation/deep_link_resolver.dart';
+import '../core/notifications/alarm_ids.dart';
 import '../core/notifications/notification_service.dart';
 import '../features/alerts/data/device_sos_alarm.dart';
 import '../features/alerts/domain/alert.dart';
@@ -29,7 +30,8 @@ Future<void> _handleSyncRemindersPayload(Map<String, dynamic> data) async {
         );
         if (schedId > 0 && parsed != null) {
           await NotificationService().scheduleMedicineReminder(
-            id: 200000 + schedId,
+            id: AlarmIds.medicine(schedId),
+            scheduleId: schedId,
             medicineName: medName,
             dosage: dosage,
             hour: parsed.hour,
@@ -52,7 +54,9 @@ Future<void> _handleSyncRemindersPayload(Map<String, dynamic> data) async {
       for (final rawId in ids) {
         final schedId = int.tryParse('$rawId') ?? 0;
         if (schedId > 0) {
-          await NotificationService().cancelNotification(200000 + schedId);
+          await NotificationService().cancelNotification(
+            AlarmIds.medicine(schedId),
+          );
         }
       }
     } on Object catch (e) {
@@ -64,7 +68,7 @@ Future<void> _handleSyncRemindersPayload(Map<String, dynamic> data) async {
   final remId = int.tryParse('${data['reminder_id'] ?? 0}') ?? 0;
   if (remId > 0) {
     if (action == 'CANCEL') {
-      await NotificationService().cancelNotification(100000 + remId);
+      await NotificationService().cancelNotification(AlarmIds.reminder(remId));
     } else {
       final parsed = NotificationService.parseTimeOfDay(
         data['time_of_day']?.toString(),

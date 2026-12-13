@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/utils/clock_time.dart';
+import '../../../core/notifications/alarm_ids.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../domain/reminder.dart';
 import '../domain/reminders_repository.dart';
@@ -10,16 +11,11 @@ final reminderAlarmsProvider = Provider<ReminderAlarms>(
   (ref) => DeviceReminderAlarms(() => ref.read(isBanglaProvider)),
 );
 
-/// Health-reminder alarms on this phone, with the ids the app has always used
-/// (the notification id is 100000 + reminder id; offline ones 250000+).
+/// Health-reminder alarms on this phone, with ids from [AlarmIds].
 class DeviceReminderAlarms implements ReminderAlarms {
   DeviceReminderAlarms(this._bangla);
 
   final bool Function() _bangla;
-
-  static const notificationBase = 100000;
-  static const offlineBase = 250000;
-  static const _offlineRange = 50000;
 
   @override
   Future<void> schedule({
@@ -42,8 +38,7 @@ class DeviceReminderAlarms implements ReminderAlarms {
     required ClockTime time,
     required RepeatType repeat,
   }) => NotificationService().scheduleHealthReminder(
-    reminderId:
-        offlineBase + DateTime.now().millisecondsSinceEpoch % _offlineRange,
+    notificationId: AlarmIds.reminderOffline(DateTime.now()),
     title: title,
     hour: time.hour,
     minute: time.minute,
@@ -53,9 +48,12 @@ class DeviceReminderAlarms implements ReminderAlarms {
 
   @override
   Future<void> cancel(int reminderId) =>
-      NotificationService().cancelNotification(notificationBase + reminderId);
+      NotificationService().cancelNotification(AlarmIds.reminder(reminderId));
 
   @override
-  Future<void> keepOnly(Set<int> reminderIds) =>
-      NotificationService().syncScheduledAlarms(activeReminderIds: reminderIds);
+  Future<void> keepOnly(Set<int> reminderIds, {bool dropOffline = false}) =>
+      NotificationService().keepAlarms(
+        reminders: reminderIds,
+        dropOffline: dropOffline,
+      );
 }

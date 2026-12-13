@@ -119,6 +119,7 @@ final _locations = <(String, AppUser)>[
   (AppPaths.elderlyHome, rahim),
   (AppPaths.elderlyMedicines, rahim),
   (AppPaths.elderlyDose(101), rahim),
+  (AppPaths.elderlyScheduleDose(21), rahim),
   (AppPaths.elderlyDoseEdit(101), rahim),
   (AppPaths.elderlyReminders, rahim),
   (AppPaths.elderlyReminder(7), rahim),

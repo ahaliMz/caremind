@@ -98,6 +98,11 @@ abstract final class AppPaths {
 
   /// "Take this dose" sheet (where a medicine reminder opens).
   static String elderlyDose(int logId) => '$elderlyMedicines/dose/$logId';
+
+  /// Today's dose of a medicine schedule (where the phone's own daily
+  /// medicine alarm opens; it knows the schedule, not today's log).
+  static String elderlyScheduleDose(int scheduleId) =>
+      '$elderlyMedicines/schedule/$scheduleId';
   static String elderlyDoseEdit(int logId) => '$elderlyMedicines/edit/$logId';
   static String elderlyDoseDelete(int logId) =>
       '$elderlyMedicines/delete/$logId';

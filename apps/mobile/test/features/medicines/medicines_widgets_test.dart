@@ -162,6 +162,30 @@ void main() {
     },
   );
 
+  testWidgets('the phone\'s own medicine alarm opens today\'s dose of its '
+      'schedule', (tester) async {
+    final r = await open(tester, AppPaths.elderlyScheduleDose(21));
+    expect(find.byType(DoseSheet), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(DoseSheet), matching: find.text('Napa')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DoseSheet),
+        matching: find.text('খেয়েছি'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['confirm:101:Taken']);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(r.state.uri.path, AppPaths.elderlyMedicines);
+
+    await open(tester, AppPaths.elderlyScheduleDose(999));
+    expect(find.text('এই ডোজটি আজকের তালিকায় আর নেই।'), findsOneWidget);
+  });
+
   testWidgets('a stale dose id shows "not on today\'s list"', (tester) async {
     await open(tester, AppPaths.elderlyDose(999));
     expect(find.text('এই ডোজটি আজকের তালিকায় আর নেই।'), findsOneWidget);

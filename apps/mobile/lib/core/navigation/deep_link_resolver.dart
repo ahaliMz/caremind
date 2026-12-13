@@ -37,9 +37,13 @@ String? resolveNotificationLocation(Map<String, Object?> data) {
       elderlyId: positiveId('elderly_id'),
     ),
     // Elderly: time for a medicine, or a health reminder.
-    'MEDICINE_REMINDER_DUE' => switch (positiveId('log_id')) {
-      final id? => AppPaths.elderlyDose(id),
-      null => AppPaths.elderlyMedicines,
+    'MEDICINE_REMINDER_DUE' => switch ((
+      positiveId('log_id'),
+      positiveId('schedule_id'),
+    )) {
+      (final log?, _) => AppPaths.elderlyDose(log),
+      (null, final schedule?) => AppPaths.elderlyScheduleDose(schedule),
+      _ => AppPaths.elderlyMedicines,
     },
     'HEALTH_REMINDER_DUE' => switch (positiveId('reminder_id')) {
       final id? => AppPaths.elderlyReminder(id),
