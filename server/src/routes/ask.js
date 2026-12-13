@@ -1377,6 +1377,109 @@ router.delete('/history', auth, async (req, res) => {
   }
 });
 
+// Greetings, pleasantries and replies to the assistant's own follow-up
+// questions are not "the same question again": they never count as confusion.
+const NO_CONFUSION_CHECK = new Set([
+  'conversational_ai', 'health_guidance', 'chitchat', 'chat', 'cancelled', 'reminisce', 'reminisce_info',
+  'small_talk_greeting', 'small_talk_thanks', 'small_talk_bye', 'small_talk_ack', 'small_talk_help',
+  'small_talk_casual', 'small_talk_comfort', 'small_talk_care', 'small_talk_well', 'small_talk_activity',
+]);
+// Only answers count; commands that did something (saved, added, deleted…) do not.
+const ANSWER_ACTIONS = new Set([undefined, null, '', 'None', 'chat', 'knowledge_answer', 'ask_memory_details', 'needs_clarification', 'offer_call', 'no_pending_medicine']);
+
+function shouldCheckConfusion(payload) {
+  if (!payload || typeof payload !== 'object' || payload.success === false) return false;
+  const intent = String(payload.intent || '');
+  if (!intent || NO_CONFUSION_CHECK.has(intent) || intent.startsWith('awaiting_')) return false;
+  return ANSWER_ACTIONS.has(payload.action_taken);
+}
+
+/**
+ * Repeated questions on one topic (for example "আজ কি বার?" again and again)
+ * alert the caregivers. Runs after the answer is sent, so it never slows the reply.
+ */
+function checkConfusionInBackground({ careSpaceId, userId, rawText, questionId, tzOffset }) {
+  (async () => {
+    try {
+      const [pastQuestions] = await pool.execute(
+        'SELECT question_text FROM ai_questions WHERE care_space_id = ? AND user_id = ? ' +
+        (questionId ? 'AND id != ? ' : '') +
+        'AND created_at >= NOW() - INTERVAL 24 HOUR ORDER BY id DESC LIMIT 50',
+        questionId ? [careSpaceId, userId, questionId] : [careSpaceId, userId]
+      );
+
+      const confusionRes = await aiClient.detectConfusion(
+        rawText,
+        pastQuestions.map(q => q.question_text),
+        tzOffset
+      );
+
+      if (confusionRes.success && confusionRes.is_confusion) {
+        const confCategory = confusionRes.disorientation_type || confusionRes.category || 'General Disorientation';
+        const confUrgency = confusionRes.urgency_level || confusionRes.urgency || 'Moderate';
+        const actionProtocol = confusionRes.action_protocol || (confusionRes.is_sundowning
+          ? 'রুমের বাতি উজ্জ্বল করে দিন, শান্ত ও পরিচিত কণ্ঠে কথা বলুন এবং প্রিয় স্মৃতিচারণমূলক গান বাজান।'
+          : '');
+
+        const [existing] = await pool.execute(
+          'SELECT id FROM confusion_events WHERE care_space_id = ? AND elderly_id = ? AND topic_name = ? AND created_at >= NOW() - INTERVAL 6 HOUR',
+          [careSpaceId, userId, confusionRes.topic]
+        );
+
+        if (existing.length === 0) {
+          const detailsPayload = JSON.stringify({
+            matched_questions: confusionRes.matched_questions || [],
+            is_sundowning: confusionRes.is_sundowning || false,
+            category: confCategory,
+            urgency: confUrgency,
+            clinical_notes: confusionRes.clinical_notes || '',
+            action_protocol: actionProtocol
+          });
+
+          const [confusionInsert] = await pool.execute(
+            'INSERT INTO confusion_events (care_space_id, elderly_id, topic_name, question_count, status, details) VALUES (?, ?, ?, ?, ?, ?)',
+            [careSpaceId, userId, confusionRes.topic, confusionRes.count, 'Active', detailsPayload]
+          );
+
+          const [caregivers] = await pool.execute(
+            `SELECT m.user_id FROM care_space_members m
+             JOIN users u ON m.user_id = u.id
+             WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
+            [careSpaceId]
+          );
+
+          const alertPrefix = confusionRes.is_sundowning ? '🌆 সানডাউনিং সতর্কতা' : '⚠️ বিভ্রান্তি সতর্কতা';
+          const notifTitle = `${alertPrefix} (${confUrgency} Risk)`;
+          const notifBody = confusionRes.clinical_notes
+            ? confusionRes.clinical_notes
+            : `প্রবীণ সদস্য "${confusionRes.topic}" নিয়ে স্বল্প সময়ে ${confusionRes.count} বার প্রশ্ন করেছেন।`;
+
+          for (const cg of caregivers) {
+            await pool.execute(
+              'INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)',
+              [cg.user_id, notifTitle, notifBody]
+            );
+          }
+
+          sendAlertPushToCaregivers(careSpaceId, {
+            type: 'CONFUSION_ALERT',
+            title: notifTitle,
+            body: notifBody,
+            data: {
+              // Lets a tap open this event's detail in the app.
+              event_id: String(confusionInsert.insertId),
+              topic: confusionRes.topic,
+              is_sundowning: confusionRes.is_sundowning ? '1' : '0',
+            },
+          }).catch(() => {});
+        }
+      }
+    } catch (confErr) {
+      console.error('[Confusion Detection Error]:', confErr.message);
+    }
+  })();
+}
+
 router.post('/', auth, async (req, res) => {
   const { question, lang = 'bn', tz_offset_minutes } = req.body;
   // Every answer carries the id of its logged turn (question_id), so the app can
@@ -1387,11 +1490,29 @@ router.post('/', auth, async (req, res) => {
     return turnId;
   };
   const sendJson = res.json.bind(res);
-  res.json = (payload) => sendJson(
-    payload && typeof payload === 'object' && !Array.isArray(payload) && payload.success !== false && turnId
-      ? { ...payload, question_id: turnId }
-      : payload
-  );
+  // Every path that answers an elderly person's question passes through here,
+  // including the quick answers (date and time, "who am I"), so the confusion
+  // check runs once per turn wherever the answer came from.
+  let confusionChecked = false;
+  res.json = (payload) => {
+    const sent = sendJson(
+      payload && typeof payload === 'object' && !Array.isArray(payload) && payload.success !== false && turnId
+        ? { ...payload, question_id: turnId }
+        : payload
+    );
+    if (!confusionChecked && req.user.role === 'Elderly' && req.user.care_space_id
+        && typeof question === 'string' && question.trim() && shouldCheckConfusion(payload)) {
+      confusionChecked = true;
+      checkConfusionInBackground({
+        careSpaceId: req.user.care_space_id,
+        userId: req.user.id,
+        rawText: nfc(question.trim()),
+        questionId: turnId,
+        tzOffset: parseTzOffset(tz_offset_minutes, 360),
+      });
+    }
+    return sent;
+  };
   if (!question || typeof question !== 'string' || !question.trim()) {
     return res.status(400).json({ error: 'question is required' });
   }
@@ -2610,87 +2731,7 @@ router.post('/', auth, async (req, res) => {
       confusion: { detected: false }
     });
 
-    if (req.user.role === 'Elderly' && !['conversational_ai', 'health_guidance', 'chitchat'].includes(intent)) {
-      (async () => {
-        try {
-          const [pastQuestions] = await pool.execute(
-            'SELECT question_text FROM ai_questions WHERE care_space_id = ? AND user_id = ? ' +
-            (questionId ? 'AND id != ? ' : '') +
-            'AND created_at >= NOW() - INTERVAL 24 HOUR ORDER BY id DESC LIMIT 50',
-            questionId ? [careSpaceId, userId, questionId] : [careSpaceId, userId]
-          );
-
-          const confusionRes = await aiClient.detectConfusion(
-            rawText,
-            pastQuestions.map(q => q.question_text),
-            tzOffset
-          );
-
-          if (confusionRes.success && confusionRes.is_confusion) {
-            const confCategory = confusionRes.disorientation_type || confusionRes.category || 'General Disorientation';
-            const confUrgency = confusionRes.urgency_level || confusionRes.urgency || 'Moderate';
-            const actionProtocol = confusionRes.action_protocol || (confusionRes.is_sundowning
-              ? 'রুমের বাতি উজ্জ্বল করে দিন, শান্ত ও পরিচিত কণ্ঠে কথা বলুন এবং প্রিয় স্মৃতিচারণমূলক গান বাজান।'
-              : '');
-
-            const [existing] = await pool.execute(
-              'SELECT id FROM confusion_events WHERE care_space_id = ? AND elderly_id = ? AND topic_name = ? AND created_at >= NOW() - INTERVAL 6 HOUR',
-              [careSpaceId, userId, confusionRes.topic]
-            );
-
-            if (existing.length === 0) {
-              const detailsPayload = JSON.stringify({
-                matched_questions: confusionRes.matched_questions || [],
-                is_sundowning: confusionRes.is_sundowning || false,
-                category: confCategory,
-                urgency: confUrgency,
-                clinical_notes: confusionRes.clinical_notes || '',
-                action_protocol: actionProtocol
-              });
-
-              const [confusionInsert] = await pool.execute(
-                'INSERT INTO confusion_events (care_space_id, elderly_id, topic_name, question_count, status, details) VALUES (?, ?, ?, ?, ?, ?)',
-                [careSpaceId, userId, confusionRes.topic, confusionRes.count, 'Active', detailsPayload]
-              );
-
-              const [caregivers] = await pool.execute(
-                `SELECT m.user_id FROM care_space_members m
-                 JOIN users u ON m.user_id = u.id
-                 WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
-                [careSpaceId]
-              );
-
-              const alertPrefix = confusionRes.is_sundowning ? '🌆 সানডাউনিং সতর্কতা' : '⚠️ বিভ্রান্তি সতর্কতা';
-              const notifTitle = `${alertPrefix} (${confUrgency} Risk)`;
-              const notifBody = confusionRes.clinical_notes
-                ? confusionRes.clinical_notes
-                : `প্রবীণ সদস্য "${confusionRes.topic}" নিয়ে স্বল্প সময়ে ${confusionRes.count} বার প্রশ্ন করেছেন।`;
-
-              for (const cg of caregivers) {
-                await pool.execute(
-                  'INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)',
-                  [cg.user_id, notifTitle, notifBody]
-                );
-              }
-
-              sendAlertPushToCaregivers(careSpaceId, {
-                type: 'CONFUSION_ALERT',
-                title: notifTitle,
-                body: notifBody,
-                data: {
-                  // Lets a tap open this event's detail in the app.
-                  event_id: String(confusionInsert.insertId),
-                  topic: confusionRes.topic,
-                  is_sundowning: confusionRes.is_sundowning ? '1' : '0',
-                },
-              }).catch(() => {});
-            }
-          }
-        } catch (confErr) {
-          console.error('[Confusion Detection Error]:', confErr.message);
-        }
-      })();
-    }
+    // Confusion is checked for every answered question (see res.json above).
     return;
   } catch (err) {
     console.error('[Ask Endpoint Error]:', err);
@@ -2699,3 +2740,4 @@ router.post('/', auth, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.shouldCheckConfusion = shouldCheckConfusion;

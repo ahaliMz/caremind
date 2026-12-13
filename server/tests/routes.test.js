@@ -59,7 +59,7 @@ Module._load = function (req) {
   if (req === '../middleware/auth') return (r, s, next) => next();
   if (req === '../middleware/requireRole') return (roles) => (r, s, next) => (roles.includes(r.user.role) ? next() : s.status(403).json({ error: 'Forbidden' }));
   if (req === '../middleware/requireOwned') return () => (r, s, next) => { r.row = r._fakeRow || { id: 10, elderly_id: 5, care_space_id: 1 }; next(); };
-  if (req === '../aiClient') return { ask: async () => ({ success: true, intent: 'question', is_grounded: false, answer: '', matches: [] }), chat: async () => ({ success: false, fallback: true }), detectConfusion: async () => ({ success: false }), understand: async () => ({ success: false }), embed: async () => ({ success: false }), remindParse: async () => ({ success: false }) };
+  if (req === '../aiClient') return { ask: async () => ({ success: true, intent: 'question', is_grounded: false, answer: '', matches: [] }), chat: async () => ({ success: false, fallback: true }), detectConfusion: async (q) => { confusionCalls.push(q); return { success: false }; }, understand: async () => ({ success: false }), embed: async () => ({ success: false }), remindParse: async () => ({ success: false }) };
   if (req === '../firebase') return { sendAlertPushToCaregivers: async () => {}, sendReminderSyncToElderly: async () => {}, sendSosAlarmToCaregivers: async () => {} };
   return origLoad.apply(this, arguments);
 };
@@ -67,6 +67,9 @@ Module._load = function (req) {
 const askRouter = require(path.join(__dirname, '../src/routes/ask'));
 const { router: medRouter } = require(path.join(__dirname, '../src/routes/medicines'));
 const spaceRouter = require(path.join(__dirname, '../src/routes/careSpaces'));
+
+// Questions the confusion check was asked about (the AI client mock records them).
+const confusionCalls = [];
 
 function runRoute(router, method, routePath, req) {
   const layer = router.stack.find(l => l.route && l.route.path === routePath && l.route.methods[method]);
@@ -101,6 +104,31 @@ function runRoute(router, method, routePath, req) {
 
   const math = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: '১০০ আর ৫০ যোগ করলে কত?', lang: 'bn' } });
   assert.ok(math.out.answer.includes('150'));
+
+  // Repeating a quick question ("what day is it?") is a classic sign of
+  // disorientation: the confusion check must run for quick answers too.
+  await new Promise((r) => setTimeout(r, 30)); // earlier turns' checks finish first
+  confusionCalls.length = 0;
+  const day = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: 'আজ কি বার?', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.strictEqual(day.out.intent, 'date_time_query');
+  await new Promise((r) => setTimeout(r, 30));
+  assert.deepStrictEqual(confusionCalls, ['আজ কি বার?']);
+
+  // Pleasantries and caregivers' questions are not checked.
+  await new Promise((r) => setTimeout(r, 30)); // earlier turns' checks finish first
+  confusionCalls.length = 0;
+  await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: 'ধন্যবাদ', lang: 'bn', tz_offset_minutes: 360 } });
+  await runRoute(askRouter, 'post', '/', { user: { id: 2, care_space_id: 1, role: 'Caregiver' }, body: { question: 'আজ কি বার?', lang: 'bn', tz_offset_minutes: 360 } });
+  await new Promise((r) => setTimeout(r, 30));
+  assert.deepStrictEqual(confusionCalls, []);
+
+  const { shouldCheckConfusion } = askRouter;
+  assert.strictEqual(shouldCheckConfusion({ success: true, intent: 'user_identity', action_taken: 'chat' }), true);
+  assert.strictEqual(shouldCheckConfusion({ success: true, intent: 'question', action_taken: null }), true);
+  assert.strictEqual(shouldCheckConfusion({ success: true, intent: 'small_talk_greeting', action_taken: 'chat' }), false);
+  assert.strictEqual(shouldCheckConfusion({ success: true, intent: 'awaiting_medicine_details', action_taken: 'ask_medicine_details' }), false);
+  assert.strictEqual(shouldCheckConfusion({ success: true, intent: 'save_memory', action_taken: 'memory_saved' }), false);
+  assert.strictEqual(shouldCheckConfusion({ success: false, intent: 'question' }), false);
 
   const delHist = await runRoute(askRouter, 'delete', '/history', { user: { id: 5, care_space_id: 1, role: 'Elderly' } });
   assert.strictEqual(delHist.code, 200);
