@@ -19,6 +19,7 @@ import '../../../sos/presentation/widgets/sos_banner.dart';
 import '../widgets/greeting_card.dart';
 import '../widgets/services_grid.dart';
 import '../widgets/voice_card.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The elderly person's single home screen (`/elderly`): no bottom
 /// navigation; everything else opens from here or from the drawer.
@@ -37,7 +38,7 @@ class ElderlyHomePage extends ConsumerWidget {
           onPressed: () => context.push(AppPaths.elderlyMenu),
         ),
         titleSpacing: 0,
-        title: Text(l10n.appName),
+        title: AppBarTitle(l10n.appName),
         actions: [
           const AppLanguageToggle(),
           IconButton(

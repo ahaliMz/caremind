@@ -17,6 +17,7 @@ import '../widgets/chat_composer.dart';
 import '../widgets/chat_skeleton.dart';
 import '../widgets/chat_thread.dart';
 import '../widgets/chat_welcome.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The assistant chat: text and voice, full screen (no bottom navigation).
 class ChatPage extends ConsumerWidget {
@@ -209,28 +210,19 @@ class _ChatTitle extends ConsumerWidget {
     );
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Flexible(
-          child: Text(
-            l10n.chatTitle,
-            overflow: TextOverflow.fade,
-            softWrap: false,
+    return AppBarTitle(
+      l10n.chatTitle,
+      trailing: Semantics(
+        label: connected ? l10n.chatStatusReady : l10n.chatStatusConnecting,
+        child: Container(
+          width: AppSizes.statusDot,
+          height: AppSizes.statusDot,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: connected ? scheme.primary : scheme.outline,
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
-        Semantics(
-          label: connected ? l10n.chatStatusReady : l10n.chatStatusConnecting,
-          child: Container(
-            width: AppSizes.statusDot,
-            height: AppSizes.statusDot,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: connected ? scheme.primary : scheme.outline,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

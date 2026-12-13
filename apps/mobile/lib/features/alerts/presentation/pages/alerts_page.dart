@@ -15,6 +15,7 @@ import '../../../../core/widgets/app_state_views.dart';
 import '../../domain/alert.dart';
 import '../state/alerts_controller.dart';
 import '../widgets/alert_card.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The alert centre: SOS, confusion and missed doses, newest first.
 /// Home tab: `/caregiver/home/alerts`, nav bar visible.
@@ -28,7 +29,7 @@ class AlertsPage extends ConsumerWidget {
     final controller = ref.read(alertsControllerProvider.notifier);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.alertsTitle),
+        title: AppBarTitle(l10n.alertsTitle),
         actions: [
           IconButton(
             tooltip: l10n.refresh,

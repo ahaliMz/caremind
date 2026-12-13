@@ -23,6 +23,7 @@ import '../../data/reports_repository_impl.dart';
 import '../../domain/adherence_report.dart';
 import '../state/report_providers.dart';
 import '../widgets/report_sections.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The 7-day adherence report (`/caregiver/home/report?elderly=`): the person
 /// is chosen with chips and kept in the link.
@@ -40,7 +41,7 @@ class AdherenceReportPage extends ConsumerWidget {
     final report = ref.watch(adherenceReportProvider(id));
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.reportTitle),
+        title: AppBarTitle(l10n.reportTitle),
         actions: [
           IconButton(
             tooltip: l10n.refresh,

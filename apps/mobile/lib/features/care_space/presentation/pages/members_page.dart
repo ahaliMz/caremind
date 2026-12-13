@@ -17,6 +17,7 @@ import '../../../auth/domain/app_user.dart';
 import '../../../auth/presentation/role_label.dart';
 import '../../domain/care_space.dart';
 import '../state/care_space_providers.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The care space, its family code and its members (`/caregiver/more/members`).
 class MembersPage extends ConsumerWidget {
@@ -34,7 +35,7 @@ class MembersPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.membersTitle)),
+      appBar: AppBar(title: AppBarTitle(l10n.membersTitle)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(

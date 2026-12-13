@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_state_views.dart';
 import '../../../auth/domain/app_user.dart';
 import '../../domain/care_space.dart';
 import '../state/care_space_providers.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// An elderly person's profile, health details and people to call
 /// (`/caregiver/more/elderly/:elderlyId`), with an edit button.
@@ -43,7 +44,7 @@ class ElderlyProfilePage extends ConsumerWidget {
         .firstOrNull;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.elderlyProfileTitle),
+        title: AppBarTitle(l10n.elderlyProfileTitle),
         actions: [
           if (person != null)
             IconButton(

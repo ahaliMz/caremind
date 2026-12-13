@@ -18,6 +18,7 @@ import '../../domain/memory.dart';
 import '../state/memories_providers.dart';
 import '../widgets/memory_card.dart';
 import '../widgets/memory_list.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The elderly person's saved memories (`/elderly/timeline`), offline-first.
 class TimelinePage extends ConsumerWidget {
@@ -29,7 +30,7 @@ class TimelinePage extends ConsumerWidget {
     final memories = ref.watch(memoriesProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.timelineTitle),
+        title: AppBarTitle(l10n.timelineTitle),
         actions: [
           const AppLanguageToggle(),
           IconButton(

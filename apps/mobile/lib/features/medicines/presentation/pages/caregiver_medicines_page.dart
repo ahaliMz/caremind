@@ -15,6 +15,7 @@ import '../../../../core/widgets/app_state_views.dart';
 import '../../domain/medicine.dart';
 import '../state/medicines_providers.dart';
 import '../widgets/caregiver_medicine_card.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The caregiver's Medicine tab (`/caregiver/medicines`): every medicine of
 /// the care space, with add, edit and delete.
@@ -28,7 +29,7 @@ class CaregiverMedicinesPage extends ConsumerWidget {
     Future<void> refresh() => ref.refresh(caregiverMedicinesProvider.future);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.medicineManagerTitle),
+        title: AppBarTitle(l10n.medicineManagerTitle),
         actions: [
           IconButton(
             tooltip: l10n.refresh,

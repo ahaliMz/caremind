@@ -19,6 +19,7 @@ import '../state/memories_providers.dart';
 import '../widgets/memory_card.dart';
 import '../widgets/memory_list.dart';
 import '../widgets/memory_texts.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The caregiver's Memory tab (`/caregiver/memories?category=`): every saved
 /// memory, filtered by category (kept in the link), with add, edit, delete.
@@ -34,7 +35,7 @@ class MemoryBankPage extends ConsumerWidget {
     final memories = ref.watch(memoriesProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.memoryBankTitle),
+        title: AppBarTitle(l10n.memoryBankTitle),
         actions: [
           IconButton(
             tooltip: l10n.refresh,

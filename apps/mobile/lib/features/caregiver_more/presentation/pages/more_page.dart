@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_nav_tile.dart';
 import '../../../alerts/presentation/state/alerts_controller.dart';
 import '../../../auth/presentation/state/session_controller.dart';
 import '../../../care_space/presentation/state/care_space_providers.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The caregiver's More tab (`/caregiver/more`): profile, family, schedules,
 /// reports and sign-out. Screens owned by the home tab open there (`go`).
@@ -24,7 +25,7 @@ class MorePage extends ConsumerWidget {
     final alerts = ref.watch(activeAlertCountProvider);
     final elderlyId = selected?.id;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.moreTitle)),
+      appBar: AppBar(title: AppBarTitle(l10n.moreTitle)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(

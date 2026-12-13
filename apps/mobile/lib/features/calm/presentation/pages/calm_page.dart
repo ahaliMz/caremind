@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../widgets/breathing_card.dart';
 import '../widgets/family_call_card.dart';
 import '../widgets/orientation_card.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The calm space: where and when "now" is, a guided breathing exercise, and the
 /// people to call. Full screen, opened from the home, the chat or the mood card.
@@ -15,7 +16,7 @@ class CalmPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.calmTitle)),
+      appBar: AppBar(title: AppBarTitle(context.l10n.calmTitle)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppSizes.chatMaxWidth),

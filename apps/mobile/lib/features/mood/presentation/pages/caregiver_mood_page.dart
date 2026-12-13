@@ -15,6 +15,7 @@ import '../../../../core/widgets/app_state_views.dart';
 import '../../domain/mood.dart';
 import '../state/mood_history_provider.dart';
 import '../widgets/mood_charts.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// One elderly person's mood over 7 or 30 days. The two ranges are in-page tabs
 /// with their own paths (/caregiver/mood/week, /caregiver/mood/month).
@@ -70,7 +71,7 @@ class _CaregiverMoodPageState extends State<CaregiverMoodPage>
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.moodTitle),
+        title: AppBarTitle(l10n.moodTitle),
         bottom: TabBar(
           controller: _tabs,
           tabs: [

@@ -10,6 +10,7 @@ import '../state/admin_providers.dart';
 import '../widgets/audit_tab.dart';
 import '../widgets/templates_tab.dart';
 import '../widgets/users_tab.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The admin panel (`/admin/users`, `/admin/audit`, `/admin/templates`): one
 /// host page, one path per tab, switched with `replace`.
@@ -68,7 +69,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
           onPressed: () => context.push(AppPaths.adminMenu(tab)),
         ),
         titleSpacing: 0,
-        title: Text(l10n.adminTitle),
+        title: AppBarTitle(l10n.adminTitle),
         actions: [
           const AppLanguageToggle(),
           IconButton(

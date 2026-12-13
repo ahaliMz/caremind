@@ -15,6 +15,7 @@ import '../../../auth/domain/app_user.dart';
 import '../../domain/my_profile.dart';
 import '../state/profile_providers.dart';
 import '../widgets/profile_form.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The signed-in person's own profile (`/elderly/profile`,
 /// `/caregiver/more/profile`, `/admin/profile`).
@@ -27,7 +28,7 @@ class ProfilePage extends ConsumerWidget {
     final profile = ref.watch(myProfileProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.profileTitle),
+        title: AppBarTitle(l10n.profileTitle),
         actions: const [
           AppLanguageToggle(),
           SizedBox(width: AppSpacing.sm),

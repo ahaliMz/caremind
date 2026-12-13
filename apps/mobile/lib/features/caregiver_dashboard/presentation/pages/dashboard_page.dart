@@ -26,6 +26,7 @@ import '../state/dashboard_providers.dart';
 import '../widgets/dashboard_cards.dart';
 import '../widgets/dashboard_tiles.dart';
 import '../widgets/elderly_header_card.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The caregiver's home tab (`/caregiver/home`): urgent alerts first, then the
 /// chosen elderly person's day at a glance.
@@ -55,17 +56,9 @@ class DashboardPage extends ConsumerWidget {
     final selected = ref.watch(selectedElderlyProvider).valueOrNull;
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.dashboardTitle),
-            Text(
-              l10n.dashboardWelcome(name),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
+        title: AppBarTitle(
+          l10n.dashboardTitle,
+          subtitle: l10n.dashboardWelcome(name),
         ),
         actions: [
           const AppLanguageToggle(),

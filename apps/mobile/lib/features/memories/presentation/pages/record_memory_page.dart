@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../domain/memory.dart';
 import '../state/memories_providers.dart';
 import '../widgets/memory_form.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// "What do you want to remember?" (`/elderly/timeline/new`, full screen):
 /// words typed or spoken, and a photo. Words save offline too.
@@ -22,7 +23,7 @@ class RecordMemoryPage extends ConsumerWidget {
     final l10n = context.l10n;
     final state = ref.watch(memoryEditorProvider(MemoryOwner.elderly));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.recordTitle)),
+      appBar: AppBar(title: AppBarTitle(l10n.recordTitle)),
       body: SafeArea(
         top: false,
         child: Center(

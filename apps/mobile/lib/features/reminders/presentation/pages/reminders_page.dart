@@ -18,6 +18,7 @@ import '../../domain/reminder.dart';
 import '../reminder_paths.dart';
 import '../state/reminders_providers.dart';
 import '../widgets/reminder_card.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// Health reminders. The caregiver's (`/caregiver/home/reminders`, nav bar
 /// visible) and the elderly person's own (`/elderly/reminders`), offline-first.
@@ -34,7 +35,7 @@ class RemindersPage extends ConsumerWidget {
     final caregiver = owner == ReminderOwner.caregiver;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.remindersTitle),
+        title: AppBarTitle(l10n.remindersTitle),
         actions: [
           if (!caregiver) ...[
             const AppLanguageToggle(),

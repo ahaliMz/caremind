@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_state_views.dart';
 import '../../domain/medicine.dart';
 import '../state/medicines_providers.dart';
 import '../widgets/dose_card.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 
 /// The elderly person's medicines for today (`/elderly/medicines`), offline
 /// first: the saved list shows with a note when the server cannot be reached.
@@ -30,7 +31,7 @@ class TodayMedicinesPage extends ConsumerWidget {
     final controller = ref.read(todayDosesProvider.notifier);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.todayMedicinesTitle),
+        title: AppBarTitle(l10n.todayMedicinesTitle),
         actions: [
           const AppLanguageToggle(),
           IconButton(

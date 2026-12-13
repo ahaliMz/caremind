@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../navigation/app_paths.dart';
 import 'app_buttons.dart';
 import 'app_state_views.dart';
+import 'app_bar_title.dart';
 
 /// The router's error page: an unknown or stale location.
 class NotFoundPage extends StatelessWidget {
@@ -14,7 +15,7 @@ class NotFoundPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.notFoundTitle)),
+      appBar: AppBar(title: AppBarTitle(l10n.notFoundTitle)),
       body: AppEmptyView(
         icon: Icons.explore_off_rounded,
         message: l10n.notFoundMessage,
