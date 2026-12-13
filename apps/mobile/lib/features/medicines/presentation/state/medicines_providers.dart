@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/cached.dart';
 import '../../../auth/presentation/state/session_controller.dart';
+import '../../data/device_medicine_alarms.dart';
 import '../../data/medicines_repository_impl.dart';
 import '../../domain/medicine.dart';
 
@@ -36,9 +39,11 @@ class TodayDosesController extends AsyncNotifier<Cached<List<TodayDose>>> {
   final _recording = <int>{};
 
   @override
-  Future<Cached<List<TodayDose>>> build() {
+  Future<Cached<List<TodayDose>>> build() async {
     ref.watch(sessionScopeProvider);
-    return ref.read(medicinesRepositoryProvider).today();
+    final today = await ref.read(medicinesRepositoryProvider).today();
+    unawaited(_syncAlarms(today));
+    return today;
   }
 
   /// Reloads; a failure keeps the list on screen.
@@ -47,6 +52,34 @@ class TodayDosesController extends AsyncNotifier<Cached<List<TodayDose>>> {
       () => ref.read(medicinesRepositoryProvider).today(),
     );
     if (next.hasValue || !state.hasValue) state = next;
+    if (next case AsyncData(:final value)) unawaited(_syncAlarms(value));
+  }
+
+  /// Every pending dose rings on this phone, including medicines a caregiver
+  /// added from their own phone. Alarms of removed schedules are cancelled,
+  /// but only when the list came from the server.
+  Future<void> _syncAlarms(Cached<List<TodayDose>> today) async {
+    final alarms = ref.read(medicineAlarmsProvider);
+    for (final dose in today.value) {
+      if (dose case TodayDose(
+        status: DoseStatus.pending,
+        scheduleId: final id?,
+        time: final time?,
+      )) {
+        await alarms.schedule(
+          scheduleId: id,
+          name: dose.name,
+          dosage: dose.dosage,
+          time: time,
+        );
+      }
+    }
+    if (!today.fromCache) {
+      await alarms.keepOnly({
+        for (final dose in today.value)
+          if (dose.scheduleId case final id?) id,
+      });
+    }
   }
 
   bool isRecording(int logId) => _recording.contains(logId);

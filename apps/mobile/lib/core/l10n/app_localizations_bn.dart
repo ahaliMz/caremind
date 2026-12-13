@@ -1856,4 +1856,180 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get switchSpaceDone => 'নতুন কেয়ার স্পেসে স্থানান্তরিত হয়েছেন।';
+
+  @override
+  String get homeQuickGlasses => 'চশমা কোথায়?';
+
+  @override
+  String get homeQuickMedicines => 'আজ কি ওষুধ?';
+
+  @override
+  String get homeQuickHowAreYou => 'কেমন আছো?';
+
+  @override
+  String homeGreetingMorning(String name) {
+    return 'শুভ সকাল, $name';
+  }
+
+  @override
+  String homeGreetingAfternoon(String name) {
+    return 'শুভ দুপুর, $name';
+  }
+
+  @override
+  String homeGreetingEvening(String name) {
+    return 'শুভ সন্ধ্যা, $name';
+  }
+
+  @override
+  String homeGreetingNight(String name) {
+    return 'শুভ রাত্রি, $name';
+  }
+
+  @override
+  String get homeNameFallback => 'শ্রদ্ধেয় সদস্য';
+
+  @override
+  String get homeHelpPrompt => 'আজ আপনাকে কীভাবে সাহায্য করতে পারি?';
+
+  @override
+  String get homeVoiceTitle => 'সরাসরি কথা বলুন';
+
+  @override
+  String get homeVoiceHint => 'মাইক্রোফোনে চাপ দিয়ে প্রশ্ন করুন';
+
+  @override
+  String get homeVoiceButton => 'মাইক চেপে কথা বলুন';
+
+  @override
+  String get homeOpenChat => 'চ্যাট';
+
+  @override
+  String get homeServicesTitle => 'প্রয়োজনীয় সেবা';
+
+  @override
+  String get homeServiceMedicines => 'আজকের ওষুধ';
+
+  @override
+  String get homeServiceMedicinesSub => 'খাওয়া, এডিট ও ডিলিট';
+
+  @override
+  String get homeServiceRecord => 'স্মৃতি লিখুন';
+
+  @override
+  String get homeServiceRecordSub => 'ছবি বা ভয়েস নোট';
+
+  @override
+  String get homeServiceTimeline => 'সংরক্ষিত স্মৃতি';
+
+  @override
+  String get homeServiceTimelineSub => 'দেখুন, এডিট ও ডিলিট';
+
+  @override
+  String get homeServiceMedicalCard => 'মেডিকেল আইডি';
+
+  @override
+  String get homeServiceMedicalCardSub => 'রক্তের গ্রুপ ও ডাক্তার';
+
+  @override
+  String get homeMenuTooltip => 'মেনু';
+
+  @override
+  String get homeMedicalCardTooltip => 'জরুরি মেডিকেল আইডি';
+
+  @override
+  String homeDrawerRole(String name) {
+    return '$name (বয়োজ্যেষ্ঠ)';
+  }
+
+  @override
+  String get homeDrawerMedicalCardSub =>
+      'রক্তের গ্রুপ, অ্যালার্জি ও জরুরি যোগাযোগ';
+
+  @override
+  String get homeDrawerProfileSub => 'নিজের তথ্য ও পাসওয়ার্ড পরিবর্তন';
+
+  @override
+  String get homeDrawerReminders => 'দৈনিক রিমাইন্ডার';
+
+  @override
+  String get homeDrawerRemindersSub => 'রিমাইন্ডার দেখুন, যোগ ও এডিট করুন';
+
+  @override
+  String get homeDrawerTimeline => 'স্মৃতি ও গুরুত্বপূর্ণ তথ্য';
+
+  @override
+  String get homeDrawerSignOutSub => 'অ্যাকাউন্ট থেকে প্রস্থান করুন';
+
+  @override
+  String get nextDoseTitle => 'পরবর্তী ওষুধের সময়';
+
+  @override
+  String nextDoseLine(String name, String time) {
+    return '$name ($time)';
+  }
+
+  @override
+  String get nextDoseTaken => 'ওষুধ খেয়েছি';
+
+  @override
+  String get nextDoseRecorded => 'ওষুধ খাওয়া সম্পন্ন হয়েছে! ভালো থাকুন।';
+
+  @override
+  String nextDoseMissed(int count) {
+    return 'আজ $countটি ওষুধ সময়মতো খাওয়া হয়নি। দেরিতে খাওয়ার আগে সেবাকারী বা ডাক্তারের পরামর্শ নিন।';
+  }
+
+  @override
+  String get nextDoseAllDone => 'আজকের কোনো ওষুধ বাকি নেই! আপনি সুস্থ আছেন।';
+
+  @override
+  String get nextDoseOffline => 'অফলাইন মোড: সংরক্ষিত ওষুধ দেখানো হচ্ছে';
+
+  @override
+  String get upcomingRemindersTitle => 'দৈনিক স্বাস্থ্য রিমাইন্ডার';
+
+  @override
+  String get upcomingRemindersManage => 'পরিচালনা';
+
+  @override
+  String get sosBannerTitle => 'জরুরি সাহায্য';
+
+  @override
+  String get sosBannerSub => 'বিপদ হলে এক চাপে পরিবারের কাছে বার্তা পাঠান';
+
+  @override
+  String get sosConfirmTitle => 'জরুরি সাহায্য চাইবেন?';
+
+  @override
+  String get sosConfirmBody =>
+      'হ্যাঁ চাপলে আপনার সেবাকারী ও পরিবারের কাছে তাৎক্ষণিক অ্যালার্ট চলে যাবে।';
+
+  @override
+  String get sosSend => 'হ্যাঁ, সাহায্য পাঠান';
+
+  @override
+  String sosCallContact(String name) {
+    return 'সরাসরি কল করুন: $name';
+  }
+
+  @override
+  String get sosCancel => 'না, বাতিল করুন';
+
+  @override
+  String get sosSent =>
+      'আপনার পরিবার ও সেবাকারীকে জরুরি অ্যালার্ট পাঠানো হয়েছে!';
+
+  @override
+  String get sosSentTitle => 'জরুরি সহায়তা';
+
+  @override
+  String get sosFailedOffline =>
+      'ইন্টারনেট না থাকায় অ্যালার্ট পাঠানো যায়নি। সরাসরি ফোন কল করুন।';
+
+  @override
+  String get sosFailed => 'অ্যালার্ট পাঠানো যায়নি। সরাসরি ফোন কল করুন।';
+
+  @override
+  String get sosCallEmergency => '৯৯৯ এ কল করুন';
 }

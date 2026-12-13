@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/cached.dart';
+import '../../../auth/domain/app_user.dart';
 import '../../../auth/presentation/state/session_controller.dart';
 import '../../data/device_reminder_alarms.dart';
 import '../../data/reminders_repository_impl.dart';
@@ -23,9 +26,11 @@ final reminderProvider = Provider.family<AsyncValue<HealthReminder?>, int>(
 
 class RemindersController extends AsyncNotifier<Cached<List<HealthReminder>>> {
   @override
-  Future<Cached<List<HealthReminder>>> build() {
+  Future<Cached<List<HealthReminder>>> build() async {
     ref.watch(sessionScopeProvider);
-    return ref.read(remindersRepositoryProvider).reminders();
+    final reminders = await ref.read(remindersRepositoryProvider).reminders();
+    unawaited(_syncAlarms(reminders));
+    return reminders;
   }
 
   /// Reloads; a failure keeps the list on screen.
@@ -34,6 +39,31 @@ class RemindersController extends AsyncNotifier<Cached<List<HealthReminder>>> {
       () => ref.read(remindersRepositoryProvider).reminders(),
     );
     if (next.hasValue || !state.hasValue) state = next;
+    if (next case AsyncData(:final value)) unawaited(_syncAlarms(value));
+  }
+
+  /// On an elderly person's phone every active reminder rings, including
+  /// ones a caregiver added; alarms of removed reminders are cancelled when
+  /// the list came from the server. A caregiver's phone never rings for them.
+  Future<void> _syncAlarms(Cached<List<HealthReminder>> reminders) async {
+    if (ref.read(currentUserProvider)?.role != UserRole.elderly) return;
+    final alarms = ref.read(reminderAlarmsProvider);
+    for (final r in reminders.value) {
+      if (r case HealthReminder(id: final id?, time: final time?)) {
+        await alarms.schedule(
+          reminderId: id,
+          title: r.title,
+          time: time,
+          repeat: r.repeat,
+        );
+      }
+    }
+    if (!reminders.fromCache) {
+      await alarms.keepOnly({
+        for (final r in reminders.value)
+          if (r.id case final id?) id,
+      });
+    }
   }
 }
 

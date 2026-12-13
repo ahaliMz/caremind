@@ -1,27 +1,57 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/l10n/l10n.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/utils/phone_dialer.dart';
-import '../../../../core/widgets/app_buttons.dart';
-import '../../../../core/widgets/app_inline_message.dart';
-import '../../domain/care_space.dart';
+import '../l10n/l10n.dart';
+import '../theme/app_spacing.dart';
+import '../utils/phone_dialer.dart';
+import 'app_buttons.dart';
+import 'app_inline_message.dart';
+
+/// What the emergency medical card shows. Empty strings are left out.
+class MedicalCardData {
+  const MedicalCardData({
+    required this.name,
+    this.age,
+    this.careLevel = '',
+    this.bloodGroup = '',
+    this.allergies = '',
+    this.chronicConditions = '',
+    this.medicalNotes = '',
+    this.emergencyContactName = '',
+    this.emergencyContactPhone = '',
+    this.primaryDoctorName = '',
+    this.primaryDoctorPhone = '',
+  });
+
+  final String name;
+  final int? age;
+
+  /// Already in the reader's language.
+  final String careLevel;
+  final String bloodGroup;
+  final String allergies;
+  final String chronicConditions;
+  final String medicalNotes;
+  final String emergencyContactName;
+  final String emergencyContactPhone;
+  final String primaryDoctorName;
+  final String primaryDoctorPhone;
+}
 
 /// The emergency medical card (ICE): blood group, allergies, conditions, notes
 /// and the people to call. Shared by the caregiver's and the elderly person's
 /// medical-card dialogs.
-class MedicalCardContent extends StatelessWidget {
-  const MedicalCardContent({super.key, required this.person});
+class AppMedicalCard extends StatelessWidget {
+  const AppMedicalCard({super.key, required this.card});
 
-  final ElderlyMember person;
+  final MedicalCardData card;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final p = person;
-    final name = p.fullName.isEmpty ? l10n.alertsUnknownPerson : p.fullName;
+    final p = card;
+    final name = p.name.isEmpty ? l10n.alertsUnknownPerson : p.name;
     final facts = [
       if (p.age case final age?) l10n.medicalCardYears(age),
       if (p.careLevel.isNotEmpty) p.careLevel,

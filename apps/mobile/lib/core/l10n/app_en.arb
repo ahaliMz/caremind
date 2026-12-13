@@ -976,5 +976,116 @@
   "switchSpaceCode": "New family code",
   "switchSpaceConfirm": "Switch space",
   "switchSpaceEmpty": "Please enter the family code.",
-  "switchSpaceDone": "You moved to the new care space."
+  "switchSpaceDone": "You moved to the new care space.",
+  "homeQuickGlasses": "Glasses?",
+  "homeQuickMedicines": "Medicines?",
+  "homeQuickHowAreYou": "How are you?",
+  "homeGreetingMorning": "Good morning, {name}",
+  "@homeGreetingMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingAfternoon": "Good afternoon, {name}",
+  "@homeGreetingAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingEvening": "Good evening, {name}",
+  "@homeGreetingEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingNight": "Good night, {name}",
+  "@homeGreetingNight": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNameFallback": "dear member",
+  "homeHelpPrompt": "How can I help you today?",
+  "homeVoiceTitle": "Talk to CareMind",
+  "homeVoiceHint": "Tap the microphone and ask anything",
+  "homeVoiceButton": "Tap and speak",
+  "homeOpenChat": "Chat",
+  "homeServicesTitle": "Quick services",
+  "homeServiceMedicines": "Today's medicines",
+  "homeServiceMedicinesSub": "Take, edit and delete",
+  "homeServiceRecord": "Save a memory",
+  "homeServiceRecordSub": "A note or a photo",
+  "homeServiceTimeline": "Saved memories",
+  "homeServiceTimelineSub": "View, edit and delete",
+  "homeServiceMedicalCard": "Medical card",
+  "homeServiceMedicalCardSub": "Blood group, allergies, contacts",
+  "homeMenuTooltip": "Menu",
+  "homeMedicalCardTooltip": "Emergency medical card",
+  "homeDrawerRole": "{name} (Elderly)",
+  "@homeDrawerRole": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDrawerMedicalCardSub": "Blood group, allergies and contacts",
+  "homeDrawerProfileSub": "Your details and password",
+  "homeDrawerReminders": "Daily reminders",
+  "homeDrawerRemindersSub": "View, add and manage reminders",
+  "homeDrawerTimeline": "Memory timeline",
+  "homeDrawerSignOutSub": "Sign out of your account",
+  "nextDoseTitle": "Next medicine",
+  "nextDoseLine": "{name} ({time})",
+  "@nextDoseLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nextDoseTaken": "I took it",
+  "nextDoseRecorded": "Medicine marked as taken. Stay well!",
+  "nextDoseMissed": "{count, plural, =1{1 dose was not taken on time today.} other{{count} doses were not taken on time today.}} Ask your caregiver or doctor before taking a late dose.",
+  "@nextDoseMissed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextDoseAllDone": "No medicines left for today. Stay healthy!",
+  "nextDoseOffline": "Offline: showing saved medicines",
+  "upcomingRemindersTitle": "Daily health reminders",
+  "upcomingRemindersManage": "Manage",
+  "sosBannerTitle": "Emergency help",
+  "sosBannerSub": "One touch sends an alert to your family and caregivers",
+  "sosConfirmTitle": "Need emergency help?",
+  "sosConfirmBody": "Tapping yes alerts your family and caregivers at once.",
+  "sosSend": "Yes, send emergency alert",
+  "sosCallContact": "Call {name} directly",
+  "@sosCallContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sosCancel": "No, cancel",
+  "sosSent": "Emergency alert sent to your family and caregivers!",
+  "sosSentTitle": "Emergency help",
+  "sosFailedOffline": "No internet connection, so the alert could not be sent. Call your caregiver directly.",
+  "sosFailed": "The alert could not be sent. Call your caregiver directly.",
+  "sosCallEmergency": "Call 999"
 }

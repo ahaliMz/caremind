@@ -53,4 +53,8 @@ class DeviceMedicineAlarms implements MedicineAlarms {
   @override
   Future<void> cancel(int scheduleId) =>
       NotificationService().cancelNotification(scheduledBase + scheduleId);
+
+  @override
+  Future<void> keepOnly(Set<int> scheduleIds) => NotificationService()
+      .syncScheduledAlarms(activeMedicineScheduleIds: scheduleIds);
 }

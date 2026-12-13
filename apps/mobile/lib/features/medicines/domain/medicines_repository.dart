@@ -38,4 +38,7 @@ abstract interface class MedicineAlarms {
   });
 
   Future<void> cancel(int scheduleId);
+
+  /// Cancels the alarms of schedules that are no longer active.
+  Future<void> keepOnly(Set<int> scheduleIds);
 }

@@ -53,4 +53,7 @@ abstract final class AppOpacity {
 
   /// Outline of a tinted banner or chip.
   static const double outline = 0.3;
+
+  /// The scrim behind a drawer (same as Material's default drawer scrim).
+  static const double scrim = 0.54;
 }

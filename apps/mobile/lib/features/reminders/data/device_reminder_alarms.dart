@@ -54,4 +54,8 @@ class DeviceReminderAlarms implements ReminderAlarms {
   @override
   Future<void> cancel(int reminderId) =>
       NotificationService().cancelNotification(notificationBase + reminderId);
+
+  @override
+  Future<void> keepOnly(Set<int> reminderIds) =>
+      NotificationService().syncScheduledAlarms(activeReminderIds: reminderIds);
 }

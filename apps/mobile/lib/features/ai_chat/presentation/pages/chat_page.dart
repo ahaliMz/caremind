@@ -111,7 +111,7 @@ class ChatPage extends ConsumerWidget {
   }
 }
 
-/// Sends the opening line once, then drops `?start=` from the location so going
+/// Sends the opening line (or starts the microphone) once, then drops `?start=` from the location so going
 /// back to this chat (or rebuilding it) never sends it again.
 class _AutoStart extends ConsumerStatefulWidget {
   const _AutoStart({required this.scope, required this.start});
@@ -130,15 +130,23 @@ class _AutoStartState extends ConsumerState<_AutoStart> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
       final l10n = context.l10n;
+      final languageCode = Localizations.localeOf(context).languageCode;
       final text = switch (widget.start) {
         ChatStart.reminisce => l10n.chatPromptReminisce,
+        ChatStart.askGlasses => l10n.chatPromptGlasses,
+        ChatStart.askMedicines => l10n.chatPromptTodayMedicine,
+        ChatStart.askHowAreYou => l10n.chatPromptHowAreYou,
+        ChatStart.listen => null,
       };
-      ref
-          .read(chatControllerProvider(widget.scope).notifier)
-          .send(
-            text,
-            languageCode: Localizations.localeOf(context).languageCode,
-          );
+      if (text == null) {
+        ref
+            .read(voiceControllerProvider(widget.scope).notifier)
+            .startListening(languageCode: languageCode);
+      } else {
+        ref
+            .read(chatControllerProvider(widget.scope).notifier)
+            .send(text, languageCode: languageCode);
+      }
       context.replace(
         AppPaths.chat(widget.scope.owner, elderlyId: widget.scope.elderlyId),
       );

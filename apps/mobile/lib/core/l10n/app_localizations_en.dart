@@ -1852,4 +1852,186 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get switchSpaceDone => 'You moved to the new care space.';
+
+  @override
+  String get homeQuickGlasses => 'Glasses?';
+
+  @override
+  String get homeQuickMedicines => 'Medicines?';
+
+  @override
+  String get homeQuickHowAreYou => 'How are you?';
+
+  @override
+  String homeGreetingMorning(String name) {
+    return 'Good morning, $name';
+  }
+
+  @override
+  String homeGreetingAfternoon(String name) {
+    return 'Good afternoon, $name';
+  }
+
+  @override
+  String homeGreetingEvening(String name) {
+    return 'Good evening, $name';
+  }
+
+  @override
+  String homeGreetingNight(String name) {
+    return 'Good night, $name';
+  }
+
+  @override
+  String get homeNameFallback => 'dear member';
+
+  @override
+  String get homeHelpPrompt => 'How can I help you today?';
+
+  @override
+  String get homeVoiceTitle => 'Talk to CareMind';
+
+  @override
+  String get homeVoiceHint => 'Tap the microphone and ask anything';
+
+  @override
+  String get homeVoiceButton => 'Tap and speak';
+
+  @override
+  String get homeOpenChat => 'Chat';
+
+  @override
+  String get homeServicesTitle => 'Quick services';
+
+  @override
+  String get homeServiceMedicines => 'Today\'s medicines';
+
+  @override
+  String get homeServiceMedicinesSub => 'Take, edit and delete';
+
+  @override
+  String get homeServiceRecord => 'Save a memory';
+
+  @override
+  String get homeServiceRecordSub => 'A note or a photo';
+
+  @override
+  String get homeServiceTimeline => 'Saved memories';
+
+  @override
+  String get homeServiceTimelineSub => 'View, edit and delete';
+
+  @override
+  String get homeServiceMedicalCard => 'Medical card';
+
+  @override
+  String get homeServiceMedicalCardSub => 'Blood group, allergies, contacts';
+
+  @override
+  String get homeMenuTooltip => 'Menu';
+
+  @override
+  String get homeMedicalCardTooltip => 'Emergency medical card';
+
+  @override
+  String homeDrawerRole(String name) {
+    return '$name (Elderly)';
+  }
+
+  @override
+  String get homeDrawerMedicalCardSub => 'Blood group, allergies and contacts';
+
+  @override
+  String get homeDrawerProfileSub => 'Your details and password';
+
+  @override
+  String get homeDrawerReminders => 'Daily reminders';
+
+  @override
+  String get homeDrawerRemindersSub => 'View, add and manage reminders';
+
+  @override
+  String get homeDrawerTimeline => 'Memory timeline';
+
+  @override
+  String get homeDrawerSignOutSub => 'Sign out of your account';
+
+  @override
+  String get nextDoseTitle => 'Next medicine';
+
+  @override
+  String nextDoseLine(String name, String time) {
+    return '$name ($time)';
+  }
+
+  @override
+  String get nextDoseTaken => 'I took it';
+
+  @override
+  String get nextDoseRecorded => 'Medicine marked as taken. Stay well!';
+
+  @override
+  String nextDoseMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses were not taken on time today.',
+      one: '1 dose was not taken on time today.',
+    );
+    return '$_temp0 Ask your caregiver or doctor before taking a late dose.';
+  }
+
+  @override
+  String get nextDoseAllDone => 'No medicines left for today. Stay healthy!';
+
+  @override
+  String get nextDoseOffline => 'Offline: showing saved medicines';
+
+  @override
+  String get upcomingRemindersTitle => 'Daily health reminders';
+
+  @override
+  String get upcomingRemindersManage => 'Manage';
+
+  @override
+  String get sosBannerTitle => 'Emergency help';
+
+  @override
+  String get sosBannerSub =>
+      'One touch sends an alert to your family and caregivers';
+
+  @override
+  String get sosConfirmTitle => 'Need emergency help?';
+
+  @override
+  String get sosConfirmBody =>
+      'Tapping yes alerts your family and caregivers at once.';
+
+  @override
+  String get sosSend => 'Yes, send emergency alert';
+
+  @override
+  String sosCallContact(String name) {
+    return 'Call $name directly';
+  }
+
+  @override
+  String get sosCancel => 'No, cancel';
+
+  @override
+  String get sosSent => 'Emergency alert sent to your family and caregivers!';
+
+  @override
+  String get sosSentTitle => 'Emergency help';
+
+  @override
+  String get sosFailedOffline =>
+      'No internet connection, so the alert could not be sent. Call your caregiver directly.';
+
+  @override
+  String get sosFailed =>
+      'The alert could not be sent. Call your caregiver directly.';
+
+  @override
+  String get sosCallEmergency => 'Call 999';
 }

@@ -80,4 +80,8 @@ class FakeReminderAlarms implements ReminderAlarms {
 
   @override
   Future<void> cancel(int reminderId) async => calls.add('cancel:$reminderId');
+
+  @override
+  Future<void> keepOnly(Set<int> reminderIds) async =>
+      calls.add('keep:${(reminderIds.toList()..sort()).join(',')}');
 }

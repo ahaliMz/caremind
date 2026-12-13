@@ -32,4 +32,7 @@ abstract interface class ReminderAlarms {
   });
 
   Future<void> cancel(int reminderId);
+
+  /// Cancels the alarms of reminders that are no longer active.
+  Future<void> keepOnly(Set<int> reminderIds);
 }

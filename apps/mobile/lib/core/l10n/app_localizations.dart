@@ -3457,6 +3457,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You moved to the new care space.'**
   String get switchSpaceDone;
+
+  /// No description provided for @homeQuickGlasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Glasses?'**
+  String get homeQuickGlasses;
+
+  /// No description provided for @homeQuickMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines?'**
+  String get homeQuickMedicines;
+
+  /// No description provided for @homeQuickHowAreYou.
+  ///
+  /// In en, this message translates to:
+  /// **'How are you?'**
+  String get homeQuickHowAreYou;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}'**
+  String homeGreetingMorning(String name);
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String homeGreetingAfternoon(String name);
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}'**
+  String homeGreetingEvening(String name);
+
+  /// No description provided for @homeGreetingNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Good night, {name}'**
+  String homeGreetingNight(String name);
+
+  /// No description provided for @homeNameFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'dear member'**
+  String get homeNameFallback;
+
+  /// No description provided for @homeHelpPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I help you today?'**
+  String get homeHelpPrompt;
+
+  /// No description provided for @homeVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to CareMind'**
+  String get homeVoiceTitle;
+
+  /// No description provided for @homeVoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the microphone and ask anything'**
+  String get homeVoiceHint;
+
+  /// No description provided for @homeVoiceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap and speak'**
+  String get homeVoiceButton;
+
+  /// No description provided for @homeOpenChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get homeOpenChat;
+
+  /// No description provided for @homeServicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick services'**
+  String get homeServicesTitle;
+
+  /// No description provided for @homeServiceMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s medicines'**
+  String get homeServiceMedicines;
+
+  /// No description provided for @homeServiceMedicinesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Take, edit and delete'**
+  String get homeServiceMedicinesSub;
+
+  /// No description provided for @homeServiceRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a memory'**
+  String get homeServiceRecord;
+
+  /// No description provided for @homeServiceRecordSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A note or a photo'**
+  String get homeServiceRecordSub;
+
+  /// No description provided for @homeServiceTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved memories'**
+  String get homeServiceTimeline;
+
+  /// No description provided for @homeServiceTimelineSub.
+  ///
+  /// In en, this message translates to:
+  /// **'View, edit and delete'**
+  String get homeServiceTimelineSub;
+
+  /// No description provided for @homeServiceMedicalCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical card'**
+  String get homeServiceMedicalCard;
+
+  /// No description provided for @homeServiceMedicalCardSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood group, allergies, contacts'**
+  String get homeServiceMedicalCardSub;
+
+  /// No description provided for @homeMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get homeMenuTooltip;
+
+  /// No description provided for @homeMedicalCardTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency medical card'**
+  String get homeMedicalCardTooltip;
+
+  /// No description provided for @homeDrawerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (Elderly)'**
+  String homeDrawerRole(String name);
+
+  /// No description provided for @homeDrawerMedicalCardSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood group, allergies and contacts'**
+  String get homeDrawerMedicalCardSub;
+
+  /// No description provided for @homeDrawerProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details and password'**
+  String get homeDrawerProfileSub;
+
+  /// No description provided for @homeDrawerReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminders'**
+  String get homeDrawerReminders;
+
+  /// No description provided for @homeDrawerRemindersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'View, add and manage reminders'**
+  String get homeDrawerRemindersSub;
+
+  /// No description provided for @homeDrawerTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory timeline'**
+  String get homeDrawerTimeline;
+
+  /// No description provided for @homeDrawerSignOutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of your account'**
+  String get homeDrawerSignOutSub;
+
+  /// No description provided for @nextDoseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next medicine'**
+  String get nextDoseTitle;
+
+  /// No description provided for @nextDoseLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({time})'**
+  String nextDoseLine(String name, String time);
+
+  /// No description provided for @nextDoseTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'I took it'**
+  String get nextDoseTaken;
+
+  /// No description provided for @nextDoseRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine marked as taken. Stay well!'**
+  String get nextDoseRecorded;
+
+  /// No description provided for @nextDoseMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dose was not taken on time today.} other{{count} doses were not taken on time today.}} Ask your caregiver or doctor before taking a late dose.'**
+  String nextDoseMissed(int count);
+
+  /// No description provided for @nextDoseAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines left for today. Stay healthy!'**
+  String get nextDoseAllDone;
+
+  /// No description provided for @nextDoseOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: showing saved medicines'**
+  String get nextDoseOffline;
+
+  /// No description provided for @upcomingRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily health reminders'**
+  String get upcomingRemindersTitle;
+
+  /// No description provided for @upcomingRemindersManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get upcomingRemindersManage;
+
+  /// No description provided for @sosBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency help'**
+  String get sosBannerTitle;
+
+  /// No description provided for @sosBannerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One touch sends an alert to your family and caregivers'**
+  String get sosBannerSub;
+
+  /// No description provided for @sosConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Need emergency help?'**
+  String get sosConfirmTitle;
+
+  /// No description provided for @sosConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tapping yes alerts your family and caregivers at once.'**
+  String get sosConfirmBody;
+
+  /// No description provided for @sosSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, send emergency alert'**
+  String get sosSend;
+
+  /// No description provided for @sosCallContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name} directly'**
+  String sosCallContact(String name);
+
+  /// No description provided for @sosCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'No, cancel'**
+  String get sosCancel;
+
+  /// No description provided for @sosSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency alert sent to your family and caregivers!'**
+  String get sosSent;
+
+  /// No description provided for @sosSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency help'**
+  String get sosSentTitle;
+
+  /// No description provided for @sosFailedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection, so the alert could not be sent. Call your caregiver directly.'**
+  String get sosFailedOffline;
+
+  /// No description provided for @sosFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The alert could not be sent. Call your caregiver directly.'**
+  String get sosFailed;
+
+  /// No description provided for @sosCallEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Call 999'**
+  String get sosCallEmergency;
 }
 
 class _AppLocalizationsDelegate

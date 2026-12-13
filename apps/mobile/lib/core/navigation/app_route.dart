@@ -134,6 +134,26 @@ GoRoute appSheetRoute({
   );
 }
 
+/// A drawer route on the root navigator (CLAUDE.md 9C-E.7), mounted under the
+/// screen that shows the menu button. Never use `Scaffold.drawer`.
+GoRoute appDrawerRoute({
+  required String path,
+  required GoRouterWidgetBuilder builder,
+  bool fromEnd = false,
+  List<RouteBase> routes = const [],
+}) {
+  return GoRoute(
+    path: path,
+    parentNavigatorKey: rootNavigatorKey,
+    pageBuilder: (context, state) => DrawerPage<Object?>(
+      key: state.pageKey,
+      fromEnd: fromEnd,
+      child: builder(context, state),
+    ),
+    routes: routes,
+  );
+}
+
 /// Close or back: pop when there is a page beneath, otherwise go to [fallback].
 void popOrGo(BuildContext context, String fallback) {
   if (context.canPop()) {

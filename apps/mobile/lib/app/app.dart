@@ -5,6 +5,7 @@ import '../core/l10n/l10n.dart';
 import '../core/responsive/text_scale.dart';
 import '../core/l10n/locale_provider.dart';
 import '../theme.dart';
+import 'offline_sync.dart';
 import 'router.dart';
 
 class CareMindApp extends ConsumerWidget {
@@ -23,8 +24,9 @@ class CareMindApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       // The single global text-scale clamp (CLAUDE.md 9A-C).
-      builder: (context, child) =>
-          GlobalTextScaleClamp(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => OfflineSyncOnResume(
+        child: GlobalTextScaleClamp(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

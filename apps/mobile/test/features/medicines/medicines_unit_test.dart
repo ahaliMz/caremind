@@ -250,14 +250,33 @@ void main() {
 
   group('today\'s doses', () {
     late FakeMedicinesRepository repo;
+    late FakeMedicineAlarms alarms;
     late ProviderContainer container;
 
     setUp(() {
       repo = FakeMedicinesRepository();
+      alarms = FakeMedicineAlarms();
       container = ProviderContainer(
-        overrides: [medicinesRepositoryProvider.overrideWithValue(repo)],
+        overrides: [
+          medicinesRepositoryProvider.overrideWithValue(repo),
+          medicineAlarmsProvider.overrideWithValue(alarms),
+        ],
       );
       addTearDown(container.dispose);
+    });
+
+    test('loading rings pending doses and drops stale alarms', () async {
+      final today = await container.read(todayDosesProvider.future);
+      await pumpEventQueue();
+      final pending = [
+        for (final d in today.value)
+          if (d.status == DoseStatus.pending && d.scheduleId != null) d,
+      ];
+      expect(
+        alarms.calls.where((c) => c.startsWith('schedule:')),
+        hasLength(pending.length),
+      );
+      expect(alarms.calls.last, startsWith('keep:'));
     });
 
     test(

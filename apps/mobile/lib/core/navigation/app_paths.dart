@@ -19,15 +19,21 @@ enum MoodRange {
 
 /// Something the chat does by itself when it opens (from a home-screen card).
 enum ChatStart {
-  reminisce('reminisce');
+  reminisce('reminisce'),
+
+  /// The microphone starts at once (the home's "tap and speak").
+  listen('listen'),
+
+  /// The home's quick questions.
+  askGlasses('glasses'),
+  askMedicines('medicines'),
+  askHowAreYou('how-are-you');
 
   const ChatStart(this.wire);
   final String wire;
 
-  static ChatStart? fromQuery(String? value) => switch (value) {
-    'reminisce' => ChatStart.reminisce,
-    _ => null,
-  };
+  static ChatStart? fromQuery(String? value) =>
+      values.where((s) => s.wire == value).firstOrNull;
 }
 
 /// The two in-page tabs of the sign-in page.
@@ -98,6 +104,16 @@ abstract final class AppPaths {
   static String elderlyMemoryPhoto(int memoryId) =>
       '$elderlyTimeline/$memoryId/photo';
   static const elderlyProfile = '$elderlyHome/profile';
+
+  /// The elderly home's drawer and its sign-out confirmation.
+  static const elderlyMenu = '$elderlyHome/menu';
+  static const elderlyMenuSignOut = '$elderlyMenu/sign-out';
+
+  /// The person's own emergency medical card (dialog over the home).
+  static const elderlyMedicalCard = '$elderlyHome/medical-card';
+
+  /// Asking for emergency help (sheet over the home).
+  static const elderlySos = '$elderlyHome/sos';
 
   /// Join another care space with a family code (dialog over the profile).
   static const elderlyProfileSwitchSpace = '$elderlyProfile/switch-space';
