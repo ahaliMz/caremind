@@ -175,6 +175,8 @@ abstract final class AppPaths {
   static const caregiverSignOut = '$caregiverMore/sign-out';
   static String caregiverElderlyProfile(int elderlyId) =>
       '$caregiverMore/elderly/$elderlyId';
+  static String caregiverElderlyMedicalEdit(int elderlyId) =>
+      '${caregiverElderlyProfile(elderlyId)}/edit';
 
   /// Query parameter naming the elderly person a caregiver screen is about.
   static const elderlyParam = 'elderly';

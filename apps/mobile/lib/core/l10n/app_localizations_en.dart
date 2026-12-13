@@ -1552,4 +1552,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordFromGallery => 'From Gallery';
+
+  @override
+  String get membersTitle => 'Care Space Members';
+
+  @override
+  String get membersSpaceFallback => 'Our Care Space';
+
+  @override
+  String membersTotal(int count) {
+    return 'Total active members: $count';
+  }
+
+  @override
+  String get familyCodeTitle => 'Family Connect Code';
+
+  @override
+  String get familyCodeCopy => 'Copy Code';
+
+  @override
+  String get familyCodeHelp =>
+      'When a new member signs up, entering this code will instantly connect them to this Care Space.';
+
+  @override
+  String get memberUserFallback => 'User';
+
+  @override
+  String get memberActive => 'Active Member';
+
+  @override
+  String get roleElderly => 'Elderly';
+
+  @override
+  String get roleCaregiver => 'Caregiver';
+
+  @override
+  String get roleDoctor => 'Doctor';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get roleMember => 'Member';
+
+  @override
+  String get elderlyProfileTitle => 'Elderly Profile';
+
+  @override
+  String get elderlyEditMedical => 'Edit Medical Details';
+
+  @override
+  String get elderlyAgeUnknown => 'Age not set';
+
+  @override
+  String elderlySpaceLine(String age, String space) {
+    return '$age • Space: $space';
+  }
+
+  @override
+  String get careLevelIndependent => 'Independent';
+
+  @override
+  String get careLevelReminders => 'Regular Reminders Needed';
+
+  @override
+  String get careLevelFull => 'Full Monitor Needed';
+
+  @override
+  String get elderlyMedicalSection => 'Medical & Health Condition';
+
+  @override
+  String get elderlyCondition => 'Condition';
+
+  @override
+  String get elderlyBloodGroup => 'Blood Group';
+
+  @override
+  String get elderlyAllergies => 'Allergies';
+
+  @override
+  String get elderlyChronic => 'Chronic Conditions';
+
+  @override
+  String get elderlyEmail => 'Email';
+
+  @override
+  String get elderlyPhone => 'Phone';
+
+  @override
+  String get elderlyContactsSection => 'Emergency Contacts';
+
+  @override
+  String elderlyContactSelf(String name) {
+    return '$name - Elderly';
+  }
+
+  @override
+  String elderlyContactCaregiver(String name) {
+    return '$name - Caregiver';
+  }
+
+  @override
+  String get nationalEmergency => 'National Emergency Line';
+
+  @override
+  String get elderlyNoneTitle => 'No Elderly Member Connected Yet';
+
+  @override
+  String get medicalEditTitle => 'Edit Medical Details';
+
+  @override
+  String get medicalEmergencyName => 'Emergency Contact Name';
+
+  @override
+  String get medicalEmergencyPhone => 'Emergency Phone';
+
+  @override
+  String get medicalDoctorName => 'Primary Doctor Name';
+
+  @override
+  String get medicalDoctorPhone => 'Doctor Phone';
+
+  @override
+  String get medicalNotes => 'Medical Notes';
+
+  @override
+  String get medicalSaved => 'Medical profile updated.';
 }

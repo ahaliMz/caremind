@@ -40,9 +40,28 @@ class FakeCareSpaceRepository implements CareSpaceRepository {
   Future<CareSpace> current() async =>
       const CareSpace(id: 1, name: 'Rahman Family', familyCode: 'CARE-7KQ2PM');
 
+  final medicalSaves = <int>[];
+
+  @override
+  Future<void> updateMedical(int elderlyId, MedicalDetails details) async {
+    medicalSaves.add(elderlyId);
+    people = [
+      for (final p in people)
+        if (p.id == elderlyId)
+          p.copyWith(bloodGroup: details.bloodGroup)
+        else
+          p,
+    ];
+  }
+
   @override
   Future<List<CareMember>> members() async => const [
-    CareMember(id: 2, role: UserRole.caregiver, firstName: 'Nira'),
+    CareMember(
+      id: 2,
+      role: UserRole.caregiver,
+      firstName: 'Nira',
+      phone: '01700000000',
+    ),
     CareMember(id: 5, role: UserRole.elderly, firstName: 'Rahim'),
   ];
 }

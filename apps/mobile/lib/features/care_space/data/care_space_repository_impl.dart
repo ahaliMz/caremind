@@ -82,4 +82,23 @@ class CareSpaceRepositoryImpl implements CareSpaceRepository {
       for (final row in _maps(res.data)) CareMemberDto.fromJson(row).toDomain(),
     ];
   });
+
+  @override
+  Future<void> updateMedical(int elderlyId, MedicalDetails d) =>
+      _guard('Saving the medical card', () async {
+        await _dio.patch<Object?>(
+          '/care-spaces/current/elderly',
+          data: {
+            'elderly_id': elderlyId,
+            'blood_group': d.bloodGroup.trim(),
+            'allergies': d.allergies.trim(),
+            'chronic_conditions': d.chronicConditions.trim(),
+            'emergency_contact_name': d.emergencyContactName.trim(),
+            'emergency_contact_phone': d.emergencyContactPhone.trim(),
+            'primary_doctor_name': d.primaryDoctorName.trim(),
+            'primary_doctor_phone': d.primaryDoctorPhone.trim(),
+            'medical_notes': d.medicalNotes.trim(),
+          },
+        );
+      });
 }

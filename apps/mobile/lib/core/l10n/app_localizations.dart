@@ -2905,6 +2905,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From Gallery'**
   String get recordFromGallery;
+
+  /// No description provided for @membersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Care Space Members'**
+  String get membersTitle;
+
+  /// No description provided for @membersSpaceFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Our Care Space'**
+  String get membersSpaceFallback;
+
+  /// No description provided for @membersTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total active members: {count}'**
+  String membersTotal(int count);
+
+  /// No description provided for @familyCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Connect Code'**
+  String get familyCodeTitle;
+
+  /// No description provided for @familyCodeCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Code'**
+  String get familyCodeCopy;
+
+  /// No description provided for @familyCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new member signs up, entering this code will instantly connect them to this Care Space.'**
+  String get familyCodeHelp;
+
+  /// No description provided for @memberUserFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get memberUserFallback;
+
+  /// No description provided for @memberActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Member'**
+  String get memberActive;
+
+  /// No description provided for @roleElderly.
+  ///
+  /// In en, this message translates to:
+  /// **'Elderly'**
+  String get roleElderly;
+
+  /// No description provided for @roleCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver'**
+  String get roleCaregiver;
+
+  /// No description provided for @roleDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get roleDoctor;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// No description provided for @roleMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get roleMember;
+
+  /// No description provided for @elderlyProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Elderly Profile'**
+  String get elderlyProfileTitle;
+
+  /// No description provided for @elderlyEditMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Medical Details'**
+  String get elderlyEditMedical;
+
+  /// No description provided for @elderlyAgeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Age not set'**
+  String get elderlyAgeUnknown;
+
+  /// No description provided for @elderlySpaceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{age} • Space: {space}'**
+  String elderlySpaceLine(String age, String space);
+
+  /// No description provided for @careLevelIndependent.
+  ///
+  /// In en, this message translates to:
+  /// **'Independent'**
+  String get careLevelIndependent;
+
+  /// No description provided for @careLevelReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular Reminders Needed'**
+  String get careLevelReminders;
+
+  /// No description provided for @careLevelFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Monitor Needed'**
+  String get careLevelFull;
+
+  /// No description provided for @elderlyMedicalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical & Health Condition'**
+  String get elderlyMedicalSection;
+
+  /// No description provided for @elderlyCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get elderlyCondition;
+
+  /// No description provided for @elderlyBloodGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood Group'**
+  String get elderlyBloodGroup;
+
+  /// No description provided for @elderlyAllergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies'**
+  String get elderlyAllergies;
+
+  /// No description provided for @elderlyChronic.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronic Conditions'**
+  String get elderlyChronic;
+
+  /// No description provided for @elderlyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get elderlyEmail;
+
+  /// No description provided for @elderlyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get elderlyPhone;
+
+  /// No description provided for @elderlyContactsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Contacts'**
+  String get elderlyContactsSection;
+
+  /// No description provided for @elderlyContactSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} - Elderly'**
+  String elderlyContactSelf(String name);
+
+  /// No description provided for @elderlyContactCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} - Caregiver'**
+  String elderlyContactCaregiver(String name);
+
+  /// No description provided for @nationalEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'National Emergency Line'**
+  String get nationalEmergency;
+
+  /// No description provided for @elderlyNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Elderly Member Connected Yet'**
+  String get elderlyNoneTitle;
+
+  /// No description provided for @medicalEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Medical Details'**
+  String get medicalEditTitle;
+
+  /// No description provided for @medicalEmergencyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Contact Name'**
+  String get medicalEmergencyName;
+
+  /// No description provided for @medicalEmergencyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Phone'**
+  String get medicalEmergencyPhone;
+
+  /// No description provided for @medicalDoctorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Doctor Name'**
+  String get medicalDoctorName;
+
+  /// No description provided for @medicalDoctorPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor Phone'**
+  String get medicalDoctorPhone;
+
+  /// No description provided for @medicalNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Notes'**
+  String get medicalNotes;
+
+  /// No description provided for @medicalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical profile updated.'**
+  String get medicalSaved;
 }
 
 class _AppLocalizationsDelegate

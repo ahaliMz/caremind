@@ -1555,4 +1555,130 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get recordFromGallery => 'গ্যালারি থেকে';
+
+  @override
+  String get membersTitle => 'সদস্যবৃন্দ';
+
+  @override
+  String get membersSpaceFallback => 'আমাদের কেয়ার স্পেস';
+
+  @override
+  String membersTotal(int count) {
+    return 'মোট সক্রিয় সদস্য: $count জন';
+  }
+
+  @override
+  String get familyCodeTitle => 'পারিবারিক কানেক্ট কোড';
+
+  @override
+  String get familyCodeCopy => 'কপি করুন';
+
+  @override
+  String get familyCodeHelp =>
+      'নতুন কোনো সদস্য সাইন-আপ করার সময় এই কোডটি ব্যবহার করলে স্বয়ংক্রিয়ভাবে আপনার সাথে যুক্ত হতে পারবেন।';
+
+  @override
+  String get memberUserFallback => 'ব্যবহারকারী';
+
+  @override
+  String get memberActive => 'অ্যাক্টিভ সদস্য';
+
+  @override
+  String get roleElderly => 'বয়োজ্যেষ্ঠ';
+
+  @override
+  String get roleCaregiver => 'সেবাকারী';
+
+  @override
+  String get roleDoctor => 'ডাক্তার';
+
+  @override
+  String get roleAdmin => 'অ্যাডমিন';
+
+  @override
+  String get roleMember => 'সদস্য';
+
+  @override
+  String get elderlyProfileTitle => 'বয়োজ্যেষ্ঠের প্রোফাইল';
+
+  @override
+  String get elderlyEditMedical => 'মেডিকেল তথ্য এডিট';
+
+  @override
+  String get elderlyAgeUnknown => 'বয়স সংরক্ষিত নয়';
+
+  @override
+  String elderlySpaceLine(String age, String space) {
+    return '$age • কেয়ার স্পেস: $space';
+  }
+
+  @override
+  String get careLevelIndependent => 'স্বাভাবিক ও স্বাধীন';
+
+  @override
+  String get careLevelReminders => 'নিয়মিত রিমাইন্ডার প্রয়োজন';
+
+  @override
+  String get careLevelFull => 'সার্বক্ষণিক নজরদারি প্রয়োজন';
+
+  @override
+  String get elderlyMedicalSection => 'চিকিৎসা ও স্বাস্থ্য পরিস্থিতি';
+
+  @override
+  String get elderlyCondition => 'প্রধান অবস্থা';
+
+  @override
+  String get elderlyBloodGroup => 'রক্তের গ্রুপ';
+
+  @override
+  String get elderlyAllergies => 'অ্যালার্জি';
+
+  @override
+  String get elderlyChronic => 'দীর্ঘমেয়াদী রোগ';
+
+  @override
+  String get elderlyEmail => 'ইমেইল ঠিকানা';
+
+  @override
+  String get elderlyPhone => 'ফোন নম্বর';
+
+  @override
+  String get elderlyContactsSection => 'জরুরি যোগাযোগ';
+
+  @override
+  String elderlyContactSelf(String name) {
+    return '$name - বয়োজ্যেষ্ঠ';
+  }
+
+  @override
+  String elderlyContactCaregiver(String name) {
+    return '$name - সেবাকারী';
+  }
+
+  @override
+  String get nationalEmergency => 'জাতীয় জরুরি সেবা';
+
+  @override
+  String get elderlyNoneTitle => 'কোনো বয়োজ্যেষ্ঠ সদস্য যুক্ত হননি';
+
+  @override
+  String get medicalEditTitle => 'মেডিকেল তথ্য এডিট';
+
+  @override
+  String get medicalEmergencyName => 'জরুরি যোগাযোগের নাম';
+
+  @override
+  String get medicalEmergencyPhone => 'জরুরি ফোন নম্বর';
+
+  @override
+  String get medicalDoctorName => 'প্রাথমিক চিকিৎসকের নাম';
+
+  @override
+  String get medicalDoctorPhone => 'চিকিৎসকের ফোন নম্বর';
+
+  @override
+  String get medicalNotes => 'চিকিৎসা নোট';
+
+  @override
+  String get medicalSaved => 'মেডিকেল তথ্য আপডেট হয়েছে।';
 }

@@ -6,11 +6,10 @@ import '../core/animations/fade_through_indexed_stack.dart';
 import '../core/navigation/tab_reselect.dart';
 import '../features/alerts/presentation/alerts_routes.dart';
 import '../features/auth/presentation/modals/sign_out_dialog.dart';
+import '../features/care_space/presentation/care_space_routes.dart';
 import '../features/care_space/presentation/modals/medical_card_dialog.dart';
 import '../features/caregiver_dashboard/presentation/pages/dashboard_page.dart';
 import '../features/caregiver_more/presentation/pages/more_page.dart';
-import '../screens/caregiver_elderly_detail_screen.dart';
-import '../screens/caregiver_members_screen.dart';
 import 'caregiver_shell.dart';
 import '../core/navigation/app_paths.dart';
 import '../core/navigation/app_route.dart';
@@ -165,18 +164,7 @@ GoRouter createAppRouter({
                     path: 'profile',
                     builder: (_, _) => const MyProfileScreen(),
                   ),
-                  appRoute(
-                    path: 'members',
-                    builder: (_, _) => const CaregiverMembersScreen(),
-                  ),
-                  appRoute(
-                    path: 'elderly/:elderlyId',
-                    builder: (_, s) => CaregiverElderlyDetailScreen(
-                      elderlyId: int.tryParse(
-                        s.pathParameters['elderlyId'] ?? '',
-                      ),
-                    ),
-                  ),
+                  ...careSpaceRoutes(),
                   appDialogRoute(
                     path: 'sign-out',
                     builder: (_, _) => const SignOutDialog(),

@@ -799,5 +799,75 @@
   "recordExampleKey": "Door key is on top of the wardrobe",
   "recordExampleWater": "Drank water after taking blood pressure medicine",
   "recordSave": "Save Memory",
-  "recordFromGallery": "From Gallery"
+  "recordFromGallery": "From Gallery",
+  "membersTitle": "Care Space Members",
+  "membersSpaceFallback": "Our Care Space",
+  "membersTotal": "Total active members: {count}",
+  "@membersTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "familyCodeTitle": "Family Connect Code",
+  "familyCodeCopy": "Copy Code",
+  "familyCodeHelp": "When a new member signs up, entering this code will instantly connect them to this Care Space.",
+  "memberUserFallback": "User",
+  "memberActive": "Active Member",
+  "roleElderly": "Elderly",
+  "roleCaregiver": "Caregiver",
+  "roleDoctor": "Doctor",
+  "roleAdmin": "Admin",
+  "roleMember": "Member",
+  "elderlyProfileTitle": "Elderly Profile",
+  "elderlyEditMedical": "Edit Medical Details",
+  "elderlyAgeUnknown": "Age not set",
+  "elderlySpaceLine": "{age} • Space: {space}",
+  "@elderlySpaceLine": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      },
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "careLevelIndependent": "Independent",
+  "careLevelReminders": "Regular Reminders Needed",
+  "careLevelFull": "Full Monitor Needed",
+  "elderlyMedicalSection": "Medical & Health Condition",
+  "elderlyCondition": "Condition",
+  "elderlyBloodGroup": "Blood Group",
+  "elderlyAllergies": "Allergies",
+  "elderlyChronic": "Chronic Conditions",
+  "elderlyEmail": "Email",
+  "elderlyPhone": "Phone",
+  "elderlyContactsSection": "Emergency Contacts",
+  "elderlyContactSelf": "{name} - Elderly",
+  "@elderlyContactSelf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "elderlyContactCaregiver": "{name} - Caregiver",
+  "@elderlyContactCaregiver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nationalEmergency": "National Emergency Line",
+  "elderlyNoneTitle": "No Elderly Member Connected Yet",
+  "medicalEditTitle": "Edit Medical Details",
+  "medicalEmergencyName": "Emergency Contact Name",
+  "medicalEmergencyPhone": "Emergency Phone",
+  "medicalDoctorName": "Primary Doctor Name",
+  "medicalDoctorPhone": "Doctor Phone",
+  "medicalNotes": "Medical Notes",
+  "medicalSaved": "Medical profile updated."
 }
