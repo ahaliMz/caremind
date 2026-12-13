@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/count_up_text.dart';
+import '../../../../core/animations/fade_through_switcher.dart';
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -11,6 +15,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_dialer.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_select_chip.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../care_space/presentation/state/care_space_providers.dart';
@@ -77,20 +82,37 @@ class AdherenceReportPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],
-              switch (report) {
-                AsyncValue(:final value?) => _Report(
-                  report: value,
-                  elderlyId: id,
+              // Another person swaps the whole report pane (9D-B.2).
+              FadeThroughSwitcher(
+                index: people.indexWhere((p) => p.id == id),
+                child: AppStateSwitcher(
+                  state: ViewState.of(report),
+                  child: switch (report) {
+                    AsyncValue(valueOrNull: final value?) => RevealScope(
+                      child: _Report(report: value, elderlyId: id),
+                    ),
+                    AsyncValue(:final error?) => AppErrorView(
+                      message: failureMessage(l10n, Failure.from(error)),
+                      onRetry: () =>
+                          ref.invalidate(adherenceReportProvider(id)),
+                    ),
+                    _ => const AppSkeleton(
+                      child: IgnorePointer(
+                        child: _Report(
+                          report: AdherenceReport(
+                            patientName: 'Xxxxx Xxxxxxx',
+                            spaceName: 'Xxxxx Xxxxxx',
+                            totalDoses: 14,
+                            takenDoses: 12,
+                            adherenceRate: 86,
+                          ),
+                          elderlyId: null,
+                        ),
+                      ),
+                    ),
+                  },
                 ),
-                AsyncValue(:final error?) => AppErrorView(
-                  message: failureMessage(l10n, Failure.from(error)),
-                  onRetry: () => ref.invalidate(adherenceReportProvider(id)),
-                ),
-                _ => const Padding(
-                  padding: EdgeInsets.all(AppSpacing.xl),
-                  child: Center(child: CircularProgressIndicator.adaptive()),
-                ),
-              },
+              ),
             ],
           ),
         ),
@@ -115,7 +137,7 @@ class _Report extends StatelessWidget {
         : r.recommendationBn;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: StaggeredReveal.wrapAll([
         Text(
           r.patientName.isEmpty ? l10n.alertsUnknownPerson : r.patientName,
           style: theme.textTheme.headlineSmall,
@@ -153,7 +175,7 @@ class _Report extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('$value', style: theme.textTheme.titleLarge),
+                    CountUpText('$value', style: theme.textTheme.titleLarge),
                     Text(label, style: theme.textTheme.bodySmall),
                   ],
                 ),
@@ -166,7 +188,7 @@ class _Report extends StatelessWidget {
         ],
         const SizedBox(height: AppSpacing.lg),
         LogSection(doses: r.doses),
-      ],
+      ]),
     );
   }
 }

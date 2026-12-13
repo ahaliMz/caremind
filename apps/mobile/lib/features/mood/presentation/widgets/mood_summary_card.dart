@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_skeleton.dart';
+import '../../domain/mood.dart';
 import '../state/mood_history_provider.dart';
 import 'mood_charts.dart';
 import 'mood_visuals.dart';
@@ -24,97 +27,110 @@ class MoodSummaryCard extends ConsumerWidget {
     final query = (elderlyId: elderlyId, days: MoodRange.week.days);
     final history = ref.watch(moodHistoryProvider(query));
     final data = history.valueOrNull;
-    return Material(
-      color: scheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        onTap: () => context.push(AppPaths.caregiverMood(elderlyId: elderlyId)),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.mood_rounded, color: scheme.primary),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      l10n.moodSummaryTitle,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              if (data != null) ...[
-                MoodWeekStrip(days: data.days),
-                if (data.lowStreak >= 2) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      MoodFace(
-                        mood: data.days.last.mood,
-                        size: AppSizes.iconSm,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          l10n.moodLowStreak(
-                            NumberFormat.decimalPattern(
-                              Localizations.localeOf(context).toLanguageTag(),
-                            ).format(data.lowStreak),
-                          ),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.error,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ] else if (history.hasError)
+    return PressableScale(
+      child: Material(
+        color: scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          onTap: () =>
+              context.push(AppPaths.caregiverMood(elderlyId: elderlyId)),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Row(
                   children: [
+                    Icon(Icons.mood_rounded, color: scheme.primary),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        l10n.errorGeneric,
-                        style: theme.textTheme.bodyMedium,
+                        l10n.moodSummaryTitle,
+                        style: theme.textTheme.titleMedium,
                       ),
                     ),
-                    TextButton(
-                      onPressed: () =>
-                          ref.invalidate(moodHistoryProvider(query)),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(
-                          AppSizes.minTouchTarget,
-                          AppSizes.minTouchTarget,
-                        ),
-                      ),
-                      child: Text(l10n.retry),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: scheme.onSurfaceVariant,
                     ),
                   ],
-                )
-              else
-                const Center(child: CircularProgressIndicator.adaptive()),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.moodSeeDetails,
-                textAlign: TextAlign.end,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: scheme.primary,
                 ),
-              ),
-            ],
+                const SizedBox(height: AppSpacing.md),
+                if (data != null) ...[
+                  MoodWeekStrip(days: data.days),
+                  if (data.lowStreak >= 2) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MoodFace(
+                          mood: data.days.last.mood,
+                          size: AppSizes.iconSm,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            l10n.moodLowStreak(
+                              NumberFormat.decimalPattern(
+                                Localizations.localeOf(context).toLanguageTag(),
+                              ).format(data.lowStreak),
+                            ),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.error,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ] else if (history.hasError)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.errorGeneric,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () =>
+                            ref.invalidate(moodHistoryProvider(query)),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(
+                            AppSizes.minTouchTarget,
+                            AppSizes.minTouchTarget,
+                          ),
+                        ),
+                        child: Text(l10n.retry),
+                      ),
+                    ],
+                  )
+                else
+                  AppSkeleton(
+                    child: MoodWeekStrip(
+                      days: [
+                        for (var i = 0; i < MoodRange.week.days; i++)
+                          MoodDay(
+                            date: DateTime(2026).add(Duration(days: i)),
+                            mood: Mood.okay,
+                          ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.moodSeeDetails,
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: scheme.primary,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

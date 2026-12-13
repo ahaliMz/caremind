@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../domain/admin.dart';
 import '../state/admin_providers.dart';
@@ -28,31 +31,39 @@ class _AuditTabState extends ConsumerState<AuditTab>
     super.build(context);
     final l10n = context.l10n;
     final log = ref.watch(adminAuditProvider);
-    return switch (log) {
-      AsyncValue(:final value?) when value.isEmpty => AppEmptyView(
-        icon: Icons.history_rounded,
-        message: l10n.adminAuditEmpty,
-      ),
-      AsyncValue(:final value?) => RefreshIndicator.adaptive(
-        onRefresh: () => ref.refresh(adminAuditProvider.future),
-        child: ListView.builder(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          itemCount: value.length,
-          itemBuilder: (context, i) =>
-              _AuditCard(key: ValueKey(value[i].id), entry: value[i]),
+    return AppStateSwitcher(
+      state: (ViewState.of(log), log.valueOrNull?.isEmpty),
+      child: switch (log) {
+        AsyncValue(valueOrNull: final value?) when value.isEmpty =>
+          AppEmptyView(
+            icon: Icons.history_rounded,
+            message: l10n.adminAuditEmpty,
+          ),
+        AsyncValue(valueOrNull: final value?) => RefreshIndicator.adaptive(
+          onRefresh: () => ref.refresh(adminAuditProvider.future),
+          child: RevealScope(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              itemCount: value.length,
+              itemBuilder: (context, i) => StaggeredReveal(
+                key: ValueKey(value[i].id),
+                child: _AuditCard(entry: value[i]),
+              ),
+            ),
+          ),
         ),
-      ),
-      AsyncValue(:final error?) => AppErrorView(
-        message: failureMessage(l10n, Failure.from(error)),
-        onRetry: () => ref.invalidate(adminAuditProvider),
-      ),
-      _ => const Center(child: CircularProgressIndicator.adaptive()),
-    };
+        AsyncValue(:final error?) => AppErrorView(
+          message: failureMessage(l10n, Failure.from(error)),
+          onRetry: () => ref.invalidate(adminAuditProvider),
+        ),
+        _ => const _Skeleton(),
+      },
+    );
   }
 }
 
 class _AuditCard extends StatelessWidget {
-  const _AuditCard({super.key, required this.entry});
+  const _AuditCard({required this.entry});
 
   final AuditEntry entry;
 
@@ -97,4 +108,29 @@ class _AuditCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Skeleton extends StatelessWidget {
+  const _Skeleton();
+
+  @override
+  Widget build(BuildContext context) => AppSkeleton(
+    child: ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: [
+        for (var i = 0; i < 5; i++)
+          _AuditCard(
+            entry: AuditEntry(
+              id: -1 - i,
+              action: 'xxxxxxx_xxxx',
+              adminEmail: 'xxxxx@xxxxxxxx.xxx',
+              targetType: 'xxxx',
+              targetId: '00',
+              at: DateTime(2026),
+            ),
+          ),
+      ],
+    ),
+  );
 }

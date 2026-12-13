@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -12,9 +14,9 @@ import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../auth/domain/app_user.dart';
+import '../../../auth/presentation/role_label.dart';
 import '../../domain/care_space.dart';
 import '../state/care_space_providers.dart';
-import '../../../auth/presentation/role_label.dart';
 
 /// The care space, its family code and its members (`/caregiver/more/members`).
 class MembersPage extends ConsumerWidget {
@@ -38,37 +40,55 @@ class MembersPage extends ConsumerWidget {
           constraints: const BoxConstraints(
             maxWidth: AppLayout.contentMaxWidth,
           ),
-          child: switch (members) {
-            AsyncValue(:final value?) => RefreshIndicator.adaptive(
-              onRefresh: refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                children: [
-                  _SpaceCard(total: value.length),
-                  const SizedBox(height: AppSpacing.lg),
-                  for (final m in value) ...[
-                    _MemberTile(key: ValueKey(m.id), member: m),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
-                ],
-              ),
-            ),
-            AsyncValue(:final error?) => AppErrorView(
-              message: failureMessage(l10n, Failure.from(error)),
-              onRetry: () => ref.invalidate(careMembersProvider),
-            ),
-            _ => const AppSkeleton(
-              child: _MemberTile(
-                member: CareMember(
-                  id: 0,
-                  role: UserRole.caregiver,
-                  firstName: 'Xxxxx',
-                  email: 'xxxxx@xxxxx.xxx',
+          child: AppStateSwitcher(
+            state: ViewState.of(members),
+            child: switch (members) {
+              AsyncValue(valueOrNull: final value?) => RevealScope(
+                child: RefreshIndicator.adaptive(
+                  onRefresh: refresh,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    children: [
+                      StaggeredReveal(child: _SpaceCard(total: value.length)),
+                      const SizedBox(height: AppSpacing.lg),
+                      for (final m in value) ...[
+                        StaggeredReveal(
+                          key: ValueKey(m.id),
+                          child: _MemberTile(member: m),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          },
+              AsyncValue(:final error?) => AppErrorView(
+                message: failureMessage(l10n, Failure.from(error)),
+                onRetry: () => ref.invalidate(careMembersProvider),
+              ),
+              _ => AppSkeleton(
+                child: ListView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  children: [
+                    for (var i = 0; i < 4; i++) ...[
+                      _MemberTile(
+                        member: CareMember(
+                          id: -1 - i,
+                          role: UserRole.caregiver,
+                          firstName: 'Xxxxx',
+                          lastName: 'Xxxxxxx',
+                          email: 'xxxxx@xxxxx.xxx',
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+                  ],
+                ),
+              ),
+            },
+          ),
         ),
       ),
     );
@@ -132,7 +152,7 @@ class _SpaceCard extends ConsumerWidget {
 }
 
 class _MemberTile extends StatelessWidget {
-  const _MemberTile({super.key, required this.member});
+  const _MemberTile({required this.member});
 
   final CareMember member;
 

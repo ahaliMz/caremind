@@ -1,7 +1,5 @@
-import 'dart:async';
-
+import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
 
 import '../theme/app_motion.dart';
 
@@ -26,6 +24,22 @@ class StaggeredReveal extends StatefulWidget {
   /// Forces a stagger slot instead of taking the next free one.
   final int? index;
 
+  /// Wraps each child of a `Column`, `Row` or box `ListView` in a reveal, so
+  /// they appear as one wave. Spacing, dividers and flex children stay as
+  /// they are (wrapping a `Flexible` would break its parent data).
+  static List<Widget> wrapAll(List<Widget> children) => [
+    for (final child in children)
+      if (child is SizedBox ||
+          child is Spacer ||
+          child is Divider ||
+          child is Flexible)
+        child
+      else
+        // The child's key moves up too, so rows keep their identity when a
+        // list changes.
+        StaggeredReveal(key: child.key, child: child),
+  ];
+
   @override
   State<StaggeredReveal> createState() => _StaggeredRevealState();
 }
@@ -40,29 +54,44 @@ class _StaggeredRevealState extends State<StaggeredReveal>
     vsync: this,
     duration: AppMotion.reveal,
   );
-  late final CurvedAnimation _curved = CurvedAnimation(
-    parent: _controller,
-    curve: AppMotion.curve,
-  );
-  Timer? _delay;
+
+  /// The stagger wait is the first part of the same animation (no timer), so
+  /// the reveal is one running animation from the first frame.
+  CurvedAnimation? _curved;
+  Animation<double> get _progress => _curved ?? _controller;
+
+  bool _started = false;
 
   @override
-  void initState() {
-    super.initState();
-    if (!widget.animate) {
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_started) {
+      // Reduced motion turned on later: show the final state at once (9D-C.1).
+      if (reduceMotion) _controller.value = 1;
+      return;
+    }
+    _started = true;
+    // Only content that is new animates: not reduced motion, not rows built
+    // later by scrolling or load-more (see [RevealScope]).
+    if (!widget.animate || reduceMotion || !RevealScope.isOpen(context)) {
       _controller.value = 1;
       return;
     }
     final slot = widget.index ?? _takeSlot();
     final wait =
         AppMotion.revealStagger * slot.clamp(0, AppMotion.revealMaxSteps - 1);
-    if (wait == Duration.zero) {
-      _controller.forward();
-    } else {
-      _delay = Timer(wait, () {
-        if (mounted) _controller.forward();
-      });
-    }
+    final total = AppMotion.reveal + wait;
+    _controller.duration = total;
+    _curved = CurvedAnimation(
+      parent: _controller,
+      curve: Interval(
+        wait.inMicroseconds / total.inMicroseconds,
+        1,
+        curve: AppMotion.curve,
+      ),
+    );
+    _controller.forward();
   }
 
   static int _takeSlot() {
@@ -75,19 +104,8 @@ class _StaggeredRevealState extends State<StaggeredReveal>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Reduced motion: show the final state at once (9D-C.1).
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-      _delay?.cancel();
-      _controller.value = 1;
-    }
-  }
-
-  @override
   void dispose() {
-    _delay?.cancel();
-    _curved.dispose();
+    _curved?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -96,10 +114,10 @@ class _StaggeredRevealState extends State<StaggeredReveal>
   Widget build(BuildContext context) {
     // Same tree at every value, including the end (9D-C.2).
     return AnimatedBuilder(
-      animation: _curved,
+      animation: _progress,
       child: widget.child,
       builder: (context, child) {
-        final t = _curved.value;
+        final t = _progress.value;
         final scale =
             AppMotion.revealStartScale + (1 - AppMotion.revealStartScale) * t;
         return Opacity(
@@ -112,4 +130,46 @@ class _StaggeredRevealState extends State<StaggeredReveal>
       },
     );
   }
+}
+
+/// Marks where content first appears (a loaded list or page body). Reveals
+/// mounted during its first frame animate; reveals mounted later (rows
+/// scrolled into view, load-more items) appear at once (9D-B.3, 9D-C.3).
+class RevealScope extends StatefulWidget {
+  const RevealScope({super.key, required this.child});
+
+  final Widget child;
+
+  /// False once the nearest scope has shown its first frame. True without a
+  /// scope, so a lone reveal always animates.
+  static bool isOpen(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_RevealWindow>()?.state._open ??
+      true;
+
+  @override
+  State<RevealScope> createState() => _RevealScopeState();
+}
+
+class _RevealScopeState extends State<RevealScope> {
+  bool _open = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open = false);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _RevealWindow(state: this, child: widget.child);
+}
+
+class _RevealWindow extends InheritedWidget {
+  const _RevealWindow({required this.state, required super.child});
+
+  final _RevealScopeState state;
+
+  // The window only matters when a reveal is created; nothing rebuilds.
+  @override
+  bool updateShouldNotify(_RevealWindow oldWidget) => false;
 }

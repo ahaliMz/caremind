@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../animations/pressable_scale.dart';
 import '../theme/app_spacing.dart';
 
 /// A row that opens a screen: icon, title, subtitle and a chevron or badge.
@@ -31,56 +32,58 @@ class AppNavTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final color = destructive ? scheme.error : scheme.primary;
-    return InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSizes.minTouchTarget),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: color, size: AppSizes.iconMd),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: destructive ? scheme.error : null,
-                      ),
-                    ),
-                    if (subtitle case final text?)
+    return PressableScale(
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.minTouchTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            child: Row(
+              children: [
+                Icon(icon, color: color, size: AppSizes.iconMd),
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        text,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
+                        title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: destructive ? scheme.error : null,
+                        ),
                       ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              if (badge case final count?)
-                Semantics(
-                  label: badgeLabel,
-                  excludeSemantics: badgeLabel != null,
-                  child: Badge(
-                    label: Text(count),
-                    backgroundColor: scheme.error,
+                      if (subtitle case final text?)
+                        Text(
+                          text,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                    ],
                   ),
-                )
-              else
-                Icon(
-                  Icons.adaptive.arrow_forward,
-                  size: AppSizes.iconSm,
-                  color: scheme.onSurfaceVariant,
                 ),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+                if (badge case final count?)
+                  Semantics(
+                    label: badgeLabel,
+                    excludeSemantics: badgeLabel != null,
+                    child: Badge(
+                      label: Text(count),
+                      backgroundColor: scheme.error,
+                    ),
+                  )
+                else
+                  Icon(
+                    Icons.adaptive.arrow_forward,
+                    size: AppSizes.iconSm,
+                    color: scheme.onSurfaceVariant,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

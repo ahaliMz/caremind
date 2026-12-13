@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/responsive/breakpoints.dart';
@@ -66,35 +67,37 @@ class ElderlyHomePage extends ConsumerWidget {
                 ref.read(todayDosesProvider.notifier).refresh(),
                 ref.read(remindersProvider.notifier).refresh(),
               ]),
-              child: ListView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                children: [
-                  const GreetingCard(),
-                  const SizedBox(height: AppSpacing.lg),
-                  const VoiceCard(),
-                  const SizedBox(height: AppSpacing.lg),
-                  const MoodCheckInCard(),
-                  const SizedBox(height: AppSpacing.lg),
-                  const CalmEntryCard(),
-                  const SizedBox(height: AppSpacing.lg),
-                  const ReminisceEntryCard(),
-                  const SizedBox(height: AppSpacing.lg),
-                  const NextDoseCard(),
-                  const SizedBox(height: AppSpacing.lg),
-                  const UpcomingRemindersCard(),
-                  const SizedBox(height: AppSpacing.lg),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.homeServicesTitle,
-                      style: theme.textTheme.titleMedium,
+              child: RevealScope(
+                child: ListView(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  children: StaggeredReveal.wrapAll([
+                    const GreetingCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                    const VoiceCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                    const MoodCheckInCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                    const CalmEntryCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                    const ReminisceEntryCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                    const NextDoseCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                    const UpcomingRemindersCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.homeServicesTitle,
+                        style: theme.textTheme.titleMedium,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  const ServicesGrid(),
-                  const SizedBox(height: AppSpacing.sm),
-                  const SosBanner(),
-                ],
+                    const SizedBox(height: AppSpacing.md),
+                    const ServicesGrid(),
+                    const SizedBox(height: AppSpacing.sm),
+                    const SosBanner(),
+                  ]),
+                ),
               ),
             ),
           ),

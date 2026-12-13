@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/navigation/app_route.dart';
 import '../../../../core/widgets/app_sheet_content.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../domain/medicine.dart';
@@ -62,35 +64,39 @@ class ElderlyMedicineSheet extends ConsumerWidget {
     return AppSheetContent(
       title: l10n.medicineEditTitle,
       children: [
-        switch (dose) {
-          AsyncValue(:final value?) when value.medicineId != null =>
-            MedicineForm(
-              state: state,
-              multipleTimes: false,
-              submitLabel: l10n.medicineSaveChanges,
-              initial: MedicineDraft(
-                name: value.name,
-                dosage: value.dosage,
-                instructions: value.instructions,
-                times: [?value.time],
+        AppStateSwitcher(
+          state: ViewState.of(dose),
+          child: switch (dose) {
+            AsyncValue(valueOrNull: final value?)
+                when value.medicineId != null =>
+              MedicineForm(
+                state: state,
+                multipleTimes: false,
+                submitLabel: l10n.medicineSaveChanges,
+                initial: MedicineDraft(
+                  name: value.name,
+                  dosage: value.dosage,
+                  instructions: value.instructions,
+                  times: [?value.time],
+                ),
+                onSubmit: (draft) async {
+                  final saved = await editor.update(
+                    value.medicineId!, // Checked by the `when` above.
+                    draft,
+                    scheduleId: value.scheduleId,
+                  );
+                  if (saved && context.mounted) {
+                    _done(context, l10n.medicineUpdated);
+                  }
+                },
               ),
-              onSubmit: (draft) async {
-                final saved = await editor.update(
-                  value.medicineId!, // Checked by the `when` above.
-                  draft,
-                  scheduleId: value.scheduleId,
-                );
-                if (saved && context.mounted) {
-                  _done(context, l10n.medicineUpdated);
-                }
-              },
+            AsyncValue(hasValue: true) => AppEmptyView(
+              icon: Icons.search_off_rounded,
+              message: l10n.doseNotFound,
             ),
-          AsyncValue(hasValue: true) => AppEmptyView(
-            icon: Icons.search_off_rounded,
-            message: l10n.doseNotFound,
-          ),
-          _ => const Center(child: CircularProgressIndicator.adaptive()),
-        },
+            _ => const AppFormSkeleton(),
+          },
+        ),
       ],
     );
   }

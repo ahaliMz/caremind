@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -10,6 +12,7 @@ import '../../../../core/responsive/breakpoints.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_dialer.dart';
 import '../../../../core/widgets/app_buttons.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../auth/domain/app_user.dart';
 import '../../domain/care_space.dart';
@@ -56,18 +59,35 @@ class ElderlyProfilePage extends ConsumerWidget {
           constraints: const BoxConstraints(
             maxWidth: AppLayout.contentMaxWidth,
           ),
-          child: switch (people) {
-            _ when person != null => _Profile(person: person),
-            AsyncValue(:final error?) => AppErrorView(
-              message: failureMessage(l10n, Failure.from(error)),
-              onRetry: () => ref.invalidate(elderlyListProvider),
-            ),
-            AsyncValue(hasValue: true) => AppEmptyView(
-              icon: Icons.person_off_outlined,
-              message: l10n.elderlyNoneTitle,
-            ),
-            _ => const Center(child: CircularProgressIndicator.adaptive()),
-          },
+          child: AppStateSwitcher(
+            state: person != null ? ViewState.content : ViewState.of(people),
+            child: switch (people) {
+              _ when person != null => RevealScope(
+                child: _Profile(person: person),
+              ),
+              AsyncValue(:final error?) => AppErrorView(
+                message: failureMessage(l10n, Failure.from(error)),
+                onRetry: () => ref.invalidate(elderlyListProvider),
+              ),
+              AsyncValue(hasValue: true) => AppEmptyView(
+                icon: Icons.person_off_outlined,
+                message: l10n.elderlyNoneTitle,
+              ),
+              _ => const AppSkeleton(
+                child: _Profile(
+                  person: ElderlyMember(
+                    id: 0,
+                    firstName: 'Xxxxx',
+                    lastName: 'Xxxxxxx',
+                    age: 70,
+                    medicalNotes: 'Xxxxxxx xxxxx xxxx',
+                    bloodGroup: 'X+',
+                    allergies: 'Xxxxxxx',
+                  ),
+                ),
+              ),
+            },
+          ),
         ),
       ),
     );
@@ -101,7 +121,7 @@ class _Profile extends ConsumerWidget {
     ];
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
+      children: StaggeredReveal.wrapAll([
         Text(name, style: theme.textTheme.headlineSmall),
         Text(
           l10n.elderlySpaceLine(switch (p.age) {
@@ -165,7 +185,7 @@ class _Profile extends ConsumerWidget {
             ),
           ),
         ),
-      ],
+      ]),
     );
   }
 }

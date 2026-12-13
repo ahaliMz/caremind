@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_inline_message.dart';
@@ -60,7 +61,9 @@ class MemoryList extends ConsumerWidget {
         itemCount: lead.length + items.length + (footer ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) {
-          if (index < lead.length) return lead[index];
+          if (index < lead.length) {
+            return StaggeredReveal(child: lead[index]);
+          }
           final i = index - lead.length;
           if (i == items.length) {
             return AppLoadMoreFooter(
@@ -75,12 +78,14 @@ class MemoryList extends ConsumerWidget {
           final m = items[i];
           final id = m.id;
           final canChange = id != null && !state.fromCache;
-          return MemoryCard(
+          return StaggeredReveal(
             key: ValueKey(id ?? 'waiting-$i'),
-            memory: m,
-            editPath: canChange ? owner.edit(id) : null,
-            deletePath: canChange ? owner.delete(id) : null,
-            photoPath: id == null ? null : owner.photo(id),
+            child: MemoryCard(
+              memory: m,
+              editPath: canChange ? owner.edit(id) : null,
+              deletePath: canChange ? owner.delete(id) : null,
+              photoPath: id == null ? null : owner.photo(id),
+            ),
           );
         },
       ),

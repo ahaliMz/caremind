@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -42,37 +44,43 @@ class TimelinePage extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: AppLayout.formMaxWidth),
-            child: switch (memories) {
-              AsyncValue(:final value?) => MemoryList(
-                owner: MemoryOwner.elderly,
-                state: value,
-                items: value.items,
-                empty: AppEmptyView(
-                  icon: Icons.auto_stories_outlined,
-                  message: l10n.timelineEmpty,
-                  action: AppFilledButton(
-                    label: l10n.timelineWriteNew,
-                    icon: Icons.edit_note_rounded,
-                    onPressed: () => context.push(AppPaths.elderlyRecordMemory),
+            child: AppStateSwitcher(
+              state: ViewState.of(memories),
+              child: switch (memories) {
+                AsyncValue(valueOrNull: final value?) => RevealScope(
+                  child: MemoryList(
+                    owner: MemoryOwner.elderly,
+                    state: value,
+                    items: value.items,
+                    empty: AppEmptyView(
+                      icon: Icons.auto_stories_outlined,
+                      message: l10n.timelineEmpty,
+                      action: AppFilledButton(
+                        label: l10n.timelineWriteNew,
+                        icon: Icons.edit_note_rounded,
+                        onPressed: () =>
+                            context.push(AppPaths.elderlyRecordMemory),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              AsyncValue(:final error?) => AppErrorView(
-                message: failureMessage(l10n, Failure.from(error)),
-                onRetry: () => ref.invalidate(memoriesProvider),
-              ),
-              _ => AppSkeleton(
-                child: ListView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: const [
-                    MemoryCard(
-                      memory: Memory(id: 1, text: 'Xxxxxx xxxx xxxxxxx xxxx'),
-                    ),
-                  ],
+                AsyncValue(:final error?) => AppErrorView(
+                  message: failureMessage(l10n, Failure.from(error)),
+                  onRetry: () => ref.invalidate(memoriesProvider),
                 ),
-              ),
-            },
+                _ => AppSkeleton(
+                  child: ListView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    children: const [
+                      MemoryCard(
+                        memory: Memory(id: 1, text: 'Xxxxxx xxxx xxxxxxx xxxx'),
+                      ),
+                    ],
+                  ),
+                ),
+              },
+            ),
           ),
         ),
       ),

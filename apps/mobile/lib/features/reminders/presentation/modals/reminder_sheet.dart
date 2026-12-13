@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_route.dart';
 import '../../../../core/widgets/app_sheet_content.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../care_space/presentation/state/care_space_providers.dart';
@@ -69,28 +71,32 @@ class ReminderSheet extends ConsumerWidget {
     return AppSheetContent(
       title: l10n.reminderEditTitle,
       children: [
-        switch (reminder) {
-          AsyncValue(:final value?) when value.time != null => ReminderForm(
-            state: state,
-            submitLabel: l10n.medicineSaveChanges,
-            initial: ReminderDraft(
-              elderlyId: value.elderlyId,
-              title: value.title,
-              time: value.time!, // Checked by the `when` above.
-              repeat: value.repeat,
+        AppStateSwitcher(
+          state: ViewState.of(reminder),
+          child: switch (reminder) {
+            AsyncValue(valueOrNull: final value?) when value.time != null =>
+              ReminderForm(
+                state: state,
+                submitLabel: l10n.medicineSaveChanges,
+                initial: ReminderDraft(
+                  elderlyId: value.elderlyId,
+                  title: value.title,
+                  time: value.time!, // Checked by the `when` above.
+                  repeat: value.repeat,
+                ),
+                onSubmit: (draft, _) async {
+                  if (await editor.update(id, draft) && context.mounted) {
+                    _done(context, l10n.reminderUpdated);
+                  }
+                },
+              ),
+            AsyncValue(hasValue: true) => AppEmptyView(
+              icon: Icons.search_off_rounded,
+              message: l10n.reminderNotFound,
             ),
-            onSubmit: (draft, _) async {
-              if (await editor.update(id, draft) && context.mounted) {
-                _done(context, l10n.reminderUpdated);
-              }
-            },
-          ),
-          AsyncValue(hasValue: true) => AppEmptyView(
-            icon: Icons.search_off_rounded,
-            message: l10n.reminderNotFound,
-          ),
-          _ => const Center(child: CircularProgressIndicator.adaptive()),
-        },
+            _ => const AppFormSkeleton(),
+          },
+        ),
       ],
     );
   }

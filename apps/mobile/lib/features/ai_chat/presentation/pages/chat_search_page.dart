@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../data/chat_repository_impl.dart';
 import '../../domain/chat_message.dart';
@@ -107,37 +110,59 @@ class _Results extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final results = ref.watch(chatSearchProvider(query));
-    return results.when(
-      loading: () => const Center(child: CircularProgressIndicator.adaptive()),
-      error: (error, _) => AppErrorView(
-        message: failureMessage(l10n, Failure.from(error)),
-        onRetry: () => ref.invalidate(chatSearchProvider(query)),
-      ),
-      data: (page) {
-        // Newest first.
-        final messages = page.messages.reversed.toList();
-        if (messages.isEmpty) {
-          return AppEmptyView(
-            icon: Icons.search_off_rounded,
-            message: l10n.chatSearchNoResults(query),
-          );
-        }
-        return ListView.separated(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          itemCount: messages.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-          itemBuilder: (context, index) => _ResultTile(
-            key: ValueKey(messages[index].id),
-            message: messages[index],
+    return AppStateSwitcher(
+      state: ViewState.of(results),
+      child: results.when(
+        loading: () => AppSkeleton(
+          child: ListView(
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              for (var i = 0; i < 4; i++) ...[
+                _ResultTile(
+                  message: ChatMessage(
+                    id: 'skeleton-$i',
+                    author: i.isEven ? ChatAuthor.user : ChatAuthor.assistant,
+                    text: 'Xxxxx xxxx xxxxxxx xxxx xxxxx',
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+            ],
           ),
-        );
-      },
+        ),
+        error: (error, _) => AppErrorView(
+          message: failureMessage(l10n, Failure.from(error)),
+          onRetry: () => ref.invalidate(chatSearchProvider(query)),
+        ),
+        data: (page) {
+          // Newest first.
+          final messages = page.messages.reversed.toList();
+          if (messages.isEmpty) {
+            return AppEmptyView(
+              icon: Icons.search_off_rounded,
+              message: l10n.chatSearchNoResults(query),
+            );
+          }
+          return RevealScope(
+            child: ListView.separated(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              itemCount: messages.length,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (context, index) => StaggeredReveal(
+                key: ValueKey(messages[index].id),
+                child: _ResultTile(message: messages[index]),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }
 
 class _ResultTile extends StatelessWidget {
-  const _ResultTile({super.key, required this.message});
+  const _ResultTile({required this.message});
 
   final ChatMessage message;
 

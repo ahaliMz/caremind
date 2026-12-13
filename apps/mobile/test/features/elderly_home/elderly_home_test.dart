@@ -10,6 +10,7 @@ import 'package:caremind/features/auth/presentation/state/session_controller.dar
 import 'package:caremind/features/elderly_home/presentation/elderly_home_routes.dart';
 import 'package:caremind/features/medicines/data/device_medicine_alarms.dart';
 import 'package:caremind/features/medicines/data/medicines_repository_impl.dart';
+import 'package:caremind/features/medicines/presentation/widgets/next_dose_card.dart';
 import 'package:caremind/features/mood/data/mood_repository_impl.dart';
 import 'package:caremind/features/profile/data/profile_repository_impl.dart';
 import 'package:caremind/features/profile/presentation/profile_routes.dart';
@@ -194,11 +195,15 @@ void main() {
       await tester.pumpWidget(app(router(AppPaths.elderlyHome)));
       await tester.pumpAndSettle();
       final taken = find.text('ওষুধ খেয়েছি');
+      // The card loads when it is scrolled into view; let it settle first.
       await tester.scrollUntilVisible(
-        taken,
+        find.byType(NextDoseCard),
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(taken);
+      await tester.pumpAndSettle();
       await tester.tap(taken);
       await tester.pumpAndSettle();
       expect(medicines.calls, contains(startsWith('confirm:101')));

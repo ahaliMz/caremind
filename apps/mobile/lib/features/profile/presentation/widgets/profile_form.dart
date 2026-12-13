@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -108,7 +109,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
     final health = _health;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
+      children: StaggeredReveal.wrapAll([
         ProfileHeader(profile: widget.profile),
         const SizedBox(height: AppSpacing.lg),
         ProfileSection(
@@ -173,7 +174,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           isLoading: state.saving,
           onPressed: _save,
         ),
-      ],
+      ]),
     );
   }
 }

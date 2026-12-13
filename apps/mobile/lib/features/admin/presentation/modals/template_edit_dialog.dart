@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -9,6 +10,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_dialog_content.dart';
 import '../../../../core/widgets/app_inline_message.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/admin.dart';
@@ -24,26 +26,29 @@ class TemplateEditDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final template = ref.watch(promptTemplateProvider(templateId));
-    return switch (template) {
-      AsyncValue(:final value?) => _Form(template: value),
-      AsyncValue(hasValue: true) ||
-      AsyncValue(hasError: true) => AppDialogContent(
-        title: l10n.adminTemplateEdit,
-        body: Text(l10n.alertsNotFound),
-        actions: [
-          AppTextButton(
-            label: l10n.close,
-            onPressed: () =>
-                popOrGo(context, AppPaths.adminTab(AdminTab.templates)),
-          ),
-        ],
-      ),
-      _ => AppDialogContent(
-        title: l10n.adminTemplateEdit,
-        body: const Center(child: CircularProgressIndicator.adaptive()),
-        actions: const [],
-      ),
-    };
+    return AppStateSwitcher(
+      state: ViewState.of(template),
+      child: switch (template) {
+        AsyncValue(valueOrNull: final value?) => _Form(template: value),
+        AsyncValue(hasValue: true) ||
+        AsyncValue(hasError: true) => AppDialogContent(
+          title: l10n.adminTemplateEdit,
+          body: Text(l10n.alertsNotFound),
+          actions: [
+            AppTextButton(
+              label: l10n.close,
+              onPressed: () =>
+                  popOrGo(context, AppPaths.adminTab(AdminTab.templates)),
+            ),
+          ],
+        ),
+        _ => AppDialogContent(
+          title: l10n.adminTemplateEdit,
+          body: const AppFormSkeleton(fields: 1, button: false),
+          actions: const [],
+        ),
+      },
+    );
   }
 }
 

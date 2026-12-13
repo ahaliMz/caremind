@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_route.dart';
 import '../../../../core/widgets/app_sheet_content.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../care_space/presentation/state/care_space_providers.dart';
@@ -62,28 +64,33 @@ class MemorySheet extends ConsumerWidget {
     return AppSheetContent(
       title: l10n.memoryEditTitle,
       children: [
-        switch (memory) {
-          AsyncValue(:final value?) => MemoryForm(
-            state: state,
-            withPhoto: false,
-            withCategory: owner == MemoryOwner.caregiver,
-            submitLabel: l10n.medicineSaveChanges,
-            initial: MemoryDraft(text: value.text, category: value.category),
-            onSubmit: (draft, _) async {
-              final saved = await editor.update(
-                id,
-                text: draft.text,
-                category: draft.category,
-              );
-              if (saved && context.mounted) _done(context, l10n.memoryUpdated);
-            },
-          ),
-          AsyncValue(hasValue: true) => AppEmptyView(
-            icon: Icons.search_off_rounded,
-            message: l10n.memoryNotFound,
-          ),
-          _ => const Center(child: CircularProgressIndicator.adaptive()),
-        },
+        AppStateSwitcher(
+          state: ViewState.of(memory),
+          child: switch (memory) {
+            AsyncValue(valueOrNull: final value?) => MemoryForm(
+              state: state,
+              withPhoto: false,
+              withCategory: owner == MemoryOwner.caregiver,
+              submitLabel: l10n.medicineSaveChanges,
+              initial: MemoryDraft(text: value.text, category: value.category),
+              onSubmit: (draft, _) async {
+                final saved = await editor.update(
+                  id,
+                  text: draft.text,
+                  category: draft.category,
+                );
+                if (saved && context.mounted) {
+                  _done(context, l10n.memoryUpdated);
+                }
+              },
+            ),
+            AsyncValue(hasValue: true) => AppEmptyView(
+              icon: Icons.search_off_rounded,
+              message: l10n.memoryNotFound,
+            ),
+            _ => const AppFormSkeleton(),
+          },
+        ),
       ],
     );
   }

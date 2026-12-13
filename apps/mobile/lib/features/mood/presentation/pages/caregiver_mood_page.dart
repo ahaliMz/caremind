@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../domain/mood.dart';
 import '../state/mood_history_provider.dart';
@@ -111,20 +113,22 @@ class _MoodRangeViewState extends ConsumerState<_MoodRangeView>
   Widget build(BuildContext context) {
     super.build(context);
     final history = ref.watch(moodHistoryProvider(_query));
-    final data = history.valueOrNull;
-    if (data != null) {
-      return RefreshIndicator.adaptive(
-        onRefresh: () => ref.refresh(moodHistoryProvider(_query).future),
-        child: _MoodReport(history: data, range: widget.range),
-      );
-    }
-    if (history.error case final error?) {
-      return AppErrorView(
-        message: failureMessage(context.l10n, Failure.from(error)),
-        onRetry: () => ref.invalidate(moodHistoryProvider(_query)),
-      );
-    }
-    return _MoodReportSkeleton(range: widget.range);
+    return AppStateSwitcher(
+      state: ViewState.of(history),
+      child: switch (history) {
+        AsyncValue(valueOrNull: final value?) => RevealScope(
+          child: RefreshIndicator.adaptive(
+            onRefresh: () => ref.refresh(moodHistoryProvider(_query).future),
+            child: _MoodReport(history: value, range: widget.range),
+          ),
+        ),
+        AsyncValue(:final error?) => AppErrorView(
+          message: failureMessage(context.l10n, Failure.from(error)),
+          onRetry: () => ref.invalidate(moodHistoryProvider(_query)),
+        ),
+        _ => _MoodReportSkeleton(range: widget.range),
+      },
+    );
   }
 }
 
@@ -151,12 +155,8 @@ class _MoodReportSkeleton extends StatelessWidget {
       lowDays: 1,
       lowStreak: 0,
     );
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    return ExcludeSemantics(
-      child: Skeletonizer(
-        effect: reduceMotion ? const SolidColorEffect() : const ShimmerEffect(),
-        child: _MoodReport(history: sample, range: range, scrollable: false),
-      ),
+    return AppSkeleton(
+      child: _MoodReport(history: sample, range: range, scrollable: false),
     );
   }
 }
@@ -184,7 +184,7 @@ class _MoodReport extends StatelessWidget {
           ? const AlwaysScrollableScrollPhysics()
           : const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
+      children: StaggeredReveal.wrapAll([
         Text(history.elderlyName, style: theme.textTheme.headlineSmall),
         const SizedBox(height: AppSpacing.md),
         if (history.lowStreak >= 2) ...[
@@ -222,7 +222,7 @@ class _MoodReport extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           MoodDayList(days: history.days),
         ],
-      ],
+      ]),
     );
   }
 }

@@ -18,10 +18,12 @@ import '../../helpers/test_app.dart';
 class FakeReportsRepository implements ReportsRepository {
   final asked = <int?>[];
   bool offline = false;
+  Failure? failure;
 
   @override
   Future<AdherenceReport> adherence({int? elderlyId}) async {
     asked.add(elderlyId);
+    if (failure case final f?) throw f;
     return ReportsRepositoryImpl.parse(const {
       'spaceName': 'Rahman Family',
       'elderly': {'first_name': 'Rahim', 'last_name': 'Uddin'},
@@ -154,5 +156,24 @@ void main() {
       find.text('PDF ওপেন করতে সমস্যা হয়েছে। ইন্টারনেট চেক করুন।'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a failed load shows the error instead of crashing', (
+    tester,
+  ) async {
+    useTestWindow(tester, testSizes.last);
+    addTearDown(tester.view.reset);
+    repo.failure = const OfflineFailure();
+    await tester.pumpWidget(
+      app(router(AppPaths.caregiverReport(elderlyId: 5))),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('আবার চেষ্টা করুন'), findsOneWidget);
+
+    repo.failure = null;
+    await tester.tap(find.text('আবার চেষ্টা করুন'));
+    await tester.pumpAndSettle();
+    expect(find.text('86%'), findsOneWidget);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/animations/count_up_text.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/mood.dart';
@@ -233,7 +234,7 @@ class _TotalTile extends StatelessWidget {
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(
+              child: CountUpText(
                 l10n.moodDays(count),
                 style: theme.textTheme.titleMedium,
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_memory_image.dart';
@@ -79,14 +80,16 @@ class MemoryCard extends StatelessWidget {
               Semantics(
                 button: photoPath != null,
                 label: l10n.memoryOpenPhoto,
-                child: GestureDetector(
-                  onTap: switch (photoPath) {
-                    final path? => () => context.push(path),
-                    null => null,
-                  },
-                  child: AspectRatio(
-                    aspectRatio: AppSizes.chatPhotoAspectRatio,
-                    child: AppMemoryImage(base64Data: photo),
+                child: PressableScale(
+                  child: GestureDetector(
+                    onTap: switch (photoPath) {
+                      final path? => () => context.push(path),
+                      null => null,
+                    },
+                    child: AspectRatio(
+                      aspectRatio: AppSizes.chatPhotoAspectRatio,
+                      child: AppMemoryImage(base64Data: photo),
+                    ),
                   ),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -23,23 +24,26 @@ class NextDoseCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final doses = ref.watch(todayDosesProvider);
-    return switch (doses) {
-      AsyncValue(:final value?) => _Loaded(
-        doses: value.value,
-        fromCache: value.fromCache,
-      ),
-      AsyncValue(:final error?) => AppInlineMessage(
-        message: failureMessage(context.l10n, Failure.from(error)),
-      ),
-      _ => const AppSkeleton(
-        child: _DoseCard(
-          dose: TodayDose(
-            name: 'Napa Extra 500 mg',
-            status: DoseStatus.pending,
+    return AppStateSwitcher(
+      state: ViewState.of(doses),
+      child: switch (doses) {
+        AsyncValue(valueOrNull: final value?) => _Loaded(
+          doses: value.value,
+          fromCache: value.fromCache,
+        ),
+        AsyncValue(:final error?) => AppInlineMessage(
+          message: failureMessage(context.l10n, Failure.from(error)),
+        ),
+        _ => const AppSkeleton(
+          child: _DoseCard(
+            dose: TodayDose(
+              name: 'Napa Extra 500 mg',
+              status: DoseStatus.pending,
+            ),
           ),
         ),
-      ),
-    };
+      },
+    );
   }
 }
 

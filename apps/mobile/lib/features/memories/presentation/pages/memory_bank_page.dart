@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -51,43 +53,48 @@ class MemoryBankPage extends ConsumerWidget {
           constraints: const BoxConstraints(
             maxWidth: AppLayout.contentMaxWidth,
           ),
-          child: switch (memories) {
-            AsyncValue(:final value?) => MemoryList(
-              owner: MemoryOwner.caregiver,
-              state: value,
-              bottomPadding: AppSizes.fabClearance,
-              items: [
-                for (final m in value.items)
-                  if (category == null || m.category == category) m,
-              ],
-              header: _CategoryFilter(
-                selected: category,
-                total: value.items.length,
-              ),
-              empty: AppEmptyView(
-                icon: Icons.auto_stories_outlined,
-                message:
-                    '${category == null ? l10n.memoriesEmpty : l10n.memoriesEmptyCategory}\n${l10n.memoriesEmptyBody}',
-              ),
-            ),
-            AsyncValue(:final error?) => AppErrorView(
-              message: failureMessage(l10n, Failure.from(error)),
-              onRetry: () => ref.invalidate(memoriesProvider),
-            ),
-            _ => AppSkeleton(
-              child: ListView(
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                children: const [
-                  MemoryCard(
-                    memory: Memory(id: 1, text: 'Xxxxxx xxxx xxxxxxx xxxx'),
+          child: AppStateSwitcher(
+            state: ViewState.of(memories),
+            child: switch (memories) {
+              AsyncValue(valueOrNull: final value?) => RevealScope(
+                child: MemoryList(
+                  owner: MemoryOwner.caregiver,
+                  state: value,
+                  bottomPadding: AppSizes.fabClearance,
+                  items: [
+                    for (final m in value.items)
+                      if (category == null || m.category == category) m,
+                  ],
+                  header: _CategoryFilter(
+                    selected: category,
+                    total: value.items.length,
                   ),
-                  SizedBox(height: AppSpacing.md),
-                  MemoryCard(memory: Memory(id: 2, text: 'Xxxxx xxxxxxxx')),
-                ],
+                  empty: AppEmptyView(
+                    icon: Icons.auto_stories_outlined,
+                    message:
+                        '${category == null ? l10n.memoriesEmpty : l10n.memoriesEmptyCategory}\n${l10n.memoriesEmptyBody}',
+                  ),
+                ),
               ),
-            ),
-          },
+              AsyncValue(:final error?) => AppErrorView(
+                message: failureMessage(l10n, Failure.from(error)),
+                onRetry: () => ref.invalidate(memoriesProvider),
+              ),
+              _ => AppSkeleton(
+                child: ListView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  children: const [
+                    MemoryCard(
+                      memory: Memory(id: 1, text: 'Xxxxxx xxxx xxxxxxx xxxx'),
+                    ),
+                    SizedBox(height: AppSpacing.md),
+                    MemoryCard(memory: Memory(id: 2, text: 'Xxxxx xxxxxxxx')),
+                  ],
+                ),
+              ),
+            },
+          ),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -9,6 +10,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_dialog_content.dart';
 import '../../../../core/widgets/app_memory_image.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../data/chat_repository_impl.dart';
 
 /// A saved memory's photo, loaded by id (works when opened from a link too).
@@ -44,29 +46,26 @@ class _PhotoBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    return ref
-        .watch(memoryPhotoProvider(memoryId))
-        .when(
-          loading: () => const Padding(
-            padding: EdgeInsets.all(AppSpacing.xl),
-            child: Center(child: CircularProgressIndicator.adaptive()),
-          ),
-          error: (error, _) {
-            final failure = Failure.from(error);
-            return Text(
-              failure is NotFoundFailure
-                  ? l10n.chatPhotoMissing
-                  : failureMessage(l10n, failure),
-            );
-          },
-          data: (base64) => base64 == null
-              ? Text(l10n.chatPhotoMissing)
-              : InteractiveViewer(
-                  child: AppMemoryImage(
-                    base64Data: base64,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-        );
+    final photo = ref.watch(memoryPhotoProvider(memoryId));
+    return AppStateSwitcher(
+      state: ViewState.of(photo),
+      child: photo.when(
+        loading: () =>
+            const AppBoxSkeleton(aspectRatio: AppSizes.chatPhotoAspectRatio),
+        error: (error, _) {
+          final failure = Failure.from(error);
+          return Text(
+            failure is NotFoundFailure
+                ? l10n.chatPhotoMissing
+                : failureMessage(l10n, failure),
+          );
+        },
+        data: (base64) => base64 == null
+            ? Text(l10n.chatPhotoMissing)
+            : InteractiveViewer(
+                child: AppMemoryImage(base64Data: base64, fit: BoxFit.contain),
+              ),
+      ),
+    );
   }
 }

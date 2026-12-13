@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../auth/domain/app_user.dart';
@@ -32,31 +35,63 @@ class _UsersTabState extends ConsumerState<UsersTab>
     super.build(context);
     final l10n = context.l10n;
     final users = ref.watch(adminUsersProvider);
-    return switch (users) {
-      AsyncValue(:final value?) when value.isEmpty => AppEmptyView(
-        icon: Icons.people_outline_rounded,
-        message: l10n.adminUsersEmpty,
-      ),
-      AsyncValue(:final value?) => RefreshIndicator.adaptive(
-        onRefresh: ref.read(adminUsersProvider.notifier).refresh,
-        child: ListView.builder(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          itemCount: value.length,
-          itemBuilder: (context, i) =>
-              _UserCard(key: ValueKey(value[i].id), user: value[i]),
+    return AppStateSwitcher(
+      state: (ViewState.of(users), users.valueOrNull?.isEmpty),
+      child: switch (users) {
+        AsyncValue(valueOrNull: final value?) when value.isEmpty =>
+          AppEmptyView(
+            icon: Icons.people_outline_rounded,
+            message: l10n.adminUsersEmpty,
+          ),
+        AsyncValue(valueOrNull: final value?) => RevealScope(
+          child: RefreshIndicator.adaptive(
+            onRefresh: ref.read(adminUsersProvider.notifier).refresh,
+            child: ListView.builder(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              itemCount: value.length,
+              itemBuilder: (context, i) => StaggeredReveal(
+                key: ValueKey(value[i].id),
+                child: _UserCard(user: value[i]),
+              ),
+            ),
+          ),
         ),
-      ),
-      AsyncValue(:final error?) => AppErrorView(
-        message: failureMessage(l10n, Failure.from(error)),
-        onRetry: () => ref.invalidate(adminUsersProvider),
-      ),
-      _ => const Center(child: CircularProgressIndicator.adaptive()),
-    };
+        AsyncValue(:final error?) => AppErrorView(
+          message: failureMessage(l10n, Failure.from(error)),
+          onRetry: () => ref.invalidate(adminUsersProvider),
+        ),
+        _ => const _UsersSkeleton(),
+      },
+    );
   }
 }
 
+class _UsersSkeleton extends StatelessWidget {
+  const _UsersSkeleton();
+
+  @override
+  Widget build(BuildContext context) => AppSkeleton(
+    child: ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: [
+        for (var i = 0; i < 5; i++)
+          _UserCard(
+            user: AdminUser(
+              id: -1 - i,
+              email: 'xxxxxxxx@xxxxxxx.xxx',
+              role: UserRole.caregiver,
+              firstName: 'Xxxxx',
+              lastName: 'Xxxxxxx',
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
 class _UserCard extends ConsumerWidget {
-  const _UserCard({super.key, required this.user});
+  const _UserCard({required this.user});
 
   final AdminUser user;
 

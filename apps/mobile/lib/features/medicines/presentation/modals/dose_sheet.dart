@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_sheet_content.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../state/medicines_providers.dart';
 import '../widgets/dose_card.dart';
@@ -25,18 +27,21 @@ class DoseSheet extends ConsumerWidget {
         ref.watch(todayDosesProvider).valueOrNull?.fromCache ?? false;
     return AppSheetContent(
       children: [
-        switch (dose) {
-          AsyncValue(:final value?) => DoseCard(dose: value, offline: offline),
-          AsyncValue(hasValue: true) ||
-          AsyncValue(hasError: true) => AppEmptyView(
-            icon: Icons.search_off_rounded,
-            message: l10n.doseNotFound,
-          ),
-          _ => const Padding(
-            padding: EdgeInsets.all(AppSpacing.xl),
-            child: Center(child: CircularProgressIndicator.adaptive()),
-          ),
-        },
+        AppStateSwitcher(
+          state: ViewState.of(dose),
+          child: switch (dose) {
+            AsyncValue(valueOrNull: final value?) => DoseCard(
+              dose: value,
+              offline: offline,
+            ),
+            AsyncValue(hasValue: true) ||
+            AsyncValue(hasError: true) => AppEmptyView(
+              icon: Icons.search_off_rounded,
+              message: l10n.doseNotFound,
+            ),
+            _ => const AppFormSkeleton(fields: 2),
+          },
+        ),
         const SizedBox(height: AppSpacing.md),
         AppTextButton(label: l10n.close, onPressed: () => context.pop()),
       ],

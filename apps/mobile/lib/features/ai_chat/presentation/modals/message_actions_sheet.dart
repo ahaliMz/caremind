@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_sheet_content.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../state/chat_controller.dart';
 import '../state/chat_state.dart';
@@ -37,12 +38,7 @@ class MessageActionsSheet extends ConsumerWidget {
     if (message == null && loading) {
       return AppSheetContent(
         title: l10n.chatMessageOptions,
-        children: const [
-          Padding(
-            padding: EdgeInsets.all(AppSpacing.xl),
-            child: Center(child: CircularProgressIndicator.adaptive()),
-          ),
-        ],
+        children: const [AppFormSkeleton(fields: 2, button: false)],
       );
     }
     if (message == null) {

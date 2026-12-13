@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/animations/count_up_text.dart';
 import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/theme/app_spacing.dart';
 
@@ -51,7 +52,7 @@ class MetricTile extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text(
+                  CountUpText(
                     '$value',
                     style: theme.textTheme.displayMedium?.copyWith(
                       color: color,

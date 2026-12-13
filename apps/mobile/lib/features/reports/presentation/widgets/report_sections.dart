@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/animations/count_up_text.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_status_colors.dart';
@@ -90,7 +91,7 @@ class ScoreSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          CountUpText(
             l10n.reportRate(r.adherenceRate),
             style: theme.textTheme.displayMedium?.copyWith(color: color),
           ),
@@ -112,7 +113,7 @@ class ScoreSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('$value', style: theme.textTheme.titleLarge),
+                    CountUpText('$value', style: theme.textTheme.titleLarge),
                     Text(label, style: theme.textTheme.bodySmall),
                   ],
                 ),

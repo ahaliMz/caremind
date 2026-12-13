@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/phone_dialer.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../domain/calm.dart';
 import '../state/orientation_provider.dart';
 
@@ -36,7 +37,7 @@ class FamilyCallCard extends ConsumerWidget {
             Text(l10n.calmCallTitle, style: theme.textTheme.titleLarge),
             const SizedBox(height: AppSpacing.sm),
             if (data == null)
-              const Center(child: CircularProgressIndicator.adaptive())
+              const AppFormSkeleton(fields: 0)
             else if (callable.isEmpty)
               Text(l10n.calmNoContacts, style: theme.textTheme.bodyLarge)
             else

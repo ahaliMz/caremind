@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -43,58 +45,63 @@ class TodayMedicinesPage extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: AppLayout.formMaxWidth),
-            child: switch (doses) {
-              AsyncValue(:final value?) => RefreshIndicator.adaptive(
-                onRefresh: controller.refresh,
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: [
-                    if (value.fromCache) ...[
-                      AppInlineMessage(
-                        tone: AppMessageTone.info,
-                        icon: Icons.cloud_off_rounded,
-                        message: l10n.offlineCachedBanner,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    if (value.value.isEmpty)
-                      AppEmptyView(
-                        icon: Icons.check_circle_outline_rounded,
-                        message: l10n.todayMedicinesEmpty,
-                      ),
-                    for (final (i, dose) in value.value.indexed) ...[
-                      if (i > 0) const SizedBox(height: AppSpacing.md),
-                      DoseCard(
-                        key: ValueKey(dose.logId ?? 'waiting-$i'),
-                        dose: dose,
-                        offline: value.fromCache,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              AsyncValue(:final error?) => AppErrorView(
-                message: failureMessage(l10n, Failure.from(error)),
-                onRetry: () => ref.invalidate(todayDosesProvider),
-              ),
-              _ => AppSkeleton(
-                child: ListView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: const [
-                    DoseCard(
-                      dose: TodayDose(
-                        name: 'Xxxxx Xxxxx',
-                        dosage: 'x xxxxxx',
-                        time: ClockTime(hour: 9, minute: 0),
-                        status: DoseStatus.taken,
-                      ),
+            child: AppStateSwitcher(
+              state: ViewState.of(doses),
+              child: switch (doses) {
+                AsyncValue(valueOrNull: final value?) => RevealScope(
+                  child: RefreshIndicator.adaptive(
+                    onRefresh: controller.refresh,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      children: StaggeredReveal.wrapAll([
+                        if (value.fromCache) ...[
+                          AppInlineMessage(
+                            tone: AppMessageTone.info,
+                            icon: Icons.cloud_off_rounded,
+                            message: l10n.offlineCachedBanner,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                        if (value.value.isEmpty)
+                          AppEmptyView(
+                            icon: Icons.check_circle_outline_rounded,
+                            message: l10n.todayMedicinesEmpty,
+                          ),
+                        for (final (i, dose) in value.value.indexed) ...[
+                          if (i > 0) const SizedBox(height: AppSpacing.md),
+                          DoseCard(
+                            key: ValueKey(dose.logId ?? 'waiting-$i'),
+                            dose: dose,
+                            offline: value.fromCache,
+                          ),
+                        ],
+                      ]),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            },
+                AsyncValue(:final error?) => AppErrorView(
+                  message: failureMessage(l10n, Failure.from(error)),
+                  onRetry: () => ref.invalidate(todayDosesProvider),
+                ),
+                _ => AppSkeleton(
+                  child: ListView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    children: const [
+                      DoseCard(
+                        dose: TodayDose(
+                          name: 'Xxxxx Xxxxx',
+                          dosage: 'x xxxxxx',
+                          time: ClockTime(hour: 9, minute: 0),
+                          status: DoseStatus.taken,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              },
+            ),
           ),
         ),
       ),

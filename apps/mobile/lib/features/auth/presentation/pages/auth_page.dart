@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/animations/fade_through_switcher.dart';
+import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/responsive/breakpoints.dart';
@@ -68,48 +69,50 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: AppLayout.formMaxWidth),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.sm,
-                AppSpacing.xl,
-                AppSpacing.xl,
-              ),
-              children: [
-                const Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: AppLanguageToggle(),
+            child: RevealScope(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.sm,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
                 ),
-                const AuthHeader(),
-                const SizedBox(height: AppSpacing.lg),
-                AuthModeSwitcher(selected: widget.tab, onSelected: _showTab),
-                const SizedBox(height: AppSpacing.lg),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: FadeThroughSwitcher(
-                      index: widget.tab.index,
-                      child: switch (widget.tab) {
-                        AuthTab.signIn => SignInForm(
-                          fields: _signIn,
-                          onForgotPassword: _forgotPassword,
-                          onCreateAccount: () => _showTab(AuthTab.signUp),
-                        ),
-                        AuthTab.signUp => SignUpForm(
-                          fields: _signUp,
-                          onSignIn: () => _showTab(AuthTab.signIn),
-                        ),
-                      },
+                children: StaggeredReveal.wrapAll([
+                  const Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: AppLanguageToggle(),
+                  ),
+                  const AuthHeader(),
+                  const SizedBox(height: AppSpacing.lg),
+                  AuthModeSwitcher(selected: widget.tab, onSelected: _showTab),
+                  const SizedBox(height: AppSpacing.lg),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: FadeThroughSwitcher(
+                        index: widget.tab.index,
+                        child: switch (widget.tab) {
+                          AuthTab.signIn => SignInForm(
+                            fields: _signIn,
+                            onForgotPassword: _forgotPassword,
+                            onCreateAccount: () => _showTab(AuthTab.signUp),
+                          ),
+                          AuthTab.signUp => SignUpForm(
+                            fields: _signUp,
+                            onSignIn: () => _showTab(AuthTab.signIn),
+                          ),
+                        },
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  l10n.authFooter,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    l10n.authFooter,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ]),
+              ),
             ),
           ),
         ),

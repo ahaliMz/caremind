@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -9,6 +10,7 @@ import '../../../../core/navigation/app_route.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_dialog_content.dart';
 import '../../../../core/widgets/app_medical_card.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../domain/my_profile.dart';
 import '../state/profile_providers.dart';
 
@@ -31,13 +33,27 @@ class MyMedicalCardDialog extends ConsumerWidget {
     return AppDialogContent(
       icon: Icons.medical_services_rounded,
       title: l10n.medicalCardTitle,
-      body: switch (profile) {
-        AsyncValue(:final value?) => AppMedicalCard(card: _card(l10n, value)),
-        AsyncValue(:final error?) => Text(
-          failureMessage(l10n, Failure.from(error)),
-        ),
-        _ => const Center(child: CircularProgressIndicator.adaptive()),
-      },
+      body: AppStateSwitcher(
+        state: ViewState.of(profile),
+        child: switch (profile) {
+          AsyncValue(valueOrNull: final value?) => AppMedicalCard(
+            card: _card(l10n, value),
+          ),
+          AsyncValue(:final error?) => Text(
+            failureMessage(l10n, Failure.from(error)),
+          ),
+          _ => const AppSkeleton(
+            child: AppMedicalCard(
+              card: MedicalCardData(
+                name: 'Xxxxx Xxxxxxx',
+                careLevel: 'Xxxxxxx xxxxxxxxx',
+                bloodGroup: 'X+',
+                allergies: 'Xxxxxxxx',
+              ),
+            ),
+          ),
+        },
+      ),
       actions: [
         AppTextButton(
           label: l10n.close,

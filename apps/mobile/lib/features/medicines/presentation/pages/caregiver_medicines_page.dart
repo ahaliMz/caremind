@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -45,33 +47,38 @@ class CaregiverMedicinesPage extends ConsumerWidget {
           constraints: const BoxConstraints(
             maxWidth: AppLayout.contentMaxWidth,
           ),
-          child: switch (medicines) {
-            AsyncValue(:final value?) => RefreshIndicator.adaptive(
-              onRefresh: refresh,
-              child: value.isEmpty
-                  ? _ScrollableEmpty(
-                      child: AppEmptyView(
-                        icon: Icons.medication_outlined,
-                        message:
-                            '${l10n.medicinesEmptyTitle}\n${l10n.medicinesEmptyBody}',
-                      ),
-                    )
-                  : _MedicineList(medicines: value),
-            ),
-            AsyncValue(:final error?) => AppErrorView(
-              message: failureMessage(l10n, Failure.from(error)),
-              onRetry: () => ref.invalidate(caregiverMedicinesProvider),
-            ),
-            _ => const AppSkeleton(
-              child: _MedicineList(
-                scrollable: false,
-                medicines: [
-                  Medicine(id: 1, name: 'Xxxxx Xxxxx', dosage: 'xxx xxxxxxx'),
-                  Medicine(id: 2, name: 'Xxxxxxx', dosage: 'xxx xxxxxxx'),
-                ],
+          child: AppStateSwitcher(
+            state: ViewState.of(medicines),
+            child: switch (medicines) {
+              AsyncValue(valueOrNull: final value?) => RevealScope(
+                child: RefreshIndicator.adaptive(
+                  onRefresh: refresh,
+                  child: value.isEmpty
+                      ? _ScrollableEmpty(
+                          child: AppEmptyView(
+                            icon: Icons.medication_outlined,
+                            message:
+                                '${l10n.medicinesEmptyTitle}\n${l10n.medicinesEmptyBody}',
+                          ),
+                        )
+                      : _MedicineList(medicines: value),
+                ),
               ),
-            ),
-          },
+              AsyncValue(:final error?) => AppErrorView(
+                message: failureMessage(l10n, Failure.from(error)),
+                onRetry: () => ref.invalidate(caregiverMedicinesProvider),
+              ),
+              _ => const AppSkeleton(
+                child: _MedicineList(
+                  scrollable: false,
+                  medicines: [
+                    Medicine(id: 1, name: 'Xxxxx Xxxxx', dosage: 'xxx xxxxxxx'),
+                    Medicine(id: 2, name: 'Xxxxxxx', dosage: 'xxx xxxxxxx'),
+                  ],
+                ),
+              ),
+            },
+          ),
         ),
       ),
     );
@@ -99,9 +106,9 @@ class _MedicineList extends StatelessWidget {
       ),
       itemCount: medicines.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (_, i) => CaregiverMedicineCard(
+      itemBuilder: (_, i) => StaggeredReveal(
         key: ValueKey(medicines[i].id),
-        medicine: medicines[i],
+        child: CaregiverMedicineCard(medicine: medicines[i]),
       ),
     );
   }

@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/responsive/breakpoints.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/cached.dart';
 import '../../../../core/widgets/app_inline_message.dart';
 import '../../../../core/widgets/app_language_toggle.dart';
 import '../../../../core/widgets/app_skeleton.dart';
@@ -23,7 +26,6 @@ import '../state/dashboard_providers.dart';
 import '../widgets/dashboard_cards.dart';
 import '../widgets/dashboard_tiles.dart';
 import '../widgets/elderly_header_card.dart';
-import '../../../../core/utils/cached.dart';
 
 /// The caregiver's home tab (`/caregiver/home`): urgent alerts first, then the
 /// chosen elderly person's day at a glance.
@@ -81,17 +83,19 @@ class DashboardPage extends ConsumerWidget {
           constraints: const BoxConstraints(
             maxWidth: AppLayout.contentMaxWidth,
           ),
-          child: switch (people) {
-            AsyncValue(:final value?) => _DashboardBody(
-              people: value,
-              selected: selected,
-            ),
-            AsyncValue(:final error?) => AppErrorView(
-              message: failureMessage(l10n, Failure.from(error)),
-              onRetry: () => ref.invalidate(elderlyListProvider),
-            ),
-            _ => const _DashboardSkeleton(),
-          },
+          child: AppStateSwitcher(
+            state: ViewState.of(people),
+            child: switch (people) {
+              AsyncValue(valueOrNull: final value?) => RevealScope(
+                child: _DashboardBody(people: value, selected: selected),
+              ),
+              AsyncValue(:final error?) => AppErrorView(
+                message: failureMessage(l10n, Failure.from(error)),
+                onRetry: () => ref.invalidate(elderlyListProvider),
+              ),
+              _ => const _DashboardSkeleton(),
+            },
+          ),
         ),
       ),
     );
@@ -116,47 +120,62 @@ class _DashboardBody extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          if (alerts > 0) ...[
-            _AlertsBanner(count: alerts),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          if (people.fromCache) ...[
-            AppInlineMessage(
-              tone: AppMessageTone.info,
-              message: l10n.dashboardOffline,
+          // Banners grow open when they appear instead of pushing the page.
+          AppSizeReveal(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (alerts > 0) ...[
+                  _AlertsBanner(count: alerts),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (people.fromCache) ...[
+                  AppInlineMessage(
+                    tone: AppMessageTone.info,
+                    message: l10n.dashboardOffline,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (snapshot.valueOrNull?.aiOffline ?? false) ...[
+                  AppInlineMessage(
+                    tone: AppMessageTone.info,
+                    icon: Icons.cloud_off_rounded,
+                    message: l10n.dashboardAiFallback,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+              ],
             ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          if (snapshot.valueOrNull?.aiOffline ?? false) ...[
-            AppInlineMessage(
-              tone: AppMessageTone.info,
-              icon: Icons.cloud_off_rounded,
-              message: l10n.dashboardAiFallback,
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          ElderlyHeaderCard(people: people.value, selected: selected),
+          ),
+          StaggeredReveal(
+            child: ElderlyHeaderCard(people: people.value, selected: selected),
+          ),
           const SizedBox(height: AppSpacing.lg),
-          switch (snapshot) {
-            AsyncValue(:final value?) => _Today(
-              snapshot: value,
-              elderlyId: elderlyId,
-              alerts: alerts,
-            ),
-            AsyncValue(:final error?) => AppErrorView(
-              message: failureMessage(l10n, Failure.from(error)),
-              onRetry: () => ref.invalidate(dashboardProvider(elderlyId)),
-            ),
-            _ => AppSkeleton(
-              child: _Today(
-                snapshot: const DashboardSnapshot(
-                  latestMemories: ['xxxxxxxxx xxxxxxx xxxxx'],
+          AppStateSwitcher(
+            state: ViewState.of(snapshot),
+            child: switch (snapshot) {
+              AsyncValue(valueOrNull: final value?) => RevealScope(
+                child: _Today(
+                  snapshot: value,
+                  elderlyId: elderlyId,
+                  alerts: alerts,
                 ),
-                elderlyId: elderlyId,
-                alerts: 0,
               ),
-            ),
-          },
+              AsyncValue(:final error?) => AppErrorView(
+                message: failureMessage(l10n, Failure.from(error)),
+                onRetry: () => ref.invalidate(dashboardProvider(elderlyId)),
+              ),
+              _ => AppSkeleton(
+                child: _Today(
+                  snapshot: const DashboardSnapshot(
+                    latestMemories: ['xxxxxxxxx xxxxxxx xxxxx'],
+                  ),
+                  elderlyId: elderlyId,
+                  alerts: 0,
+                ),
+              ),
+            },
+          ),
         ],
       ),
     );
@@ -248,7 +267,7 @@ class _Today extends ConsumerWidget {
         context.go(AppPaths.caregiverMemories(elderlyId: elderlyId));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: StaggeredReveal.wrapAll([
         AdaptiveTileGrid(
           minTileWidth: _minMetricWidth,
           children: [
@@ -349,7 +368,7 @@ class _Today extends ConsumerWidget {
           onAction: memories,
           child: LatestMemoriesList(memories: snapshot.latestMemories),
         ),
-      ],
+      ]),
     );
   }
 }

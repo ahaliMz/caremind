@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -40,19 +42,23 @@ class AlertsPage extends ConsumerWidget {
           constraints: const BoxConstraints(
             maxWidth: AppLayout.contentMaxWidth,
           ),
-          child: switch (alerts) {
-            AsyncValue(:final value?) => RefreshIndicator.adaptive(
-              onRefresh: controller.refresh,
-              child: value.isEmpty
-                  ? const _AllSafe()
-                  : _AlertList(alerts: value),
-            ),
-            AsyncValue(:final error?) => AppErrorView(
-              message: failureMessage(l10n, Failure.from(error)),
-              onRetry: () => ref.invalidate(alertsControllerProvider),
-            ),
-            _ => const _AlertsSkeleton(),
-          },
+          child: AppStateSwitcher(
+            state: (ViewState.of(alerts), alerts.valueOrNull?.isEmpty),
+            child: switch (alerts) {
+              AsyncValue(valueOrNull: final value?) =>
+                RefreshIndicator.adaptive(
+                  onRefresh: controller.refresh,
+                  child: value.isEmpty
+                      ? const _AllSafe()
+                      : RevealScope(child: _AlertList(alerts: value)),
+                ),
+              AsyncValue(:final error?) => AppErrorView(
+                message: failureMessage(l10n, Failure.from(error)),
+                onRetry: () => ref.invalidate(alertsControllerProvider),
+              ),
+              _ => const _AlertsSkeleton(),
+            },
+          ),
         ),
       ),
     );
@@ -73,18 +79,20 @@ class _AlertList extends StatelessWidget {
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (context, index) {
         final alert = alerts[index];
-        return AlertCard(
+        return StaggeredReveal(
           key: ValueKey('${alert.kind.wire}-${alert.id}'),
-          alert: alert,
-          onOpen: switch (alert.kind) {
-            AlertKind.sos => null,
-            AlertKind.confusion => () => context.push(
-              AppPaths.caregiverConfusion(alert.id),
-            ),
-            AlertKind.missedDose => () => context.push(
-              AppPaths.caregiverMissedDose(alert.id),
-            ),
-          },
+          child: AlertCard(
+            alert: alert,
+            onOpen: switch (alert.kind) {
+              AlertKind.sos => null,
+              AlertKind.confusion => () => context.push(
+                AppPaths.caregiverConfusion(alert.id),
+              ),
+              AlertKind.missedDose => () => context.push(
+                AppPaths.caregiverMissedDose(alert.id),
+              ),
+            },
+          ),
         );
       },
     );

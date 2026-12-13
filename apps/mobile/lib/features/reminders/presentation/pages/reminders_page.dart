@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/animations/staggered_reveal.dart';
+import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -58,74 +60,81 @@ class RemindersPage extends ConsumerWidget {
             constraints: const BoxConstraints(
               maxWidth: AppLayout.contentMaxWidth,
             ),
-            child: switch (reminders) {
-              AsyncValue(:final value?) => RefreshIndicator.adaptive(
-                onRefresh: controller.refresh,
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    caregiver ? AppSizes.fabClearance : AppSpacing.lg,
-                  ),
-                  children: [
-                    if (value.fromCache) ...[
-                      AppInlineMessage(
-                        tone: AppMessageTone.info,
-                        icon: Icons.cloud_off_rounded,
-                        message: l10n.reminderOfflineBanner,
+            child: AppStateSwitcher(
+              state: ViewState.of(reminders),
+              child: switch (reminders) {
+                AsyncValue(valueOrNull: final value?) => RevealScope(
+                  child: RefreshIndicator.adaptive(
+                    onRefresh: controller.refresh,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                        caregiver ? AppSizes.fabClearance : AppSpacing.lg,
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    if (value.value.isEmpty)
-                      AppEmptyView(
-                        icon: Icons.alarm_off_rounded,
-                        message: caregiver
-                            ? l10n.remindersEmptyCaregiver
-                            : l10n.remindersEmpty,
-                      )
-                    else
-                      Text(
-                        l10n.remindersActive(value.value.length),
-                        style: Theme.of(context).textTheme.labelLarge,
-                      ),
-                    for (final (i, r) in value.value.indexed) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      ReminderCard(
-                        key: ValueKey(r.id ?? 'waiting-$i'),
-                        reminder: r,
-                        editPath: r.id == null || value.fromCache
-                            ? null
-                            : owner.edit(r.id!), // Null-checked just above.
-                        deletePath: r.id == null || value.fromCache
-                            ? null
-                            : owner.delete(r.id!), // Null-checked just above.
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              AsyncValue(:final error?) => AppErrorView(
-                message: failureMessage(l10n, Failure.from(error)),
-                onRetry: () => ref.invalidate(remindersProvider),
-              ),
-              _ => AppSkeleton(
-                child: ListView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: const [
-                    ReminderCard(
-                      reminder: HealthReminder(
-                        id: 1,
-                        title: 'Xxxxx xxxxxxx',
-                        time: ClockTime(hour: 9, minute: 0),
-                      ),
+                      children: StaggeredReveal.wrapAll([
+                        if (value.fromCache) ...[
+                          AppInlineMessage(
+                            tone: AppMessageTone.info,
+                            icon: Icons.cloud_off_rounded,
+                            message: l10n.reminderOfflineBanner,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                        if (value.value.isEmpty)
+                          AppEmptyView(
+                            icon: Icons.alarm_off_rounded,
+                            message: caregiver
+                                ? l10n.remindersEmptyCaregiver
+                                : l10n.remindersEmpty,
+                          )
+                        else
+                          Text(
+                            l10n.remindersActive(value.value.length),
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                        for (final (i, r) in value.value.indexed) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          ReminderCard(
+                            key: ValueKey(r.id ?? 'waiting-$i'),
+                            reminder: r,
+                            editPath: r.id == null || value.fromCache
+                                ? null
+                                : owner.edit(r.id!), // Null-checked just above.
+                            deletePath: r.id == null || value.fromCache
+                                ? null
+                                : owner.delete(
+                                    r.id!,
+                                  ), // Null-checked just above.
+                          ),
+                        ],
+                      ]),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            },
+                AsyncValue(:final error?) => AppErrorView(
+                  message: failureMessage(l10n, Failure.from(error)),
+                  onRetry: () => ref.invalidate(remindersProvider),
+                ),
+                _ => AppSkeleton(
+                  child: ListView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    children: const [
+                      ReminderCard(
+                        reminder: HealthReminder(
+                          id: 1,
+                          title: 'Xxxxx xxxxxxx',
+                          time: ClockTime(hour: 9, minute: 0),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              },
+            ),
           ),
         ),
       ),
