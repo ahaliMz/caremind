@@ -2034,4 +2034,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sosCallEmergency => 'Call 999';
+
+  @override
+  String get adminTitle => 'CareMind Admin';
+
+  @override
+  String get adminTabUsers => 'Users';
+
+  @override
+  String get adminTabAudit => 'Audit log';
+
+  @override
+  String get adminTabTemplates => 'Prompts';
+
+  @override
+  String get adminRefresh => 'Refresh';
+
+  @override
+  String get adminUsersEmpty => 'No users found.';
+
+  @override
+  String get adminSelf => 'You';
+
+  @override
+  String get adminActive => 'Active';
+
+  @override
+  String get adminInactive => 'Disabled';
+
+  @override
+  String adminUserEnabled(String name) {
+    return '$name\'s account is active.';
+  }
+
+  @override
+  String adminUserDisabled(String name) {
+    return '$name\'s account is disabled.';
+  }
+
+  @override
+  String get adminStatusFailed => 'The account status could not be changed.';
+
+  @override
+  String adminToggleLabel(String name) {
+    return 'Account of $name is active';
+  }
+
+  @override
+  String get adminAuditEmpty => 'No audit log entries yet.';
+
+  @override
+  String adminAuditBy(String admin, String target) {
+    return 'By $admin • $target';
+  }
+
+  @override
+  String get adminAuditSystem => 'System';
+
+  @override
+  String get adminTemplatesEmpty => 'No prompt templates.';
+
+  @override
+  String get adminTemplateEdit => 'Edit template';
+
+  @override
+  String get adminTemplateText => 'Template text';
+
+  @override
+  String get adminTemplateEmpty => 'The template text cannot be empty.';
+
+  @override
+  String get adminTemplateSave => 'Update';
+
+  @override
+  String get adminTemplateSaved => 'Template updated.';
+
+  @override
+  String adminDrawerRole(String name) {
+    return '$name - Admin';
+  }
+
+  @override
+  String get adminDrawerSignOutSub => 'Sign out of the admin session';
 }

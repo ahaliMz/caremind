@@ -3769,6 +3769,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Call 999'**
   String get sosCallEmergency;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CareMind Admin'**
+  String get adminTitle;
+
+  /// No description provided for @adminTabUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get adminTabUsers;
+
+  /// No description provided for @adminTabAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit log'**
+  String get adminTabAudit;
+
+  /// No description provided for @adminTabTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompts'**
+  String get adminTabTemplates;
+
+  /// No description provided for @adminRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get adminRefresh;
+
+  /// No description provided for @adminUsersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No users found.'**
+  String get adminUsersEmpty;
+
+  /// No description provided for @adminSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get adminSelf;
+
+  /// No description provided for @adminActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminActive;
+
+  /// No description provided for @adminInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get adminInactive;
+
+  /// No description provided for @adminUserEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s account is active.'**
+  String adminUserEnabled(String name);
+
+  /// No description provided for @adminUserDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s account is disabled.'**
+  String adminUserDisabled(String name);
+
+  /// No description provided for @adminStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The account status could not be changed.'**
+  String get adminStatusFailed;
+
+  /// No description provided for @adminToggleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account of {name} is active'**
+  String adminToggleLabel(String name);
+
+  /// No description provided for @adminAuditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No audit log entries yet.'**
+  String get adminAuditEmpty;
+
+  /// No description provided for @adminAuditBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {admin} • {target}'**
+  String adminAuditBy(String admin, String target);
+
+  /// No description provided for @adminAuditSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get adminAuditSystem;
+
+  /// No description provided for @adminTemplatesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No prompt templates.'**
+  String get adminTemplatesEmpty;
+
+  /// No description provided for @adminTemplateEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit template'**
+  String get adminTemplateEdit;
+
+  /// No description provided for @adminTemplateText.
+  ///
+  /// In en, this message translates to:
+  /// **'Template text'**
+  String get adminTemplateText;
+
+  /// No description provided for @adminTemplateEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The template text cannot be empty.'**
+  String get adminTemplateEmpty;
+
+  /// No description provided for @adminTemplateSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get adminTemplateSave;
+
+  /// No description provided for @adminTemplateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Template updated.'**
+  String get adminTemplateSaved;
+
+  /// No description provided for @adminDrawerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} - Admin'**
+  String adminDrawerRole(String name);
+
+  /// No description provided for @adminDrawerSignOutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of the admin session'**
+  String get adminDrawerSignOutSub;
 }
 
 class _AppLocalizationsDelegate

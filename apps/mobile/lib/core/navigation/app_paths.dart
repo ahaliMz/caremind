@@ -36,6 +36,16 @@ enum ChatStart {
       values.where((s) => s.wire == value).firstOrNull;
 }
 
+/// The in-page tabs of the admin panel.
+enum AdminTab {
+  users('users'),
+  audit('audit'),
+  templates('templates');
+
+  const AdminTab(this.segment);
+  final String segment;
+}
+
 /// The two in-page tabs of the sign-in page.
 enum AuthTab {
   signIn('sign-in'),
@@ -64,7 +74,15 @@ abstract final class AppPaths {
 
   static const elderlyHome = '/elderly';
   static const adminHome = '/admin';
-  static const adminProfile = '$adminHome/profile';
+  static String adminTab(AdminTab tab) => '$adminHome/${tab.segment}';
+
+  /// The admin's profile and menu are mounted under every tab, so back
+  /// returns to the tab they were opened from.
+  static String adminProfile(AdminTab tab) => '${adminTab(tab)}/profile';
+  static String adminMenu(AdminTab tab) => '${adminTab(tab)}/menu';
+  static String adminMenuSignOut(AdminTab tab) => '${adminMenu(tab)}/sign-out';
+  static String adminTemplateEdit(int templateId) =>
+      '${adminTab(AdminTab.templates)}/$templateId/edit';
 
   /// Everything a caregiver can reach starts with this; it opens the home tab.
   static const caregiverArea = '/caregiver';

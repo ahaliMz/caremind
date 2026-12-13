@@ -15,6 +15,7 @@ import '../core/navigation/app_paths.dart';
 import '../core/navigation/app_route.dart';
 import '../core/navigation/navigator_keys.dart';
 import '../core/widgets/not_found_page.dart';
+import '../features/admin/presentation/admin_routes.dart';
 import '../features/ai_chat/presentation/chat_routes.dart';
 import '../features/auth/domain/app_user.dart';
 import '../features/auth/domain/session_state.dart';
@@ -30,7 +31,6 @@ import '../features/reminders/presentation/reminders_routes.dart';
 import '../features/sos/presentation/sos_routes.dart';
 import '../features/reports/presentation/reports_routes.dart';
 import '../features/reminders/presentation/state/reminders_providers.dart';
-import '../screens/admin_home_screen.dart';
 import 'auth_redirect.dart';
 import 'splash_page.dart';
 
@@ -161,12 +161,7 @@ GoRouter createAppRouter({
           ),
         ],
       ),
-      appRoute(
-        path: AppPaths.adminHome,
-        showBottomNav: false,
-        builder: (_, _) => const AdminHomeScreen(),
-        routes: [profileRoute(showBottomNav: false)],
-      ),
+      ...adminRoutes(),
     ],
   );
 }

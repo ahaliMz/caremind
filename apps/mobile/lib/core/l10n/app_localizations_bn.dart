@@ -2032,4 +2032,86 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get sosCallEmergency => '৯৯৯ এ কল করুন';
+
+  @override
+  String get adminTitle => 'কেয়ারমাইন্ড অ্যাডমিন';
+
+  @override
+  String get adminTabUsers => 'ইউজার্স';
+
+  @override
+  String get adminTabAudit => 'অডিট লগ';
+
+  @override
+  String get adminTabTemplates => 'প্রম্পট';
+
+  @override
+  String get adminRefresh => 'রিফ্রেশ';
+
+  @override
+  String get adminUsersEmpty => 'কোনো ব্যবহারকারী পাওয়া যায়নি।';
+
+  @override
+  String get adminSelf => 'আপনি নিজে';
+
+  @override
+  String get adminActive => 'সক্রিয়';
+
+  @override
+  String get adminInactive => 'নিষ্ক্রিয়';
+
+  @override
+  String adminUserEnabled(String name) {
+    return '$name এর অ্যাকাউন্ট সক্রিয় করা হয়েছে।';
+  }
+
+  @override
+  String adminUserDisabled(String name) {
+    return '$name এর অ্যাকাউন্ট নিষ্ক্রিয় করা হয়েছে।';
+  }
+
+  @override
+  String get adminStatusFailed => 'স্ট্যাটাস আপডেট ব্যর্থ হয়েছে।';
+
+  @override
+  String adminToggleLabel(String name) {
+    return '$name এর অ্যাকাউন্ট সক্রিয়';
+  }
+
+  @override
+  String get adminAuditEmpty => 'কোনো অডিট লগ রেকর্ড পাওয়া যায়নি।';
+
+  @override
+  String adminAuditBy(String admin, String target) {
+    return 'অ্যাডমিন: $admin • টার্গেট: $target';
+  }
+
+  @override
+  String get adminAuditSystem => 'সিস্টেম';
+
+  @override
+  String get adminTemplatesEmpty => 'কোনো প্রম্পট টেম্পলেট নেই।';
+
+  @override
+  String get adminTemplateEdit => 'টেম্পলেট এডিট করুন';
+
+  @override
+  String get adminTemplateText => 'টেম্পলেটের লেখা';
+
+  @override
+  String get adminTemplateEmpty => 'টেম্পলেটের লেখা খালি রাখা যাবে না।';
+
+  @override
+  String get adminTemplateSave => 'আপডেট করুন';
+
+  @override
+  String get adminTemplateSaved => 'টেম্পলেট আপডেট করা হয়েছে।';
+
+  @override
+  String adminDrawerRole(String name) {
+    return '$name - অ্যাডমিন';
+  }
+
+  @override
+  String get adminDrawerSignOutSub => 'অ্যাডমিন সেশন থেকে প্রস্থান করুন';
 }

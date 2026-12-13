@@ -1087,5 +1087,67 @@
   "sosSentTitle": "Emergency help",
   "sosFailedOffline": "No internet connection, so the alert could not be sent. Call your caregiver directly.",
   "sosFailed": "The alert could not be sent. Call your caregiver directly.",
-  "sosCallEmergency": "Call 999"
+  "sosCallEmergency": "Call 999",
+  "adminTitle": "CareMind Admin",
+  "adminTabUsers": "Users",
+  "adminTabAudit": "Audit log",
+  "adminTabTemplates": "Prompts",
+  "adminRefresh": "Refresh",
+  "adminUsersEmpty": "No users found.",
+  "adminSelf": "You",
+  "adminActive": "Active",
+  "adminInactive": "Disabled",
+  "adminUserEnabled": "{name}'s account is active.",
+  "@adminUserEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserDisabled": "{name}'s account is disabled.",
+  "@adminUserDisabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminStatusFailed": "The account status could not be changed.",
+  "adminToggleLabel": "Account of {name} is active",
+  "@adminToggleLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminAuditEmpty": "No audit log entries yet.",
+  "adminAuditBy": "By {admin} • {target}",
+  "@adminAuditBy": {
+    "placeholders": {
+      "admin": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "adminAuditSystem": "System",
+  "adminTemplatesEmpty": "No prompt templates.",
+  "adminTemplateEdit": "Edit template",
+  "adminTemplateText": "Template text",
+  "adminTemplateEmpty": "The template text cannot be empty.",
+  "adminTemplateSave": "Update",
+  "adminTemplateSaved": "Template updated.",
+  "adminDrawerRole": "{name} - Admin",
+  "@adminDrawerRole": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDrawerSignOutSub": "Sign out of the admin session"
 }
