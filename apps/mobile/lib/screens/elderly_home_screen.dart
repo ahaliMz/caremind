@@ -16,7 +16,6 @@ import '../widgets/app_button.dart';
 import '../widgets/voice_spectrum_visualizer.dart';
 import 'dart:convert';
 import 'elderly_record_memory_screen.dart';
-import 'elderly_medicines_today_screen.dart';
 import 'elderly_reminders_screen.dart';
 import 'elderly_timeline_screen.dart';
 import 'my_profile_screen.dart';
@@ -453,7 +452,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
               if (navTarget == 'timeline') {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyTimelineScreen()));
               } else if (navTarget == 'medicines') {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()));
+                context.push(AppPaths.elderlyMedicines);
               } else if (navTarget == 'reminders') {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyRemindersScreen()));
               } else if (navTarget == 'profile') {
@@ -1108,7 +1107,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
               title: Text(context.t('আজকের ওষুধসমূহ', 'Today\'s Medicines')),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()));
+                context.push(AppPaths.elderlyMedicines);
               },
             ),
             ListTile(
@@ -1693,10 +1692,7 @@ class _ElderlyHomeScreenState extends State<ElderlyHomeScreen> with WidgetsBindi
                         color: const Color(0xFF0284C7),
                         bgColor: const Color(0xFFE0F2FE),
                         onTap: () async {
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const ElderlyMedicinesTodayScreen()),
-                          );
+                          await context.push(AppPaths.elderlyMedicines);
                           _loadNextMedicine();
                         },
                       ),

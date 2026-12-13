@@ -1079,4 +1079,171 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutConfirm => 'Log Out';
+
+  @override
+  String get medicinesEmptyTitle => 'No medicines listed';
+
+  @override
+  String get medicinesEmptyBody =>
+      'Tap the button below to add prescribed medicines.';
+
+  @override
+  String get medicineNew => 'New Medicine';
+
+  @override
+  String get medicineAddTitle => 'Add New Medicine';
+
+  @override
+  String get medicineEditTitle => 'Edit Medicine';
+
+  @override
+  String get medicineWhoFor => 'Who is this for?';
+
+  @override
+  String get medicineNameLabel => 'Medicine Name';
+
+  @override
+  String get medicineNameHint => 'e.g. Napa Extra, Seclo 20mg';
+
+  @override
+  String get medicineDosageLabel => 'Dosage';
+
+  @override
+  String get medicineDosageDefault => '1 tablet (after meal)';
+
+  @override
+  String get medicineInstructionsLabel => 'Instructions (Optional)';
+
+  @override
+  String get medicineTimesLabel => 'Schedule Times';
+
+  @override
+  String get medicineAddTime => 'Add Time';
+
+  @override
+  String medicineChangeTime(String time) {
+    return 'Change time $time';
+  }
+
+  @override
+  String medicineRemoveTime(String time) {
+    return 'Remove time $time';
+  }
+
+  @override
+  String get medicineSave => 'Save';
+
+  @override
+  String get medicineSaveChanges => 'Save Changes';
+
+  @override
+  String get medicineErrorName => 'Enter medicine name';
+
+  @override
+  String get medicineErrorPerson => 'Choose who this medicine is for';
+
+  @override
+  String get medicineSaved => 'Medicine & schedule saved successfully';
+
+  @override
+  String get medicineSavedWithAlarm => 'Medicine saved & alarm set.';
+
+  @override
+  String get medicineQueued => 'Saved offline — will sync when online.';
+
+  @override
+  String get medicineUpdated => 'Medicine updated';
+
+  @override
+  String get medicineDeleteTitle => 'Delete Medicine?';
+
+  @override
+  String medicineDeleteBody(String name) {
+    return '\"$name\" and its schedules will be removed.';
+  }
+
+  @override
+  String get medicineDelete => 'Delete';
+
+  @override
+  String get medicineDeleted => 'Medicine removed';
+
+  @override
+  String get medicineEdit => 'Edit';
+
+  @override
+  String get medicineActions => 'Edit / Delete';
+
+  @override
+  String get medicineNoElderly =>
+      'Please connect an elderly member to your Care Space first';
+
+  @override
+  String get medicineNoDosage => 'No dosage specified';
+
+  @override
+  String get medicineNotFound => 'This medicine is no longer on the list.';
+
+  @override
+  String get medicineOfflineChange =>
+      'Medicines can\'t be edited or deleted while offline.';
+
+  @override
+  String get todayMedicinesTitle => 'Today\'s Medicines';
+
+  @override
+  String get todayMedicinesEmpty => 'No medicines scheduled for today';
+
+  @override
+  String get offlineCachedBanner => 'Offline mode: Showing cached data';
+
+  @override
+  String doseDosage(String dosage) {
+    return 'Dose: $dosage';
+  }
+
+  @override
+  String doseTime(String time) {
+    return 'Time: $time';
+  }
+
+  @override
+  String get doseStatusPending => 'Pending';
+
+  @override
+  String get doseStatusWaiting => 'Pending Sync';
+
+  @override
+  String get doseStatusTaken => 'Taken';
+
+  @override
+  String get doseStatusTakenLate => 'Taken late';
+
+  @override
+  String get doseStatusSkipped => 'Skipped';
+
+  @override
+  String get doseStatusMissed => 'Missed';
+
+  @override
+  String get doseTake => 'Taken';
+
+  @override
+  String get doseSkip => 'Skip';
+
+  @override
+  String get doseTookLate => 'Took it late';
+
+  @override
+  String get doseRecorded => 'Recorded';
+
+  @override
+  String get doseNotRecordedOffline =>
+      'No internet: not recorded. Please tap again when online.';
+
+  @override
+  String get doseNotRecorded => 'Could not record. Please try again.';
+
+  @override
+  String get doseNotFound => 'This dose is no longer on today\'s list.';
 }

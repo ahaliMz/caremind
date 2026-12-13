@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/state/session_controller.dart';
 import '../../data/care_space_repository_impl.dart';
 import '../../domain/care_space.dart';
+import '../../../../core/utils/cached.dart';
 
 /// The care space's elderly people, shared by every caregiver tab. Offline it
 /// holds the saved copy.

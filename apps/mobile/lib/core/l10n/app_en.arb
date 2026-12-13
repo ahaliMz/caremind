@@ -588,5 +588,91 @@
   },
   "signOutTitle": "Confirm Logout",
   "signOutBody": "Are you sure you want to log out from CareMind?",
-  "signOutConfirm": "Log Out"
+  "signOutConfirm": "Log Out",
+  "medicinesEmptyTitle": "No medicines listed",
+  "medicinesEmptyBody": "Tap the button below to add prescribed medicines.",
+  "medicineNew": "New Medicine",
+  "medicineAddTitle": "Add New Medicine",
+  "medicineEditTitle": "Edit Medicine",
+  "medicineWhoFor": "Who is this for?",
+  "medicineNameLabel": "Medicine Name",
+  "medicineNameHint": "e.g. Napa Extra, Seclo 20mg",
+  "medicineDosageLabel": "Dosage",
+  "medicineDosageDefault": "1 tablet (after meal)",
+  "medicineInstructionsLabel": "Instructions (Optional)",
+  "medicineTimesLabel": "Schedule Times",
+  "medicineAddTime": "Add Time",
+  "medicineChangeTime": "Change time {time}",
+  "@medicineChangeTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medicineRemoveTime": "Remove time {time}",
+  "@medicineRemoveTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medicineSave": "Save",
+  "medicineSaveChanges": "Save Changes",
+  "medicineErrorName": "Enter medicine name",
+  "medicineErrorPerson": "Choose who this medicine is for",
+  "medicineSaved": "Medicine & schedule saved successfully",
+  "medicineSavedWithAlarm": "Medicine saved & alarm set.",
+  "medicineQueued": "Saved offline — will sync when online.",
+  "medicineUpdated": "Medicine updated",
+  "medicineDeleteTitle": "Delete Medicine?",
+  "medicineDeleteBody": "\"{name}\" and its schedules will be removed.",
+  "@medicineDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medicineDelete": "Delete",
+  "medicineDeleted": "Medicine removed",
+  "medicineEdit": "Edit",
+  "medicineActions": "Edit / Delete",
+  "medicineNoElderly": "Please connect an elderly member to your Care Space first",
+  "medicineNoDosage": "No dosage specified",
+  "medicineNotFound": "This medicine is no longer on the list.",
+  "medicineOfflineChange": "Medicines can't be edited or deleted while offline.",
+  "todayMedicinesTitle": "Today's Medicines",
+  "todayMedicinesEmpty": "No medicines scheduled for today",
+  "offlineCachedBanner": "Offline mode: Showing cached data",
+  "doseDosage": "Dose: {dosage}",
+  "@doseDosage": {
+    "placeholders": {
+      "dosage": {
+        "type": "String"
+      }
+    }
+  },
+  "doseTime": "Time: {time}",
+  "@doseTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "doseStatusPending": "Pending",
+  "doseStatusWaiting": "Pending Sync",
+  "doseStatusTaken": "Taken",
+  "doseStatusTakenLate": "Taken late",
+  "doseStatusSkipped": "Skipped",
+  "doseStatusMissed": "Missed",
+  "doseTake": "Taken",
+  "doseSkip": "Skip",
+  "doseTookLate": "Took it late",
+  "doseRecorded": "Recorded",
+  "doseNotRecordedOffline": "No internet: not recorded. Please tap again when online.",
+  "doseNotRecorded": "Could not record. Please try again.",
+  "doseNotFound": "This dose is no longer on today's list."
 }

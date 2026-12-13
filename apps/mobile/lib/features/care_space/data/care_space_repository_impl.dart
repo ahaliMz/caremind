@@ -8,6 +8,7 @@ import '../../../core/storage/offline_store.dart';
 import '../domain/care_space.dart';
 import '../domain/care_space_repository.dart';
 import 'care_space_dtos.dart';
+import '../../../core/utils/cached.dart';
 
 final careSpaceRepositoryProvider = Provider<CareSpaceRepository>(
   (ref) => CareSpaceRepositoryImpl(

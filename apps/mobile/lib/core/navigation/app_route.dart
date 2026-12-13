@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../widgets/app_time_picker_dialog.dart';
 import 'modal_pages.dart';
 import 'navigator_keys.dart';
 
@@ -141,3 +142,12 @@ void popOrGo(BuildContext context, String fallback) {
     context.go(fallback);
   }
 }
+
+/// `time` under a form: a time picker that returns the chosen `TimeOfDay`.
+/// Not in the deep-link allow-list: it only serves an open form (9C-E.5).
+GoRoute timePickerRoute() => appDialogRoute(
+  path: 'time',
+  builder: (_, state) => AppTimePickerDialog(
+    initial: AppTimePickerDialog.parse(state.uri.queryParameters['at']),
+  ),
+);

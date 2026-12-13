@@ -23,6 +23,7 @@ import '../state/dashboard_providers.dart';
 import '../widgets/dashboard_cards.dart';
 import '../widgets/dashboard_tiles.dart';
 import '../widgets/elderly_header_card.dart';
+import '../../../../core/utils/cached.dart';
 
 /// The caregiver's home tab (`/caregiver/home`): urgent alerts first, then the
 /// chosen elderly person's day at a glance.

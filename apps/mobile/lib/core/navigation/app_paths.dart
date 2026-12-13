@@ -69,6 +69,13 @@ abstract final class AppPaths {
   // Elderly screens the assistant can open. They are the pre-migration screens,
   // mounted as routes so the assistant navigates through the router.
   static const elderlyMedicines = '$elderlyHome/medicines';
+  static const elderlyMedicineNew = '$elderlyMedicines/new';
+
+  /// "Take this dose" sheet (where a medicine reminder opens).
+  static String elderlyDose(int logId) => '$elderlyMedicines/dose/$logId';
+  static String elderlyDoseEdit(int logId) => '$elderlyMedicines/edit/$logId';
+  static String elderlyDoseDelete(int logId) =>
+      '$elderlyMedicines/delete/$logId';
   static const elderlyReminders = '$elderlyHome/reminders';
   static const elderlyTimeline = '$elderlyHome/timeline';
   static const elderlyProfile = '$elderlyHome/profile';
@@ -78,7 +85,13 @@ abstract final class AppPaths {
 
   /// Medicine tab root.
   static String caregiverMedicines({int? elderlyId}) =>
-      _withElderly('$caregiverArea/medicines', elderlyId);
+      _withElderly(caregiverMedicinesRoot, elderlyId);
+  static const caregiverMedicinesRoot = '$caregiverArea/medicines';
+  static const caregiverMedicineNew = '$caregiverMedicinesRoot/new';
+  static String caregiverMedicineEdit(int medicineId) =>
+      '$caregiverMedicinesRoot/$medicineId/edit';
+  static String caregiverMedicineDelete(int medicineId) =>
+      '$caregiverMedicinesRoot/$medicineId/delete';
 
   /// Memory tab root.
   static String caregiverMemories({int? elderlyId}) =>
@@ -182,6 +195,19 @@ abstract final class AppPaths {
     'Admin' => adminHome,
     _ => null,
   };
+
+  /// A time picker over the form at [formPath]; it returns the chosen time.
+  static String timePicker(
+    String formPath, {
+    required int hour,
+    required int minute,
+  }) => Uri(
+    path: '$formPath/time',
+    queryParameters: {
+      'at':
+          '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}',
+    },
+  ).toString();
 
   /// The home screen for a signed-in role, or null for roles without an app home.
   static String? homeFor(String? role) => switch (role) {

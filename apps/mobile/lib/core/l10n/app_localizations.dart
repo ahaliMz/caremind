@@ -2017,6 +2017,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log Out'**
   String get signOutConfirm;
+
+  /// No description provided for @medicinesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines listed'**
+  String get medicinesEmptyTitle;
+
+  /// No description provided for @medicinesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button below to add prescribed medicines.'**
+  String get medicinesEmptyBody;
+
+  /// No description provided for @medicineNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New Medicine'**
+  String get medicineNew;
+
+  /// No description provided for @medicineAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Medicine'**
+  String get medicineAddTitle;
+
+  /// No description provided for @medicineEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Medicine'**
+  String get medicineEditTitle;
+
+  /// No description provided for @medicineWhoFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this for?'**
+  String get medicineWhoFor;
+
+  /// No description provided for @medicineNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine Name'**
+  String get medicineNameLabel;
+
+  /// No description provided for @medicineNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Napa Extra, Seclo 20mg'**
+  String get medicineNameHint;
+
+  /// No description provided for @medicineDosageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dosage'**
+  String get medicineDosageLabel;
+
+  /// No description provided for @medicineDosageDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'1 tablet (after meal)'**
+  String get medicineDosageDefault;
+
+  /// No description provided for @medicineInstructionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions (Optional)'**
+  String get medicineInstructionsLabel;
+
+  /// No description provided for @medicineTimesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Times'**
+  String get medicineTimesLabel;
+
+  /// No description provided for @medicineAddTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Time'**
+  String get medicineAddTime;
+
+  /// No description provided for @medicineChangeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time {time}'**
+  String medicineChangeTime(String time);
+
+  /// No description provided for @medicineRemoveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove time {time}'**
+  String medicineRemoveTime(String time);
+
+  /// No description provided for @medicineSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get medicineSave;
+
+  /// No description provided for @medicineSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get medicineSaveChanges;
+
+  /// No description provided for @medicineErrorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter medicine name'**
+  String get medicineErrorName;
+
+  /// No description provided for @medicineErrorPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who this medicine is for'**
+  String get medicineErrorPerson;
+
+  /// No description provided for @medicineSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine & schedule saved successfully'**
+  String get medicineSaved;
+
+  /// No description provided for @medicineSavedWithAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine saved & alarm set.'**
+  String get medicineSavedWithAlarm;
+
+  /// No description provided for @medicineQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved offline — will sync when online.'**
+  String get medicineQueued;
+
+  /// No description provided for @medicineUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine updated'**
+  String get medicineUpdated;
+
+  /// No description provided for @medicineDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Medicine?'**
+  String get medicineDeleteTitle;
+
+  /// No description provided for @medicineDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" and its schedules will be removed.'**
+  String medicineDeleteBody(String name);
+
+  /// No description provided for @medicineDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get medicineDelete;
+
+  /// No description provided for @medicineDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine removed'**
+  String get medicineDeleted;
+
+  /// No description provided for @medicineEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get medicineEdit;
+
+  /// No description provided for @medicineActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit / Delete'**
+  String get medicineActions;
+
+  /// No description provided for @medicineNoElderly.
+  ///
+  /// In en, this message translates to:
+  /// **'Please connect an elderly member to your Care Space first'**
+  String get medicineNoElderly;
+
+  /// No description provided for @medicineNoDosage.
+  ///
+  /// In en, this message translates to:
+  /// **'No dosage specified'**
+  String get medicineNoDosage;
+
+  /// No description provided for @medicineNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This medicine is no longer on the list.'**
+  String get medicineNotFound;
+
+  /// No description provided for @medicineOfflineChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines can\'t be edited or deleted while offline.'**
+  String get medicineOfflineChange;
+
+  /// No description provided for @todayMedicinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Medicines'**
+  String get todayMedicinesTitle;
+
+  /// No description provided for @todayMedicinesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines scheduled for today'**
+  String get todayMedicinesEmpty;
+
+  /// No description provided for @offlineCachedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode: Showing cached data'**
+  String get offlineCachedBanner;
+
+  /// No description provided for @doseDosage.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose: {dosage}'**
+  String doseDosage(String dosage);
+
+  /// No description provided for @doseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: {time}'**
+  String doseTime(String time);
+
+  /// No description provided for @doseStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get doseStatusPending;
+
+  /// No description provided for @doseStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Sync'**
+  String get doseStatusWaiting;
+
+  /// No description provided for @doseStatusTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get doseStatusTaken;
+
+  /// No description provided for @doseStatusTakenLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken late'**
+  String get doseStatusTakenLate;
+
+  /// No description provided for @doseStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get doseStatusSkipped;
+
+  /// No description provided for @doseStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get doseStatusMissed;
+
+  /// No description provided for @doseTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get doseTake;
+
+  /// No description provided for @doseSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get doseSkip;
+
+  /// No description provided for @doseTookLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Took it late'**
+  String get doseTookLate;
+
+  /// No description provided for @doseRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get doseRecorded;
+
+  /// No description provided for @doseNotRecordedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet: not recorded. Please tap again when online.'**
+  String get doseNotRecordedOffline;
+
+  /// No description provided for @doseNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not record. Please try again.'**
+  String get doseNotRecorded;
+
+  /// No description provided for @doseNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This dose is no longer on today\'s list.'**
+  String get doseNotFound;
 }
 
 class _AppLocalizationsDelegate

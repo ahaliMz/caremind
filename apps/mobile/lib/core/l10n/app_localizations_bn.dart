@@ -1079,4 +1079,171 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get signOutConfirm => 'লগআউট করুন';
+
+  @override
+  String get medicinesEmptyTitle => 'কোনো ওষুধ তালিকাভুক্ত নেই';
+
+  @override
+  String get medicinesEmptyBody =>
+      'নতুন প্রেসক্রিপশনের ওষুধ যোগ করতে নিচের বাটনে চাপ দিন।';
+
+  @override
+  String get medicineNew => 'নতুন ওষুধ';
+
+  @override
+  String get medicineAddTitle => 'নতুন ওষুধ যোগ করুন';
+
+  @override
+  String get medicineEditTitle => 'ওষুধ সম্পাদনা করুন';
+
+  @override
+  String get medicineWhoFor => 'কার জন্য? বেছে নিন';
+
+  @override
+  String get medicineNameLabel => 'ওষুধের নাম';
+
+  @override
+  String get medicineNameHint => 'যেমন: Napa Extra, Seclo 20mg';
+
+  @override
+  String get medicineDosageLabel => 'ডোজ / পরিমাণ';
+
+  @override
+  String get medicineDosageDefault => '১টি ট্যাবলেট (খাওয়ার পরে)';
+
+  @override
+  String get medicineInstructionsLabel => 'নির্দেশনা (ঐচ্ছিক)';
+
+  @override
+  String get medicineTimesLabel => 'খাওয়ার সময়সূচি';
+
+  @override
+  String get medicineAddTime => 'সময় যোগ';
+
+  @override
+  String medicineChangeTime(String time) {
+    return 'সময় $time পরিবর্তন করুন';
+  }
+
+  @override
+  String medicineRemoveTime(String time) {
+    return 'সময় $time বাদ দিন';
+  }
+
+  @override
+  String get medicineSave => 'সংরক্ষণ করুন';
+
+  @override
+  String get medicineSaveChanges => 'আপডেট সংরক্ষণ করুন';
+
+  @override
+  String get medicineErrorName => 'ওষুধের নাম লিখুন';
+
+  @override
+  String get medicineErrorPerson => 'ওষুধটি কার জন্য, আগে বেছে নিন';
+
+  @override
+  String get medicineSaved => 'ওষুধ ও সময়সূচি সফলভাবে যুক্ত করা হয়েছে';
+
+  @override
+  String get medicineSavedWithAlarm => 'নতুন ওষুধ যোগ ও অ্যালার্ম সেট হয়েছে।';
+
+  @override
+  String get medicineQueued =>
+      'অফলাইনে সংরক্ষিত হয়েছে — নেট এলে সার্ভারে যুক্ত হবে।';
+
+  @override
+  String get medicineUpdated => 'ওষুধের তথ্য আপডেট হয়েছে';
+
+  @override
+  String get medicineDeleteTitle => 'ওষুধ মুছে ফেলবেন?';
+
+  @override
+  String medicineDeleteBody(String name) {
+    return '\"$name\" ওষুধটি তালিকা ও শিডিউল থেকে মুছে ফেলা হবে।';
+  }
+
+  @override
+  String get medicineDelete => 'মুছুন';
+
+  @override
+  String get medicineDeleted => 'ওষুধ মুছে ফেলা হয়েছে';
+
+  @override
+  String get medicineEdit => 'সম্পাদনা করুন';
+
+  @override
+  String get medicineActions => 'এডিট / ডিলিট';
+
+  @override
+  String get medicineNoElderly =>
+      'প্রথমে কেয়ার স্পেসে একজন বয়োজ্যেষ্ঠ সদস্য যুক্ত করুন';
+
+  @override
+  String get medicineNoDosage => 'ডোজ উল্লেখ নেই';
+
+  @override
+  String get medicineNotFound => 'এই ওষুধটি আর তালিকায় নেই।';
+
+  @override
+  String get medicineOfflineChange => 'অফলাইনে ওষুধ এডিট বা ডিলিট করা যাবে না।';
+
+  @override
+  String get todayMedicinesTitle => 'আজকের ওষুধের তালিকা';
+
+  @override
+  String get todayMedicinesEmpty => 'আজকের কোনো ওষুধ নেই';
+
+  @override
+  String get offlineCachedBanner => 'অফলাইন মোড: সংরক্ষিত ডেটা দেখানো হচ্ছে';
+
+  @override
+  String doseDosage(String dosage) {
+    return 'ডোজ: $dosage';
+  }
+
+  @override
+  String doseTime(String time) {
+    return 'সময়: $time';
+  }
+
+  @override
+  String get doseStatusPending => 'বাকি আছে';
+
+  @override
+  String get doseStatusWaiting => 'সিঙ্ক অপেক্ষমাণ';
+
+  @override
+  String get doseStatusTaken => 'খাওয়া হয়েছে';
+
+  @override
+  String get doseStatusTakenLate => 'দেরিতে খাওয়া';
+
+  @override
+  String get doseStatusSkipped => 'বাদ দেওয়া হয়েছে';
+
+  @override
+  String get doseStatusMissed => 'মিস হয়েছে';
+
+  @override
+  String get doseTake => 'খেয়েছি';
+
+  @override
+  String get doseSkip => 'বাদ দিন';
+
+  @override
+  String get doseTookLate => 'দেরিতে খেয়েছি';
+
+  @override
+  String get doseRecorded => 'রেকর্ড করা হয়েছে';
+
+  @override
+  String get doseNotRecordedOffline =>
+      'ইন্টারনেট নেই, তাই রেকর্ড করা যায়নি। সংযোগ পেলে আবার চাপুন।';
+
+  @override
+  String get doseNotRecorded => 'রেকর্ড করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get doseNotFound => 'এই ডোজটি আজকের তালিকায় আর নেই।';
 }

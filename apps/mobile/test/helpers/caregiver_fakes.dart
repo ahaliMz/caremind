@@ -1,4 +1,5 @@
 import 'package:caremind/core/error/failure.dart';
+import 'package:caremind/core/utils/cached.dart';
 import 'package:caremind/features/alerts/domain/alert.dart';
 import 'package:caremind/features/alerts/domain/alerts_repository.dart';
 import 'package:caremind/features/auth/domain/app_user.dart';

@@ -32,6 +32,10 @@ abstract final class AppSizes {
   static const double dragHandleWidth = 36;
   static const double dragHandleHeight = 4;
 
+  /// Space kept below a list so its last item clears a floating action
+  /// button (FAB height plus its margin).
+  static const double fabClearance = 88;
+
   /// Readable width for chat-style content on wide windows.
   static const double chatMaxWidth = 620;
 
