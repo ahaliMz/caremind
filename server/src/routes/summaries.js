@@ -5,6 +5,23 @@ const { parseTzOffset, getLocalDayBounds } = require('../utils/timeUtils');
 
 const router = express.Router();
 
+/** The same facts as the Bangla summary, for the app in English. */
+function englishSummary({ name, totalDoses, takenDoses, lateDoses, missedDoses, topics, sosCount, memoryCount }) {
+  const count = (n, one, many) => `${n} ${Number(n) === 1 ? one : many}`;
+  const out = [];
+  if (totalDoses === 0) out.push('No medicine was scheduled for today.');
+  else if (takenDoses === totalDoses && lateDoses === 0) out.push(`${name} took all ${count(totalDoses, 'dose', 'doses')} on time today.`);
+  else {
+    out.push(`${takenDoses} of ${count(totalDoses, 'dose', 'doses')} taken today.`);
+    if (lateDoses > 0) out.push(`${count(lateDoses, 'was', 'were')} taken late.`);
+    if (missedDoses > 0) out.push(`${count(missedDoses, 'was', 'were')} missed.`);
+  }
+  if (topics.length > 0) out.push(`Repeated questions about ${topics.map(t => `"${t}"`).join(', ')} raised a confusion alert.`);
+  if (sosCount > 0) out.push(`${count(sosCount, 'SOS alert was', 'SOS alerts were')} sent today.`);
+  if (memoryCount > 0) out.push(`${count(memoryCount, 'new memory was', 'new memories were')} saved.`);
+  return out.join(' ');
+}
+
 async function generateSummaryForElderly(careSpaceId, elderlyId, tzOffsetMinutes = 360) {
   const { localDateStr, startUtcSql, endUtcSql } = getLocalDayBounds(tzOffsetMinutes);
 
@@ -94,6 +111,10 @@ async function generateSummaryForElderly(careSpaceId, elderlyId, tzOffsetMinutes
   }
 
   const summaryText = sentences.join(' ');
+  const summaryTextEn = englishSummary({
+    name: elderlyName, totalDoses, takenDoses, lateDoses, missedDoses,
+    topics: confusions.map(c => c.topic_name), sosCount, memoryCount,
+  });
 
   // 7. Store / Update in daily_summaries table (using local calendar date)
   await pool.execute(`
@@ -114,6 +135,7 @@ async function generateSummaryForElderly(careSpaceId, elderlyId, tzOffsetMinutes
     elderly_id: elderlyId,
     summary_date: localDateStr,
     summary_text: summaryText,
+    summary_text_en: summaryTextEn,
     doses_taken: takenDoses,
     doses_total: totalDoses,
     doses_late: lateDoses,
@@ -205,3 +227,4 @@ router.post('/cron/daily-summary', async (req, res) => {
 });
 
 module.exports = router;
+module.exports.englishSummary = englishSummary;

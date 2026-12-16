@@ -1,6 +1,7 @@
 const admin = require('firebase-admin');
 const path = require('path');
 const fs = require('fs');
+const { withLocalDigits } = require('./utils/localDigits');
 const pool = require('./db');
 
 let firebaseInitialized = false;
@@ -72,7 +73,12 @@ async function getTokensForCareSpace(careSpaceId, roles = ['Caregiver'], targetU
 /**
  * Generic multicast FCM dispatcher supporting notification+data and data-only pushes
  */
-async function dispatchMulticast(tokens, { title, body, data = {}, channelId = 'caremind_alerts_channel_v2', sound = 'reminder_chime', dataOnly = false, isCritical = false }) {
+async function dispatchMulticast(tokens, { title: rawTitle, body: rawBody, data: rawData = {}, channelId = 'caremind_alerts_channel_v2', sound = 'reminder_chime', dataOnly = false, isCritical = false }) {
+  // Bangla messages show their numbers in Bangla digits, like the app.
+  const title = withLocalDigits(rawTitle);
+  const body = withLocalDigits(rawBody);
+  const data = { ...rawData };
+  for (const key of ['title', 'body']) if (data[key]) data[key] = withLocalDigits(String(data[key]));
   if (!tokens || tokens.length === 0) {
     return { success: false, reason: 'No registered devices' };
   }

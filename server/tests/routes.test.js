@@ -131,6 +131,7 @@ function runRoute(router, method, routePath, req) {
   assert.strictEqual(shouldCheckConfusion({ success: true, intent: 'awaiting_medicine_details', action_taken: 'ask_medicine_details' }), false);
   assert.strictEqual(shouldCheckConfusion({ success: true, intent: 'save_memory', action_taken: 'memory_saved' }), false);
   assert.strictEqual(shouldCheckConfusion({ success: false, intent: 'question' }), false);
+  assert.strictEqual(shouldCheckConfusion({ success: true, intent: 'awaiting_memory_details', action_taken: 'ask_memory_details' }), true);
 
   const delHist = await runRoute(askRouter, 'delete', '/history', { user: { id: 5, care_space_id: 1, role: 'Elderly' } });
   assert.strictEqual(delHist.code, 200);
@@ -157,6 +158,19 @@ function runRoute(router, method, routePath, req) {
   assert.ok(status.out.answer.includes('Upcoming medicines today: Metformin (500mg - 20:00).'), status.out.answer);
   state.todayLogs = null;
   await new Promise((r) => setTimeout(r, 30));
+
+  const { englishSummary } = require('../src/routes/summaries');
+  const facts = { name: 'Rahim', totalDoses: 3, takenDoses: 1, lateDoses: 1, missedDoses: 2, topics: ['glasses'], sosCount: 1, memoryCount: 2 };
+  assert.strictEqual(englishSummary(facts), '1 of 3 doses taken today. 1 was taken late. 2 were missed. Repeated questions about "glasses" raised a confusion alert. 1 SOS alert was sent today. 2 new memories were saved.');
+  assert.strictEqual(englishSummary({ ...facts, totalDoses: 0, takenDoses: 0, topics: [], sosCount: 0, memoryCount: 0 }), 'No medicine was scheduled for today.');
+
+  // Bangla text gets Bangla digits; English words and phone numbers keep theirs.
+  const { withLocalDigits } = require('../src/utils/localDigits');
+  assert.strictEqual(withLocalDigits('এখন সময় রাত 1:29, তারিখ 14/12/2026।'), 'এখন সময় রাত ১:২৯, তারিখ ১৪/১২/২০২৬।');
+  assert.strictEqual(withLocalDigits('Napa Extra (500mg - 08:00) খাবেন 2 বার'), 'Napa Extra (500mg - ০৮:০০) খাবেন ২ বার');
+  assert.strictEqual(withLocalDigits('ফোন করুন 01711111111'), 'ফোন করুন 01711111111');
+  assert.strictEqual(withLocalDigits('Due at 08:00'), 'Due at 08:00');
+  assert.strictEqual(withLocalDigits(undefined), undefined);
 
   // The PDF report shows dose times and its date on Bangladesh time, not UTC.
   const reportsRouter = require('../src/routes/reports');
