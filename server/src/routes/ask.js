@@ -1390,6 +1390,9 @@ const ANSWER_ACTIONS = new Set([undefined, null, '', 'None', 'chat', 'knowledge_
 function shouldCheckConfusion(payload) {
   if (!payload || typeof payload !== 'object' || payload.success === false) return false;
   const intent = String(payload.intent || '');
+  // "Where is my wallet?" with nothing saved answers with a request for the
+  // place. Asking that again and again is the clearest sign of confusion.
+  if (intent === 'awaiting_memory_details') return true;
   if (!intent || NO_CONFUSION_CHECK.has(intent) || intent.startsWith('awaiting_')) return false;
   return ANSWER_ACTIONS.has(payload.action_taken);
 }
