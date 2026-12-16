@@ -172,6 +172,8 @@ async function runMigrations() {
     await ensureColumn('care_space_reminders', 'tz_offset_minutes', 'INT DEFAULT 360');
     await ensureColumn('care_space_reminders', 'last_triggered_date', 'VARCHAR(20) NULL');
     await ensureColumn('medicine_logs', 'reminder_sent', 'TINYINT DEFAULT 0');
+    // 1 = closed as Missed long after its time, without telling anyone (see closeStalePendingDoses).
+    await ensureColumn('medicine_logs', 'auto_closed', 'TINYINT DEFAULT 0');
 
     // 7. Ensure password_reset_otps table exists for Forgot Password
     await pool.execute(`
@@ -215,6 +217,20 @@ async function runMigrations() {
         completed TINYINT NOT NULL DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_calm_person (care_space_id, elderly_id, created_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    // 7c-2. Brain exercises (short, gentle quizzes), for the same view
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS brain_sessions (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        care_space_id BIGINT NOT NULL,
+        elderly_id BIGINT NOT NULL,
+        total INT NOT NULL DEFAULT 0,
+        correct INT NOT NULL DEFAULT 0,
+        seconds INT NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_brain_person (care_space_id, elderly_id, created_at)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 

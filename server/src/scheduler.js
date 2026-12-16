@@ -1,5 +1,5 @@
 const pool = require('./db');
-const { autoEscalateMissedDoses, ensureTodayMedicineLogs } = require('./routes/medicines');
+const { autoEscalateMissedDoses, closeStalePendingDoses, ensureTodayMedicineLogs } = require('./routes/medicines');
 const { sendReminderDueToElderly } = require('./firebase');
 
 /**
@@ -148,6 +148,7 @@ function startBackgroundScheduler() {
     await processDueHealthReminders();
     await processDueMedicineReminders();
     await processMissedDosesAcrossSpaces();
+    await closeStalePendingDoses();
   };
 
   // Run once shortly after startup, then every 60 seconds

@@ -11,7 +11,8 @@ const nodeTestFiles = [
   'test_phase10.js',
   'test_moods.js',
   'test_calm.js',
-  'test_reminisce.js'
+  'test_reminisce.js',
+  'test_activities.js'
 ];
 
 function runCommand(cmd, args, cwd, env = process.env) {

@@ -402,6 +402,25 @@ async function autoEscalateMissedDoses(careSpaceId, targetElderlyId = null) {
   }
 }
 
+/**
+ * Doses still 'Pending' more than 24 hours after their time (the server was asleep
+ * when they should have been escalated) become 'Missed', so reports tell the truth.
+ * Nobody is alerted: news of a dose from days ago helps no one. auto_closed keeps
+ * them out of the alert centre.
+ */
+async function closeStalePendingDoses() {
+  try {
+    const [upd] = await pool.execute(
+      `UPDATE medicine_logs SET status = 'Missed', auto_closed = 1
+       WHERE status = 'Pending' AND scheduled_for < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)`
+    );
+    return upd.affectedRows || 0;
+  } catch (err) {
+    console.warn('[Close Stale Doses Error]:', err.message);
+    return 0;
+  }
+}
+
 router.get('/today', auth, async (req, res) => {
   let targetElderlyId = req.user.id;
   if (req.user.role !== 'Elderly') {
@@ -479,4 +498,4 @@ router.post('/logs/:id/confirm', auth, requireRole(['Elderly', 'Caregiver', 'Adm
   }
 });
 
-module.exports = { router, autoEscalateMissedDoses, ensureTodayMedicineLogs };
+module.exports = { router, autoEscalateMissedDoses, closeStalePendingDoses, ensureTodayMedicineLogs };
