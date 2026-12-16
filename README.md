@@ -8,16 +8,16 @@
 
 ## 📋 Abstract & Executive Summary
 
-**CareMind** is an offline-first, privacy-preserving digital memory and assistive healthcare platform engineered specifically for elderly individuals experiencing cognitive decline, memory impairment, or early-stage dementia. Unlike conventional assistive applications that transmit sensitive healthcare data to public cloud Large Language Models (LLMs), CareMind executes all natural language understanding (NLU), entity recognition, and semantic similarity search **locally**, guaranteeing 100% data confidentiality and zero data leakage.
+**CareMind** is an offline-first, privacy-preserving digital memory and assistive healthcare platform engineered specifically for elderly individuals experiencing cognitive decline, memory impairment, or early-stage dementia. Unlike applications that send personal data to public Large Language Models (LLMs), CareMind runs natural language understanding (NLU), entity recognition and semantic search in **its own AI engine**: no memory is sent to an outside AI company. The server and database run in the cloud (Render and TiDB Cloud), and general knowledge questions may look up the topic on Wikipedia.
 
 ### Key Highlights
-- **100% Local AI & Privacy-First**: Utilizes local FastEmbed embeddings (`bge-small-en-v1.5`), TF-IDF + Logistic Regression classifiers, and localized rule engines without sending patient memories to third-party APIs.
+- **Own AI engine**: embeddings (multilingual MiniLM, or a lightweight built-in embedder on the free cloud plan), TF-IDF classifiers and rules written for Bangla, without sending memories to third-party AI services.
 - **Dynamic Dual-Language Support (বাংলা ও English)**: Full interactive bilingual support across all 15 screens with an instant, persistent language toggle (`[বাং / EN]`), making the application equally accessible to non-technical Bengali seniors and English-speaking clinicians.
 - **Bangla Natural Language Processing**: Purpose-built training datasets and gazetteers for Bangla conversational queries, object locations, family relationships, and medicine reminders.
 - **Strict Grounding & Zero Hallucination**: Employs a strict abstention protocol. If a requested memory is not confirmed in the local vector/relational index, the system explicitly abstains (*"এই তথ্য আমার কাছে নেই"*) rather than hallucinating false information.
 - **Cognitive Confusion Detection**: Automatically tracks repeated questions within rolling time windows; detects disorientation patterns and flags alerts to family caregivers.
-- **Multi-Role Healthcare Ecosystem**: Role-Based Access Control (RBAC) tailored for Elderly Patients, Family Caregivers, Attending Doctors, and System Administrators.
-- **Verified Stability**: Includes a full end-to-end automated testing suite with **97 passing assertions across 8 test suites** plus Flutter unit tests.
+- **Multi-Role Healthcare Ecosystem**: Role-Based Access Control (RBAC) for elderly people, family caregivers and administrators in the app. Doctors use the API overview and the PDF report; they have no screens in the app yet.
+- **Verified Stability**: 12 server test files, 305 Flutter tests and 161 scripted AI conversations (see `server/tests/ai_eval`).
 
 ---
 

@@ -99,3 +99,21 @@ node scripts/setup_db.js
    flutter build apk --release
    ```
 4. Install `app-release.apk` on any smartphone. The app will now connect to the cloud 24/7 without needing your laptop or home Wi-Fi to be on!
+
+---
+
+## Keeping the API awake (free plan)
+
+Render stops a free service after about 15 minutes without requests. While it is stopped, the missed-dose check does not run and the first request takes up to a minute. Medicine alarms are not affected: they are set on the elderly person's phone.
+
+A free monitor that calls the API every 10 minutes keeps it running:
+
+1. Create a free account at https://uptimerobot.com and confirm the email.
+2. Press **New monitor** and choose the type **HTTP(s)**.
+3. Friendly name: `CareMind API`. URL: `https://caremind-api-bhlv.onrender.com/health`.
+4. Monitoring interval: **10 minutes** (anything under 15 works).
+5. Save. After a few minutes the monitor shows **Up**. It also emails you if the API goes down.
+
+Add only the API, not the AI engine. Render's free plan has a monthly limit of running hours for the whole account (750 when this was written; check it in the Render dashboard). One service running all month fits in it, two do not. If the AI engine is asleep, only the first question is slow.
+
+If a dose was not checked in time anyway, the server closes it as "Missed" after 24 hours without sending an old alert, so reports stay correct.

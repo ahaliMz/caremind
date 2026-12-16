@@ -1,5 +1,7 @@
 # CareMind — 4-Minute Presentation & Defense Walkthrough Script
 
+> The current demo steps, questions and answers are in [VIVA_GUIDE.md](VIVA_GUIDE.md).
+
 **Project:** CareMind — AI-powered digital memory and care assistant for elderly people  
 **Course:** CSE 498A Capstone, BUBT  
 **Duration:** Exactly 4 Minutes  
@@ -74,9 +76,8 @@
 
 ### Part 4: Doctor, Admin & Offline Resilience (3:30 - 4:00)
 1. **Clinical Adherence Report:**
-   - Login as `dr.kamal@caremind.app` / `password123`.
-   - View 7-day adherence % and clinical notes.
-   - Download/view PDF: `GET /api/reports/adherence.pdf`.
+   - As Nira, open **Report** on the dashboard.
+   - View the 7-day adherence score and open the PDF for the doctor.
 
 2. **Local AI Engine Isolation (Resilience Demo):**
    - Close the Python AI Engine window.
