@@ -3,35 +3,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/animations/fade_through_indexed_stack.dart';
+import '../core/navigation/app_paths.dart';
+import '../core/navigation/app_route.dart';
+import '../core/navigation/navigator_keys.dart';
 import '../core/navigation/tab_reselect.dart';
+import '../core/widgets/not_found_page.dart';
+import '../features/admin/presentation/admin_routes.dart';
+import '../features/ai_chat/presentation/chat_routes.dart';
 import '../features/alerts/presentation/alerts_routes.dart';
+import '../features/auth/domain/app_user.dart';
+import '../features/auth/domain/session_state.dart';
+import '../features/auth/presentation/auth_routes.dart';
 import '../features/auth/presentation/modals/sign_out_dialog.dart';
+import '../features/auth/presentation/state/session_controller.dart';
+import '../features/brain/presentation/brain_routes.dart';
+import '../features/calm/presentation/calm_routes.dart';
 import '../features/care_space/presentation/care_space_routes.dart';
 import '../features/care_space/presentation/modals/medical_card_dialog.dart';
 import '../features/caregiver_dashboard/presentation/pages/dashboard_page.dart';
 import '../features/caregiver_more/presentation/pages/more_page.dart';
-import 'caregiver_shell.dart';
-import '../core/navigation/app_paths.dart';
-import '../core/navigation/app_route.dart';
-import '../core/navigation/navigator_keys.dart';
-import '../core/widgets/not_found_page.dart';
-import '../features/admin/presentation/admin_routes.dart';
-import '../features/ai_chat/presentation/chat_routes.dart';
-import '../features/auth/domain/app_user.dart';
-import '../features/auth/domain/session_state.dart';
-import '../features/auth/presentation/auth_routes.dart';
-import '../features/auth/presentation/state/session_controller.dart';
-import '../features/calm/presentation/calm_routes.dart';
 import '../features/elderly_home/presentation/elderly_home_routes.dart';
 import '../features/medicines/presentation/medicines_routes.dart';
 import '../features/memories/presentation/memories_routes.dart';
 import '../features/mood/presentation/mood_routes.dart';
 import '../features/profile/presentation/profile_routes.dart';
 import '../features/reminders/presentation/reminders_routes.dart';
-import '../features/sos/presentation/sos_routes.dart';
-import '../features/reports/presentation/reports_routes.dart';
 import '../features/reminders/presentation/state/reminders_providers.dart';
+import '../features/reports/presentation/reports_routes.dart';
+import '../features/sos/presentation/sos_routes.dart';
 import 'auth_redirect.dart';
+import 'caregiver_shell.dart';
 import 'splash_page.dart';
 
 /// Where the app opens. `bootstrap` overrides it with the location of the
@@ -95,6 +96,7 @@ GoRouter createAppRouter({
         routes: [
           chatRoute(ChatOwner.elderly),
           calmRoute(),
+          brainRoute(),
           elderlyMedicinesRoute(),
           remindersRoute(ReminderOwner.elderly),
           elderlyTimelineRoute(),

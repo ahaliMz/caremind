@@ -72,9 +72,13 @@ class DashboardRepositoryImpl implements DashboardRepository {
     final doseRows = _rows(doses);
     final memoryRows = _rows(memories?.data);
     final total = int.tryParse(memories?.headers.value('x-total-count') ?? '');
-    final summaryText = summary is Map && summary['summary'] is Map
-        ? (summary['summary'] as Map)['summary_text']?.toString().trim()
-        : null;
+    String? summaryText(String key) {
+      final text = summary is Map && summary['summary'] is Map
+          ? (summary['summary'] as Map)[key]?.toString().trim()
+          : null;
+      return text == null || text.isEmpty ? null : text;
+    }
+
     return DashboardSnapshot(
       dosesTaken: doseRows
           .where((d) => _takenStatuses.contains(d['status']))
@@ -87,9 +91,8 @@ class DashboardRepositoryImpl implements DashboardRepository {
               when text.isNotEmpty)
             text,
       ],
-      dailySummary: summaryText == null || summaryText.isEmpty
-          ? null
-          : summaryText,
+      dailySummary: summaryText('summary_text'),
+      dailySummaryEn: summaryText('summary_text_en'),
       reminders: [
         for (final r in _rows(reminders))
           (

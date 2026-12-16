@@ -3,8 +3,10 @@ import 'package:caremind/core/l10n/app_localizations.dart';
 import 'package:caremind/core/navigation/app_paths.dart';
 import 'package:caremind/core/navigation/app_route.dart';
 import 'package:caremind/core/navigation/navigator_keys.dart';
+import 'package:caremind/core/utils/clock.dart';
 import 'package:caremind/core/voice/speech_input.dart';
 import 'package:caremind/core/voice/speech_output.dart';
+import 'package:caremind/features/activities/data/activities_repository_impl.dart';
 import 'package:caremind/features/ai_chat/data/chat_repository_impl.dart';
 import 'package:caremind/features/ai_chat/presentation/chat_routes.dart';
 import 'package:caremind/features/calm/data/calm_repository_impl.dart';
@@ -12,12 +14,12 @@ import 'package:caremind/features/calm/presentation/calm_routes.dart';
 import 'package:caremind/features/mood/data/mood_repository_impl.dart';
 import 'package:caremind/features/mood/presentation/mood_routes.dart';
 import 'package:flutter/material.dart';
-import 'package:caremind/core/utils/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'chat_fakes.dart';
+import 'activity_fakes.dart';
 import 'calm_fakes.dart';
+import 'chat_fakes.dart';
 import 'mood_fakes.dart';
 
 /// Stand-in for a role's home screen under which the chat is mounted.
@@ -79,6 +81,9 @@ Widget chatTestApp({
       chatRepositoryProvider.overrideWithValue(repository),
       moodRepositoryProvider.overrideWithValue(
         moodRepository ?? FakeMoodRepository(),
+      ),
+      activitiesRepositoryProvider.overrideWithValue(
+        FakeActivitiesRepository(),
       ),
       calmRepositoryProvider.overrideWithValue(
         calmRepository ?? FakeCalmRepository(),

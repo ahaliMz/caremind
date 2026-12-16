@@ -387,7 +387,8 @@
   "@alertsConfusionDetail": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -451,7 +452,8 @@
   "@medicalCardYears": {
     "placeholders": {
       "age": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -497,7 +499,8 @@
   "@dashboardAlertsBanner": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -537,7 +540,8 @@
   "@toolTeam": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -582,7 +586,8 @@
   "@moreAlertsBadge": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -672,7 +677,7 @@
   "doseSkip": "Skip",
   "doseTookLate": "Took it late",
   "doseRecorded": "Recorded",
-  "doseNotRecordedOffline": "No internet: not recorded. Please tap again when online.",
+  "doseRecordedOffline": "Noted on this phone. Your family will see it when the internet is back.",
   "doseNotRecorded": "Could not record. Please try again.",
   "doseNotFound": "This dose is no longer on today's list.",
   "remindersTitle": "Health Reminders",
@@ -680,7 +685,8 @@
   "@remindersActive": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -740,7 +746,8 @@
   "@memoryFilterAll": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -806,7 +813,8 @@
   "@membersTotal": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -881,7 +889,8 @@
   "@reportRate": {
     "placeholders": {
       "rate": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -892,10 +901,12 @@
   "@reportDoneOf": {
     "placeholders": {
       "taken": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -912,10 +923,12 @@
   "@reportDayLine": {
     "placeholders": {
       "taken": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -926,10 +939,12 @@
         "type": "String"
       },
       "taken": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -938,7 +953,8 @@
   "@reportLogsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1061,7 +1077,8 @@
   "@nextDoseMissed": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1149,5 +1166,100 @@
       }
     }
   },
-  "adminDrawerSignOutSub": "Sign out of the admin session"
+  "adminDrawerSignOutSub": "Sign out of the admin session",
+  "brainTitle": "Brain exercises",
+  "brainEntryBody": "A few easy questions with pictures, numbers and days. Take all the time you need.",
+  "brainStart": "Start",
+  "brainIntro": "Five easy questions. There is no hurry, take your time.",
+  "brainProgress": "Question {index} of {total}",
+  "@brainProgress": {
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "brainAskOdd": "Which one is different from the others?",
+  "brainLook": "Look at these and remember them",
+  "brainLooked": "I have looked",
+  "brainAskRemember": "Which of these did you just see?",
+  "brainAskSum": "How much is {a} + {b}?",
+  "@brainAskSum": {
+    "placeholders": {
+      "a": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "b": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "brainAskNextDay": "Which day comes after {day}?",
+  "@brainAskNextDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "brainRight": "Well done! That is right.",
+  "brainTryAgain": "Not this one. Take another look.",
+  "brainNext": "Next",
+  "brainFinish": "Finish",
+  "brainDone": "Lovely! You finished {count} questions.",
+  "@brainDone": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "brainAgain": "Do it again",
+  "brainHome": "Back to home",
+  "brainApple": "Apple",
+  "brainBanana": "Banana",
+  "brainMango": "Mango",
+  "brainGrapes": "Grapes",
+  "brainCow": "Cow",
+  "brainCat": "Cat",
+  "brainHen": "Hen",
+  "brainFish": "Fish",
+  "brainBus": "Bus",
+  "brainBicycle": "Bicycle",
+  "brainTrain": "Train",
+  "brainBoat": "Boat",
+  "activitiesTitle": "Activities",
+  "activitiesStories": "Stories from the old days",
+  "activitiesCalm": "Calm space",
+  "activitiesDays": "{count, plural, =1{On 1 day} other{On {count} days}}",
+  "@activitiesDays": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "activitiesNone": "Not yet",
+  "activitiesBrainScore": "{correct} of {total} right at the first try",
+  "@activitiesBrainScore": {
+    "placeholders": {
+      "correct": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  }
 }

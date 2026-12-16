@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/local_digits.dart';
 import '../../domain/chat_message.dart';
 import '../state/chat_controller.dart';
 import '../state/chat_state.dart';
@@ -146,7 +147,7 @@ class AssistantBubble extends ConsumerWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.sm),
                         child: Text(
-                          message.text,
+                          withLocalDigits(message.text),
                           style: theme.textTheme.bodyLarge?.copyWith(
                             height: 1.5,
                           ),

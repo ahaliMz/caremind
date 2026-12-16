@@ -14,7 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DashboardSnapshot {
 
- int get dosesTaken; int get dosesPending; int get totalMemories; List<String> get latestMemories; String? get dailySummary; List<ReminderLine> get reminders;/// The AI engine is down and the server answers in fallback mode.
+ int get dosesTaken; int get dosesPending; int get totalMemories; List<String> get latestMemories; String? get dailySummary;/// The same summary in English (null from an older server).
+ String? get dailySummaryEn; List<ReminderLine> get reminders;/// The AI engine is down and the server answers in fallback mode.
  bool get aiOffline;
 /// Create a copy of DashboardSnapshot
 /// with the given fields replaced by the non-null parameter values.
@@ -26,16 +27,16 @@ $DashboardSnapshotCopyWith<DashboardSnapshot> get copyWith => _$DashboardSnapsho
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardSnapshot&&(identical(other.dosesTaken, dosesTaken) || other.dosesTaken == dosesTaken)&&(identical(other.dosesPending, dosesPending) || other.dosesPending == dosesPending)&&(identical(other.totalMemories, totalMemories) || other.totalMemories == totalMemories)&&const DeepCollectionEquality().equals(other.latestMemories, latestMemories)&&(identical(other.dailySummary, dailySummary) || other.dailySummary == dailySummary)&&const DeepCollectionEquality().equals(other.reminders, reminders)&&(identical(other.aiOffline, aiOffline) || other.aiOffline == aiOffline));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardSnapshot&&(identical(other.dosesTaken, dosesTaken) || other.dosesTaken == dosesTaken)&&(identical(other.dosesPending, dosesPending) || other.dosesPending == dosesPending)&&(identical(other.totalMemories, totalMemories) || other.totalMemories == totalMemories)&&const DeepCollectionEquality().equals(other.latestMemories, latestMemories)&&(identical(other.dailySummary, dailySummary) || other.dailySummary == dailySummary)&&(identical(other.dailySummaryEn, dailySummaryEn) || other.dailySummaryEn == dailySummaryEn)&&const DeepCollectionEquality().equals(other.reminders, reminders)&&(identical(other.aiOffline, aiOffline) || other.aiOffline == aiOffline));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,dosesTaken,dosesPending,totalMemories,const DeepCollectionEquality().hash(latestMemories),dailySummary,const DeepCollectionEquality().hash(reminders),aiOffline);
+int get hashCode => Object.hash(runtimeType,dosesTaken,dosesPending,totalMemories,const DeepCollectionEquality().hash(latestMemories),dailySummary,dailySummaryEn,const DeepCollectionEquality().hash(reminders),aiOffline);
 
 @override
 String toString() {
-  return 'DashboardSnapshot(dosesTaken: $dosesTaken, dosesPending: $dosesPending, totalMemories: $totalMemories, latestMemories: $latestMemories, dailySummary: $dailySummary, reminders: $reminders, aiOffline: $aiOffline)';
+  return 'DashboardSnapshot(dosesTaken: $dosesTaken, dosesPending: $dosesPending, totalMemories: $totalMemories, latestMemories: $latestMemories, dailySummary: $dailySummary, dailySummaryEn: $dailySummaryEn, reminders: $reminders, aiOffline: $aiOffline)';
 }
 
 
@@ -46,7 +47,7 @@ abstract mixin class $DashboardSnapshotCopyWith<$Res>  {
   factory $DashboardSnapshotCopyWith(DashboardSnapshot value, $Res Function(DashboardSnapshot) _then) = _$DashboardSnapshotCopyWithImpl;
 @useResult
 $Res call({
- int dosesTaken, int dosesPending, int totalMemories, List<String> latestMemories, String? dailySummary, List<ReminderLine> reminders, bool aiOffline
+ int dosesTaken, int dosesPending, int totalMemories, List<String> latestMemories, String? dailySummary, String? dailySummaryEn, List<ReminderLine> reminders, bool aiOffline
 });
 
 
@@ -63,13 +64,14 @@ class _$DashboardSnapshotCopyWithImpl<$Res>
 
 /// Create a copy of DashboardSnapshot
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? dosesTaken = null,Object? dosesPending = null,Object? totalMemories = null,Object? latestMemories = null,Object? dailySummary = freezed,Object? reminders = null,Object? aiOffline = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? dosesTaken = null,Object? dosesPending = null,Object? totalMemories = null,Object? latestMemories = null,Object? dailySummary = freezed,Object? dailySummaryEn = freezed,Object? reminders = null,Object? aiOffline = null,}) {
   return _then(_self.copyWith(
 dosesTaken: null == dosesTaken ? _self.dosesTaken : dosesTaken // ignore: cast_nullable_to_non_nullable
 as int,dosesPending: null == dosesPending ? _self.dosesPending : dosesPending // ignore: cast_nullable_to_non_nullable
 as int,totalMemories: null == totalMemories ? _self.totalMemories : totalMemories // ignore: cast_nullable_to_non_nullable
 as int,latestMemories: null == latestMemories ? _self.latestMemories : latestMemories // ignore: cast_nullable_to_non_nullable
 as List<String>,dailySummary: freezed == dailySummary ? _self.dailySummary : dailySummary // ignore: cast_nullable_to_non_nullable
+as String?,dailySummaryEn: freezed == dailySummaryEn ? _self.dailySummaryEn : dailySummaryEn // ignore: cast_nullable_to_non_nullable
 as String?,reminders: null == reminders ? _self.reminders : reminders // ignore: cast_nullable_to_non_nullable
 as List<ReminderLine>,aiOffline: null == aiOffline ? _self.aiOffline : aiOffline // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -157,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int dosesTaken,  int dosesPending,  int totalMemories,  List<String> latestMemories,  String? dailySummary,  List<ReminderLine> reminders,  bool aiOffline)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int dosesTaken,  int dosesPending,  int totalMemories,  List<String> latestMemories,  String? dailySummary,  String? dailySummaryEn,  List<ReminderLine> reminders,  bool aiOffline)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DashboardSnapshot() when $default != null:
-return $default(_that.dosesTaken,_that.dosesPending,_that.totalMemories,_that.latestMemories,_that.dailySummary,_that.reminders,_that.aiOffline);case _:
+return $default(_that.dosesTaken,_that.dosesPending,_that.totalMemories,_that.latestMemories,_that.dailySummary,_that.dailySummaryEn,_that.reminders,_that.aiOffline);case _:
   return orElse();
 
 }
@@ -178,10 +180,10 @@ return $default(_that.dosesTaken,_that.dosesPending,_that.totalMemories,_that.la
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int dosesTaken,  int dosesPending,  int totalMemories,  List<String> latestMemories,  String? dailySummary,  List<ReminderLine> reminders,  bool aiOffline)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int dosesTaken,  int dosesPending,  int totalMemories,  List<String> latestMemories,  String? dailySummary,  String? dailySummaryEn,  List<ReminderLine> reminders,  bool aiOffline)  $default,) {final _that = this;
 switch (_that) {
 case _DashboardSnapshot():
-return $default(_that.dosesTaken,_that.dosesPending,_that.totalMemories,_that.latestMemories,_that.dailySummary,_that.reminders,_that.aiOffline);case _:
+return $default(_that.dosesTaken,_that.dosesPending,_that.totalMemories,_that.latestMemories,_that.dailySummary,_that.dailySummaryEn,_that.reminders,_that.aiOffline);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +200,10 @@ return $default(_that.dosesTaken,_that.dosesPending,_that.totalMemories,_that.la
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int dosesTaken,  int dosesPending,  int totalMemories,  List<String> latestMemories,  String? dailySummary,  List<ReminderLine> reminders,  bool aiOffline)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int dosesTaken,  int dosesPending,  int totalMemories,  List<String> latestMemories,  String? dailySummary,  String? dailySummaryEn,  List<ReminderLine> reminders,  bool aiOffline)?  $default,) {final _that = this;
 switch (_that) {
 case _DashboardSnapshot() when $default != null:
-return $default(_that.dosesTaken,_that.dosesPending,_that.totalMemories,_that.latestMemories,_that.dailySummary,_that.reminders,_that.aiOffline);case _:
+return $default(_that.dosesTaken,_that.dosesPending,_that.totalMemories,_that.latestMemories,_that.dailySummary,_that.dailySummaryEn,_that.reminders,_that.aiOffline);case _:
   return null;
 
 }
@@ -213,7 +215,7 @@ return $default(_that.dosesTaken,_that.dosesPending,_that.totalMemories,_that.la
 
 
 class _DashboardSnapshot implements DashboardSnapshot {
-  const _DashboardSnapshot({this.dosesTaken = 0, this.dosesPending = 0, this.totalMemories = 0, final  List<String> latestMemories = const <String>[], this.dailySummary, final  List<ReminderLine> reminders = const <ReminderLine>[], this.aiOffline = false}): _latestMemories = latestMemories,_reminders = reminders;
+  const _DashboardSnapshot({this.dosesTaken = 0, this.dosesPending = 0, this.totalMemories = 0, final  List<String> latestMemories = const <String>[], this.dailySummary, this.dailySummaryEn, final  List<ReminderLine> reminders = const <ReminderLine>[], this.aiOffline = false}): _latestMemories = latestMemories,_reminders = reminders;
   
 
 @override@JsonKey() final  int dosesTaken;
@@ -227,6 +229,8 @@ class _DashboardSnapshot implements DashboardSnapshot {
 }
 
 @override final  String? dailySummary;
+/// The same summary in English (null from an older server).
+@override final  String? dailySummaryEn;
  final  List<ReminderLine> _reminders;
 @override@JsonKey() List<ReminderLine> get reminders {
   if (_reminders is EqualUnmodifiableListView) return _reminders;
@@ -247,16 +251,16 @@ _$DashboardSnapshotCopyWith<_DashboardSnapshot> get copyWith => __$DashboardSnap
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DashboardSnapshot&&(identical(other.dosesTaken, dosesTaken) || other.dosesTaken == dosesTaken)&&(identical(other.dosesPending, dosesPending) || other.dosesPending == dosesPending)&&(identical(other.totalMemories, totalMemories) || other.totalMemories == totalMemories)&&const DeepCollectionEquality().equals(other._latestMemories, _latestMemories)&&(identical(other.dailySummary, dailySummary) || other.dailySummary == dailySummary)&&const DeepCollectionEquality().equals(other._reminders, _reminders)&&(identical(other.aiOffline, aiOffline) || other.aiOffline == aiOffline));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DashboardSnapshot&&(identical(other.dosesTaken, dosesTaken) || other.dosesTaken == dosesTaken)&&(identical(other.dosesPending, dosesPending) || other.dosesPending == dosesPending)&&(identical(other.totalMemories, totalMemories) || other.totalMemories == totalMemories)&&const DeepCollectionEquality().equals(other._latestMemories, _latestMemories)&&(identical(other.dailySummary, dailySummary) || other.dailySummary == dailySummary)&&(identical(other.dailySummaryEn, dailySummaryEn) || other.dailySummaryEn == dailySummaryEn)&&const DeepCollectionEquality().equals(other._reminders, _reminders)&&(identical(other.aiOffline, aiOffline) || other.aiOffline == aiOffline));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,dosesTaken,dosesPending,totalMemories,const DeepCollectionEquality().hash(_latestMemories),dailySummary,const DeepCollectionEquality().hash(_reminders),aiOffline);
+int get hashCode => Object.hash(runtimeType,dosesTaken,dosesPending,totalMemories,const DeepCollectionEquality().hash(_latestMemories),dailySummary,dailySummaryEn,const DeepCollectionEquality().hash(_reminders),aiOffline);
 
 @override
 String toString() {
-  return 'DashboardSnapshot(dosesTaken: $dosesTaken, dosesPending: $dosesPending, totalMemories: $totalMemories, latestMemories: $latestMemories, dailySummary: $dailySummary, reminders: $reminders, aiOffline: $aiOffline)';
+  return 'DashboardSnapshot(dosesTaken: $dosesTaken, dosesPending: $dosesPending, totalMemories: $totalMemories, latestMemories: $latestMemories, dailySummary: $dailySummary, dailySummaryEn: $dailySummaryEn, reminders: $reminders, aiOffline: $aiOffline)';
 }
 
 
@@ -267,7 +271,7 @@ abstract mixin class _$DashboardSnapshotCopyWith<$Res> implements $DashboardSnap
   factory _$DashboardSnapshotCopyWith(_DashboardSnapshot value, $Res Function(_DashboardSnapshot) _then) = __$DashboardSnapshotCopyWithImpl;
 @override @useResult
 $Res call({
- int dosesTaken, int dosesPending, int totalMemories, List<String> latestMemories, String? dailySummary, List<ReminderLine> reminders, bool aiOffline
+ int dosesTaken, int dosesPending, int totalMemories, List<String> latestMemories, String? dailySummary, String? dailySummaryEn, List<ReminderLine> reminders, bool aiOffline
 });
 
 
@@ -284,13 +288,14 @@ class __$DashboardSnapshotCopyWithImpl<$Res>
 
 /// Create a copy of DashboardSnapshot
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? dosesTaken = null,Object? dosesPending = null,Object? totalMemories = null,Object? latestMemories = null,Object? dailySummary = freezed,Object? reminders = null,Object? aiOffline = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? dosesTaken = null,Object? dosesPending = null,Object? totalMemories = null,Object? latestMemories = null,Object? dailySummary = freezed,Object? dailySummaryEn = freezed,Object? reminders = null,Object? aiOffline = null,}) {
   return _then(_DashboardSnapshot(
 dosesTaken: null == dosesTaken ? _self.dosesTaken : dosesTaken // ignore: cast_nullable_to_non_nullable
 as int,dosesPending: null == dosesPending ? _self.dosesPending : dosesPending // ignore: cast_nullable_to_non_nullable
 as int,totalMemories: null == totalMemories ? _self.totalMemories : totalMemories // ignore: cast_nullable_to_non_nullable
 as int,latestMemories: null == latestMemories ? _self._latestMemories : latestMemories // ignore: cast_nullable_to_non_nullable
 as List<String>,dailySummary: freezed == dailySummary ? _self.dailySummary : dailySummary // ignore: cast_nullable_to_non_nullable
+as String?,dailySummaryEn: freezed == dailySummaryEn ? _self.dailySummaryEn : dailySummaryEn // ignore: cast_nullable_to_non_nullable
 as String?,reminders: null == reminders ? _self._reminders : reminders // ignore: cast_nullable_to_non_nullable
 as List<ReminderLine>,aiOffline: null == aiOffline ? _self.aiOffline : aiOffline // ignore: cast_nullable_to_non_nullable
 as bool,

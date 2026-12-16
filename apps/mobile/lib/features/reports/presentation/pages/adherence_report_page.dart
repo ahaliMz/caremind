@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/animations/count_up_text.dart';
 import '../../../../core/animations/fade_through_switcher.dart';
@@ -12,7 +13,9 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/responsive/breakpoints.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/local_digits.dart';
 import '../../../../core/utils/phone_dialer.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_select_chip.dart';
 import '../../../../core/widgets/app_skeleton.dart';
@@ -23,7 +26,6 @@ import '../../data/reports_repository_impl.dart';
 import '../../domain/adherence_report.dart';
 import '../state/report_providers.dart';
 import '../widgets/report_sections.dart';
-import '../../../../core/widgets/app_bar_title.dart';
 
 /// The 7-day adherence report (`/caregiver/home/report?elderly=`): the person
 /// is chosen with chips and kept in the link.
@@ -135,7 +137,7 @@ class _Report extends StatelessWidget {
     final r = report;
     final recommendation = l10n.localeName.startsWith('en')
         ? r.recommendationEn
-        : r.recommendationBn;
+        : withLocalDigits(r.recommendationBn);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: StaggeredReveal.wrapAll([
@@ -176,7 +178,12 @@ class _Report extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CountUpText('$value', style: theme.textTheme.titleLarge),
+                    CountUpText(
+                      NumberFormat.decimalPattern(
+                        context.l10n.localeName,
+                      ).format(value),
+                      style: theme.textTheme.titleLarge,
+                    ),
                     Text(label, style: theme.textTheme.bodySmall),
                   ],
                 ),

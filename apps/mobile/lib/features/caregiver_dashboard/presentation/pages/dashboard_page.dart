@@ -27,6 +27,7 @@ import '../widgets/dashboard_cards.dart';
 import '../widgets/dashboard_tiles.dart';
 import '../widgets/elderly_header_card.dart';
 import '../../../../core/widgets/app_bar_title.dart';
+import '../../../../core/utils/local_digits.dart';
 
 /// The caregiver's home tab (`/caregiver/home`): urgent alerts first, then the
 /// chosen elderly person's day at a glance.
@@ -253,7 +254,9 @@ class _Today extends ConsumerWidget {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final members = ref.watch(careMembersProvider).valueOrNull?.length ?? 0;
-    final summary = snapshot.dailySummary;
+    final summary = l10n.localeName == 'en'
+        ? snapshot.dailySummaryEn ?? snapshot.dailySummary
+        : snapshot.dailySummary;
     void medicines() =>
         context.go(AppPaths.caregiverMedicines(elderlyId: elderlyId));
     void memories() =>
@@ -339,7 +342,10 @@ class _Today extends ConsumerWidget {
           DashboardSection(
             title: l10n.dailySummaryTitle,
             icon: Icons.auto_awesome_outlined,
-            child: Text(summary, style: Theme.of(context).textTheme.bodyMedium),
+            child: Text(
+              withLocalDigits(summary),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ),
         ],
         if (snapshot.reminders.isNotEmpty) ...[

@@ -2,17 +2,19 @@ import 'package:caremind/core/error/failure.dart';
 import 'package:caremind/core/l10n/app_localizations.dart';
 import 'package:caremind/core/navigation/app_paths.dart';
 import 'package:caremind/core/utils/clock.dart';
+import 'package:caremind/features/activities/data/activities_repository_impl.dart';
 import 'package:caremind/features/mood/data/mood_repository_impl.dart';
 import 'package:caremind/features/mood/domain/mood.dart';
 import 'package:caremind/features/mood/presentation/pages/caregiver_mood_page.dart';
-import 'package:caremind/features/mood/presentation/widgets/mood_check_in_card.dart';
 import 'package:caremind/features/mood/presentation/widgets/mood_charts.dart';
+import 'package:caremind/features/mood/presentation/widgets/mood_check_in_card.dart';
 import 'package:caremind/features/mood/presentation/widgets/mood_summary_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../helpers/activity_fakes.dart';
 import '../../helpers/chat_fakes.dart';
 import '../../helpers/chat_test_app.dart';
 import '../../helpers/mood_fakes.dart';
@@ -22,6 +24,9 @@ Widget _cardApp(Widget card, FakeMoodRepository repo, double scale) =>
     ProviderScope(
       overrides: [
         moodRepositoryProvider.overrideWithValue(repo),
+        activitiesRepositoryProvider.overrideWithValue(
+          FakeActivitiesRepository(),
+        ),
         tzOffsetProvider.overrideWithValue(() => 360),
       ],
       child: MaterialApp(

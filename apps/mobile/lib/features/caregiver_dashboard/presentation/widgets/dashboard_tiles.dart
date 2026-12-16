@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/animations/count_up_text.dart';
 import '../../../../core/animations/pressable_scale.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 
 /// A headline number on the dashboard (doses, memories, alerts). Tapping it
@@ -27,9 +29,12 @@ class MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final count = NumberFormat.decimalPattern(
+      context.l10n.localeName,
+    ).format(value);
     return Semantics(
       button: true,
-      label: '$title: $value, $caption',
+      label: '$title: $count, $caption',
       excludeSemantics: true,
       child: PressableScale(
         child: Card(
@@ -53,7 +58,7 @@ class MetricTile extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   CountUpText(
-                    '$value',
+                    count,
                     style: theme.textTheme.displayMedium?.copyWith(
                       color: color,
                     ),
@@ -103,10 +108,11 @@ class ToolTile extends StatelessWidget {
                 children: [
                   Icon(icon, color: theme.colorScheme.primary),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelMedium,
+                  // A short label: it shrinks a little instead of breaking
+                  // inside a word ("Reminder-s") in a narrow tile.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label, style: theme.textTheme.labelMedium),
                   ),
                 ],
               ),

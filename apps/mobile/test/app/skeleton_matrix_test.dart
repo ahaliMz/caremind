@@ -6,6 +6,7 @@ import 'package:caremind/core/utils/clock.dart';
 import 'package:caremind/core/utils/photo_picker.dart';
 import 'package:caremind/core/voice/speech_input.dart';
 import 'package:caremind/core/voice/speech_output.dart';
+import 'package:caremind/features/activities/data/activities_repository_impl.dart';
 import 'package:caremind/features/admin/data/admin_repository_impl.dart';
 import 'package:caremind/features/admin/domain/admin.dart';
 import 'package:caremind/features/ai_chat/data/chat_repository_impl.dart';
@@ -44,6 +45,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../helpers/activity_fakes.dart';
 import '../helpers/auth_fakes.dart';
 import '../helpers/caregiver_fakes.dart';
 import '../helpers/chat_fakes.dart';
@@ -153,6 +155,9 @@ void main() {
       medicinesRepositoryProvider.overrideWithValue(_Medicines()),
       memoriesRepositoryProvider.overrideWithValue(_Memories()),
       moodRepositoryProvider.overrideWithValue(_Mood()),
+      activitiesRepositoryProvider.overrideWithValue(
+        FakeActivitiesRepository(),
+      ),
       profileRepositoryProvider.overrideWithValue(_Profile()),
       remindersRepositoryProvider.overrideWithValue(_Reminders()),
       reportsRepositoryProvider.overrideWithValue(_Reports()),

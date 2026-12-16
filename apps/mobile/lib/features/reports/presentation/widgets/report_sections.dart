@@ -113,7 +113,12 @@ class ScoreSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CountUpText('$value', style: theme.textTheme.titleLarge),
+                    CountUpText(
+                      NumberFormat.decimalPattern(
+                        context.l10n.localeName,
+                      ).format(value),
+                      style: theme.textTheme.titleLarge,
+                    ),
                     Text(label, style: theme.textTheme.bodySmall),
                   ],
                 ),

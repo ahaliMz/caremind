@@ -129,7 +129,7 @@ void main() {
     final r = router(AppPaths.caregiverReport(elderlyId: 5));
     await tester.pumpWidget(app(r));
     await tester.pumpAndSettle();
-    expect(find.text('86%'), findsOneWidget);
+    expect(find.text('৮৬%'), findsOneWidget);
     expect(find.text('চমৎকার ও নিয়মিত'), findsOneWidget);
     await tester.tap(find.text('Karim'));
     await tester.pumpAndSettle();
@@ -174,6 +174,6 @@ void main() {
     repo.failure = null;
     await tester.tap(find.text('আবার চেষ্টা করুন'));
     await tester.pumpAndSettle();
-    expect(find.text('86%'), findsOneWidget);
+    expect(find.text('৮৬%'), findsOneWidget);
   });
 }

@@ -2306,11 +2306,11 @@ abstract class AppLocalizations {
   /// **'Recorded'**
   String get doseRecorded;
 
-  /// No description provided for @doseNotRecordedOffline.
+  /// No description provided for @doseRecordedOffline.
   ///
   /// In en, this message translates to:
-  /// **'No internet: not recorded. Please tap again when online.'**
-  String get doseNotRecordedOffline;
+  /// **'Noted on this phone. Your family will see it when the internet is back.'**
+  String get doseRecordedOffline;
 
   /// No description provided for @doseNotRecorded.
   ///
@@ -3913,6 +3913,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out of the admin session'**
   String get adminDrawerSignOutSub;
+
+  /// No description provided for @brainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Brain exercises'**
+  String get brainTitle;
+
+  /// No description provided for @brainEntryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A few easy questions with pictures, numbers and days. Take all the time you need.'**
+  String get brainEntryBody;
+
+  /// No description provided for @brainStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get brainStart;
+
+  /// No description provided for @brainIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Five easy questions. There is no hurry, take your time.'**
+  String get brainIntro;
+
+  /// No description provided for @brainProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {index} of {total}'**
+  String brainProgress(int index, int total);
+
+  /// No description provided for @brainAskOdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Which one is different from the others?'**
+  String get brainAskOdd;
+
+  /// No description provided for @brainLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at these and remember them'**
+  String get brainLook;
+
+  /// No description provided for @brainLooked.
+  ///
+  /// In en, this message translates to:
+  /// **'I have looked'**
+  String get brainLooked;
+
+  /// No description provided for @brainAskRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of these did you just see?'**
+  String get brainAskRemember;
+
+  /// No description provided for @brainAskSum.
+  ///
+  /// In en, this message translates to:
+  /// **'How much is {a} + {b}?'**
+  String brainAskSum(int a, int b);
+
+  /// No description provided for @brainAskNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Which day comes after {day}?'**
+  String brainAskNextDay(String day);
+
+  /// No description provided for @brainRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done! That is right.'**
+  String get brainRight;
+
+  /// No description provided for @brainTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this one. Take another look.'**
+  String get brainTryAgain;
+
+  /// No description provided for @brainNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get brainNext;
+
+  /// No description provided for @brainFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get brainFinish;
+
+  /// No description provided for @brainDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Lovely! You finished {count} questions.'**
+  String brainDone(int count);
+
+  /// No description provided for @brainAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it again'**
+  String get brainAgain;
+
+  /// No description provided for @brainHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get brainHome;
+
+  /// No description provided for @brainApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple'**
+  String get brainApple;
+
+  /// No description provided for @brainBanana.
+  ///
+  /// In en, this message translates to:
+  /// **'Banana'**
+  String get brainBanana;
+
+  /// No description provided for @brainMango.
+  ///
+  /// In en, this message translates to:
+  /// **'Mango'**
+  String get brainMango;
+
+  /// No description provided for @brainGrapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Grapes'**
+  String get brainGrapes;
+
+  /// No description provided for @brainCow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cow'**
+  String get brainCow;
+
+  /// No description provided for @brainCat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cat'**
+  String get brainCat;
+
+  /// No description provided for @brainHen.
+  ///
+  /// In en, this message translates to:
+  /// **'Hen'**
+  String get brainHen;
+
+  /// No description provided for @brainFish.
+  ///
+  /// In en, this message translates to:
+  /// **'Fish'**
+  String get brainFish;
+
+  /// No description provided for @brainBus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus'**
+  String get brainBus;
+
+  /// No description provided for @brainBicycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bicycle'**
+  String get brainBicycle;
+
+  /// No description provided for @brainTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Train'**
+  String get brainTrain;
+
+  /// No description provided for @brainBoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Boat'**
+  String get brainBoat;
+
+  /// No description provided for @activitiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activities'**
+  String get activitiesTitle;
+
+  /// No description provided for @activitiesStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Stories from the old days'**
+  String get activitiesStories;
+
+  /// No description provided for @activitiesCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm space'**
+  String get activitiesCalm;
+
+  /// No description provided for @activitiesDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{On 1 day} other{On {count} days}}'**
+  String activitiesDays(int count);
+
+  /// No description provided for @activitiesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get activitiesNone;
+
+  /// No description provided for @activitiesBrainScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total} right at the first try'**
+  String activitiesBrainScore(int correct, int total);
 }
 
 class _AppLocalizationsDelegate

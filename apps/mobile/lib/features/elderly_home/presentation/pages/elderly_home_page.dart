@@ -7,7 +7,9 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/responsive/breakpoints.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 import '../../../../core/widgets/app_language_toggle.dart';
+import '../../../brain/presentation/widgets/brain_entry_card.dart';
 import '../../../calm/presentation/widgets/calm_entry_card.dart';
 import '../../../medicines/presentation/state/medicines_providers.dart';
 import '../../../medicines/presentation/widgets/next_dose_card.dart';
@@ -19,7 +21,6 @@ import '../../../sos/presentation/widgets/sos_banner.dart';
 import '../widgets/greeting_card.dart';
 import '../widgets/services_grid.dart';
 import '../widgets/voice_card.dart';
-import '../../../../core/widgets/app_bar_title.dart';
 
 /// The elderly person's single home screen (`/elderly`): no bottom
 /// navigation; everything else opens from here or from the drawer.
@@ -81,6 +82,8 @@ class ElderlyHomePage extends ConsumerWidget {
                     const CalmEntryCard(),
                     const SizedBox(height: AppSpacing.lg),
                     const ReminisceEntryCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                    const BrainEntryCard(),
                     const SizedBox(height: AppSpacing.lg),
                     const NextDoseCard(),
                     const SizedBox(height: AppSpacing.lg),

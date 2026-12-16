@@ -10,12 +10,14 @@ import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_bar_title.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_state_views.dart';
+import '../../../activities/presentation/state/activity_summary_provider.dart';
+import '../../../activities/presentation/widgets/activity_summary_section.dart';
 import '../../domain/mood.dart';
 import '../state/mood_history_provider.dart';
 import '../widgets/mood_charts.dart';
-import '../../../../core/widgets/app_bar_title.dart';
 
 /// One elderly person's mood over 7 or 30 days. The two ranges are in-page tabs
 /// with their own paths (/caregiver/mood/week, /caregiver/mood/month).
@@ -119,8 +121,18 @@ class _MoodRangeViewState extends ConsumerState<_MoodRangeView>
       child: switch (history) {
         AsyncValue(valueOrNull: final value?) => RevealScope(
           child: RefreshIndicator.adaptive(
-            onRefresh: () => ref.refresh(moodHistoryProvider(_query).future),
-            child: _MoodReport(history: value, range: widget.range),
+            onRefresh: () {
+              ref.invalidate(activitySummaryProvider(_query));
+              return ref.refresh(moodHistoryProvider(_query).future);
+            },
+            child: _MoodReport(
+              history: value,
+              range: widget.range,
+              activities: ActivitySummarySection(
+                elderlyId: widget.elderlyId,
+                days: widget.range.days,
+              ),
+            ),
           ),
         ),
         AsyncValue(:final error?) => AppErrorView(
@@ -167,11 +179,15 @@ class _MoodReport extends StatelessWidget {
   const _MoodReport({
     required this.history,
     required this.range,
+    this.activities,
     this.scrollable = true,
   });
 
   final MoodHistory history;
   final MoodRange range;
+
+  /// Loads by itself; left out of the skeleton.
+  final Widget? activities;
   final bool scrollable;
 
   @override
@@ -218,6 +234,10 @@ class _MoodReport extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+        ],
+        if (activities case final section?) ...[
+          const SizedBox(height: AppSpacing.xl),
+          section,
         ],
         if (!history.isEmpty) ...[
           const SizedBox(height: AppSpacing.xl),

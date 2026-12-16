@@ -11,6 +11,7 @@ import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/local_digits.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../data/chat_repository_impl.dart';
@@ -188,7 +189,10 @@ class _ResultTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(message.text, style: theme.textTheme.bodyLarge),
+            Text(
+              message.isUser ? message.text : withLocalDigits(message.text),
+              style: theme.textTheme.bodyLarge,
+            ),
           ],
         ),
       ),

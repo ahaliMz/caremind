@@ -756,7 +756,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String alertsConfusionDetail(int count) {
-    return 'Asked about the same topic $count times in 24 hours. May indicate memory confusion.';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Asked about the same topic $countString times in 24 hours. May indicate memory confusion.';
   }
 
   @override
@@ -837,7 +841,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String medicalCardYears(int age) {
-    return '$age years';
+    final intl.NumberFormat ageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String ageString = ageNumberFormat.format(age);
+
+    return '$ageString years';
   }
 
   @override
@@ -900,10 +909,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardAlertsBanner(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count emergency alerts active!',
+      other: '$countString emergency alerts active!',
       one: '1 emergency alert active!',
     );
     return '$_temp0';
@@ -971,7 +984,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String toolTeam(int count) {
-    return 'Team ($count)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Team ($countString)';
   }
 
   @override
@@ -1068,7 +1085,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String moreAlertsBadge(int count) {
-    return '$count active alerts';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString active alerts';
   }
 
   @override
@@ -1238,8 +1259,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get doseRecorded => 'Recorded';
 
   @override
-  String get doseNotRecordedOffline =>
-      'No internet: not recorded. Please tap again when online.';
+  String get doseRecordedOffline =>
+      'Noted on this phone. Your family will see it when the internet is back.';
 
   @override
   String get doseNotRecorded => 'Could not record. Please try again.';
@@ -1252,7 +1273,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String remindersActive(int count) {
-    return '$count active';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString active';
   }
 
   @override
@@ -1395,7 +1420,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String memoryFilterAll(int count) {
-    return 'All ($count)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All ($countString)';
   }
 
   @override
@@ -1561,7 +1590,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String membersTotal(int count) {
-    return 'Total active members: $count';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Total active members: $countString';
   }
 
   @override
@@ -1702,7 +1735,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reportRate(int rate) {
-    return '$rate%';
+    final intl.NumberFormat rateNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rateString = rateNumberFormat.format(rate);
+
+    return '$rateString%';
   }
 
   @override
@@ -1716,7 +1754,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reportDoneOf(int taken, int total) {
-    return '$taken of $total scheduled doses administered';
+    final intl.NumberFormat takenNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String takenString = takenNumberFormat.format(taken);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$takenString of $totalString scheduled doses administered';
   }
 
   @override
@@ -1748,12 +1793,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reportDayLine(int taken, int total) {
-    return '$taken/$total';
+    final intl.NumberFormat takenNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String takenString = takenNumberFormat.format(taken);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$takenString/$totalString';
   }
 
   @override
   String reportDaySemantics(String day, int taken, int total) {
-    return '$day: $taken of $total doses taken';
+    final intl.NumberFormat takenNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String takenString = takenNumberFormat.format(taken);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$day: $takenString of $totalString doses taken';
   }
 
   @override
@@ -1761,7 +1820,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reportLogsCount(int count) {
-    return '$count doses';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString doses';
   }
 
   @override
@@ -1972,10 +2035,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nextDoseMissed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count doses were not taken on time today.',
+      other: '$countString doses were not taken on time today.',
       one: '1 dose was not taken on time today.',
     );
     return '$_temp0 Ask your caregiver or doctor before taking a late dose.';
@@ -2116,4 +2183,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminDrawerSignOutSub => 'Sign out of the admin session';
+
+  @override
+  String get brainTitle => 'Brain exercises';
+
+  @override
+  String get brainEntryBody =>
+      'A few easy questions with pictures, numbers and days. Take all the time you need.';
+
+  @override
+  String get brainStart => 'Start';
+
+  @override
+  String get brainIntro =>
+      'Five easy questions. There is no hurry, take your time.';
+
+  @override
+  String brainProgress(int index, int total) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Question $indexString of $totalString';
+  }
+
+  @override
+  String get brainAskOdd => 'Which one is different from the others?';
+
+  @override
+  String get brainLook => 'Look at these and remember them';
+
+  @override
+  String get brainLooked => 'I have looked';
+
+  @override
+  String get brainAskRemember => 'Which of these did you just see?';
+
+  @override
+  String brainAskSum(int a, int b) {
+    final intl.NumberFormat aNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String aString = aNumberFormat.format(a);
+    final intl.NumberFormat bNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String bString = bNumberFormat.format(b);
+
+    return 'How much is $aString + $bString?';
+  }
+
+  @override
+  String brainAskNextDay(String day) {
+    return 'Which day comes after $day?';
+  }
+
+  @override
+  String get brainRight => 'Well done! That is right.';
+
+  @override
+  String get brainTryAgain => 'Not this one. Take another look.';
+
+  @override
+  String get brainNext => 'Next';
+
+  @override
+  String get brainFinish => 'Finish';
+
+  @override
+  String brainDone(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Lovely! You finished $countString questions.';
+  }
+
+  @override
+  String get brainAgain => 'Do it again';
+
+  @override
+  String get brainHome => 'Back to home';
+
+  @override
+  String get brainApple => 'Apple';
+
+  @override
+  String get brainBanana => 'Banana';
+
+  @override
+  String get brainMango => 'Mango';
+
+  @override
+  String get brainGrapes => 'Grapes';
+
+  @override
+  String get brainCow => 'Cow';
+
+  @override
+  String get brainCat => 'Cat';
+
+  @override
+  String get brainHen => 'Hen';
+
+  @override
+  String get brainFish => 'Fish';
+
+  @override
+  String get brainBus => 'Bus';
+
+  @override
+  String get brainBicycle => 'Bicycle';
+
+  @override
+  String get brainTrain => 'Train';
+
+  @override
+  String get brainBoat => 'Boat';
+
+  @override
+  String get activitiesTitle => 'Activities';
+
+  @override
+  String get activitiesStories => 'Stories from the old days';
+
+  @override
+  String get activitiesCalm => 'Calm space';
+
+  @override
+  String activitiesDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'On $countString days',
+      one: 'On 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activitiesNone => 'Not yet';
+
+  @override
+  String activitiesBrainScore(int correct, int total) {
+    final intl.NumberFormat correctNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String correctString = correctNumberFormat.format(correct);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$correctString of $totalString right at the first try';
+  }
 }

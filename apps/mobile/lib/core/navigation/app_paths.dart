@@ -144,6 +144,9 @@ abstract final class AppPaths {
   /// The calm space: orientation, breathing exercise, people to call.
   static const elderlyCalm = '$elderlyHome/calm';
 
+  /// Brain exercises.
+  static const elderlyBrain = '$elderlyHome/brain';
+
   /// Medicine tab root.
   static String caregiverMedicines({int? elderlyId}) =>
       _withElderly(caregiverMedicinesRoot, elderlyId);

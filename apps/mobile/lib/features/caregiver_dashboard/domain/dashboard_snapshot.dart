@@ -14,6 +14,9 @@ abstract class DashboardSnapshot with _$DashboardSnapshot {
     @Default(0) int totalMemories,
     @Default(<String>[]) List<String> latestMemories,
     String? dailySummary,
+
+    /// The same summary in English (null from an older server).
+    String? dailySummaryEn,
     @Default(<ReminderLine>[]) List<ReminderLine> reminders,
 
     /// The AI engine is down and the server answers in fallback mode.

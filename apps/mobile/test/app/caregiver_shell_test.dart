@@ -2,9 +2,10 @@ import 'package:caremind/app/caregiver_shell.dart';
 import 'package:caremind/app/router.dart';
 import 'package:caremind/core/navigation/app_paths.dart';
 import 'package:caremind/core/utils/clock.dart';
-import 'package:caremind/core/widgets/app_snackbar.dart';
 import 'package:caremind/core/voice/speech_input.dart';
 import 'package:caremind/core/voice/speech_output.dart';
+import 'package:caremind/core/widgets/app_snackbar.dart';
+import 'package:caremind/features/activities/data/activities_repository_impl.dart';
 import 'package:caremind/features/ai_chat/data/chat_repository_impl.dart';
 import 'package:caremind/features/ai_chat/presentation/pages/chat_page.dart';
 import 'package:caremind/features/alerts/data/alerts_repository_impl.dart';
@@ -25,6 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../helpers/activity_fakes.dart';
 import '../helpers/auth_fakes.dart';
 import '../helpers/caregiver_fakes.dart';
 import '../helpers/chat_fakes.dart';
@@ -54,6 +56,9 @@ void main() {
       alertsRepositoryProvider.overrideWithValue(alerts),
       sosAlarmProvider.overrideWithValue(FakeSosAlarm()),
       moodRepositoryProvider.overrideWithValue(FakeMoodRepository()),
+      activitiesRepositoryProvider.overrideWithValue(
+        FakeActivitiesRepository(),
+      ),
       chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
       speechInputProvider.overrideWithValue(FakeSpeechInput()),
       speechOutputProvider.overrideWithValue(FakeSpeechOutput()),
