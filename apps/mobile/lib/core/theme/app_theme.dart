@@ -45,6 +45,8 @@ class AppTheme {
         primaryContainer: primaryLight,
         onPrimaryContainer: primaryDark,
         secondary: primaryDark,
+        // Without this Material uses black, hard to read on the dark green.
+        onSecondary: Colors.white,
         secondaryContainer: primaryLight,
         onSecondaryContainer: primaryDark,
         tertiary: primary,

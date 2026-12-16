@@ -15,6 +15,7 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/auth_repository.dart';
 import '../state/password_reset_controller.dart';
 import '../widgets/auth_error_text.dart';
+import '../../../../core/widgets/app_select_chip.dart';
 
 /// "Forgot password?": the email first, then the code (or phone and family
 /// code) with a new password. The step lives in `?step=`; a link to the
@@ -189,15 +190,15 @@ class _ResetFields extends StatelessWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              ChoiceChip(
+              AppSelectChip(
+                label: l10n.authResetUseCode,
                 selected: state.useCode,
-                label: Text(l10n.authResetUseCode),
-                onSelected: (_) => onUseCode(true),
+                onSelected: () => onUseCode(true),
               ),
-              ChoiceChip(
+              AppSelectChip(
+                label: l10n.authResetUsePhone,
                 selected: !state.useCode,
-                label: Text(l10n.authResetUsePhone),
-                onSelected: (_) => onUseCode(false),
+                onSelected: () => onUseCode(false),
               ),
             ],
           ),

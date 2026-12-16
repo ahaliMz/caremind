@@ -54,10 +54,6 @@ class SignUpForm extends ConsumerWidget {
                   ? l10n.authRoleCaregiverInfo
                   : l10n.authRoleElderlyInfo,
             ),
-            if (form.hasError) ...[
-              const SizedBox(height: AppSpacing.md),
-              AuthFormError(state: form),
-            ],
             const SizedBox(height: AppSpacing.lg),
             _NameFields(fields: fields),
             const SizedBox(height: AppSpacing.md),
@@ -82,6 +78,12 @@ class SignUpForm extends ConsumerWidget {
               _CaregiverFields(fields: fields)
             else
               _ElderlyFields(fields: fields),
+            // Next to the button that was tapped: at the top of this long form
+            // the message would be out of sight.
+            if (form.hasError) ...[
+              const SizedBox(height: AppSpacing.md),
+              AuthFormError(state: form),
+            ],
             const SizedBox(height: AppSpacing.xl),
             AppFilledButton(
               label: l10n.authSignUpButton,
