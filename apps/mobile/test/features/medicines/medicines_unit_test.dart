@@ -1,3 +1,4 @@
+import 'package:caremind/app/offline_sync.dart';
 import 'package:caremind/core/error/failure.dart';
 import 'package:caremind/core/navigation/deep_link_resolver.dart';
 import 'package:caremind/core/storage/offline_store.dart';
@@ -124,6 +125,47 @@ void main() {
         final today = await repo.today();
         expect(today.value.single.status, DoseStatus.waitingToSync);
         expect(today.value.single.time?.wire, '09:00');
+      },
+    );
+
+    test(
+      'a dose taken offline is kept, shown as taken and sent later',
+      () async {
+        var online = true;
+        final store = OfflineStore();
+        final repo = MedicinesRepositoryImpl(
+          stubDio(
+            (_) => online
+                ? (
+                    200,
+                    [
+                      {'id': 101, 'medicine_name': 'Napa', 'status': 'Pending'},
+                    ],
+                  )
+                : null,
+          ),
+          store,
+          () => 360,
+        );
+        await repo.today();
+        online = false;
+        expect(
+          await repo.confirm(101, DoseStatus.taken),
+          DoseRecording.waitingToSync,
+        );
+        expect((await repo.today()).value.single.status, DoseStatus.taken);
+        // Online again, before the sync: the server's "Pending" must not win.
+        online = true;
+        expect((await repo.today()).value.single.status, DoseStatus.taken);
+
+        final sent = <(String, Map<String, dynamic>)>[];
+        await store.flush((queue, change) async {
+          sent.add(OfflineSync.request(queue, change));
+          return SendOutcome.delivered;
+        });
+        expect(sent.single.$1, '/medicines/logs/101/confirm');
+        expect(sent.single.$2, {'status': 'Taken'});
+        expect(await store.hasQueued, isFalse);
       },
     );
 
@@ -310,18 +352,21 @@ void main() {
       () async {
         await container.read(todayDosesProvider.future);
         final controller = container.read(todayDosesProvider.notifier);
-        expect(await controller.record(pendingDose, DoseStatus.taken), isNull);
+        expect(
+          await controller.record(pendingDose, DoseStatus.taken),
+          DoseRecording.saved,
+        );
         expect(
           container.read(todayDoseProvider(101)).value?.status,
           DoseStatus.taken,
         );
 
-        repo.failure = const OfflineFailure();
-        final failure = await controller.record(
+        repo.failure = const ServerFailure(500);
+        final recording = await controller.record(
           missedDose,
           DoseStatus.takenLate,
         );
-        expect(failure, isA<OfflineFailure>());
+        expect(recording, isNull);
       },
     );
 

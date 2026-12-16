@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -36,14 +35,14 @@ class DoseCard extends ConsumerWidget {
     DoseStatus status,
   ) async {
     final l10n = context.l10n;
-    final failure = await ref
+    final recording = await ref
         .read(todayDosesProvider.notifier)
         .record(dose, status);
     if (!context.mounted) return;
-    showAppSnackBar(context, switch (failure) {
-      null => l10n.doseRecorded,
-      Failure(isConnectivity: true) => l10n.doseNotRecordedOffline,
-      _ => l10n.doseNotRecorded,
+    showAppSnackBar(context, switch (recording) {
+      DoseRecording.saved => l10n.doseRecorded,
+      DoseRecording.waitingToSync => l10n.doseRecordedOffline,
+      null => l10n.doseNotRecorded,
     });
   }
 

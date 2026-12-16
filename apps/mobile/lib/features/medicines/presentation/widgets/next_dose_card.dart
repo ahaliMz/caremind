@@ -98,14 +98,14 @@ class _DoseCard extends ConsumerWidget {
 
   Future<void> _taken(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
-    final failure = await ref
+    final recording = await ref
         .read(todayDosesProvider.notifier)
         .record(dose, DoseStatus.taken);
     if (!context.mounted) return;
-    showAppSnackBar(context, switch (failure) {
-      null => l10n.nextDoseRecorded,
-      Failure(isConnectivity: true) => l10n.doseNotRecordedOffline,
-      _ => l10n.doseNotRecorded,
+    showAppSnackBar(context, switch (recording) {
+      DoseRecording.saved => l10n.nextDoseRecorded,
+      DoseRecording.waitingToSync => l10n.doseRecordedOffline,
+      null => l10n.doseNotRecorded,
     });
   }
 

@@ -25,6 +25,8 @@ enum CacheKey {
 
 /// Changes made offline, sent in this order once the server can be reached.
 enum QueueKey {
+  /// First: the family is told about a missed dose until this arrives.
+  dose('offline_pending_dose_records_queue'),
   memory('offline_pending_memories_queue'),
   medicine('offline_pending_medicines_queue'),
   reminder('offline_pending_reminders_queue');
@@ -99,6 +101,13 @@ class OfflineStore {
   /// Changes waiting in [key], oldest first.
   Future<List<Map<String, dynamic>>> queued(QueueKey key) =>
       _synchronized(() => _readRaw(key.storageKey));
+
+  Future<bool> get hasQueued async {
+    for (final key in QueueKey.values) {
+      if ((await queued(key)).isNotEmpty) return true;
+    }
+    return false;
+  }
 
   Future<void> enqueue(QueueKey key, Map<String, dynamic> change) =>
       _synchronized(() async {

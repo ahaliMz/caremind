@@ -12,8 +12,10 @@ import '../features/auth/presentation/state/session_controller.dart';
 import '../features/medicines/presentation/state/medicines_providers.dart';
 import '../features/memories/presentation/state/memories_providers.dart';
 import '../features/reminders/presentation/state/reminders_providers.dart';
+import '../features/auth/domain/app_user.dart';
+import '../features/memories/data/memories_repository_impl.dart';
 
-/// Sends what was saved offline (memories, medicines, reminders) and refreshes
+/// Sends what was saved offline (doses taken, memories, medicines, reminders) and refreshes
 /// what is on screen. Lives in the app layer because it ties several features
 /// together.
 final offlineSyncProvider = Provider<OfflineSync>(OfflineSync.new);
@@ -23,10 +25,18 @@ class OfflineSync {
 
   final Ref _ref;
 
-  static String _path(QueueKey queue) => switch (queue) {
-    QueueKey.memory => '/memories',
-    QueueKey.medicine => '/medicines',
-    QueueKey.reminder => '/care-spaces/current/reminders',
+  /// Where a queued change goes, and what is sent.
+  static (String, Map<String, dynamic>) request(
+    QueueKey queue,
+    Map<String, dynamic> change,
+  ) => switch (queue) {
+    QueueKey.dose => (
+      '/medicines/logs/${change['log_id']}/confirm',
+      {'status': change['status']},
+    ),
+    QueueKey.memory => ('/memories', change),
+    QueueKey.medicine => ('/medicines', change),
+    QueueKey.reminder => ('/care-spaces/current/reminders', change),
   };
 
   /// What a failed send means for the queued change (also used by tests).
@@ -51,6 +61,13 @@ class OfflineSync {
     }
   }
 
+  /// While the app stays open: tries again only when something is waiting, so a
+  /// dose taken offline reaches the family soon after the internet is back.
+  Future<void> retryWaiting() async {
+    if (_ref.read(currentUserIdProvider) == null) return;
+    if (await _ref.read(offlineStoreProvider).hasQueued) await run();
+  }
+
   Future<int> _deliver() async {
     final dio = _ref.read(dioProvider);
     final delivered = await _ref.read(offlineStoreProvider).flush((
@@ -58,7 +75,8 @@ class OfflineSync {
       change,
     ) async {
       try {
-        await dio.post<Object?>(_path(queue), data: change);
+        final (path, data) = request(queue, change);
+        await dio.post<Object?>(path, data: data);
         return SendOutcome.delivered;
       } on DioException catch (error) {
         final failure = Failure.from(error);
@@ -72,7 +90,19 @@ class OfflineSync {
       _ref.invalidate(memoriesProvider);
     }
     await refreshOpenLists();
+    await _keepMemoriesForOffline();
     return delivered;
+  }
+
+  /// The elderly person's memories are kept on the phone even when the memory
+  /// screen was never opened, so "where are my glasses?" works without internet.
+  Future<void> _keepMemoriesForOffline() async {
+    if (_ref.read(currentUserProvider)?.role != UserRole.elderly) return;
+    try {
+      await _ref.read(memoriesRepositoryProvider).page();
+    } on Failure catch (failure) {
+      AppLogger.info('Memories not refreshed: ${failure.runtimeType}');
+    }
   }
 
   /// Back in the app: today's doses and reminders may have changed elsewhere
@@ -87,12 +117,14 @@ class OfflineSync {
   }
 }
 
-/// Runs [OfflineSync] after sign-in and whenever the app comes back to the
-/// foreground.
+/// Runs [OfflineSync] after sign-in, whenever the app comes back to the
+/// foreground, and every [retryEvery] while something waits to be sent.
 class OfflineSyncOnResume extends ConsumerStatefulWidget {
   const OfflineSyncOnResume({super.key, required this.child});
 
   final Widget child;
+
+  static const retryEvery = Duration(seconds: 45);
 
   @override
   ConsumerState<OfflineSyncOnResume> createState() =>
@@ -101,10 +133,17 @@ class OfflineSyncOnResume extends ConsumerStatefulWidget {
 
 class _OfflineSyncOnResumeState extends ConsumerState<OfflineSyncOnResume>
     with WidgetsBindingObserver {
+  late final Timer _retry;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _retry = Timer.periodic(OfflineSyncOnResume.retryEvery, (_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        unawaited(ref.read(offlineSyncProvider).retryWaiting());
+      }
+    });
     ref.listenManual<int?>(currentUserIdProvider, (previous, next) {
       if (next != null && next != previous) {
         unawaited(ref.read(offlineSyncProvider).run());
@@ -114,6 +153,7 @@ class _OfflineSyncOnResumeState extends ConsumerState<OfflineSyncOnResume>
 
   @override
   void dispose() {
+    _retry.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

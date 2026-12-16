@@ -109,20 +109,22 @@ class TodayDosesController extends AsyncNotifier<Cached<List<TodayDose>>> {
 
   bool isRecording(int logId) => _recording.contains(logId);
 
-  /// Records a dose. Returns the failure so the person knows it was NOT
-  /// recorded (otherwise the caregiver gets a missed-dose alert for a dose
-  /// that was taken). A second tap while recording is ignored.
-  Future<Failure?> record(TodayDose dose, DoseStatus status) async {
+  /// Records a dose. Null when it could NOT be recorded, so the person is told
+  /// (otherwise the caregiver gets a missed-dose alert for a dose that was
+  /// taken). A second tap while recording is ignored.
+  Future<DoseRecording?> record(TodayDose dose, DoseStatus status) async {
     final logId = dose.logId;
     if (logId == null || !_recording.add(logId)) return null;
     // Rebuild so the card shows its loader.
     if (state.hasValue) state = AsyncData(state.requireValue);
     try {
-      await ref.read(medicinesRepositoryProvider).confirm(logId, status);
+      final recording = await ref
+          .read(medicinesRepositoryProvider)
+          .confirm(logId, status);
       await refresh();
+      return recording;
+    } on Failure {
       return null;
-    } on Failure catch (failure) {
-      return failure;
     } finally {
       _recording.remove(logId);
       if (state.hasValue) state = AsyncData(state.requireValue);

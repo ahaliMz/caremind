@@ -49,6 +49,14 @@ enum DoseStatus {
   bool get isTaken => this == taken || this == takenLate;
 }
 
+/// What happened to "I took it".
+enum DoseRecording {
+  saved,
+
+  /// No internet: kept on the phone and sent as soon as it can be.
+  waitingToSync,
+}
+
 /// One dose on today's list.
 @freezed
 abstract class TodayDose with _$TodayDose {

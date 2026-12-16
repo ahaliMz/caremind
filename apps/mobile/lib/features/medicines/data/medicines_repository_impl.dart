@@ -60,6 +60,19 @@ class MedicinesRepositoryImpl implements MedicinesRepository {
       for (final change in await _store.queued(QueueKey.medicine))
         _waitingDose(change),
     ];
+    // Doses recorded offline show as recorded before the server knows.
+    final recorded = {
+      for (final change in await _store.queued(QueueKey.dose))
+        change['log_id']: DoseStatus.fromWire(change['status']),
+    };
+    List<TodayDose> doses(List<Map<String, dynamic>> rows) => [
+      ...waiting,
+      for (final dose in _parse(rows))
+        if (recorded[dose.logId] case final status?)
+          dose.copyWith(status: status)
+        else
+          dose,
+    ];
     try {
       final rows = await _guard('Reading today\'s doses', () async {
         final res = await _dio.get<Object?>(
@@ -72,12 +85,12 @@ class MedicinesRepositoryImpl implements MedicinesRepository {
         return _rows(res.data);
       });
       if (elderlyId == null) await _store.write(CacheKey.todayMedicines, rows);
-      return Cached([...waiting, ..._parse(rows)]);
+      return Cached(doses(rows));
     } on Failure catch (failure) {
       if (!failure.isConnectivity || elderlyId != null) rethrow;
       final saved = await _store.read(CacheKey.todayMedicines);
       if (saved.isEmpty && waiting.isEmpty) rethrow;
-      return Cached([...waiting, ..._parse(saved)], fromCache: true);
+      return Cached(doses(saved), fromCache: true);
     }
   }
 
@@ -161,11 +174,24 @@ class MedicinesRepositoryImpl implements MedicinesRepository {
       });
 
   @override
-  Future<void> confirm(int logId, DoseStatus status) =>
-      _guard('Recording a dose', () async {
-        await _dio.post<Object?>(
+  Future<DoseRecording> confirm(int logId, DoseStatus status) async {
+    try {
+      await _guard(
+        'Recording a dose',
+        () => _dio.post<Object?>(
           '/medicines/logs/$logId/confirm',
           data: {'status': status.wire},
-        );
+        ),
+      );
+      return DoseRecording.saved;
+    } on Failure catch (failure) {
+      // A server in trouble is like no internet: the dose must not be lost.
+      if (!failure.isConnectivity && failure is! ServerFailure) rethrow;
+      await _store.enqueue(QueueKey.dose, {
+        'log_id': logId,
+        'status': status.wire,
       });
+      return DoseRecording.waitingToSync;
+    }
+  }
 }

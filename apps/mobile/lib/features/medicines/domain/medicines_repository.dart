@@ -17,8 +17,9 @@ abstract interface class MedicinesRepository {
 
   Future<void> delete(int medicineId);
 
-  /// Records a dose as taken, taken late or skipped.
-  Future<void> confirm(int logId, DoseStatus status);
+  /// Records a dose as taken, taken late or skipped. Offline it is kept on the
+  /// phone and shown as recorded, so nobody takes it a second time.
+  Future<DoseRecording> confirm(int logId, DoseStatus status);
 }
 
 /// The elderly phone's medicine alarms.

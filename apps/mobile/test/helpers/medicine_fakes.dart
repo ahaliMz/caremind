@@ -47,6 +47,7 @@ class FakeMedicinesRepository implements MedicinesRepository {
   List<TodayDose> doses;
   bool fromCache;
   Failure? failure;
+  DoseRecording recording = DoseRecording.saved;
   AddMedicineResult addResult = const MedicineSaved([
     MedicineSchedule(id: 31, time: ClockTime(hour: 9, minute: 0)),
   ]);
@@ -90,13 +91,14 @@ class FakeMedicinesRepository implements MedicinesRepository {
   }
 
   @override
-  Future<void> confirm(int logId, DoseStatus status) async {
+  Future<DoseRecording> confirm(int logId, DoseStatus status) async {
     calls.add('confirm:$logId:${status.wire}');
     if (failure case final f?) throw f;
     doses = [
       for (final d in doses)
         if (d.logId == logId) d.copyWith(status: status) else d,
     ];
+    return recording;
   }
 }
 
