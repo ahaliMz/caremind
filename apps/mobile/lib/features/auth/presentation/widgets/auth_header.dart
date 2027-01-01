@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -27,7 +28,7 @@ class AuthHeader extends StatelessWidget {
               ),
             ),
             child: Icon(
-              Icons.health_and_safety_rounded,
+              Iconsax.shield_tick5,
               size: AppSizes.iconLg,
               color: scheme.onPrimary,
             ),

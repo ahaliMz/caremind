@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -72,7 +73,7 @@ class _SosAlarmDialogState extends ConsumerState<SosAlarmDialog> {
     return PopScope(
       canPop: false,
       child: AppDialogContent(
-        icon: Icons.emergency_rounded,
+        icon: Iconsax.danger,
         title: l10n.sosBadge,
         body: Column(
           mainAxisSize: MainAxisSize.min,
@@ -98,14 +99,14 @@ class _SosAlarmDialogState extends ConsumerState<SosAlarmDialog> {
             if (phone != null)
               AppOutlinedButton(
                 label: l10n.sosCall(phone),
-                icon: Icons.call_outlined,
+                icon: Iconsax.call,
                 onPressed: _submitting
                     ? null
                     : () => _acknowledge(alert, thenCall: true),
               ),
             AppFilledButton(
               label: l10n.sosStop,
-              icon: Icons.check_circle_outline_rounded,
+              icon: Iconsax.tick_circle,
               destructive: true,
               isLoading: _submitting,
               onPressed: () => _acknowledge(alert),

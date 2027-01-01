@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -88,7 +89,7 @@ class _ForgotPasswordDialogState extends ConsumerState<ForgotPasswordDialog> {
     final reset = ref.watch(passwordResetControllerProvider);
     final onResetStep = widget.step == ResetStep.reset && reset.codeRequested;
     return AppDialogContent(
-      icon: Icons.lock_reset_rounded,
+      icon: Iconsax.lock_circle,
       title: l10n.authResetTitle,
       body: Column(
         mainAxisSize: MainAxisSize.min,
@@ -116,7 +117,7 @@ class _ForgotPasswordDialogState extends ConsumerState<ForgotPasswordDialog> {
               controller: _email,
               label: l10n.authEmailLabel,
               hint: l10n.authEmailHint,
-              icon: Icons.mail_outline_rounded,
+              icon: Iconsax.sms,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _continue(),
@@ -209,7 +210,7 @@ class _ResetFields extends StatelessWidget {
             controller: code,
             label: l10n.authResetCodeLabel,
             hint: l10n.authResetCodeHint,
-            icon: Icons.password_rounded,
+            icon: Iconsax.password_check,
             keyboardType: TextInputType.number,
             maxLength: _codeLength,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -220,7 +221,7 @@ class _ResetFields extends StatelessWidget {
             controller: phone,
             label: l10n.authResetPhoneLabel,
             hint: l10n.authPhoneHint,
-            icon: Icons.call_outlined,
+            icon: Iconsax.call,
             keyboardType: TextInputType.phone,
           ),
           const SizedBox(height: AppSpacing.md),
@@ -228,7 +229,7 @@ class _ResetFields extends StatelessWidget {
             controller: familyCode,
             label: l10n.authResetFamilyCodeLabel,
             hint: l10n.authResetFamilyCodeHint,
-            icon: Icons.key_outlined,
+            icon: Iconsax.key,
             textCapitalization: TextCapitalization.characters,
           ),
         ],
@@ -236,7 +237,7 @@ class _ResetFields extends StatelessWidget {
         AppPasswordField(
           controller: password,
           label: l10n.authResetNewPasswordLabel,
-          icon: Icons.lock_outline_rounded,
+          icon: Iconsax.lock,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.newPassword],
           obscured: obscured,
@@ -246,7 +247,7 @@ class _ResetFields extends StatelessWidget {
         AppPasswordField(
           controller: confirmation,
           label: l10n.authResetConfirmPasswordLabel,
-          icon: Icons.lock_outline_rounded,
+          icon: Iconsax.lock,
           autofillHints: const [AutofillHints.newPassword],
           obscured: obscured,
           onObscuredChanged: onObscuredChanged,

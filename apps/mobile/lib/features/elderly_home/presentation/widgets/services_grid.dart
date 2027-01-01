@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -16,25 +17,25 @@ class ServicesGrid extends StatelessWidget {
     final l10n = context.l10n;
     final tiles = [
       _ServiceTile(
-        icon: Icons.medication_outlined,
+        icon: Iconsax.health,
         title: l10n.homeServiceMedicines,
         subtitle: l10n.homeServiceMedicinesSub,
         path: AppPaths.elderlyMedicines,
       ),
       _ServiceTile(
-        icon: Icons.edit_note_rounded,
+        icon: Iconsax.note_2,
         title: l10n.homeServiceRecord,
         subtitle: l10n.homeServiceRecordSub,
         path: AppPaths.elderlyRecordMemory,
       ),
       _ServiceTile(
-        icon: Icons.photo_library_outlined,
+        icon: Iconsax.gallery,
         title: l10n.homeServiceTimeline,
         subtitle: l10n.homeServiceTimelineSub,
         path: AppPaths.elderlyTimeline,
       ),
       _ServiceTile(
-        icon: Icons.medical_services_outlined,
+        icon: Iconsax.health,
         title: l10n.homeServiceMedicalCard,
         subtitle: l10n.homeServiceMedicalCardSub,
         path: AppPaths.elderlyMedicalCard,

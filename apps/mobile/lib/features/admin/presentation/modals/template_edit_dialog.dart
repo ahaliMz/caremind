@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure_message.dart';
@@ -93,7 +94,7 @@ class _FormState extends ConsumerState<_Form> {
     };
     return AppDialogContent(
       title: widget.template.key,
-      icon: Icons.edit_outlined,
+      icon: Iconsax.edit,
       body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

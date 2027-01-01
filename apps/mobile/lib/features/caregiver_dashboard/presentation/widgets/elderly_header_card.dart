@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -52,7 +53,7 @@ class ElderlyHeaderCard extends ConsumerWidget {
                     excludeSemantics: true,
                     child: AppOutlinedButton(
                       label: code,
-                      icon: Icons.copy_rounded,
+                      icon: Iconsax.copy,
                       onPressed: () async {
                         await Clipboard.setData(ClipboardData(text: code));
                         if (context.mounted) {
@@ -67,7 +68,7 @@ class ElderlyHeaderCard extends ConsumerWidget {
                 if (selected case final person?)
                   AppOutlinedButton(
                     label: l10n.dashboardMedicalId,
-                    icon: Icons.medical_services_rounded,
+                    icon: Iconsax.health5,
                     onPressed: () =>
                         context.push(AppPaths.caregiverMedicalCard(person.id)),
                   ),

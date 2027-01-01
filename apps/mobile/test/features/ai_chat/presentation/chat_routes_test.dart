@@ -7,6 +7,7 @@ import 'package:caremind/features/ai_chat/presentation/pages/chat_search_page.da
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../helpers/chat_fakes.dart';
 import '../../../helpers/chat_test_app.dart';
@@ -105,7 +106,7 @@ void main() {
         tester,
         AppPaths.chat(ChatOwner.caregiver, elderlyId: 5),
       );
-      await tester.tap(find.byIcon(Icons.search_rounded));
+      await tester.tap(find.byIcon(Iconsax.search_normal));
       await tester.pumpAndSettle();
       expect(
         locationOf(router),
@@ -115,7 +116,7 @@ void main() {
       router.pop();
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'hello');
-      await tester.tap(find.byIcon(Icons.send_rounded));
+      await tester.tap(find.byIcon(Iconsax.send_2));
       await tester.pumpAndSettle();
       expect(repo.sent.single.elderlyId, 5);
     },
@@ -155,7 +156,7 @@ void main() {
     tester,
   ) async {
     final router = await start(tester, AppPaths.chat(ChatOwner.elderly));
-    await tester.tap(find.byIcon(Icons.edit_square));
+    await tester.tap(find.byIcon(Iconsax.edit_2));
     await tester.pumpAndSettle();
     expect(find.byType(NewChatDialog), findsOneWidget);
 
@@ -164,7 +165,7 @@ void main() {
     expect(repo.clearCalls, 0);
     expect(find.text('ড্রয়ারে।'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.edit_square));
+    await tester.tap(find.byIcon(Iconsax.edit_2));
     await tester.pumpAndSettle();
     await tester.tap(find.text('নতুন শুরু করুন'));
     await tester.pumpAndSettle();

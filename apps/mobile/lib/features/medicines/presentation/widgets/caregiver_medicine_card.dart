@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -31,7 +32,7 @@ class CaregiverMedicineCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
-              Icons.medication_rounded,
+              Iconsax.health5,
               color: scheme.primary,
               size: AppSizes.iconLg,
             ),
@@ -60,12 +61,12 @@ class CaregiverMedicineCard extends StatelessWidget {
                       if (m.elderlyName.isNotEmpty)
                         _Tag(
                           text: m.elderlyName,
-                          icon: Icons.person_outline_rounded,
+                          icon: Iconsax.user,
                         ),
                       for (final s in m.schedules)
                         _Tag(
                           text: formatClockTime(context, s.time),
-                          icon: Icons.schedule_rounded,
+                          icon: Iconsax.clock,
                         ),
                     ],
                   ),
@@ -74,14 +75,14 @@ class CaregiverMedicineCard extends StatelessWidget {
             ),
             IconButton(
               tooltip: l10n.medicineEdit,
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(Iconsax.edit),
               onPressed: () =>
                   context.push(AppPaths.caregiverMedicineEdit(m.id)),
             ),
             IconButton(
               tooltip: l10n.medicineDelete,
               color: scheme.error,
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(Iconsax.trash),
               onPressed: () =>
                   context.push(AppPaths.caregiverMedicineDelete(m.id)),
             ),

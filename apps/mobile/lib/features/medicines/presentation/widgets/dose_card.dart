@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -74,7 +75,7 @@ class DoseCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  Icons.medication_rounded,
+                  Iconsax.health5,
                   color: accent,
                   size: AppSizes.iconLg,
                 ),
@@ -140,13 +141,13 @@ class DoseCard extends ConsumerWidget {
                 children: [
                   AppFilledButton(
                     label: l10n.doseTake,
-                    icon: Icons.check_circle_outline_rounded,
+                    icon: Iconsax.tick_circle,
                     isLoading: recording,
                     onPressed: () => _record(context, ref, DoseStatus.taken),
                   ),
                   AppOutlinedButton(
                     label: l10n.doseSkip,
-                    icon: Icons.cancel_outlined,
+                    icon: Iconsax.close_circle,
                     onPressed: recording
                         ? null
                         : () => _record(context, ref, DoseStatus.skipped),
@@ -158,7 +159,7 @@ class DoseCard extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               AppFilledButton(
                 label: l10n.doseTookLate,
-                icon: Icons.check_circle_outline_rounded,
+                icon: Iconsax.tick_circle,
                 isLoading: recording,
                 onPressed: () => _record(context, ref, DoseStatus.takenLate),
               ),

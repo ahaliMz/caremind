@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -21,36 +22,36 @@ class ElderlyDrawer extends ConsumerWidget {
     final first = ref.watch(currentUserProvider)?.firstName ?? '';
     final items = [
       (
-        Icons.medical_services_outlined,
+        Iconsax.health,
         l10n.medicalCardTitle,
         l10n.homeDrawerMedicalCardSub,
         AppPaths.elderlyMedicalCard,
       ),
       (
-        Icons.person_outline_rounded,
+        Iconsax.user,
         l10n.profileTitle,
         l10n.homeDrawerProfileSub,
         AppPaths.elderlyProfile,
       ),
       (
-        Icons.medication_outlined,
+        Iconsax.health,
         l10n.homeServiceMedicines,
         null,
         AppPaths.elderlyMedicines,
       ),
       (
-        Icons.notifications_active_outlined,
+        Iconsax.notification,
         l10n.homeDrawerReminders,
         l10n.homeDrawerRemindersSub,
         AppPaths.elderlyReminders,
       ),
       (
-        Icons.photo_library_outlined,
+        Iconsax.gallery,
         l10n.homeDrawerTimeline,
         null,
         AppPaths.elderlyTimeline,
       ),
-      (Icons.sos_rounded, l10n.sosBannerTitle, null, AppPaths.elderlySos),
+      (Iconsax.warning_2, l10n.sosBannerTitle, null, AppPaths.elderlySos),
     ];
     return Drawer(
       child: ListView(
@@ -66,7 +67,7 @@ class ElderlyDrawer extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
-                      Icons.health_and_safety_rounded,
+                      Iconsax.shield_tick5,
                       color: scheme.onPrimary,
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -99,7 +100,7 @@ class ElderlyDrawer extends ConsumerWidget {
             ),
           const Divider(),
           AppNavTile(
-            icon: Icons.logout_rounded,
+            icon: Iconsax.logout,
             title: l10n.moreSignOut,
             subtitle: l10n.homeDrawerSignOutSub,
             destructive: true,

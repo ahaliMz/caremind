@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -47,7 +48,7 @@ class AssistantExtras extends StatelessWidget {
         children: [
           if (medicine != null)
             _ResultCard(
-              icon: Icons.medication_outlined,
+              icon: Iconsax.health,
               text: medicine.dosage.isEmpty
                   ? medicine.name
                   : '${medicine.name} (${medicine.dosage})',
@@ -56,7 +57,7 @@ class AssistantExtras extends StatelessWidget {
             ),
           if (reminder != null)
             _ResultCard(
-              icon: Icons.alarm_rounded,
+              icon: Iconsax.alarm,
               text: l10n.chatReminderSet(reminder.title, reminder.timeOfDay),
               actionLabel: null,
               path: remindersPath,
@@ -67,7 +68,7 @@ class AssistantExtras extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => context.push(memoriesPath),
                 icon: const Icon(
-                  Icons.photo_library_outlined,
+                  Iconsax.gallery,
                   size: AppSizes.iconSm,
                 ),
                 label: Text(l10n.chatViewMemories),
@@ -87,7 +88,7 @@ class AssistantExtras extends StatelessWidget {
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: OutlinedButton.icon(
                 onPressed: () => context.push(AppPaths.elderlyCalm),
-                icon: const Icon(Icons.spa_rounded, size: AppSizes.iconSm),
+                icon: const Icon(Iconsax.wind, size: AppSizes.iconSm),
                 label: Text(l10n.calmOpenBreathing),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),
@@ -232,7 +233,7 @@ class _CallButton extends StatelessWidget {
             vertical: AppSpacing.sm,
           ),
         ),
-        icon: const Icon(Icons.call_rounded, size: AppSizes.iconSm),
+        icon: const Icon(Iconsax.call, size: AppSizes.iconSm),
         label: Text(
           context.l10n.chatCall(contact.name),
           textAlign: TextAlign.center,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/animations/count_up_text.dart';
@@ -47,7 +48,7 @@ class AdherenceReportPage extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: l10n.refresh,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             onPressed: () => ref.invalidate(adherenceReportProvider(id)),
           ),
         ],
@@ -238,7 +239,7 @@ class _PdfButtonState extends ConsumerState<_PdfButton> {
   @override
   Widget build(BuildContext context) => AppFilledButton(
     label: context.l10n.reportPdf,
-    icon: Icons.picture_as_pdf_outlined,
+    icon: Iconsax.document_download,
     isLoading: _busy,
     onPressed: _open,
   );

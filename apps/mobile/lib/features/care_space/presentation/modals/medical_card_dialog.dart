@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
@@ -29,7 +30,7 @@ class MedicalCardDialog extends ConsumerWidget {
         .where((e) => e.id == elderlyId)
         .firstOrNull;
     return AppDialogContent(
-      icon: Icons.medical_services_rounded,
+      icon: Iconsax.health5,
       title: l10n.medicalCardTitle,
       body: AppStateSwitcher(
         state: ViewState.of(people),

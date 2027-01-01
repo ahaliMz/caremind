@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
@@ -66,7 +67,7 @@ class _Loaded extends StatelessWidget {
         if (fromCache) ...[
           AppInlineMessage(
             tone: AppMessageTone.info,
-            icon: Icons.wifi_off_rounded,
+            icon: Iconsax.wifi_square,
             message: l10n.nextDoseOffline,
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -76,13 +77,13 @@ class _Loaded extends StatelessWidget {
         else if (missed > 0)
           // Late doses must never be reported as "all done".
           _StatusLine(
-            icon: Icons.warning_amber_rounded,
+            icon: Iconsax.warning_2,
             good: false,
             text: l10n.nextDoseMissed(missed),
           )
         else
           _StatusLine(
-            icon: Icons.check_circle_outline_rounded,
+            icon: Iconsax.tick_circle,
             good: true,
             text: l10n.nextDoseAllDone,
           ),
@@ -134,7 +135,7 @@ class _DoseCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.alarm_rounded, color: scheme.onTertiaryContainer),
+                Icon(Iconsax.alarm, color: scheme.onTertiaryContainer),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
@@ -166,7 +167,7 @@ class _DoseCard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
             AppFilledButton(
               label: l10n.nextDoseTaken,
-              icon: Icons.check_rounded,
+              icon: Iconsax.tick_circle,
               isLoading: recording,
               onPressed: () => _taken(context, ref),
             ),

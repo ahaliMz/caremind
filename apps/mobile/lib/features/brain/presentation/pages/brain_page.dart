@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/fade_through_switcher.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -73,7 +74,7 @@ class _StartView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Icon(
-          Icons.extension_rounded,
+          Iconsax.game,
           size: AppSizes.avatarLg,
           color: theme.colorScheme.primary,
         ),
@@ -86,7 +87,7 @@ class _StartView extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
         AppFilledButton(
           label: l10n.brainStart,
-          icon: Icons.play_arrow_rounded,
+          icon: Iconsax.play,
           onPressed: onStart,
         ),
       ],
@@ -108,7 +109,7 @@ class _DoneView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Icon(
-          Icons.emoji_events_rounded,
+          Iconsax.award,
           size: AppSizes.avatarLg,
           color: theme.colorScheme.primary,
         ),
@@ -124,13 +125,13 @@ class _DoneView extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
         AppFilledButton(
           label: l10n.brainAgain,
-          icon: Icons.replay_rounded,
+          icon: Iconsax.rotate_left,
           onPressed: onAgain,
         ),
         const SizedBox(height: AppSpacing.sm),
         AppTextButton(
           label: l10n.brainHome,
-          icon: Icons.home_rounded,
+          icon: Iconsax.home_25,
           onPressed: () => context.canPop()
               ? context.pop()
               : context.go(AppPaths.elderlyHome),
@@ -190,7 +191,7 @@ class _QuestionView extends ConsumerWidget {
           ],
           AppFilledButton(
             label: l10n.brainLooked,
-            icon: Icons.check_rounded,
+            icon: Iconsax.tick_circle,
             onPressed: controller.hidePictures,
           ),
         ] else ...[
@@ -227,7 +228,7 @@ class _QuestionView extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           AppFilledButton(
             label: state.isLast ? l10n.brainFinish : l10n.brainNext,
-            icon: Icons.arrow_forward_rounded,
+            icon: Iconsax.arrow_right_3,
             onPressed: state.solved ? controller.next : null,
           ),
         ],
@@ -302,9 +303,9 @@ class _Choice extends StatelessWidget {
                     ),
                   ),
                   if (right)
-                    Icon(Icons.check_circle_rounded, color: scheme.primary)
+                    Icon(Iconsax.tick_circle5, color: scheme.primary)
                   else if (faded)
-                    Icon(Icons.remove_rounded, color: scheme.onSurfaceVariant),
+                    Icon(Iconsax.minus, color: scheme.onSurfaceVariant),
                 ],
               ),
             ),

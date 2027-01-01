@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -61,14 +62,14 @@ class MemoryCard extends StatelessWidget {
                 if (editPath case final path?)
                   IconButton(
                     tooltip: l10n.medicineEdit,
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(Iconsax.edit),
                     onPressed: () => context.push(path),
                   ),
                 if (deletePath case final path?)
                   IconButton(
                     tooltip: l10n.medicineDelete,
                     color: scheme.error,
-                    icon: const Icon(Icons.delete_outline_rounded),
+                    icon: const Icon(Iconsax.trash),
                     onPressed: () => context.push(path),
                   ),
               ],

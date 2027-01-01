@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -41,7 +42,7 @@ class RemindersPage extends ConsumerWidget {
             const AppLanguageToggle(),
             IconButton(
               tooltip: l10n.reminderAddTitle,
-              icon: const Icon(Icons.add_alarm_rounded),
+              icon: const Icon(Iconsax.timer_start),
               onPressed: () => context.push(owner.add),
             ),
           ],
@@ -50,7 +51,7 @@ class RemindersPage extends ConsumerWidget {
       floatingActionButton: caregiver
           ? FloatingActionButton.extended(
               onPressed: () => context.push(owner.add),
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(Iconsax.add),
               label: Text(l10n.reminderNew),
             )
           : null,
@@ -79,14 +80,14 @@ class RemindersPage extends ConsumerWidget {
                         if (value.fromCache) ...[
                           AppInlineMessage(
                             tone: AppMessageTone.info,
-                            icon: Icons.cloud_off_rounded,
+                            icon: Iconsax.cloud_cross,
                             message: l10n.reminderOfflineBanner,
                           ),
                           const SizedBox(height: AppSpacing.md),
                         ],
                         if (value.value.isEmpty)
                           AppEmptyView(
-                            icon: Icons.alarm_off_rounded,
+                            icon: Iconsax.timer_pause,
                             message: caregiver
                                 ? l10n.remindersEmptyCaregiver
                                 : l10n.remindersEmpty,

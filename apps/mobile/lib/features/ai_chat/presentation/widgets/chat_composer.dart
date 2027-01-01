@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_motion.dart';
@@ -54,12 +55,12 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
+              leading: const Icon(Iconsax.camera),
               title: Text(isBn ? 'ক্যামেরা থেকে ছবি তুলুন' : 'Take a photo'),
               onTap: () => Navigator.pop(sheetCtx, PhotoSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(Iconsax.gallery),
               title: Text(
                 isBn ? 'গ্যালারি থেকে ছবি বাছাই করুন' : 'Choose from gallery',
               ),
@@ -164,7 +165,7 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
                                 width: AppSizes.minTouchTarget,
                                 height: AppSizes.minTouchTarget,
                                 color: scheme.surfaceContainerHighest,
-                                child: const Icon(Icons.image_outlined),
+                                child: const Icon(Iconsax.image),
                               ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
@@ -186,7 +187,7 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
                                 _attachedPhoto = null;
                                 _attachedBytes = null;
                               }),
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(Iconsax.close_circle),
                       ),
                     ],
                   ),
@@ -252,7 +253,7 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
                           ),
                           foregroundColor: scheme.onSurfaceVariant,
                         ),
-                        icon: const Icon(Icons.add_photo_alternate_outlined),
+                        icon: const Icon(Iconsax.gallery_add),
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       IconButton.filled(
@@ -275,7 +276,7 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
                                   ),
                                 ),
                               )
-                            : const Icon(Icons.send_rounded),
+                            : const Icon(Iconsax.send_2),
                       ),
                     ],
                   ),
@@ -349,7 +350,7 @@ class _MicButton extends ConsumerWidget {
             backgroundColor: listening ? scheme.error : scheme.primary,
             foregroundColor: listening ? scheme.onError : scheme.onPrimary,
           ),
-          icon: Icon(listening ? Icons.stop_rounded : Icons.mic_rounded),
+          icon: Icon(listening ? Iconsax.stop : Iconsax.microphone_2),
         ),
       ],
     );
@@ -375,7 +376,7 @@ class _HandsFreeSwitch extends ConsumerWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         minTileHeight: AppSizes.minTouchTarget,
         leading: Icon(
-          Icons.record_voice_over_outlined,
+          Iconsax.voice_square,
           color: theme.colorScheme.primary,
         ),
         title: Text(l10n.chatHandsFree, style: theme.textTheme.titleSmall),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -154,20 +155,20 @@ class _MedicineFormState extends State<MedicineForm> {
           controller: _name,
           label: l10n.medicineNameLabel,
           hint: l10n.medicineNameHint,
-          icon: Icons.medication_outlined,
+          icon: Iconsax.health,
           textCapitalization: TextCapitalization.words,
         ),
         const SizedBox(height: AppSpacing.md),
         AppTextField(
           controller: _dosage,
           label: l10n.medicineDosageLabel,
-          icon: Icons.notes_rounded,
+          icon: Iconsax.note_text,
         ),
         const SizedBox(height: AppSpacing.md),
         AppTextField(
           controller: _instructions,
           label: l10n.medicineInstructionsLabel,
-          icon: Icons.info_outline_rounded,
+          icon: Iconsax.info_circle,
           textInputAction: TextInputAction.done,
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -187,7 +188,7 @@ class _MedicineFormState extends State<MedicineForm> {
             alignment: AlignmentDirectional.centerStart,
             child: AppTextButton(
               label: l10n.medicineAddTime,
-              icon: Icons.add_alarm_rounded,
+              icon: Iconsax.timer_start,
               onPressed: _add,
             ),
           ),
@@ -198,7 +199,7 @@ class _MedicineFormState extends State<MedicineForm> {
         const SizedBox(height: AppSpacing.lg),
         AppFilledButton(
           label: widget.submitLabel,
-          icon: Icons.check_rounded,
+          icon: Iconsax.tick_circle,
           isLoading: widget.state.submitting,
           onPressed: _submit,
         ),
@@ -233,7 +234,7 @@ class _TimeRow extends StatelessWidget {
               button: true,
               child: AppOutlinedButton(
                 label: text,
-                icon: Icons.schedule_rounded,
+                icon: Iconsax.clock,
                 onPressed: onChange,
               ),
             ),
@@ -241,7 +242,7 @@ class _TimeRow extends StatelessWidget {
           if (onRemove case final remove?)
             IconButton(
               tooltip: l10n.medicineRemoveTime(text),
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(Iconsax.close_circle),
               onPressed: remove,
             ),
         ],

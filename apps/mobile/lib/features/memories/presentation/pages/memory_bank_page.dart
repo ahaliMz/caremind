@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -39,14 +40,14 @@ class MemoryBankPage extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: l10n.refresh,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             onPressed: () => ref.read(memoriesProvider.notifier).refresh(),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppPaths.caregiverMemoryNew),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(Iconsax.add),
         label: Text(l10n.memoryAdd),
       ),
       body: Center(
@@ -71,7 +72,7 @@ class MemoryBankPage extends ConsumerWidget {
                     total: value.items.length,
                   ),
                   empty: AppEmptyView(
-                    icon: Icons.auto_stories_outlined,
+                    icon: Iconsax.book_saved,
                     message:
                         '${category == null ? l10n.memoriesEmpty : l10n.memoriesEmptyCategory}\n${l10n.memoriesEmptyBody}',
                   ),

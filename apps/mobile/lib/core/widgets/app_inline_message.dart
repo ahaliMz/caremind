@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../theme/app_spacing.dart';
 
@@ -27,8 +28,8 @@ class AppInlineMessage extends StatelessWidget {
       AppMessageTone.info => scheme.onPrimaryContainer,
     };
     final fallbackIcon = switch (tone) {
-      AppMessageTone.error => Icons.error_outline,
-      AppMessageTone.info => Icons.info_outline,
+      AppMessageTone.error => Iconsax.info_circle,
+      AppMessageTone.info => Iconsax.info_circle,
     };
     return Semantics(
       liveRegion: tone == AppMessageTone.error,

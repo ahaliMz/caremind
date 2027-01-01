@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -72,7 +73,7 @@ class BreathingCard extends ConsumerWidget {
                       style: theme.textTheme.displayMedium,
                     )
                   : Icon(
-                      Icons.spa_rounded,
+                      Iconsax.wind,
                       size: AppSizes.avatarLg,
                       color: scheme.onPrimaryContainer,
                     ),
@@ -104,20 +105,20 @@ class BreathingCard extends ConsumerWidget {
             if (state.running)
               AppTextButton(
                 label: l10n.calmStop,
-                icon: Icons.stop_rounded,
+                icon: Iconsax.stop,
                 onPressed: controller.stop,
               )
             else
               AppFilledButton(
                 label: state.finished ? l10n.calmAgain : l10n.calmStart,
-                icon: Icons.play_arrow_rounded,
+                icon: Iconsax.play,
                 onPressed: start,
               ),
             MergeSemantics(
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
                 minTileHeight: AppSizes.minTouchTarget,
-                leading: const Icon(Icons.record_voice_over_outlined),
+                leading: const Icon(Iconsax.voice_square),
                 title: Text(l10n.calmVoiceGuide),
                 trailing: Switch.adaptive(
                   value: state.voice,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -37,7 +38,7 @@ class _TemplatesTabState extends ConsumerState<TemplatesTab>
       child: switch (templates) {
         AsyncValue(valueOrNull: final value?) when value.isEmpty =>
           AppEmptyView(
-            icon: Icons.article_outlined,
+            icon: Iconsax.document,
             message: l10n.adminTemplatesEmpty,
           ),
         AsyncValue(valueOrNull: final value?) => RefreshIndicator.adaptive(
@@ -85,7 +86,7 @@ class _TemplateCard extends StatelessWidget {
                 Expanded(child: Text(t.key, style: theme.textTheme.titleSmall)),
                 IconButton(
                   tooltip: l10n.adminTemplateEdit,
-                  icon: const Icon(Icons.edit_outlined),
+                  icon: const Icon(Iconsax.edit),
                   onPressed: () =>
                       context.push(AppPaths.adminTemplateEdit(t.id)),
                 ),

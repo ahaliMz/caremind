@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -28,7 +29,7 @@ class ResetCodeDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final valid = isValidCode(code);
     return AppDialogContent(
-      icon: Icons.key_rounded,
+      icon: Iconsax.key5,
       title: l10n.resetCodeTitle,
       body: Column(
         mainAxisSize: MainAxisSize.min,
@@ -58,7 +59,7 @@ class ResetCodeDialog extends StatelessWidget {
         if (valid)
           AppTextButton(
             label: l10n.resetCodeCopy,
-            icon: Icons.copy_rounded,
+            icon: Iconsax.copy,
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: code));
               if (context.mounted) {

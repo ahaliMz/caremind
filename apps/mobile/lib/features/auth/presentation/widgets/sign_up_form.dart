@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/responsive/breakpoints.dart';
@@ -61,7 +62,7 @@ class SignUpForm extends ConsumerWidget {
               controller: fields.email,
               label: l10n.authSignUpEmailLabel,
               hint: l10n.authSignUpEmailHint,
-              icon: Icons.mail_outline_rounded,
+              icon: Iconsax.sms,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
             ),
@@ -69,7 +70,7 @@ class SignUpForm extends ConsumerWidget {
             AppPasswordField(
               controller: fields.password,
               label: l10n.authSignUpPasswordLabel,
-              icon: Icons.lock_outline_rounded,
+              icon: Iconsax.lock,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.newPassword],
             ),
@@ -87,7 +88,7 @@ class SignUpForm extends ConsumerWidget {
             const SizedBox(height: AppSpacing.xl),
             AppFilledButton(
               label: l10n.authSignUpButton,
-              icon: Icons.person_add_alt_1_outlined,
+              icon: Iconsax.user_add,
               isLoading: form.submitting,
               onPressed: () {
                 FocusManager.instance.primaryFocus?.unfocus();
@@ -181,7 +182,7 @@ class _CaregiverFields extends StatelessWidget {
           controller: fields.phone,
           label: l10n.authCaregiverPhoneLabel,
           hint: l10n.authPhoneHint,
-          icon: Icons.call_outlined,
+          icon: Iconsax.call,
           keyboardType: TextInputType.phone,
           autofillHints: const [AutofillHints.telephoneNumber],
         ),
@@ -190,7 +191,7 @@ class _CaregiverFields extends StatelessWidget {
           controller: fields.relationship,
           label: l10n.authRelationshipLabel,
           hint: l10n.authRelationshipHint,
-          icon: Icons.people_outline_rounded,
+          icon: Iconsax.people,
           textCapitalization: TextCapitalization.sentences,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -198,7 +199,7 @@ class _CaregiverFields extends StatelessWidget {
           controller: fields.careSpace,
           label: l10n.authCareSpaceLabel,
           hint: l10n.authCareSpaceHint,
-          icon: Icons.home_outlined,
+          icon: Iconsax.home_2,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.done,
         ),
@@ -221,7 +222,7 @@ class _ElderlyFields extends StatelessWidget {
           controller: fields.age,
           label: l10n.authAgeLabel,
           hint: l10n.authAgeHint,
-          icon: Icons.calendar_today_outlined,
+          icon: Iconsax.calendar,
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -229,7 +230,7 @@ class _ElderlyFields extends StatelessWidget {
           controller: fields.emergencyContact,
           label: l10n.authEmergencyContactLabel,
           hint: l10n.authPhoneHint,
-          icon: Icons.phone_in_talk_outlined,
+          icon: Iconsax.call_calling,
           keyboardType: TextInputType.phone,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -237,7 +238,7 @@ class _ElderlyFields extends StatelessWidget {
           controller: fields.medicalCondition,
           label: l10n.authMedicalConditionLabel,
           hint: l10n.authMedicalConditionHint,
-          icon: Icons.favorite_outline_rounded,
+          icon: Iconsax.heart,
           textCapitalization: TextCapitalization.sentences,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -245,7 +246,7 @@ class _ElderlyFields extends StatelessWidget {
           controller: fields.familyCode,
           label: l10n.authFamilyCodeLabel,
           hint: l10n.authFamilyCodeHint,
-          icon: Icons.key_outlined,
+          icon: Iconsax.key,
           textCapitalization: TextCapitalization.characters,
           textInputAction: TextInputAction.done,
         ),

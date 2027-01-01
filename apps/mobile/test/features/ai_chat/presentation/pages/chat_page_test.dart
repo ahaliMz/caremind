@@ -3,6 +3,7 @@ import 'package:caremind/features/ai_chat/presentation/pages/chat_page.dart';
 import 'package:caremind/features/ai_chat/presentation/widgets/chat_welcome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../helpers/chat_fakes.dart';
 import '../../../../helpers/chat_test_app.dart';
@@ -100,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'কেমন আছো?');
-    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.tap(find.byIcon(Iconsax.send_2));
     await tester.pumpAndSettle();
 
     expect(find.text('কেমন আছো?'), findsOneWidget);
@@ -136,7 +137,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.mic_rounded));
+    await tester.tap(find.byIcon(Iconsax.microphone_2));
     await tester.pump();
     mic.hear('আজ কি ওষুধ?');
     await tester.pump();
@@ -165,6 +166,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(mic.starts, 0);
-    expect(find.byIcon(Icons.add_photo_alternate_outlined), findsOneWidget);
+    expect(find.byIcon(Iconsax.gallery_add), findsOneWidget);
   });
 }

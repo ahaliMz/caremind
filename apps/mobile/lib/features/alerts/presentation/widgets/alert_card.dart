@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/error/failure_message.dart';
@@ -65,10 +66,10 @@ class AlertCard extends ConsumerWidget {
                   children: [
                     Icon(
                       !alert.active
-                          ? Icons.check_circle_outline_rounded
+                          ? Iconsax.tick_circle
                           : urgent
-                          ? Icons.warning_amber_rounded
-                          : Icons.info_outline_rounded,
+                          ? Iconsax.warning_2
+                          : Iconsax.info_circle,
                       color: accent,
                       size: AppSizes.iconLg,
                     ),
@@ -117,12 +118,12 @@ class AlertCard extends ConsumerWidget {
                       if (alert.patientPhone case final phone?)
                         AppOutlinedButton(
                           label: l10n.alertsCall,
-                          icon: Icons.call_outlined,
+                          icon: Iconsax.call,
                           onPressed: () => dialPhone(phone),
                         ),
                       AppFilledButton(
                         label: l10n.alertsAcknowledge,
-                        icon: Icons.check_circle_outline_rounded,
+                        icon: Iconsax.tick_circle,
                         destructive: urgent,
                         isLoading: controller.isAcknowledging(alert),
                         onPressed: () async {

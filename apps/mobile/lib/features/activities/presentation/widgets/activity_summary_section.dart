@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
@@ -50,7 +51,7 @@ class ActivitySummarySection extends ConsumerWidget {
                 Text(failureMessage(l10n, Failure.from(error))),
                 AppTextButton(
                   label: l10n.retry,
-                  icon: Icons.refresh_rounded,
+                  icon: Iconsax.refresh,
                   onPressed: () =>
                       ref.invalidate(activitySummaryProvider(query)),
                 ),
@@ -75,7 +76,7 @@ class _Rows extends StatelessWidget {
     return Column(
       children: [
         _Row(
-          icon: Icons.extension_rounded,
+          icon: Iconsax.game,
           label: l10n.brainTitle,
           days: summary.brainDays,
           detail: summary.brainTotal == 0
@@ -86,12 +87,12 @@ class _Rows extends StatelessWidget {
                 ),
         ),
         _Row(
-          icon: Icons.photo_album_outlined,
+          icon: Iconsax.gallery,
           label: l10n.activitiesStories,
           days: summary.storyDays,
         ),
         _Row(
-          icon: Icons.spa_rounded,
+          icon: Iconsax.wind,
           label: l10n.activitiesCalm,
           days: summary.calmDays,
         ),

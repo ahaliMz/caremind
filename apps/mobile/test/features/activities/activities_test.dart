@@ -8,6 +8,7 @@ import 'package:caremind/features/activities/presentation/widgets/activity_summa
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../helpers/activity_fakes.dart';
 import '../../helpers/test_app.dart';
@@ -73,7 +74,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('৩ দিন'), findsNothing);
     repo.failure = null;
-    await tester.tap(find.byIcon(Icons.refresh_rounded));
+    await tester.tap(find.byIcon(Iconsax.refresh));
     await tester.pumpAndSettle();
     expect(find.text('৩ দিন'), findsOneWidget);
   });

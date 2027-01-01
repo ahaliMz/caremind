@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
@@ -31,7 +32,7 @@ class MyMedicalCardDialog extends ConsumerWidget {
     final l10n = context.l10n;
     final profile = ref.watch(myProfileProvider);
     return AppDialogContent(
-      icon: Icons.medical_services_rounded,
+      icon: Iconsax.health5,
       title: l10n.medicalCardTitle,
       body: AppStateSwitcher(
         state: ViewState.of(profile),

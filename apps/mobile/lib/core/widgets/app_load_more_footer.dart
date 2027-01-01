@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../theme/app_spacing.dart';
 import 'app_buttons.dart';
@@ -40,8 +41,8 @@ class AppLoadMoreFooter extends StatelessWidget {
           AppOutlinedButton(
             label: label,
             icon: failed == null
-                ? Icons.expand_more_rounded
-                : Icons.refresh_rounded,
+                ? Iconsax.arrow_down_2
+                : Iconsax.refresh,
             onPressed: loading ? null : onLoadMore,
           ),
           if (loading) ...[

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -35,7 +36,7 @@ class TimelinePage extends ConsumerWidget {
           const AppLanguageToggle(),
           IconButton(
             tooltip: l10n.memoryAdd,
-            icon: const Icon(Icons.add_circle_outline_rounded),
+            icon: const Icon(Iconsax.add_circle),
             onPressed: () => context.push(AppPaths.elderlyRecordMemory),
           ),
         ],
@@ -54,11 +55,11 @@ class TimelinePage extends ConsumerWidget {
                     state: value,
                     items: value.items,
                     empty: AppEmptyView(
-                      icon: Icons.auto_stories_outlined,
+                      icon: Iconsax.book_saved,
                       message: l10n.timelineEmpty,
                       action: AppFilledButton(
                         label: l10n.timelineWriteNew,
-                        icon: Icons.edit_note_rounded,
+                        icon: Iconsax.note_2,
                         onPressed: () =>
                             context.push(AppPaths.elderlyRecordMemory),
                       ),

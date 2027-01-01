@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/app_spacing.dart';
@@ -82,7 +83,7 @@ class AppMedicalCard extends StatelessWidget {
                 label: l10n.medicalCardBloodGroup(p.bloodGroup),
                 excludeSemantics: true,
                 child: Chip(
-                  avatar: Icon(Icons.water_drop_rounded, color: scheme.error),
+                  avatar: Icon(Iconsax.drop, color: scheme.error),
                   label: Text(p.bloodGroup),
                 ),
               ),
@@ -90,13 +91,13 @@ class AppMedicalCard extends StatelessWidget {
           ],
         ),
         for (final (title, text, icon) in [
-          (l10n.medicalCardAllergies, p.allergies, Icons.warning_amber_rounded),
+          (l10n.medicalCardAllergies, p.allergies, Iconsax.warning_2),
           (
             l10n.medicalCardConditions,
             p.chronicConditions,
-            Icons.health_and_safety_outlined,
+            Iconsax.shield_tick,
           ),
-          (l10n.medicalCardNotes, p.medicalNotes, Icons.description_outlined),
+          (l10n.medicalCardNotes, p.medicalNotes, Iconsax.document_text),
         ])
           if (text.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
@@ -111,7 +112,7 @@ class AppMedicalCard extends StatelessWidget {
                 ? l10n.medicalCardFamilyContact
                 : p.emergencyContactName,
             phone: p.emergencyContactPhone,
-            icon: Icons.family_restroom_rounded,
+            icon: Iconsax.people5,
           ),
         if (p.primaryDoctorPhone.isNotEmpty)
           _ContactRow(
@@ -119,7 +120,7 @@ class AppMedicalCard extends StatelessWidget {
                 ? l10n.medicalCardDoctor
                 : l10n.medicalCardDoctorName(p.primaryDoctorName),
             phone: p.primaryDoctorPhone,
-            icon: Icons.medical_information_rounded,
+            icon: Iconsax.personalcard,
           ),
         if (!hasContact)
           AppInlineMessage(
@@ -203,7 +204,7 @@ class _ContactRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           AppOutlinedButton(
             label: context.l10n.alertsCall,
-            icon: Icons.call_outlined,
+            icon: Iconsax.call,
             onPressed: () => dialPhone(phone),
           ),
         ],

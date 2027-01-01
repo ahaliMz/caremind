@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure_message.dart';
@@ -33,7 +34,7 @@ class DeleteReminderDialog extends ConsumerWidget {
     final state = ref.watch(reminderEditorProvider(owner));
     final failure = state.failure;
     return AppDialogContent(
-      icon: Icons.delete_outline_rounded,
+      icon: Iconsax.trash,
       title: l10n.reminderDeleteTitle,
       body: Text(
         reminder == null
@@ -82,7 +83,7 @@ class ReminderDueDialog extends ConsumerWidget {
     final reminder = ref.watch(reminderProvider(reminderId));
     final value = reminder.valueOrNull;
     return AppDialogContent(
-      icon: Icons.alarm_rounded,
+      icon: Iconsax.alarm,
       title: l10n.reminderDueTitle,
       body: AppStateSwitcher(
         state: ViewState.of(reminder),

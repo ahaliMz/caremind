@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -89,7 +90,7 @@ class OrientationCard extends ConsumerWidget {
             Row(
               children: [
                 Icon(
-                  Icons.verified_user_rounded,
+                  Iconsax.shield_tick5,
                   color: scheme.onPrimaryContainer,
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -125,7 +126,7 @@ class OrientationCard extends ConsumerWidget {
                           ? 'bn-BD'
                           : 'en-US',
                     ),
-                icon: const Icon(Icons.volume_up_rounded),
+                icon: const Icon(Iconsax.volume_high),
                 label: Text(l10n.calmReadAloud),
                 style: TextButton.styleFrom(
                   foregroundColor: scheme.onPrimaryContainer,

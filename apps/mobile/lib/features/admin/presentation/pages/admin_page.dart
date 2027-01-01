@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -65,7 +66,7 @@ class _AdminPageState extends ConsumerState<AdminPage>
       appBar: AppBar(
         leading: IconButton(
           tooltip: l10n.homeMenuTooltip,
-          icon: const Icon(Icons.menu_rounded),
+          icon: const Icon(Iconsax.menu_1),
           onPressed: () => context.push(AppPaths.adminMenu(tab)),
         ),
         titleSpacing: 0,
@@ -74,12 +75,12 @@ class _AdminPageState extends ConsumerState<AdminPage>
           const AppLanguageToggle(),
           IconButton(
             tooltip: l10n.adminRefresh,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             onPressed: _refresh,
           ),
           IconButton(
             tooltip: l10n.profileTitle,
-            icon: const Icon(Icons.person_outline_rounded),
+            icon: const Icon(Iconsax.user),
             onPressed: () => context.push(AppPaths.adminProfile(tab)),
           ),
         ],
@@ -87,9 +88,9 @@ class _AdminPageState extends ConsumerState<AdminPage>
           controller: _tabs,
           tabs: [
             for (final (icon, label) in [
-              (Icons.people_outline_rounded, l10n.adminTabUsers),
-              (Icons.history_rounded, l10n.adminTabAudit),
-              (Icons.article_outlined, l10n.adminTabTemplates),
+              (Iconsax.people, l10n.adminTabUsers),
+              (Iconsax.clock, l10n.adminTabAudit),
+              (Iconsax.document, l10n.adminTabTemplates),
             ])
               Tab(
                 icon: Icon(icon),

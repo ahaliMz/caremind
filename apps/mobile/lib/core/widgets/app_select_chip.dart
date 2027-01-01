@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../theme/app_spacing.dart';
 
@@ -56,7 +57,7 @@ class AppSelectChip extends StatelessWidget {
                 children: [
                   if (selected) ...[
                     Icon(
-                      Icons.check_rounded,
+                      Iconsax.tick_circle,
                       size: AppSizes.iconSm,
                       color: foreground,
                     ),

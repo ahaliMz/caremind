@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -51,7 +52,7 @@ class MessageActionsSheet extends ConsumerWidget {
             child: Text(l10n.chatMessageMissing, textAlign: TextAlign.center),
           ),
           _Option(
-            icon: Icons.close_rounded,
+            icon: Iconsax.close_circle,
             label: l10n.close,
             onTap: () => context.pop(),
           ),
@@ -73,7 +74,7 @@ class MessageActionsSheet extends ConsumerWidget {
           ),
         ),
         _Option(
-          icon: Icons.volume_up_outlined,
+          icon: Iconsax.volume_high,
           label: l10n.chatReadAloud,
           onTap: () {
             ref
@@ -83,7 +84,7 @@ class MessageActionsSheet extends ConsumerWidget {
           },
         ),
         _Option(
-          icon: Icons.copy_rounded,
+          icon: Iconsax.copy,
           label: l10n.chatMessageCopy,
           onTap: () async {
             await Clipboard.setData(ClipboardData(text: message.text));
@@ -94,7 +95,7 @@ class MessageActionsSheet extends ConsumerWidget {
         ),
         if (message.isUser)
           _Option(
-            icon: Icons.replay_rounded,
+            icon: Iconsax.rotate_left,
             label: l10n.chatMessageAskAgain,
             onTap: () {
               ref

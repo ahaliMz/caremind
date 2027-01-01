@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -45,7 +46,7 @@ class SosSheet extends ConsumerWidget {
     return AppSheetContent(
       children: [
         Icon(
-          Icons.warning_amber_rounded,
+          Iconsax.warning_2,
           size: AppSizes.avatarLg,
           color: scheme.error,
         ),
@@ -75,7 +76,7 @@ class SosSheet extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         AppFilledButton(
           label: l10n.sosSend,
-          icon: Icons.sos_rounded,
+          icon: Iconsax.warning_2,
           destructive: true,
           isLoading: state.sending,
           onPressed: () => _send(context, ref),
@@ -84,7 +85,7 @@ class SosSheet extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           AppOutlinedButton(
             label: l10n.sosCallContact(contact.name),
-            icon: Icons.call_outlined,
+            icon: Iconsax.call,
             onPressed: () => dialPhone(contact.phone),
           ),
         ],
@@ -92,7 +93,7 @@ class SosSheet extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           AppOutlinedButton(
             label: l10n.sosCallEmergency,
-            icon: Icons.local_hospital_outlined,
+            icon: Iconsax.hospital,
             onPressed: () => dialPhone(nationalEmergency),
           ),
         ],

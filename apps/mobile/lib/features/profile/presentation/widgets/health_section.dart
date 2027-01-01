@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -83,7 +84,7 @@ class HealthSection extends StatelessWidget {
     ];
     return ProfileSection(
       title: l10n.profileHealthSection,
-      icon: Icons.favorite_outline_rounded,
+      icon: Iconsax.heart,
       children: [
         ChoicePills<CareLevel>(
           label: l10n.profileCareLevel,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -40,7 +41,7 @@ class _UsersTabState extends ConsumerState<UsersTab>
       child: switch (users) {
         AsyncValue(valueOrNull: final value?) when value.isEmpty =>
           AppEmptyView(
-            icon: Icons.people_outline_rounded,
+            icon: Iconsax.people,
             message: l10n.adminUsersEmpty,
           ),
         AsyncValue(valueOrNull: final value?) => RevealScope(
@@ -126,9 +127,9 @@ class _UserCard extends ConsumerWidget {
         child: Row(
           children: [
             Icon(switch (user.role) {
-              UserRole.admin => Icons.admin_panel_settings_outlined,
-              UserRole.caregiver => Icons.volunteer_activism_outlined,
-              _ => Icons.person_outline_rounded,
+              UserRole.admin => Iconsax.security_user,
+              UserRole.caregiver => Iconsax.heart_tick,
+              _ => Iconsax.user,
             }, color: muted ?? scheme.primary),
             const SizedBox(width: AppSpacing.md),
             Expanded(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -65,7 +66,7 @@ class DashboardPage extends ConsumerWidget {
           const AppLanguageToggle(),
           IconButton(
             tooltip: l10n.assistantTooltip,
-            icon: const Icon(Icons.auto_awesome_outlined),
+            icon: const Icon(Iconsax.magicpen),
             onPressed: () => context.push(
               AppPaths.chat(ChatOwner.caregiver, elderlyId: selected?.id),
             ),
@@ -133,7 +134,7 @@ class _DashboardBody extends ConsumerWidget {
                 if (snapshot.valueOrNull?.aiOffline ?? false) ...[
                   AppInlineMessage(
                     tone: AppMessageTone.info,
-                    icon: Icons.cloud_off_rounded,
+                    icon: Iconsax.cloud_cross,
                     message: l10n.dashboardAiFallback,
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -203,7 +204,7 @@ class _AlertsBanner extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.warning_amber_rounded,
+                Iconsax.warning_2,
                 color: color,
                 size: AppSizes.iconLg,
               ),
@@ -225,7 +226,7 @@ class _AlertsBanner extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.adaptive.arrow_forward, color: color),
+              Icon(Iconsax.arrow_right_3, color: color),
             ],
           ),
         ),
@@ -271,7 +272,7 @@ class _Today extends ConsumerWidget {
               title: l10n.metricMedsTaken,
               value: snapshot.dosesTaken,
               caption: l10n.metricTodayDoses,
-              icon: Icons.check_circle_outline_rounded,
+              icon: Iconsax.tick_circle,
               color: scheme.primary,
               onTap: medicines,
             ),
@@ -279,7 +280,7 @@ class _Today extends ConsumerWidget {
               title: l10n.metricMedsPending,
               value: snapshot.dosesPending,
               caption: l10n.metricTodayDoses,
-              icon: Icons.schedule_rounded,
+              icon: Iconsax.clock,
               color: scheme.tertiary,
               onTap: medicines,
             ),
@@ -287,7 +288,7 @@ class _Today extends ConsumerWidget {
               title: l10n.metricMemories,
               value: snapshot.totalMemories,
               caption: l10n.metricSavedMemories,
-              icon: Icons.photo_library_outlined,
+              icon: Iconsax.gallery,
               color: scheme.secondary,
               onTap: memories,
             ),
@@ -295,7 +296,7 @@ class _Today extends ConsumerWidget {
               title: l10n.metricAlerts,
               value: alerts,
               caption: l10n.metricNeedsAttention,
-              icon: Icons.warning_amber_rounded,
+              icon: Iconsax.warning_2,
               color: alerts > 0 ? scheme.error : scheme.primary,
               onTap: () => context.push(AppPaths.caregiverAlerts),
             ),
@@ -308,27 +309,27 @@ class _Today extends ConsumerWidget {
           children: [
             ToolTile(
               label: l10n.toolReminders,
-              icon: Icons.alarm_rounded,
+              icon: Iconsax.alarm,
               onTap: () => context.push(
                 AppPaths.caregiverReminders(elderlyId: elderlyId),
               ),
             ),
             ToolTile(
               label: l10n.toolReport,
-              icon: Icons.description_outlined,
+              icon: Iconsax.document_text,
               onTap: () =>
                   context.push(AppPaths.caregiverReport(elderlyId: elderlyId)),
             ),
             ToolTile(
               label: l10n.toolAssistant,
-              icon: Icons.auto_awesome_outlined,
+              icon: Iconsax.magicpen,
               onTap: () => context.push(
                 AppPaths.chat(ChatOwner.caregiver, elderlyId: elderlyId),
               ),
             ),
             ToolTile(
               label: l10n.toolTeam(members),
-              icon: Icons.people_alt_outlined,
+              icon: Iconsax.people,
               onTap: () => context.go(AppPaths.caregiverMembers),
             ),
           ],
@@ -341,7 +342,7 @@ class _Today extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           DashboardSection(
             title: l10n.dailySummaryTitle,
-            icon: Icons.auto_awesome_outlined,
+            icon: Iconsax.magicpen,
             child: Text(
               withLocalDigits(summary),
               style: Theme.of(context).textTheme.bodyMedium,
@@ -352,7 +353,7 @@ class _Today extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           DashboardSection(
             title: l10n.healthRemindersTitle,
-            icon: Icons.notifications_active_outlined,
+            icon: Iconsax.notification,
             actionLabel: l10n.manage,
             onAction: () =>
                 context.push(AppPaths.caregiverReminders(elderlyId: elderlyId)),
@@ -362,7 +363,7 @@ class _Today extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         DashboardSection(
           title: l10n.latestMemoriesTitle,
-          icon: Icons.menu_book_outlined,
+          icon: Iconsax.book,
           actionLabel: l10n.viewAll,
           onAction: memories,
           child: LatestMemoriesList(memories: snapshot.latestMemories),

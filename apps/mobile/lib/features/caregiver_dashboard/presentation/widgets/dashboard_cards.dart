@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -80,7 +81,7 @@ class RemindersList extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  Icons.check_circle_outline_rounded,
+                  Iconsax.tick_circle,
                   size: AppSizes.iconSm,
                   color: theme.colorScheme.primary,
                 ),
@@ -122,7 +123,7 @@ class LatestMemoriesList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  Icons.menu_book_outlined,
+                  Iconsax.book,
                   size: AppSizes.iconSm,
                   color: theme.colorScheme.primary,
                 ),

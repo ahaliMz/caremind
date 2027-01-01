@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/error/failure_message.dart';
@@ -195,7 +196,7 @@ class _EarlierFooter extends ConsumerWidget {
             onPressed: failedFirstLoad
                 ? controller.retryHistory
                 : controller.loadEarlier,
-            icon: const Icon(Icons.refresh_rounded, size: AppSizes.iconSm),
+            icon: const Icon(Iconsax.refresh, size: AppSizes.iconSm),
             label: Text(l10n.retry),
             style: TextButton.styleFrom(
               minimumSize: const Size(

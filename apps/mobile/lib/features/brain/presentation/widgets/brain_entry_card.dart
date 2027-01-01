@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -31,7 +32,7 @@ class BrainEntryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  Icons.extension_rounded,
+                  Iconsax.game,
                   color: scheme.primary,
                   size: AppSizes.iconLg,
                 ),

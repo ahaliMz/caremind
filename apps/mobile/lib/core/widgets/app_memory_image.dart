@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../theme/app_spacing.dart';
 
@@ -78,7 +79,7 @@ class _BrokenImage extends StatelessWidget {
       ),
       child: Center(
         child: Icon(
-          Icons.broken_image_outlined,
+          Iconsax.gallery_slash,
           color: scheme.onSurfaceVariant,
           size: AppSizes.iconLg,
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/failure_message.dart';
@@ -58,7 +59,7 @@ class _NewChatDialogState extends ConsumerState<NewChatDialog> {
     final l10n = context.l10n;
     final failure = _failure;
     return AppDialogContent(
-      icon: Icons.edit_square,
+      icon: Iconsax.edit_2,
       title: l10n.chatNewTitle,
       body: Column(
         mainAxisSize: MainAxisSize.min,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -80,7 +81,7 @@ class ChatPage extends ConsumerWidget {
           _ReadAloudButton(scope: scope),
           IconButton(
             tooltip: l10n.chatSearchTooltip,
-            icon: const Icon(Icons.search_rounded),
+            icon: const Icon(Iconsax.search_normal),
             onPressed: () => context.push(
               AppPaths.chatSearch(scope.owner, elderlyId: scope.elderlyId),
             ),
@@ -241,9 +242,9 @@ class _ReadAloudButton extends ConsumerWidget {
     return IconButton(
       tooltip: on ? l10n.chatReadAloudOn : l10n.chatReadAloudOff,
       isSelected: on,
-      icon: const Icon(Icons.volume_off_outlined),
+      icon: const Icon(Iconsax.volume_cross),
       selectedIcon: Icon(
-        Icons.volume_up_rounded,
+        Iconsax.volume_high,
         color: Theme.of(context).colorScheme.primary,
       ),
       onPressed: () =>
@@ -265,7 +266,7 @@ class _NewChatButton extends ConsumerWidget {
     if (!hasMessages) return const SizedBox.shrink();
     return IconButton(
       tooltip: context.l10n.chatNewTooltip,
-      icon: const Icon(Icons.edit_square),
+      icon: const Icon(Iconsax.edit_2),
       onPressed: () => context.push(
         AppPaths.chatNew(scope.owner, elderlyId: scope.elderlyId),
       ),

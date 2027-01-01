@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -35,7 +36,7 @@ class ElderlyHomePage extends ConsumerWidget {
       appBar: AppBar(
         leading: IconButton(
           tooltip: l10n.homeMenuTooltip,
-          icon: const Icon(Icons.menu_rounded),
+          icon: const Icon(Iconsax.menu_1),
           onPressed: () => context.push(AppPaths.elderlyMenu),
         ),
         titleSpacing: 0,
@@ -45,14 +46,14 @@ class ElderlyHomePage extends ConsumerWidget {
           IconButton(
             tooltip: l10n.homeMedicalCardTooltip,
             icon: Icon(
-              Icons.medical_services_rounded,
+              Iconsax.health5,
               color: theme.colorScheme.error,
             ),
             onPressed: () => context.push(AppPaths.elderlyMedicalCard),
           ),
           IconButton(
             tooltip: l10n.profileTitle,
-            icon: const Icon(Icons.person_outline_rounded),
+            icon: const Icon(Iconsax.user),
             onPressed: () => context.push(AppPaths.elderlyProfile),
           ),
         ],

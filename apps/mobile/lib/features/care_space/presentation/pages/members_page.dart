@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -130,7 +131,7 @@ class _SpaceCard extends ConsumerWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: AppOutlinedButton(
                   label: l10n.familyCodeCopy,
-                  icon: Icons.copy_rounded,
+                  icon: Iconsax.copy,
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: code));
                     if (context.mounted) {

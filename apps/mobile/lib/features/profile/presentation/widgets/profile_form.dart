@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/error/failure_message.dart';
@@ -114,7 +115,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
         const SizedBox(height: AppSpacing.lg),
         ProfileSection(
           title: l10n.profilePersonalSection,
-          icon: Icons.badge_outlined,
+          icon: Iconsax.personalcard,
           children: [
             AppTextField(
               controller: _first,
@@ -170,7 +171,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
         const SizedBox(height: AppSpacing.lg),
         AppFilledButton(
           label: l10n.profileSave,
-          icon: Icons.check_rounded,
+          icon: Iconsax.tick_circle,
           isLoading: state.saving,
           onPressed: _save,
         ),

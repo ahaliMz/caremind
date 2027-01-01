@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
@@ -85,7 +86,7 @@ class _LoadFailedView extends ConsumerWidget {
         Text(l10n.moodLoadFailed, style: Theme.of(context).textTheme.bodyLarge),
         TextButton.icon(
           onPressed: ref.read(moodCardControllerProvider.notifier).load,
-          icon: const Icon(Icons.refresh_rounded, size: AppSizes.iconSm),
+          icon: const Icon(Iconsax.refresh, size: AppSizes.iconSm),
           label: Text(l10n.retry),
           style: TextButton.styleFrom(
             minimumSize: const Size(
@@ -276,7 +277,7 @@ class _AnsweredView extends ConsumerWidget {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),
                 ),
-                icon: const Icon(Icons.call_rounded, size: AppSizes.iconSm),
+                icon: const Icon(Iconsax.call, size: AppSizes.iconSm),
                 label: Text(
                   l10n.moodCall(contact.name),
                   textAlign: TextAlign.center,
@@ -289,7 +290,7 @@ class _AnsweredView extends ConsumerWidget {
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: OutlinedButton.icon(
                 onPressed: () => context.push(AppPaths.elderlyCalm),
-                icon: const Icon(Icons.spa_rounded, size: AppSizes.iconSm),
+                icon: const Icon(Iconsax.wind, size: AppSizes.iconSm),
                 label: Text(l10n.calmOpenBreathing),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),

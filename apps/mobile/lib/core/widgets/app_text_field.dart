@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/app_spacing.dart';
@@ -139,8 +140,8 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
         tooltip: _isObscured ? l10n.authShowPassword : l10n.authHidePassword,
         icon: Icon(
           _isObscured
-              ? Icons.visibility_off_outlined
-              : Icons.visibility_outlined,
+              ? Iconsax.eye_slash
+              : Iconsax.eye,
           size: AppSizes.iconSm,
         ),
         onPressed: _toggle,

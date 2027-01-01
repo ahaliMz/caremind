@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -52,7 +53,7 @@ class _SwitchSpaceDialogState extends ConsumerState<SwitchSpaceDialog> {
     };
     return AppDialogContent(
       title: l10n.switchSpaceTitle,
-      icon: Icons.swap_horiz_rounded,
+      icon: Iconsax.arrow_swap_horizontal,
       body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,7 +64,7 @@ class _SwitchSpaceDialogState extends ConsumerState<SwitchSpaceDialog> {
             controller: _code,
             label: l10n.switchSpaceCode,
             hint: l10n.authResetFamilyCodeHint,
-            icon: Icons.key_outlined,
+            icon: Iconsax.key,
             textCapitalization: TextCapitalization.characters,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _join(),

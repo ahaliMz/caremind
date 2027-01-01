@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -38,7 +39,7 @@ class MedicalDetailsSheet extends ConsumerWidget {
       children: [
         if (person == null)
           AppEmptyView(
-            icon: Icons.person_off_outlined,
+            icon: Iconsax.user_remove,
             message: l10n.elderlyNoneTitle,
           )
         else
@@ -157,7 +158,7 @@ class _MedicalFormState extends ConsumerState<_MedicalForm> {
         const SizedBox(height: AppSpacing.lg),
         AppFilledButton(
           label: l10n.medicineSaveChanges,
-          icon: Icons.check_rounded,
+          icon: Iconsax.tick_circle,
           isLoading: state.saving,
           onPressed: _save,
         ),

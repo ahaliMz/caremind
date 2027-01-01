@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -28,7 +29,7 @@ class SosBanner extends StatelessWidget {
                 CircleAvatar(
                   radius: AppSizes.avatarLg / 2,
                   backgroundColor: scheme.error,
-                  child: Icon(Icons.sos_rounded, color: scheme.onError),
+                  child: Icon(Iconsax.warning_2, color: scheme.onError),
                 ),
                 const SizedBox(width: AppSpacing.lg),
                 Expanded(
@@ -51,7 +52,7 @@ class SosBanner extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Iconsax.arrow_right_3,
                   color: scheme.onErrorContainer,
                 ),
               ],

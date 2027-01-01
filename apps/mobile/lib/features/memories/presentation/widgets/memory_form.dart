@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -232,7 +233,7 @@ class _MemoryFormState extends ConsumerState<MemoryForm> {
               alignment: AlignmentDirectional.centerEnd,
               child: AppTextButton(
                 label: l10n.memoryRemovePhoto,
-                icon: Icons.close_rounded,
+                icon: Iconsax.close_circle,
                 onPressed: () => setState(() => _photo = null),
               ),
             ),
@@ -243,12 +244,12 @@ class _MemoryFormState extends ConsumerState<MemoryForm> {
             children: [
               AppOutlinedButton(
                 label: l10n.memoryCamera,
-                icon: Icons.photo_camera_outlined,
+                icon: Iconsax.camera,
                 onPressed: () => _pickPhoto(PhotoSource.camera),
               ),
               AppOutlinedButton(
                 label: l10n.recordFromGallery,
-                icon: Icons.photo_library_outlined,
+                icon: Iconsax.gallery,
                 onPressed: () => _pickPhoto(PhotoSource.gallery),
               ),
             ],
@@ -261,7 +262,7 @@ class _MemoryFormState extends ConsumerState<MemoryForm> {
         const SizedBox(height: AppSpacing.lg),
         AppFilledButton(
           label: widget.submitLabel,
-          icon: Icons.check_rounded,
+          icon: Iconsax.tick_circle,
           isLoading: widget.state.submitting,
           onPressed: _submit,
         ),
@@ -305,7 +306,7 @@ class _MemoryTextField extends StatelessWidget {
         tooltip: listening ? l10n.memoryVoiceStop : l10n.memoryVoice,
         color: listening ? scheme.error : scheme.primary,
         icon: Icon(
-          listening ? Icons.stop_circle_outlined : Icons.mic_none_rounded,
+          listening ? Iconsax.stop_circle : Iconsax.microphone,
         ),
         onPressed: onVoice,
       ),

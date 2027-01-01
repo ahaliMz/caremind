@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/error/failure.dart';
@@ -34,7 +35,7 @@ class AlertDetailSheet extends ConsumerWidget {
           child: switch (alert) {
             AsyncValue(valueOrNull: final value?) => AlertCard(alert: value),
             AsyncValue(hasValue: true) => AppEmptyView(
-              icon: Icons.search_off_rounded,
+              icon: Iconsax.search_zoom_out,
               message: l10n.alertsNotFound,
             ),
             AsyncValue(:final error?) => AppErrorView(

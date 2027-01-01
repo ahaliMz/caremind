@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -41,7 +42,7 @@ class CalmEntryCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  evening ? Icons.nights_stay_rounded : Icons.spa_rounded,
+                  evening ? Iconsax.moon : Iconsax.wind,
                   color: scheme.primary,
                   size: AppSizes.iconLg,
                 ),

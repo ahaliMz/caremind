@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -51,7 +52,7 @@ class SignInForm extends ConsumerWidget {
             controller: fields.email,
             label: l10n.authEmailLabel,
             hint: l10n.authEmailHint,
-            icon: Icons.mail_outline_rounded,
+            icon: Iconsax.sms,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
           ),
@@ -59,7 +60,7 @@ class SignInForm extends ConsumerWidget {
           AppPasswordField(
             controller: fields.password,
             label: l10n.authPasswordLabel,
-            icon: Icons.lock_outline_rounded,
+            icon: Iconsax.lock,
             onSubmitted: (_) => _submit(ref),
           ),
           Align(
@@ -72,7 +73,7 @@ class SignInForm extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           AppFilledButton(
             label: l10n.authSignInButton,
-            icon: Icons.login_rounded,
+            icon: Iconsax.login,
             isLoading: form.submitting,
             onPressed: () => _submit(ref),
           ),

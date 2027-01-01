@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -42,7 +43,7 @@ class MorePage extends ConsumerWidget {
                   tiles: [
                     if (elderlyId != null)
                       AppNavTile(
-                        icon: Icons.person_outline_rounded,
+                        icon: Iconsax.user,
                         title: l10n.moreElderlyProfile,
                         subtitle: l10n.moreElderlyProfileSub,
                         onTap: () => context.push(
@@ -50,13 +51,13 @@ class MorePage extends ConsumerWidget {
                         ),
                       ),
                     AppNavTile(
-                      icon: Icons.people_alt_outlined,
+                      icon: Iconsax.people,
                       title: l10n.moreMembers,
                       subtitle: l10n.moreMembersSub,
                       onTap: () => context.push(AppPaths.caregiverMembers),
                     ),
                     AppNavTile(
-                      icon: Icons.warning_amber_rounded,
+                      icon: Iconsax.warning_2,
                       title: l10n.moreAlerts,
                       subtitle: l10n.moreAlertsSub,
                       badge: alerts > 0 ? '$alerts' : null,
@@ -70,7 +71,7 @@ class MorePage extends ConsumerWidget {
                   title: l10n.moreSectionSchedule,
                   tiles: [
                     AppNavTile(
-                      icon: Icons.alarm_rounded,
+                      icon: Iconsax.alarm,
                       title: l10n.moreReminders,
                       subtitle: l10n.moreRemindersSub,
                       onTap: () => context.go(
@@ -78,7 +79,7 @@ class MorePage extends ConsumerWidget {
                       ),
                     ),
                     AppNavTile(
-                      icon: Icons.description_outlined,
+                      icon: Iconsax.document_text,
                       title: l10n.moreReport,
                       subtitle: l10n.moreReportSub,
                       onTap: () => context.go(
@@ -92,13 +93,13 @@ class MorePage extends ConsumerWidget {
                   title: l10n.moreSectionAccount,
                   tiles: [
                     AppNavTile(
-                      icon: Icons.manage_accounts_outlined,
+                      icon: Iconsax.user_edit,
                       title: l10n.moreProfile,
                       subtitle: l10n.moreProfileSub,
                       onTap: () => context.push(AppPaths.caregiverProfile),
                     ),
                     AppNavTile(
-                      icon: Icons.logout_rounded,
+                      icon: Iconsax.logout,
                       title: l10n.moreSignOut,
                       subtitle: l10n.moreSignOutSub,
                       destructive: true,
@@ -189,7 +190,7 @@ class _ProfileHeader extends ConsumerWidget {
             IconButton(
               tooltip: l10n.moreEditProfile,
               color: scheme.onPrimary,
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(Iconsax.edit),
               onPressed: () => context.push(AppPaths.caregiverProfile),
             ),
           ],

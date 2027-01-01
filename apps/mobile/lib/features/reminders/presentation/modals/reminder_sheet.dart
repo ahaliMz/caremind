@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -91,7 +92,7 @@ class ReminderSheet extends ConsumerWidget {
                 },
               ),
             AsyncValue(hasValue: true) => AppEmptyView(
-              icon: Icons.search_off_rounded,
+              icon: Iconsax.search_zoom_out,
               message: l10n.reminderNotFound,
             ),
             _ => const AppFormSkeleton(),

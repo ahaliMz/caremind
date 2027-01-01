@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/state_switcher.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -35,7 +36,7 @@ class UpcomingRemindersCard extends ConsumerWidget {
                     Row(
                       children: [
                         Icon(
-                          Icons.notifications_active_outlined,
+                          Iconsax.notification,
                           color: theme.colorScheme.primary,
                         ),
                         const SizedBox(width: AppSpacing.sm),
@@ -85,7 +86,7 @@ class UpcomingRemindersCard extends ConsumerWidget {
                       alignment: AlignmentDirectional.centerEnd,
                       child: AppTextButton(
                         label: l10n.upcomingRemindersManage,
-                        icon: Icons.chevron_right_rounded,
+                        icon: Iconsax.arrow_right_3,
                         onPressed: () =>
                             context.push(AppPaths.elderlyReminders),
                       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/navigation/tab_reselect.dart';
@@ -89,23 +90,23 @@ class _NavBar extends StatelessWidget {
         onDestinationSelected: onSelect,
         destinations: [
           NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
+            icon: const Icon(Iconsax.home_2),
+            selectedIcon: const Icon(Iconsax.home_25),
             label: l10n.tabHome,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.medication_outlined),
-            selectedIcon: const Icon(Icons.medication_rounded),
+            icon: const Icon(Iconsax.health),
+            selectedIcon: const Icon(Iconsax.health5),
             label: l10n.tabMedicine,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.photo_library_outlined),
-            selectedIcon: const Icon(Icons.photo_library_rounded),
+            icon: const Icon(Iconsax.gallery),
+            selectedIcon: const Icon(Iconsax.gallery5),
             label: l10n.tabMemory,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.grid_view_outlined),
-            selectedIcon: const Icon(Icons.grid_view_rounded),
+            icon: const Icon(Iconsax.category),
+            selectedIcon: const Icon(Iconsax.category5),
             label: l10n.tabMore,
           ),
         ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -36,7 +37,7 @@ class GreetingCard extends ConsumerWidget {
             CircleAvatar(
               radius: AppSizes.avatarLg / 2,
               backgroundColor: scheme.onPrimary,
-              child: Icon(Icons.person_rounded, color: scheme.primary),
+              child: Icon(Iconsax.user5, color: scheme.primary),
             ),
             const SizedBox(width: AppSpacing.lg),
             Expanded(

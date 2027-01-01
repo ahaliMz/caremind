@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -33,7 +34,7 @@ class AlertsPage extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: l10n.refresh,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             onPressed: controller.refresh,
           ),
         ],
@@ -113,7 +114,7 @@ class _AllSafe extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: AppEmptyView(
-            icon: Icons.verified_user_outlined,
+            icon: Iconsax.shield_tick,
             message: '${l10n.alertsEmptyTitle}\n${l10n.alertsEmptyBody}',
           ),
         ),

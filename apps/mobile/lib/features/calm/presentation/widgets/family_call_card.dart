@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -85,7 +86,7 @@ class _CallButton extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.call_rounded),
+          const Icon(Iconsax.call),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(

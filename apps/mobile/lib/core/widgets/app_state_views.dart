@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/app_spacing.dart';
@@ -11,7 +12,7 @@ class AppErrorView extends StatelessWidget {
     super.key,
     required this.message,
     this.onRetry,
-    this.icon = Icons.cloud_off_rounded,
+    this.icon = Iconsax.cloud_cross,
   });
 
   final String message;
@@ -27,7 +28,7 @@ class AppErrorView extends StatelessWidget {
           ? null
           : AppFilledButton(
               label: context.l10n.retry,
-              icon: Icons.refresh_rounded,
+              icon: Iconsax.refresh,
               onPressed: onRetry,
             ),
     );

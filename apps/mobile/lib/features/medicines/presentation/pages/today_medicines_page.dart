@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -36,7 +37,7 @@ class TodayMedicinesPage extends ConsumerWidget {
           const AppLanguageToggle(),
           IconButton(
             tooltip: l10n.medicineAddTitle,
-            icon: const Icon(Icons.add_circle_outline_rounded),
+            icon: const Icon(Iconsax.add_circle),
             onPressed: () => context.push(AppPaths.elderlyMedicineNew),
           ),
         ],
@@ -59,14 +60,14 @@ class TodayMedicinesPage extends ConsumerWidget {
                         if (value.fromCache) ...[
                           AppInlineMessage(
                             tone: AppMessageTone.info,
-                            icon: Icons.cloud_off_rounded,
+                            icon: Iconsax.cloud_cross,
                             message: l10n.offlineCachedBanner,
                           ),
                           const SizedBox(height: AppSpacing.md),
                         ],
                         if (value.value.isEmpty)
                           AppEmptyView(
-                            icon: Icons.check_circle_outline_rounded,
+                            icon: Iconsax.tick_circle,
                             message: l10n.todayMedicinesEmpty,
                           ),
                         for (final (i, dose) in value.value.indexed) ...[

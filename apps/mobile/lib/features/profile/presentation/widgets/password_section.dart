@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -35,7 +36,7 @@ class _PasswordSectionState extends State<PasswordSection> {
     final l10n = context.l10n;
     return ProfileSection(
       title: l10n.authPasswordLabel,
-      icon: Icons.lock_outline_rounded,
+      icon: Iconsax.lock,
       children: [
         if (widget.open) ...[
           AppPasswordField(
@@ -70,8 +71,8 @@ class _PasswordSectionState extends State<PasswordSection> {
                 ? l10n.profilePasswordHide
                 : l10n.profilePasswordSection,
             icon: widget.open
-                ? Icons.expand_less_rounded
-                : Icons.expand_more_rounded,
+                ? Iconsax.arrow_up_2
+                : Iconsax.arrow_down_2,
             onPressed: () => widget.onOpenChanged(!widget.open),
           ),
         ),

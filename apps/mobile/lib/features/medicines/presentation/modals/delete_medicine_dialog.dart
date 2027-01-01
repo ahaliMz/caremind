@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -35,7 +36,7 @@ class DeleteMedicineDialog extends ConsumerWidget {
     final state = ref.watch(medicineEditorProvider(owner));
     final id = medicineId;
     return AppDialogContent(
-      icon: Icons.delete_outline_rounded,
+      icon: Iconsax.trash,
       title: l10n.medicineDeleteTitle,
       body: Text(
         id == null

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -33,14 +34,14 @@ class CaregiverMedicinesPage extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: l10n.refresh,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Iconsax.refresh),
             onPressed: () => ref.invalidate(caregiverMedicinesProvider),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppPaths.caregiverMedicineNew),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(Iconsax.add),
         label: Text(l10n.medicineNew),
       ),
       body: Center(
@@ -57,7 +58,7 @@ class CaregiverMedicinesPage extends ConsumerWidget {
                   child: value.isEmpty
                       ? _ScrollableEmpty(
                           child: AppEmptyView(
-                            icon: Icons.medication_outlined,
+                            icon: Iconsax.health,
                             message:
                                 '${l10n.medicinesEmptyTitle}\n${l10n.medicinesEmptyBody}',
                           ),

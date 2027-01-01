@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
@@ -272,7 +273,7 @@ class _LowStreakBanner extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.favorite_rounded, color: scheme.onErrorContainer),
+              Icon(Iconsax.heart5, color: scheme.onErrorContainer),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -90,7 +91,7 @@ class _RetryRow extends ConsumerWidget {
                   message.id,
                   languageCode: Localizations.localeOf(context).languageCode,
                 ),
-            icon: const Icon(Icons.refresh_rounded, size: AppSizes.iconSm),
+            icon: const Icon(Iconsax.refresh, size: AppSizes.iconSm),
             label: Text(l10n.retry),
             style: TextButton.styleFrom(
               minimumSize: const Size(
@@ -254,7 +255,7 @@ class SpeakButton extends ConsumerWidget {
             languageCode: Localizations.localeOf(context).languageCode,
           ),
       icon: Icon(
-        speaking ? Icons.stop_circle_outlined : Icons.volume_up_outlined,
+        speaking ? Iconsax.stop_circle : Iconsax.volume_high,
         color: speaking ? scheme.secondary : scheme.onSurfaceVariant,
       ),
     );
@@ -275,7 +276,7 @@ class OfflineBadge extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.cloud_off_rounded,
+            Iconsax.cloud_cross,
             size: AppSizes.iconSm,
             color: theme.colorScheme.onSurfaceVariant,
           ),

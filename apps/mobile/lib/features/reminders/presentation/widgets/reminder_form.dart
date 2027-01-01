@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -161,7 +162,7 @@ class _ReminderFormState extends State<ReminderForm> {
           controller: _title,
           label: l10n.reminderTitleLabel,
           hint: l10n.reminderTitleHint,
-          icon: Icons.notifications_none_rounded,
+          icon: Iconsax.notification,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.done,
         ),
@@ -187,7 +188,7 @@ class _ReminderFormState extends State<ReminderForm> {
         const SizedBox(height: AppSpacing.sm),
         AppOutlinedButton(
           label: formatClockTime(context, _time),
-          icon: Icons.schedule_rounded,
+          icon: Iconsax.clock,
           onPressed: _pickTime,
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -212,7 +213,7 @@ class _ReminderFormState extends State<ReminderForm> {
         const SizedBox(height: AppSpacing.lg),
         AppFilledButton(
           label: widget.submitLabel,
-          icon: Icons.check_rounded,
+          icon: Iconsax.tick_circle,
           isLoading: widget.state.submitting,
           onPressed: _submit,
         ),

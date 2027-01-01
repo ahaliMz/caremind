@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -87,7 +88,7 @@ class ProfileHeader extends ConsumerWidget {
               const SizedBox(height: AppSpacing.xs),
               AppOutlinedButton(
                 label: l10n.familyCodeCopy,
-                icon: Icons.copy_rounded,
+                icon: Iconsax.copy,
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: code));
                   if (context.mounted) {
@@ -103,7 +104,7 @@ class ProfileHeader extends ConsumerWidget {
               const SizedBox(height: AppSpacing.sm),
               AppTextButton(
                 label: l10n.profileSwitchSpace,
-                icon: Icons.swap_horiz_rounded,
+                icon: Iconsax.arrow_swap_horizontal,
                 onPressed: () =>
                     context.push(AppPaths.elderlyProfileSwitchSpace),
               ),

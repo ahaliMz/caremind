@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_status_colors.dart';
@@ -8,9 +9,9 @@ import '../../domain/mood.dart';
 /// face icon and the word always come with it.
 extension MoodLook on Mood {
   IconData get icon => switch (this) {
-    Mood.good => Icons.sentiment_satisfied_alt_rounded,
-    Mood.okay => Icons.sentiment_neutral_rounded,
-    Mood.low => Icons.sentiment_dissatisfied_rounded,
+    Mood.good => Iconsax.emoji_happy,
+    Mood.okay => Iconsax.emoji_normal,
+    Mood.low => Iconsax.emoji_sad,
   };
 
   String get emoji => switch (this) {
@@ -57,7 +58,7 @@ class MoodFace extends StatelessWidget {
               : null,
         ),
         child: Icon(
-          known?.icon ?? Icons.remove_rounded,
+          known?.icon ?? Iconsax.minus,
           size: size * 0.7,
           color: known == null ? scheme.outline : scheme.onPrimary,
         ),

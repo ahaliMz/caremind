@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -49,7 +50,7 @@ class ElderlyProfilePage extends ConsumerWidget {
           if (person != null)
             IconButton(
               tooltip: l10n.elderlyEditMedical,
-              icon: const Icon(Icons.edit_note_rounded),
+              icon: const Icon(Iconsax.note_2),
               onPressed: () =>
                   context.push(AppPaths.caregiverElderlyMedicalEdit(elderlyId)),
             ),
@@ -71,7 +72,7 @@ class ElderlyProfilePage extends ConsumerWidget {
                 onRetry: () => ref.invalidate(elderlyListProvider),
               ),
               AsyncValue(hasValue: true) => AppEmptyView(
-                icon: Icons.person_off_outlined,
+                icon: Iconsax.user_remove,
                 message: l10n.elderlyNoneTitle,
               ),
               _ => const AppSkeleton(
@@ -216,7 +217,7 @@ class _CallRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           AppOutlinedButton(
             label: context.l10n.alertsCall,
-            icon: Icons.call_outlined,
+            icon: Iconsax.call,
             onPressed: () => dialPhone(phone),
           ),
         ],

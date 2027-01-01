@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
 import '../../../../core/animations/staggered_reveal.dart';
@@ -49,7 +50,7 @@ class ChatWelcome extends ConsumerWidget {
               borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Icon(
-              Icons.auto_awesome_rounded,
+              Iconsax.magicpen5,
               color: scheme.onPrimary,
               size: AppSizes.iconLg,
             ),
@@ -128,7 +129,7 @@ class _PromptCard extends ConsumerWidget {
                       ),
                     ),
                     Icon(
-                      Icons.arrow_forward_rounded,
+                      Iconsax.arrow_right_3,
                       size: AppSizes.iconSm,
                       color: scheme.onSurfaceVariant,
                     ),

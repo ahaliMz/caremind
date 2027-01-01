@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/app_buttons.dart';
@@ -30,7 +31,7 @@ class _SignOutDialogState extends ConsumerState<SignOutDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AppDialogContent(
-      icon: Icons.logout_rounded,
+      icon: Iconsax.logout,
       title: l10n.signOutTitle,
       body: Text(l10n.signOutBody),
       actions: [

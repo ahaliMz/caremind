@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -32,7 +33,7 @@ class VoiceCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  Icons.auto_awesome_rounded,
+                  Iconsax.magicpen5,
                   color: theme.colorScheme.primary,
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -59,7 +60,7 @@ class VoiceCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             AppFilledButton(
               label: l10n.homeVoiceButton,
-              icon: Icons.mic_rounded,
+              icon: Iconsax.microphone_2,
               onPressed: () => open(ChatStart.listen),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -71,7 +72,7 @@ class VoiceCard extends StatelessWidget {
                   AppOutlinedButton(label: label, onPressed: () => open(start)),
                 AppTextButton(
                   label: l10n.homeOpenChat,
-                  icon: Icons.chat_bubble_outline_rounded,
+                  icon: Iconsax.message,
                   onPressed: () => open(null),
                 ),
               ],

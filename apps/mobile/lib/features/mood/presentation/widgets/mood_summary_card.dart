@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/animations/pressable_scale.dart';
@@ -45,7 +46,7 @@ class MoodSummaryCard extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.mood_rounded, color: scheme.primary),
+                    Icon(Iconsax.emoji_happy, color: scheme.primary),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
@@ -54,7 +55,7 @@ class MoodSummaryCard extends ConsumerWidget {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      Iconsax.arrow_right_3,
                       color: scheme.onSurfaceVariant,
                     ),
                   ],

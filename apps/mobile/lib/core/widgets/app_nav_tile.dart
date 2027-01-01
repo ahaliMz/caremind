@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../animations/pressable_scale.dart';
 import '../theme/app_spacing.dart';
@@ -78,7 +79,7 @@ class AppNavTile extends StatelessWidget {
                   )
                 else
                   Icon(
-                    Icons.adaptive.arrow_forward,
+                    Iconsax.arrow_right_3,
                     size: AppSizes.iconSm,
                     color: scheme.onSurfaceVariant,
                   ),

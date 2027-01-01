@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
@@ -36,7 +37,7 @@ class _AuditTabState extends ConsumerState<AuditTab>
       child: switch (log) {
         AsyncValue(valueOrNull: final value?) when value.isEmpty =>
           AppEmptyView(
-            icon: Icons.history_rounded,
+            icon: Iconsax.clock,
             message: l10n.adminAuditEmpty,
           ),
         AsyncValue(valueOrNull: final value?) => RefreshIndicator.adaptive(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
@@ -23,22 +24,22 @@ class AdminDrawer extends ConsumerWidget {
     final first = ref.watch(currentUserProvider)?.firstName ?? '';
     final items = [
       (
-        Icons.people_outline_rounded,
+        Iconsax.people,
         l10n.adminTabUsers,
         AppPaths.adminTab(AdminTab.users),
       ),
       (
-        Icons.history_rounded,
+        Iconsax.clock,
         l10n.adminTabAudit,
         AppPaths.adminTab(AdminTab.audit),
       ),
       (
-        Icons.article_outlined,
+        Iconsax.document,
         l10n.adminTabTemplates,
         AppPaths.adminTab(AdminTab.templates),
       ),
       (
-        Icons.person_outline_rounded,
+        Iconsax.user,
         l10n.profileTitle,
         AppPaths.adminProfile(tab),
       ),
@@ -56,7 +57,7 @@ class AdminDrawer extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.security_rounded, color: scheme.onPrimary),
+                    Icon(Iconsax.security_safe, color: scheme.onPrimary),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       l10n.appName,
@@ -82,7 +83,7 @@ class AdminDrawer extends ConsumerWidget {
             AppNavTile(icon: icon, title: title, onTap: () => context.go(path)),
           const Divider(),
           AppNavTile(
-            icon: Icons.logout_rounded,
+            icon: Iconsax.logout,
             title: l10n.moreSignOut,
             subtitle: l10n.adminDrawerSignOutSub,
             destructive: true,

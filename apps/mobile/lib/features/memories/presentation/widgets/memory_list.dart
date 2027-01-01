@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -42,7 +43,7 @@ class MemoryList extends ConsumerWidget {
       if (state.fromCache)
         AppInlineMessage(
           tone: AppMessageTone.info,
-          icon: Icons.cloud_off_rounded,
+          icon: Iconsax.cloud_cross,
           message: l10n.memoryOfflineBanner,
         ),
       if (items.isEmpty) empty,

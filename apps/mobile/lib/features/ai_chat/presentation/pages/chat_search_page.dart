@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../core/animations/staggered_reveal.dart';
 import '../../../../core/animations/state_switcher.dart';
@@ -94,7 +95,7 @@ class _ChatSearchPageState extends ConsumerState<ChatSearchPage> {
       ),
       body: query.isEmpty
           ? AppEmptyView(
-              icon: Icons.manage_search_rounded,
+              icon: Iconsax.search_status,
               message: l10n.chatSearchEmpty,
             )
           : _Results(query: query),
@@ -141,7 +142,7 @@ class _Results extends ConsumerWidget {
           final messages = page.messages.reversed.toList();
           if (messages.isEmpty) {
             return AppEmptyView(
-              icon: Icons.search_off_rounded,
+              icon: Iconsax.search_zoom_out,
               message: l10n.chatSearchNoResults(query),
             );
           }
