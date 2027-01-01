@@ -1,8 +1,8 @@
 const pool = require('../db');
 
 /**
- * Which elderly person a request is about: the person themself, or for family,
- * doctors and admins an elderly member of their care space (?elderly_id=, else
+ * Which elderly person a request is about: the person themself, or for family
+ * and admins an elderly member of their care space (?elderly_id=, else
  * the first one). Returns null when there is none they may see.
  */
 async function resolveElderly(req) {

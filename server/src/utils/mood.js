@@ -75,7 +75,7 @@ async function alertIfLowRepeats({ careSpaceId, elderlyId, today, rowId }) {
   const body = `${name} কয়েক দিন ধরে মন খারাপের কথা বলছেন। সময় করে একটু ফোন করে খোঁজ নিন।`;
   const [caregivers] = await pool.execute(
     `SELECT m.user_id FROM care_space_members m JOIN users u ON m.user_id = u.id
-     WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
+     WHERE m.care_space_id = ? AND u.role = 'Caregiver'`,
     [careSpaceId]
   );
   for (const cg of caregivers) {

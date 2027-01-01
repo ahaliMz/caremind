@@ -169,9 +169,9 @@ void main() {
       expect(effects.calls, ['signedIn']);
     });
 
-    test('a doctor account is signed out again with an explanation', () async {
-      repo.signInUser = nira.copyWith(role: UserRole.doctor);
-      await form().submit(email: 'doc@caremind.app', password: 'secret1');
+    test('an unsupported account role is signed out again with an explanation', () async {
+      repo.signInUser = nira.copyWith(role: UserRole.unknown);
+      await form().submit(email: 'unknown@caremind.app', password: 'secret1');
       expect(container.read(sessionControllerProvider), isA<SignedOut>());
       expect(
         container.read(signInControllerProvider).problem,

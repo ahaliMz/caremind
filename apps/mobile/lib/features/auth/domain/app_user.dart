@@ -6,7 +6,6 @@ part 'app_user.freezed.dart';
 enum UserRole {
   elderly('Elderly'),
   caregiver('Caregiver'),
-  doctor('Doctor'),
   admin('Admin'),
 
   /// A role this app version does not know.
@@ -17,7 +16,7 @@ enum UserRole {
   /// The value the server uses.
   final String wire;
 
-  /// Roles with screens in this app. Doctors use the web overview for now.
+  /// Roles with screens in this app.
   bool get hasAppScreens =>
       this == elderly || this == caregiver || this == admin;
 

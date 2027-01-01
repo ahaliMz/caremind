@@ -53,6 +53,8 @@ class DeviceSpeechOutput implements SpeechOutput {
       await _configure();
       await stop();
       await _tts.setLanguage(languageTag);
+      await _tts.setPitch(1.0);
+      await _tts.setSpeechRate(_speechRate);
       final done = Completer<void>();
       _current = done;
       await _tts.speak(text);

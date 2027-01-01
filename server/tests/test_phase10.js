@@ -3,25 +3,12 @@ const assert = require('node:assert/strict');
 
 const API_BASE = 'http://127.0.0.1:4000';
 
-test('Phase 10 Tests: Doctor Clinical View and Admin Management', async (t) => {
-  let doctorToken = null;
+test('Phase 10 Tests: Admin Management', async (t) => {
   let adminToken = null;
   let totalAssertions = 0;
 
-  // 1. Authenticate Doctor and Admin
-  await t.test('1. Authentication for Doctor and Admin roles', async () => {
-    // Doctor login
-    const docRes = await fetch(`${API_BASE}/api/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'dr.kamal@caremind.app', password: 'password123' })
-    });
-    assert.strictEqual(docRes.status, 200, 'Doctor login must succeed');
-    const docData = await docRes.json();
-    doctorToken = docData.accessToken;
-    assert.strictEqual(docData.user.role, 'Doctor', 'Role must be Doctor');
-    totalAssertions += 2;
-
+  // 1. Authenticate Admin
+  await t.test('1. Authentication for Admin role', async () => {
     // Admin login
     const adminRes = await fetch(`${API_BASE}/api/auth/login`, {
       method: 'POST',
@@ -32,48 +19,6 @@ test('Phase 10 Tests: Doctor Clinical View and Admin Management', async (t) => {
     const adminData = await adminRes.json();
     adminToken = adminData.accessToken;
     assert.strictEqual(adminData.user.role, 'Admin', 'Role must be Admin');
-    totalAssertions += 2;
-  });
-
-  // 2. Doctor: Clinical Overview & Read-only enforcement
-  await t.test('2. Doctor Clinical Overview and Read-only Permissions', async () => {
-    // GET /api/doctor/overview
-    const overviewRes = await fetch(`${API_BASE}/api/doctor/overview`, {
-      headers: { 'Authorization': `Bearer ${doctorToken}` }
-    });
-    assert.strictEqual(overviewRes.status, 200, 'Doctor overview should return 200');
-    const overview = await overviewRes.json();
-    assert.ok(overview.care_space, 'Must include care space');
-    assert.ok(overview.metrics, 'Must include clinical metrics');
-    assert.ok(typeof overview.metrics.adherence_percent === 'number', 'Adherence percent must be a number');
-    assert.ok(typeof overview.metrics.confusion_count_7d === 'number', 'Confusion count must be a number');
-    assert.ok(Array.isArray(overview.notes), 'Notes must be an array');
-    totalAssertions += 5;
-
-    // Doctor attempts to DELETE memory -> MUST return 403 Forbidden
-    const deleteRes = await fetch(`${API_BASE}/api/memories/1`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${doctorToken}` }
-    });
-    assert.strictEqual(deleteRes.status, 403, 'Doctor token on memory DELETE must return 403 Forbidden');
-    totalAssertions += 1;
-
-    // Doctor adds clinical note
-    const noteRes = await fetch(`${API_BASE}/api/doctor/notes`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${doctorToken}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        care_space_id: overview.care_space.id,
-        elderly_id: 1,
-        note_text: 'Patient memory is stable. Monitor morning medicine compliance.'
-      })
-    });
-    assert.strictEqual(noteRes.status, 200, 'Doctor note creation should succeed');
-    const noteData = await noteRes.json();
-    assert.ok(noteData.id, 'Must return note ID');
     totalAssertions += 2;
   });
 

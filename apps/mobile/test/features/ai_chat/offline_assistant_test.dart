@@ -56,4 +56,52 @@ void main() {
     expect(queued, isNotEmpty);
     expect(queued.single['raw_text'], contains('চশমা'));
   });
+
+  test('spoken Bengali times and offline dose actions work locally', () async {
+    expect(
+      OfflineAiAssistant.parseSpokenTime('রাত সাড়ে নয়টায়'),
+      (hour: 21, minute: 30),
+    );
+
+    final store = OfflineStore();
+    await store.write(CacheKey.todayMedicines, [
+      {
+        'id': 88,
+        'medicine_name': 'Napa',
+        'status': 'Pending',
+        'time_of_day': '09:00',
+      },
+    ]);
+    final assistant = OfflineAiAssistant(store);
+    final res = await assistant.handleQuery('ওষুধ খেয়েছি', isBn: true);
+    expect(res['action_taken'], 'medicine_taken');
+
+    final queuedDoses = await store.queued(QueueKey.dose);
+    expect(queuedDoses.single['log_id'], 88);
+    expect(queuedDoses.single['status'], 'Taken');
+
+    final nav = await assistant.handleQuery('শ্বাসের ব্যায়াম খোলো', isBn: true);
+    expect(nav['action_taken'], 'navigate');
+    expect(nav['navigate_to'], 'calm');
+  });
+
+  test('offline-added medicine updates cached today list & photo memory queues image', () async {
+    final store = OfflineStore();
+    final assistant = OfflineAiAssistant(store);
+
+    final added = await assistant.handleQuery('রাত ৮টায় বিসোরলল 5mg সেট করো', isBn: true);
+    expect(added['action_taken'], 'medicine_added');
+    final cached = await store.read(CacheKey.todayMedicines);
+    expect(cached.any((m) => '${m['medicine_name']}'.contains('বিসোরলল')), isTrue);
+
+    final photoRes = await assistant.handleQuery(
+      'বাগানের ছবি',
+      isBn: true,
+      imageBase64: 'iVBORw0KGgoAAAANSUhEUg==',
+    );
+    expect(photoRes['action_taken'], 'memory_saved');
+    final queuedMem = await store.queued(QueueKey.memory);
+    expect(queuedMem.last['image_data'], 'iVBORw0KGgoAAAANSUhEUg==');
+    expect(queuedMem.last['raw_text'], 'বাগানের ছবি');
+  });
 }

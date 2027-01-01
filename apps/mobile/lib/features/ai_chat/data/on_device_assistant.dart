@@ -6,7 +6,11 @@ import 'offline_assistant.dart';
 /// The assistant work done on the phone itself: offline answers and scheduling
 /// the alarms of medicines and reminders the server just saved.
 abstract interface class OnDeviceAssistant {
-  Future<Map<String, dynamic>> answerOffline(String text, {required bool isBn});
+  Future<Map<String, dynamic>> answerOffline(
+    String text, {
+    required bool isBn,
+    String? imageBase64,
+  });
 
   Future<void> applyServerActions(
     Map<String, dynamic> response, {
@@ -30,7 +34,8 @@ class PhoneAssistant implements OnDeviceAssistant {
   Future<Map<String, dynamic>> answerOffline(
     String text, {
     required bool isBn,
-  }) => _offline.handleQuery(text, isBn: isBn);
+    String? imageBase64,
+  }) => _offline.handleQuery(text, isBn: isBn, imageBase64: imageBase64);
 
   @override
   Future<void> applyServerActions(

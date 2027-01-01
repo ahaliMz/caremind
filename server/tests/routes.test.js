@@ -5,6 +5,9 @@ const path = require('path');
 const origLoad = Module._load;
 
 let lastIntent = null;
+let lastQuestion = '';
+let lastPendingContext = null;
+let lastTargetElderlyId = null;
 const state = {
   medAdds: 0,
   medUpdates: 0,
@@ -15,6 +18,8 @@ const state = {
   historyCleared: 0,
   elderlyProfileUpdated: 0,
   todayLogs: null,
+  medsList: [{ id: 10, name: 'নাপা', dosage: '500mg' }],
+  remsList: [{ id: 12, care_space_id: 1, title: 'হাঁটা', time_of_day: '08:00', repeat_type: 'daily', elderly_id: 5 }],
 };
 
 const fakeConn = {
@@ -35,21 +40,42 @@ const fakePool = {
   getConnection: async () => fakeConn,
   execute: async (sql, params) => {
     if (sql.includes('SELECT ml.status, ml.scheduled_for')) return [state.todayLogs || []];
+    if (sql.includes('SELECT intent, question_text, target_elderly_id, pending_context FROM ai_questions')) {
+      return [lastIntent ? [{ intent: lastIntent, question_text: lastQuestion, target_elderly_id: lastTargetElderlyId, pending_context: lastPendingContext }] : []];
+    }
     if (sql.includes('SELECT intent FROM ai_questions')) return [lastIntent ? [{ intent: lastIntent }] : []];
-    if (sql.includes('DELETE FROM ai_questions')) { state.historyCleared++; return [{}]; }
-    if (sql.includes('INSERT INTO ai_questions')) { lastIntent = params[3]; return [{ insertId: 1 }]; }
+    if (sql.includes('DELETE FROM ai_questions')) { state.historyCleared++; lastIntent = null; return [{}]; }
+    if (sql.includes('INSERT INTO ai_questions')) {
+      lastQuestion = params[2];
+      lastIntent = params[3];
+      lastTargetElderlyId = params[6] || null;
+      lastPendingContext = params[7] || null;
+      return [{ insertId: 1 }];
+    }
     if (sql.includes('DELETE FROM medicines')) { state.medDeletes++; return [{}]; }
-    if (sql.includes('FROM medicines WHERE care_space_id')) return [[{ id: 10, name: 'নাপা', dosage: '500mg' }]];
+    if (sql.includes('FROM medicines WHERE care_space_id')) return [state.medsList];
     if (sql.includes('SELECT id as schedule_id FROM medicine_schedules')) return [[{ schedule_id: 77 }]];
+    if (sql.includes('TIME_FORMAT') && sql.includes('FROM medicine_schedules')) return [[{ id: 77, time_of_day: '09:00' }]];
     if (sql.includes('SELECT id FROM medicine_schedules')) return [[{ id: 77 }]];
     if (sql.includes('UPDATE medicine_schedules')) { state.medUpdates++; return [{}]; }
+    if (sql.includes('UPDATE care_space_reminders SET time_of_day')) { return [{}]; }
     if (sql.includes('DELETE FROM memories')) { state.memDeletes++; return [{}]; }
     if (sql.includes('UPDATE memories SET raw_text')) { state.memUpdates++; return [{}]; }
     if (sql.includes('INSERT INTO memories')) { state.memAdds++; return [{ insertId: 55 }]; }
     if (sql.includes('FROM memories WHERE care_space_id')) return [[{ id: 22, raw_text: 'চশমা ড্রয়ারে আছে' }]];
-    if (sql.includes('SELECT * FROM care_space_reminders')) return [[{ id: 12, care_space_id: 1, title: 'Old', time_of_day: '08:00', repeat_type: 'daily', elderly_id: 5 }]];
+    if (sql.includes('FROM care_space_reminders')) return [state.remsList];
     if (sql.includes('INSERT INTO elderly_profiles')) { state.elderlyProfileUpdated++; return [{}]; }
-    if (sql.includes('JOIN users u ON m.user_id = u.id') && sql.includes("u.role = 'Elderly'")) return [[{ id: 5 }]];
+    if (sql.includes('INSERT INTO mood_checkins')) return [{ insertId: 33 }];
+    if (sql.includes('FROM mood_checkins')) return [[{ id: 33, mood: 'good', local_date: '2026-12-31' }]];
+    if (sql.includes('UPDATE emergency_alerts SET status')) return [{ affectedRows: 1 }];
+    if (sql.includes('UPDATE confusion_events SET status')) return [{ affectedRows: 0 }];
+    if (sql.includes('SELECT COUNT(*) AS n FROM emergency_alerts')) return [[{ n: 1 }]];
+    if (sql.includes('SELECT COUNT(*) AS n FROM confusion_events')) return [[{ n: 0 }]];
+    if (sql.includes('SELECT COUNT(*) AS n FROM medicine_logs')) return [[{ n: 0 }]];
+    if (sql.includes('SELECT COUNT(*) as count')) return [[{ count: 1 }]];
+    if (sql.includes('SELECT join_code FROM care_spaces')) return [[{ join_code: 'CARE-XYZ123' }]];
+    if (sql.includes('JOIN users u ON m.user_id = u.id') && sql.includes('u.role')) return [[{ id: 5 }]];
+    if (sql.includes('FROM care_space_members m JOIN users u')) return [[{ first_name: 'রহিম', last_name: 'উদ্দিন', role: 'Elderly' }]];
     if (sql.includes('SELECT first_name')) return [[{ first_name: 'রহিম', last_name: 'উদ্দিন', phone: '01711111111' }]];
     return [[]];
   },
@@ -179,6 +205,68 @@ function runRoute(router, method, routePath, req) {
   assert.strictEqual(plain(reportsRouter.formatReportTime('2026-12-13T18:26:00.000Z')), 'Dec 14, 12:26 AM');
   assert.strictEqual(reportsRouter.reportDate(new Date('2026-12-13T18:36:00.000Z')), '2026-12-14');
   assert.strictEqual(reportsRouter.reportDate(new Date('2026-12-13T12:00:00.000Z')), '2026-12-13');
+
+  // Multi-turn clarification follow-up: "ওষুধ মুছে দাও" -> "নাপা"
+  state.medsList = [
+    { id: 10, name: 'নাপা', dosage: '500mg' },
+    { id: 11, name: 'Amlodipine', dosage: '5mg' },
+  ];
+  const clar = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: 'ওষুধ মুছে দাও', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.strictEqual(clar.out.intent, 'awaiting_clarification');
+  assert.strictEqual(clar.out.action_taken, 'needs_clarification');
+  assert.ok(clar.out.suggested_replies.includes('নাপা'));
+
+  const delFollow = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: 'নাপা', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.strictEqual(delFollow.out.action_taken, 'medicine_deleted');
+  assert.deepStrictEqual(delFollow.out.deleted_schedule_ids, [77]);
+  state.medsList = [{ id: 10, name: 'নাপা', dosage: '500mg' }];
+
+  // Edit reminder + once repeat_type + full app chatbot actions
+  const edRem = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: 'একবার হাঁটার রিমাইন্ডার বিকেল ৫টায় বদলে দাও', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.strictEqual(edRem.out.action_taken, 'reminder_updated');
+  assert.strictEqual(edRem.out.updated_reminder.time_of_day, '17:00');
+  assert.strictEqual(edRem.out.updated_reminder.repeat_type, 'once');
+
+  const moodSet = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: 'আজ আমার মুড ভালো সেভ করো', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.strictEqual(moodSet.out.action_taken, 'mood_recorded');
+
+  const ackRes = await runRoute(askRouter, 'post', '/', { user: { id: 2, care_space_id: 1, role: 'Caregiver' }, body: { question: 'সব অ্যালার্ট একনলেজ করো', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.strictEqual(ackRes.out.action_taken, 'alerts_acknowledged');
+
+  const codeRes = await runRoute(askRouter, 'post', '/', { user: { id: 2, care_space_id: 1, role: 'Caregiver' }, body: { question: 'ফ্যামিলি কোড কী?', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.ok(codeRes.out.answer.includes('CARE-XYZ123'));
+
+  const profUpd = await runRoute(askRouter, 'post', '/', { user: { id: 2, care_space_id: 1, role: 'Caregiver' }, body: { question: 'রহিমের রক্তের গ্রুপ B+ সেভ করো', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.strictEqual(profUpd.out.action_taken, 'profile_updated');
+
+  const profPatch = await runRoute(spaceRouter, 'patch', '/current/elderly', { user: { id: 2, care_space_id: 1, role: 'Caregiver' }, body: { blood_group: 'B+', allergies: 'None' } });
+  assert.strictEqual(profPatch.code, 200);
+
+  // Additional E2E regression checks: Banglish medicine + keyword memory edit + adherence report query
+  const repQ = await runRoute(askRouter, 'post', '/', { user: { id: 2, care_space_id: 1, role: 'Caregiver' }, body: { question: 'গত ৭ দিনের ওষুধ খাওয়ার রিপোর্ট বলো', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.strictEqual(repQ.out.intent, 'report_query');
+
+  const edMem = await runRoute(askRouter, 'post', '/', { user: { id: 5, care_space_id: 1, role: 'Elderly' }, body: { question: 'চশমার স্মৃতিটা এডিট করে লেখো চশমা বিছানার পাশে', lang: 'bn', tz_offset_minutes: 360 } });
+  assert.strictEqual(edMem.out.action_taken, 'memory_updated');
+
+  // Photo attachment inside chat saves as photo memory directly
+  const prevMemAdds = state.memAdds;
+  const photoMem = await runRoute(askRouter, 'post', '/', {
+    user: { id: 5, care_space_id: 1, role: 'Elderly' },
+    body: { question: 'নাতির সাথে ছবি', image_data: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB', lang: 'bn', tz_offset_minutes: 360 },
+  });
+  assert.strictEqual(photoMem.out.action_taken, 'memory_saved');
+  assert.strictEqual(state.memAdds, prevMemAdds + 1);
+  assert.ok(photoMem.out.matched_image_data);
+
+  // Live daily summary check (10B) + Doctor role removal check
+  const dailySum = await runRoute(askRouter, 'post', '/', {
+    user: { id: 2, care_space_id: 1, role: 'Caregiver' },
+    body: { question: 'আজকের সামারি বলো', lang: 'bn', tz_offset_minutes: 360 },
+  });
+  assert.strictEqual(dailySum.out.intent, 'daily_summary');
+  assert.ok(dailySum.out.answer.length > 0);
+  assert.strictEqual(require('fs').existsSync(path.join(__dirname, '../src/routes/doctor.js')), false);
 
   console.log('SERVER_TEST_SUITE_PASSED');
 })();

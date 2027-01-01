@@ -228,3 +228,4 @@ router.post('/cron/daily-summary', async (req, res) => {
 
 module.exports = router;
 module.exports.englishSummary = englishSummary;
+module.exports.generateSummaryForElderly = generateSummaryForElderly;

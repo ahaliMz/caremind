@@ -148,7 +148,7 @@ void main() {
       app(router(AppPaths.caregiverReport(elderlyId: 5))),
     );
     await tester.pumpAndSettle();
-    final pdf = find.text('ডাক্তারের জন্য PDF ডাউনলোড করুন');
+    final pdf = find.text('অ্যাডহেরেন্স PDF ডাউনলোড করুন');
     await tester.scrollUntilVisible(pdf, 200);
     await tester.tap(pdf);
     await tester.pumpAndSettle();

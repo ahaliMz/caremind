@@ -8,6 +8,12 @@ import '../../domain/chat_message.dart';
 import '../../domain/chat_repository.dart';
 import 'chat_state.dart';
 
+/// Callback overridden in bootstrap so the chat controller stays decoupled
+/// from other features while still refreshing open lists on AI mutations.
+final onAssistantMutationProvider = Provider<void Function(String? action)>(
+  (ref) => (_) {},
+);
+
 final chatControllerProvider = NotifierProvider.autoDispose
     .family<ChatController, ChatState, ChatScope>(ChatController.new);
 
@@ -90,14 +96,21 @@ class ChatController extends AutoDisposeFamilyNotifier<ChatState, ChatScope> {
     }
   }
 
-  /// Sends [text]. Returns false when nothing was sent (empty, or already sending).
-  Future<bool> send(String text, {required String languageCode}) async {
+  /// Sends [text] and/or [imageBase64]. Returns false when nothing was sent.
+  Future<bool> send(
+    String text, {
+    required String languageCode,
+    String? imageBase64,
+  }) async {
     final clean = text.trim();
-    if (clean.isEmpty || state.isSending) return false;
+    final hasPhoto = imageBase64 != null && imageBase64.isNotEmpty;
+    if ((clean.isEmpty && !hasPhoto) || state.isSending) return false;
     final userMessage = ChatMessage(
       id: 'l${++_localIds}',
       author: ChatAuthor.user,
-      text: clean,
+      text: clean.isNotEmpty
+          ? clean
+          : (languageCode == 'bn' ? '📷 ছবিসহ স্মৃতি' : '📷 Photo memory'),
       status: MessageStatus.sending,
     );
     _emit(
@@ -106,7 +119,12 @@ class ChatController extends AutoDisposeFamilyNotifier<ChatState, ChatScope> {
         isSending: true,
       ),
     );
-    await _deliver(userMessage, languageCode);
+    await _deliver(
+      userMessage,
+      languageCode,
+      requestText: clean,
+      imageBase64: hasPhoto ? imageBase64 : null,
+    );
     return true;
   }
 
@@ -133,15 +151,21 @@ class ChatController extends AutoDisposeFamilyNotifier<ChatState, ChatScope> {
     await _deliver(retry, languageCode);
   }
 
-  Future<void> _deliver(ChatMessage userMessage, String languageCode) async {
+  Future<void> _deliver(
+    ChatMessage userMessage,
+    String languageCode, {
+    String? requestText,
+    String? imageBase64,
+  }) async {
     try {
       final reply = await _repository.send(
         ChatRequest(
-          text: userMessage.text,
+          text: requestText ?? userMessage.text,
           languageCode: languageCode,
           tzOffsetMinutes: ref.read(tzOffsetProvider)(),
           elderlyId: arg.elderlyId,
           scheduleOnDevice: arg.owner == ChatOwner.elderly,
+          imageBase64: imageBase64,
         ),
       );
       if (_disposed) return;
@@ -159,6 +183,9 @@ class ChatController extends AutoDisposeFamilyNotifier<ChatState, ChatScope> {
           connected: !reply.answeredOffline,
         ),
       );
+      if (!reply.answeredOffline && reply.actionTaken != null) {
+        ref.read(onAssistantMutationProvider)(reply.actionTaken);
+      }
     } on Failure {
       if (_disposed) return;
       _emit(

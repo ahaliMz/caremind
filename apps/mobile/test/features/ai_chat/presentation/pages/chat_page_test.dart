@@ -165,5 +165,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(mic.starts, 0);
+    expect(find.byIcon(Icons.add_photo_alternate_outlined), findsOneWidget);
   });
 }

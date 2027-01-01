@@ -35,8 +35,18 @@ class OfflineAiAssistant {
         return isBn ? 'ওষুধ আপডেট' : 'Medicine Updated';
       case 'reminder_created':
         return isBn ? 'রিমাইন্ডার সেট হয়েছে' : 'Reminder Scheduled';
+      case 'reminder_updated':
+        return isBn ? 'রিমাইন্ডার আপডেট হয়েছে' : 'Reminder Updated';
       case 'reminder_cancelled':
         return isBn ? 'রিমাইন্ডার বন্ধ হয়েছে' : 'Reminder Cancelled';
+      case 'mood_recorded':
+        return isBn ? 'মুড সংরক্ষিত হয়েছে' : 'Mood Saved';
+      case 'calm_logged':
+        return isBn ? 'শ্বাসের ব্যায়াম সম্পন্ন' : 'Breathing Logged';
+      case 'alerts_acknowledged':
+        return isBn ? 'অ্যালার্ট সমাধান হয়েছে' : 'Alerts Acknowledged';
+      case 'profile_updated':
+        return isBn ? 'প্রোফাইল আপডেট হয়েছে' : 'Profile Updated';
       case 'sos_triggered':
         return isBn ? 'জরুরি অ্যালার্ট পাঠানো হয়েছে' : 'SOS Alert Sent';
       case 'offer_call':
@@ -49,6 +59,11 @@ class OfflineAiAssistant {
         return isBn ? 'স্মৃতি সংরক্ষণ' : 'Save Memory';
       case 'ask_reminder_details':
         return isBn ? 'রিমাইন্ডার সেটআপ' : 'Reminder Setup';
+      case 'ask_target_elderly':
+      case 'needs_clarification':
+        return isBn ? 'সঠিক তথ্য নিশ্চিত করুন' : 'Clarification Needed';
+      case 'reminisce':
+        return isBn ? 'স্মৃতিচারণ' : 'Reminiscence';
       case 'chat':
         return isBn ? 'CareMind সহকারী' : 'CareMind Assistant';
       default:
@@ -63,8 +78,11 @@ class OfflineAiAssistant {
   }) async {
     if (!scheduleOnDevice) return;
     final action = data['action_taken']?.toString();
-    if (action == 'reminder_created' && data['created_reminder'] is Map) {
-      final rem = Map<String, dynamic>.from(data['created_reminder']);
+    if (action == 'reminder_created' && data['created_reminder'] is Map ||
+        action == 'reminder_updated' && data['updated_reminder'] is Map) {
+      final rem = Map<String, dynamic>.from(
+        (data['created_reminder'] ?? data['updated_reminder']) as Map,
+      );
       final parsed = NotificationService.parseTimeOfDay(
         rem['time_of_day']?.toString(),
       );
@@ -72,6 +90,9 @@ class OfflineAiAssistant {
           ? rem['id'] as int
           : int.tryParse('${rem['id']}') ?? 0;
       if (parsed != null && remId > 0) {
+        await NotificationService().cancelNotification(
+          AlarmIds.reminder(remId),
+        );
         await NotificationService().scheduleHealthReminder(
           reminderId: remId,
           title: rem['title']?.toString() ?? 'Health Reminder',
@@ -88,8 +109,21 @@ class OfflineAiAssistant {
           AlarmIds.reminder(remId),
         );
       }
-    } else if (action == 'medicine_added' && data['created_medicine'] is Map) {
-      final med = Map<String, dynamic>.from(data['created_medicine']);
+    } else if (action == 'medicine_deleted' &&
+        data['deleted_schedule_ids'] is List) {
+      for (final rawId in data['deleted_schedule_ids'] as List) {
+        final schedId = int.tryParse('$rawId') ?? 0;
+        if (schedId > 0) {
+          await NotificationService().cancelNotification(
+            AlarmIds.medicine(schedId),
+          );
+        }
+      }
+    } else if ((action == 'medicine_added' && data['created_medicine'] is Map) ||
+        (action == 'medicine_updated' && data['updated_medicine'] is Map)) {
+      final med = Map<String, dynamic>.from(
+        (data['created_medicine'] ?? data['updated_medicine']) as Map,
+      );
       final medName = med['name']?.toString() ?? 'Medicine';
       final dosage = med['dosage']?.toString() ?? '1 dose';
       final scheds = (med['schedules'] is List)
@@ -101,6 +135,9 @@ class OfflineAiAssistant {
           s['time_of_day']?.toString(),
         );
         if (schedId > 0 && parsed != null) {
+          await NotificationService().cancelNotification(
+            AlarmIds.medicine(schedId),
+          );
           await NotificationService().scheduleMedicineReminder(
             id: AlarmIds.medicine(schedId),
             scheduleId: schedId,
@@ -115,25 +152,67 @@ class OfflineAiAssistant {
     }
   }
 
-  /// Reads a spoken time such as "রাত ১০টায়", "বিকেল ৫টা", "8:30 pm".
+  /// Reads a spoken time such as "রাত ১০টায়", "সাড়ে নয়টায়", "বিকেল ৫টা", "8:30 pm".
   /// Returns null when the sentence contains no time.
   static ({int hour, int minute})? parseSpokenTime(String text) {
     const bnDigits = '০১২৩৪৫৬৭৮৯';
-    var norm = text;
+    var norm = normalizeBengali(text);
     for (var i = 0; i < 10; i++) {
       norm = norm.replaceAll(bnDigits[i], '$i');
+    }
+    const wordMap = {
+      'এগারো': 11,
+      'এগারটা': 11,
+      'বারো': 12,
+      'বারটা': 12,
+      'দশ': 10,
+      'নয়': 9,
+      'নটা': 9,
+      'আট': 8,
+      'সাত': 7,
+      'ছয়': 6,
+      'পাঁচ': 5,
+      'চার': 4,
+      'তিন': 3,
+      'দুই': 2,
+      'এক': 1,
+    };
+    for (final entry in wordMap.entries) {
+      norm = norm
+          .replaceAll('সাড়ে ${entry.key}টায়', '${entry.value}:30টায়')
+          .replaceAll('সাড়ে ${entry.key}টা', '${entry.value}:30টা')
+          .replaceAll('সোয়া ${entry.key}টায়', '${entry.value}:15টায়')
+          .replaceAll('সোয়া ${entry.key}টা', '${entry.value}:15টা')
+          .replaceAll('${entry.key}টায়', '${entry.value}টায়');
     }
     final lower = norm.toLowerCase();
     final m =
         RegExp(
-          r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টায়|টা)',
+          r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টার|টা)',
           caseSensitive: false,
         ).firstMatch(lower) ??
         RegExp(
           r'(\d{1,2}):(\d{2})\s*(am|pm)?',
           caseSensitive: false,
         ).firstMatch(lower);
-    if (m == null) return null;
+    if (m == null) {
+      if (lower.contains('সকাল') || lower.contains('morning')) {
+        return (hour: 8, minute: 0);
+      }
+      if (lower.contains('দুপুর') || lower.contains('noon')) {
+        return (hour: 13, minute: 0);
+      }
+      if (lower.contains('বিকাল') ||
+          lower.contains('বিকেল') ||
+          lower.contains('সন্ধ্যা') ||
+          lower.contains('evening')) {
+        return (hour: 17, minute: 0);
+      }
+      if (lower.contains('রাত') || lower.contains('night')) {
+        return (hour: 21, minute: 0);
+      }
+      return null;
+    }
     var hour = int.tryParse(m.group(1) ?? '') ?? -1;
     final minute = int.tryParse(m.group(2) ?? '0') ?? 0;
     if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
@@ -220,8 +299,25 @@ class OfflineAiAssistant {
   Future<Map<String, dynamic>> handleQuery(
     String rawInput, {
     bool isBn = true,
+    String? imageBase64,
   }) async {
     final text = normalizeBengali(rawInput.trim());
+    if (imageBase64 != null && imageBase64.isNotEmpty) {
+      final caption = text.isNotEmpty
+          ? text
+          : (isBn ? 'ছবিসহ স্মৃতি' : 'Photo memory');
+      await _store.enqueue(QueueKey.memory, {
+        'raw_text': caption,
+        'image_data': imageBase64,
+      });
+      return {
+        'answer': isBn
+            ? 'ইন্টারনেট না থাকায় ছবিটি ফোনে স্মৃতি হিসেবে সেভ হয়েছে। নেট এলেই সার্ভারে যুক্ত হবে।'
+            : 'Saved the photo memory offline. It will sync once you are back online.',
+        'action_taken': 'memory_saved',
+        'offline': true,
+      };
+    }
     final lower = text.toLowerCase();
     final contacts = await _store.read(CacheKey.careContacts);
 
@@ -261,13 +357,16 @@ class OfflineAiAssistant {
         'offline': true,
       };
     }
-    if ([
-      'খেয়েছ',
-      'নাস্তা করেছ',
-      'ভাত খেয়েছ',
-      'have you eaten',
-      'did you eat',
-    ].any((p) => lower.contains(p))) {
+    if (!lower.contains('ওষুধ') &&
+        !lower.contains('খেয়েছি') &&
+        [
+          'খেয়েছো',
+          'খেয়েছেন',
+          'নাস্তা করেছ',
+          'ভাত খেয়েছ',
+          'have you eaten',
+          'did you eat',
+        ].any((p) => lower.contains(p))) {
       return {
         'answer': isBn
             ? 'আমি তো আপনার ডিজিটাল AI সহকারী — আমার খাবারের প্রয়োজন হয় না, তবে আশা করি আপনি সময়মতো খাবার ও পানি খেয়েছেন!'
@@ -408,7 +507,52 @@ class OfflineAiAssistant {
       };
     }
 
-    // 1.5 Offline Medicine Add/Set -> queue locally & schedule local alarm!
+    // 1.3 Offline Screen Navigation
+    const navVerbs = [
+      'দেখাও',
+      'খোলো',
+      'খুলুন',
+      'যাও',
+      'ওপেন',
+      'চালু কর',
+      'open',
+      'show',
+      'go to',
+    ];
+    if (navVerbs.any((v) => lower.contains(v))) {
+      String? target;
+      if (lower.contains('ওষুধ') || lower.contains('medicine')) {
+        target = 'medicines';
+      } else if (lower.contains('রিমাইন্ডার') || lower.contains('reminder')) {
+        target = 'reminders';
+      } else if (lower.contains('মেডিকেল কার্ড') ||
+          lower.contains('medical card')) {
+        target = 'medical_card';
+      } else if (lower.contains('কাম') ||
+          lower.contains('শ্বাস') ||
+          lower.contains('calm') ||
+          lower.contains('breathing')) {
+        target = 'calm';
+      } else if (lower.contains('ব্রেইন') || lower.contains('brain')) {
+        target = 'brain';
+      } else if (lower.contains('টাইমলাইন') ||
+          lower.contains('স্মৃতি') ||
+          lower.contains('memories')) {
+        target = 'timeline';
+      } else if (lower.contains('প্রোফাইল') || lower.contains('profile')) {
+        target = 'profile';
+      }
+      if (target != null) {
+        return {
+          'answer': isBn ? 'পাতাটি খুলে দিচ্ছি।' : 'Opening $target.',
+          'action_taken': 'navigate',
+          'navigate_to': target,
+          'offline': true,
+        };
+      }
+    }
+
+    // 1.4 Offline Medicine Taken / Skip -> queue QueueKey.dose & update local cache
     const medWords = [
       'ওষুধ',
       'ঔষধ',
@@ -419,6 +563,58 @@ class OfflineAiAssistant {
       'tablet',
       'dose',
     ];
+    const takenPhrases = [
+      'ওষুধ খেয়েছি',
+      'খাওয়া হয়েছে',
+      'খেয়ে নিয়েছি',
+      'খেয়ে ফেলেছি',
+      'took medicine',
+      'medicine taken',
+      'i took',
+    ];
+    const skipPhrases = ['খাবো না', 'খাব না', 'স্কিপ', 'skip medicine', 'skip'];
+    if (!_hasQuestionForm(text) &&
+        (takenPhrases.any((p) => lower.contains(p)) ||
+            (medWords.any((k) => lower.contains(k)) &&
+                skipPhrases.any((p) => lower.contains(p))))) {
+      final isSkip = skipPhrases.any((p) => lower.contains(p));
+      final meds = await _store.read(CacheKey.todayMedicines);
+      final pending = meds.where((m) => m['status'] == 'Pending').toList();
+      if (pending.isNotEmpty) {
+        final matched = pending.firstWhere(
+          (m) => lower.contains(
+            (m['medicine_name'] ?? m['name'] ?? '').toString().toLowerCase(),
+          ),
+          orElse: () => pending.first,
+        );
+        final logId = matched['id'];
+        if (logId != null) {
+          final nextStatus = isSkip ? 'Skipped' : 'Taken';
+          await _store.enqueue(QueueKey.dose, {
+            'log_id': logId,
+            'status': nextStatus,
+          });
+          final updatedCache = meds
+              .map(
+                (m) => m['id'] == logId
+                    ? {...m, 'status': nextStatus}
+                    : m,
+              )
+              .toList();
+          await _store.write(CacheKey.todayMedicines, updatedCache);
+          final name = matched['medicine_name'] ?? matched['name'] ?? '';
+          return {
+            'answer': isBn
+                ? 'অফলাইনে "$name" ${isSkip ? "বাদ (Skipped)" : "খাওয়া সম্পন্ন (Taken)"} হিসেবে সেভ হয়েছে। নেট এলে সার্ভারে আপডেট হবে।'
+                : 'Offline: Marked "$name" as $nextStatus. Will sync when online.',
+            'action_taken': isSkip ? 'medicine_skipped' : 'medicine_taken',
+            'offline': true,
+          };
+        }
+      }
+    }
+
+    // 1.5 Offline Medicine Add/Set -> queue locally & schedule local alarm!
     const addVerbs = [
       'সেভ',
       'সেট',
@@ -429,8 +625,14 @@ class OfflineAiAssistant {
       'set',
       'schedule',
     ];
-    if (medWords.any((k) => lower.contains(k)) &&
-        addVerbs.any((v) => lower.contains(v))) {
+    final hasMedOffline =
+        medWords.any((k) => lower.contains(k)) ||
+        RegExp(
+          r'\d+(?:\.\d+)?\s*(?:mg|ml|mcg|gm|g|iu)\b',
+          caseSensitive: false,
+        ).hasMatch(lower);
+    if (hasMedOffline && addVerbs.any((v) => lower.contains(v))) {
+      final spoken = parseSpokenTime(text) ?? (hour: 9, minute: 0);
       final norm = text
           .replaceAll('০', '0')
           .replaceAll('১', '1')
@@ -442,70 +644,72 @@ class OfflineAiAssistant {
           .replaceAll('৭', '7')
           .replaceAll('৮', '8')
           .replaceAll('৯', '9');
-      int hour = 9, minute = 0;
-      final tMatch = RegExp(
-        r'(\d{1,2})(?::(\d{2}))?\s*(am|pm|টায়|টায়|টা)?',
-        caseSensitive: false,
-      ).firstMatch(norm);
-      if (tMatch != null) {
-        hour = int.tryParse(tMatch.group(1) ?? '9') ?? 9;
-        minute = int.tryParse(tMatch.group(2) ?? '0') ?? 0;
-        final ampm = (tMatch.group(3) ?? '').toLowerCase();
-        if (ampm == 'pm' && hour < 12) hour += 12;
-        if ((lower.contains('বিকাল') ||
-                lower.contains('বিকেল') ||
-                lower.contains('সন্ধ্যা') ||
-                lower.contains('রাত')) &&
-            hour < 12) {
-          hour += 12;
-        }
-        hour = hour.clamp(0, 23);
-        minute = minute.clamp(0, 59);
-      }
+      final hour = spoken.hour;
+      final minute = spoken.minute;
       final timeStr =
           '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+      final doseMatch = RegExp(
+        r'(\d+(?:\.\d+)?\s*(?:mg|ml|mcg|gm|g|টি|টা))',
+        caseSensitive: false,
+      ).firstMatch(norm);
+      final dosage = doseMatch?.group(1)?.trim() ?? '১টি ডোজ';
       var cleanName = norm
           .replaceAll(
             RegExp(
-              r'(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত)?\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|টায়|টায়|টা)?',
+              r'(?:সকাল|দুপুর|বিকাল|বিকেল|সন্ধ্যা|রাত)?\s*(?:সাড়ে|সোয়া)?\s*(?:[০-৯0-9]{1,2}|[ঀ-৿]+)?(?::\d{2})?\s*(?:am|pm|টায়|টার|টা)',
               caseSensitive: false,
             ),
-            ' ',
-          )
-          .replaceAll(
-            RegExp(r'(?:\d+\s*(?:mg|ml|mcg|gm|g))', caseSensitive: false),
             ' ',
           )
           .replaceAll(
             RegExp(
-              r'(?:আমার|ওষুধ(?:টা|টি)?|মেডিসিন|সেভ|সেট|অ্যাড|যোগ|করো|কর|দাও|তুমি|একটা|medicine|add|save|set)',
+              r'(?:\d+(?:\.\d+)?\s*(?:mg|ml|mcg|gm|g|টি|টা))',
               caseSensitive: false,
             ),
             ' ',
           )
+          .replaceAll(
+            RegExp(
+              r'(?:আমার|নতুন|একটা|একটি|ওষুধ(?:টা|টি)?|ঔষধ(?:টা|টি)?|মেডিসিন|ট্যাবলেট|সেভ|সেট|অ্যাড|যোগ|করো|করুন|কর|দাও|তুমি|medicine|tablet|add|save|set|schedule)',
+              caseSensitive: false,
+            ),
+            ' ',
+          )
+          .replaceAll(RegExp(r'[,।.!?:-]+'), ' ')
           .replaceAll(RegExp(r'\s+'), ' ')
           .trim();
 
       if (cleanName.length >= 2) {
         await _store.enqueue(QueueKey.medicine, {
           'name': cleanName,
-          'dosage': '১টি ডোজ',
+          'dosage': dosage,
           'instructions': 'Added offline via Voice AI',
           'schedule_times': [timeStr],
           'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
         });
+        final cachedMeds = await _store.read(CacheKey.todayMedicines);
+        await _store.write(CacheKey.todayMedicines, [
+          ...cachedMeds,
+          {
+            'medicine_name': cleanName,
+            'dosage': dosage,
+            'time_of_day': timeStr,
+            'status': 'Pending',
+            'is_pending_sync': true,
+          },
+        ]);
         await NotificationService().scheduleMedicineReminder(
           id: AlarmIds.medicineOffline(DateTime.now()),
           medicineName: cleanName,
-          dosage: '১টি ডোজ',
+          dosage: dosage,
           hour: hour,
           minute: minute,
           isBn: isBn,
         );
         return {
           'answer': isBn
-              ? 'ইন্টারনেট না থাকায় "$cleanName" ($timeStr) ওষুধটি ফোনে সেভ ও অ্যালার্ম সেট করা হয়েছে। নেট চালু হলেই সার্ভারে যুক্ত হবে।'
-              : 'Offline mode: Saved "$cleanName" ($timeStr) & set alarm on device. Will sync when online.',
+              ? 'ইন্টারনেট না থাকায় "$cleanName" ($dosage - $timeStr) ওষুধটি ফোনে সেভ ও অ্যালার্ম সেট করা হয়েছে। নেট চালু হলেই সার্ভারে যুক্ত হবে।'
+              : 'Offline mode: Saved "$cleanName" ($dosage - $timeStr) & set alarm on device. Will sync when online.',
           'action_taken': 'medicine_added',
           'offline': true,
         };

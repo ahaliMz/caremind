@@ -1042,7 +1042,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreMembers => 'Care Space Members';
 
   @override
-  String get moreMembersSub => 'Family members and doctors';
+  String get moreMembersSub => 'Family members and caregivers';
 
   @override
   String get moreAlerts => 'Alerts Center';
@@ -1620,9 +1620,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleCaregiver => 'Caregiver';
 
   @override
-  String get roleDoctor => 'Doctor';
-
-  @override
   String get roleAdmin => 'Admin';
 
   @override
@@ -1719,7 +1716,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportChoosePerson => 'Select Elderly Member';
 
   @override
-  String get reportPdf => 'Download Doctor PDF Report';
+  String get reportPdf => 'Download Adherence PDF Report';
 
   @override
   String get reportPdfOpened => 'Clinical PDF report opened in browser';

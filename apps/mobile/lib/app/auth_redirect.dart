@@ -29,7 +29,7 @@ String? authRedirect({
 
   final home = AppPaths.homeFor(role);
   final area = AppPaths.areaFor(role);
-  // A role without an app home (for example a doctor) stays on the login screen.
+  // A role without an app home (for example an unknown role) stays on the login screen.
   if (home == null || area == null) {
     return atLogin ? null : AppPaths.login;
   }

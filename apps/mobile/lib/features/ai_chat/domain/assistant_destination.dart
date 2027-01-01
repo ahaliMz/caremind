@@ -5,7 +5,13 @@ enum AssistantDestination {
   reminders,
   alerts,
   report,
-  profile;
+  profile,
+  medicalCard,
+  calm,
+  brain,
+  members,
+  mood,
+  sos;
 
   /// The server's `navigate_to` value, or null for anything unknown.
   static AssistantDestination? fromServer(String? value) => switch (value) {
@@ -14,7 +20,13 @@ enum AssistantDestination {
     'reminders' => reminders,
     'alerts' => alerts,
     'report' => report,
-    'profile' || 'medical_card' => profile,
+    'profile' => profile,
+    'medical_card' => medicalCard,
+    'calm' => calm,
+    'brain' => brain,
+    'members' => members,
+    'mood' => mood,
+    'sos' => sos,
     _ => null,
   };
 }

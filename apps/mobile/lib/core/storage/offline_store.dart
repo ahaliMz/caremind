@@ -17,7 +17,8 @@ enum CacheKey {
   memories('offline_cached_memories'),
   reminders('offline_cached_health_reminders'),
   elderlyProfiles('offline_cached_elderly_profiles'),
-  careContacts('offline_cached_care_contacts');
+  careContacts('offline_cached_care_contacts'),
+  aiChatHistory('offline_cached_ai_chat_history');
 
   const CacheKey(this.storageKey);
   final String storageKey;

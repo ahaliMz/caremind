@@ -153,20 +153,11 @@ async function getAdherenceData(careSpaceId, targetElderlyId) {
  * GET /api/reports/adherence
  * Returns JSON adherence metrics & logs for in-app display.
  */
-router.get('/adherence', auth, requireRole(['Doctor', 'Caregiver', 'Admin']), async (req, res) => {
+router.get('/adherence', auth, requireRole(['Caregiver', 'Admin']), async (req, res) => {
   try {
     let careSpaceId = req.user.care_space_id;
     if (req.user.role === 'Admin') {
       careSpaceId = req.query.care_space_id ? parseInt(req.query.care_space_id) : (careSpaceId || 1);
-    } else if (req.user.role === 'Doctor' && req.query.care_space_id) {
-      const qSpaceId = parseInt(req.query.care_space_id, 10);
-      const [membership] = await pool.execute(
-        'SELECT id FROM care_space_members WHERE care_space_id = ? AND user_id = ?',
-        [qSpaceId, req.user.id]
-      );
-      if (membership.length > 0) {
-        careSpaceId = qSpaceId;
-      }
     }
     if (!careSpaceId) {
       return res.status(400).json({ error: 'care_space_id required' });
@@ -185,7 +176,7 @@ router.get('/adherence', auth, requireRole(['Doctor', 'Caregiver', 'Admin']), as
  * Returns a PDF URL that works for 2 minutes. The app opens it in the browser, so the
  * long-lived login token never appears in a URL, browser history or server logs.
  */
-router.post('/adherence-link', auth, requireRole(['Doctor', 'Caregiver', 'Admin']), (req, res) => {
+router.post('/adherence-link', auth, requireRole(['Caregiver', 'Admin']), (req, res) => {
   const path = `${req.baseUrl}/adherence.pdf`;
   const params = new URLSearchParams();
   for (const key of ['elderly_id', 'care_space_id']) {
@@ -200,20 +191,11 @@ router.post('/adherence-link', auth, requireRole(['Doctor', 'Caregiver', 'Admin'
  * GET /api/reports/adherence.pdf
  * Generates a clean PDF clinical adherence report for the last 7 days.
  */
-router.get('/adherence.pdf', auth, requireRole(['Doctor', 'Caregiver', 'Admin']), async (req, res) => {
+router.get('/adherence.pdf', auth, requireRole(['Caregiver', 'Admin']), async (req, res) => {
   try {
     let careSpaceId = req.user.care_space_id;
     if (req.user.role === 'Admin') {
       careSpaceId = req.query.care_space_id ? parseInt(req.query.care_space_id) : (careSpaceId || 1);
-    } else if (req.user.role === 'Doctor' && req.query.care_space_id) {
-      const qSpaceId = parseInt(req.query.care_space_id, 10);
-      const [membership] = await pool.execute(
-        'SELECT id FROM care_space_members WHERE care_space_id = ? AND user_id = ?',
-        [qSpaceId, req.user.id]
-      );
-      if (membership.length > 0) {
-        careSpaceId = qSpaceId;
-      }
     }
 
     if (!careSpaceId) {

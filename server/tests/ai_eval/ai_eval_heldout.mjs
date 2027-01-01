@@ -20,7 +20,7 @@ const call = async (method, path, tok, body) => {
   const t = await r.text(); try { return { s: r.status, d: JSON.parse(t) }; } catch { return { s: r.status, d: t }; }
 };
 const login = async e => (await call('POST', '/auth/login', null, { email: e, password: 'password123' })).d.accessToken;
-const TOK = { el: await login('rahim@caremind.app'), cg: await login('nira@caremind.app'), dr: await login('dr.kamal@caremind.app') };
+const TOK = { el: await login('rahim@caremind.app'), cg: await login('nira@caremind.app') };
 const ELDERLY_ID = 1;
 
 // ---------- fixtures ----------

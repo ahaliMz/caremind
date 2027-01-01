@@ -1913,7 +1913,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreMembersSub.
   ///
   /// In en, this message translates to:
-  /// **'Family members and doctors'**
+  /// **'Family members and caregivers'**
   String get moreMembersSub;
 
   /// No description provided for @moreAlerts.
@@ -2966,12 +2966,6 @@ abstract class AppLocalizations {
   /// **'Caregiver'**
   String get roleCaregiver;
 
-  /// No description provided for @roleDoctor.
-  ///
-  /// In en, this message translates to:
-  /// **'Doctor'**
-  String get roleDoctor;
-
   /// No description provided for @roleAdmin.
   ///
   /// In en, this message translates to:
@@ -3155,7 +3149,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportPdf.
   ///
   /// In en, this message translates to:
-  /// **'Download Doctor PDF Report'**
+  /// **'Download Adherence PDF Report'**
   String get reportPdf;
 
   /// No description provided for @reportPdfOpened.

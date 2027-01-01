@@ -68,7 +68,6 @@ const calmRoutes = require('./routes/calm');
 const activitiesRoutes = require('./routes/activities');
 const askRoutes = require('./routes/ask');
 const summariesRoutes = require('./routes/summaries');
-const doctorRoutes = require('./routes/doctor');
 const adminRoutes = require('./routes/admin');
 const reportsRoutes = require('./routes/reports');
 const aiClient = require('./aiClient');
@@ -86,7 +85,6 @@ app.use('/api/activities', activitiesRoutes);
 app.use('/api/ask', askRoutes);
 app.use('/api/summaries', summariesRoutes);
 app.use('/api', summariesRoutes);
-app.use('/api/doctor', doctorRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/reports', reportsRoutes);
 
@@ -114,7 +112,6 @@ app.get('/', (req, res) => {
         <div class="endpoints">
             <div><strong>Health Check:</strong> <a href="/health">/health</a></div>
             <div><strong>Clinical Adherence PDF:</strong> /api/reports/adherence.pdf (Bearer token)</div>
-            <div><strong>Doctor Clinical Overview:</strong> /api/doctor/overview</div>
             <div><strong>Admin Management:</strong> /api/admin/users, /api/admin/logs</div>
             <div><strong>Python AI Engine:</strong> <a href="http://127.0.0.1:5050/">http://127.0.0.1:5050/</a></div>
         </div>

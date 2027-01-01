@@ -333,7 +333,7 @@ router.delete('/:id', auth, requireRole(['Elderly', 'Caregiver', 'Admin']), requ
 
 /**
  * Auto-escalates pending medication logs that are overdue by more than 45 minutes to 'Missed'
- * and alerts caregivers and doctors.
+ * and alerts caregivers.
  */
 async function autoEscalateMissedDoses(careSpaceId, targetElderlyId = null) {
   try {
@@ -360,7 +360,7 @@ async function autoEscalateMissedDoses(careSpaceId, targetElderlyId = null) {
     const [caregivers] = await pool.execute(
       `SELECT m.user_id FROM care_space_members m
        JOIN users u ON m.user_id = u.id
-       WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
+       WHERE m.care_space_id = ? AND u.role = 'Caregiver'`,
       [careSpaceId]
     );
 
@@ -424,7 +424,7 @@ async function closeStalePendingDoses() {
 router.get('/today', auth, async (req, res) => {
   let targetElderlyId = req.user.id;
   if (req.user.role !== 'Elderly') {
-    // Caregivers, doctors and admins look at one elderly member of their care space.
+    // Caregivers and admins look at one elderly member of their care space.
     const requested = req.query.elderly_id ? parseInt(req.query.elderly_id, 10) : null;
     const [members] = await pool.execute(`
       SELECT u.id FROM care_space_members m

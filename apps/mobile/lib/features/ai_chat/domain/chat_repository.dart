@@ -8,6 +8,7 @@ class ChatRequest {
     required this.tzOffsetMinutes,
     required this.scheduleOnDevice,
     this.elderlyId,
+    this.imageBase64,
   });
 
   final String text;
@@ -23,6 +24,9 @@ class ChatRequest {
   /// Alarms for saved medicines and reminders ring on this phone (the elderly
   /// person's own phone), not on a caregiver's.
   final bool scheduleOnDevice;
+
+  /// Optional base64-encoded photo attached in chat (saved as a photo memory).
+  final String? imageBase64;
 }
 
 /// One page of earlier conversation, oldest first.

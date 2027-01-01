@@ -160,11 +160,11 @@ async function dispatchMulticast(tokens, { title: rawTitle, body: rawBody, data:
 }
 
 /**
- * Send High-Priority Emergency SOS Alarm to all Caregivers & Doctors in the Care Space
+ * Send High-Priority Emergency SOS Alarm to all Caregivers in the Care Space
  */
 async function sendSosAlarmToCaregivers(careSpaceId, alertData = {}) {
   try {
-    const tokens = await getTokensForCareSpace(careSpaceId, ['Caregiver', 'Doctor']);
+    const tokens = await getTokensForCareSpace(careSpaceId, ['Caregiver']);
     const patientName = alertData.patientName || 'প্রবীণ সদস্য';
     const alertId = String(alertData.alertId || '');
 
@@ -196,7 +196,7 @@ async function sendSosAlarmToCaregivers(careSpaceId, alertData = {}) {
  */
 async function sendAlertPushToCaregivers(careSpaceId, { type = 'CAREGIVER_ALERT', title, body, data = {} }) {
   try {
-    const tokens = await getTokensForCareSpace(careSpaceId, ['Caregiver', 'Doctor']);
+    const tokens = await getTokensForCareSpace(careSpaceId, ['Caregiver']);
     return await dispatchMulticast(tokens, {
       title,
       body,

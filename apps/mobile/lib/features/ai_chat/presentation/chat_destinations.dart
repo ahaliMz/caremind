@@ -12,7 +12,14 @@ String? destinationPath(AssistantDestination destination, ChatScope scope) {
       AssistantDestination.medicines => AppPaths.elderlyMedicines,
       AssistantDestination.reminders => AppPaths.elderlyReminders,
       AssistantDestination.profile => AppPaths.elderlyProfile,
-      AssistantDestination.alerts || AssistantDestination.report => null,
+      AssistantDestination.medicalCard => AppPaths.elderlyMedicalCard,
+      AssistantDestination.calm => AppPaths.elderlyCalm,
+      AssistantDestination.brain => AppPaths.elderlyBrain,
+      AssistantDestination.sos => AppPaths.elderlySos,
+      AssistantDestination.alerts ||
+      AssistantDestination.report ||
+      AssistantDestination.members ||
+      AssistantDestination.mood => null,
     },
     ChatOwner.caregiver => switch (destination) {
       AssistantDestination.memories => AppPaths.caregiverMemories(
@@ -29,6 +36,15 @@ String? destinationPath(AssistantDestination destination, ChatScope scope) {
         elderlyId: elderlyId,
       ),
       AssistantDestination.profile => AppPaths.caregiverProfile,
+      AssistantDestination.medicalCard =>
+        elderlyId != null
+            ? AppPaths.caregiverMedicalCard(elderlyId)
+            : AppPaths.caregiverProfile,
+      AssistantDestination.members => AppPaths.caregiverMembers,
+      AssistantDestination.mood => AppPaths.caregiverMood(elderlyId: elderlyId),
+      AssistantDestination.calm ||
+      AssistantDestination.brain ||
+      AssistantDestination.sos => null,
     },
   };
 }

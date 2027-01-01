@@ -79,8 +79,25 @@ void main() {
       );
       expect(
         AssistantDestination.fromServer('medical_card'),
-        AssistantDestination.profile,
+        AssistantDestination.medicalCard,
       );
+      expect(
+        AssistantDestination.fromServer('calm'),
+        AssistantDestination.calm,
+      );
+      expect(
+        AssistantDestination.fromServer('brain'),
+        AssistantDestination.brain,
+      );
+      expect(
+        AssistantDestination.fromServer('members'),
+        AssistantDestination.members,
+      );
+      expect(
+        AssistantDestination.fromServer('mood'),
+        AssistantDestination.mood,
+      );
+      expect(AssistantDestination.fromServer('sos'), AssistantDestination.sos);
     });
   });
 

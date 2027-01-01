@@ -1041,7 +1041,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get moreMembers => 'কেয়ার স্পেস সদস্যবৃন্দ';
 
   @override
-  String get moreMembersSub => 'পরিবারের সদস্য ও ডাক্তার তালিকা';
+  String get moreMembersSub => 'পরিবারের সদস্য ও কেয়ারগিভার তালিকা';
 
   @override
   String get moreAlerts => 'জরুরি অ্যালার্ট কেন্দ্র';
@@ -1623,9 +1623,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get roleCaregiver => 'সেবাকারী';
 
   @override
-  String get roleDoctor => 'ডাক্তার';
-
-  @override
   String get roleAdmin => 'অ্যাডমিন';
 
   @override
@@ -1722,7 +1719,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reportChoosePerson => 'প্রবীণ সদস্য নির্বাচন করুন';
 
   @override
-  String get reportPdf => 'ডাক্তারের জন্য PDF ডাউনলোড করুন';
+  String get reportPdf => 'অ্যাডহেরেন্স PDF ডাউনলোড করুন';
 
   @override
   String get reportPdfOpened => 'ক্লিনিক্যাল PDF রিপোর্ট ব্রাউজারে খোলা হয়েছে';

@@ -20,7 +20,7 @@ const call = async (method, path, tok, body) => {
   const t = await r.text(); try { return { s: r.status, d: JSON.parse(t) }; } catch { return { s: r.status, d: t }; }
 };
 const login = async e => (await call('POST', '/auth/login', null, { email: e, password: 'password123' })).d.accessToken;
-const TOK = { el: await login('rahim@caremind.app'), cg: await login('nira@caremind.app'), dr: await login('dr.kamal@caremind.app') };
+const TOK = { el: await login('rahim@caremind.app'), cg: await login('nira@caremind.app') };
 const ELDERLY_ID = 1;
 
 // ---------- fixtures ----------
@@ -97,8 +97,6 @@ add('med', 'el', 'দুপুর একটায় গ্যাসের ও�
 add('med', 'el', 'Metformin ওষুধটা মুছে দাও', { action: /medicine_deleted/, check: async () => { const m = await medByName(/Metformin/); return [m.length === 0, 'metformin rows=' + m.length]; } });
 add('med', 'el', 'ওষুধ মুছে দাও', { action: /needs_clarification/ });
 add('med', 'cg', 'Amlodipine এর সময় সকাল ১০টা করে দাও', { action: /medicine_updated|edit/, check: async () => { const m = await medByName(/Amlodipine/); return [m[0]?.t === '10:00', m[0]?.t]; } });
-add('med', 'dr', 'সকাল ৯টায় নাপা ৫০০mg সেট করো', { intent: /read_only/ });
-add('med', 'dr', 'রোগীর আজকের ওষুধ কী কী?', { ans: [/Napa|Amlodipine|নাপা|ওষুধ/] });
 
 // D. reminders
 add('rem', 'el', 'বিকেল ৫টায় হাঁটার কথা মনে করিয়ে দাও', { action: /reminder_created/, check: async () => { const r = await remByTitle(/হাঁট/); return [r.length === 1 && r[0].time_of_day === '17:00' && r[0].title === 'হাঁটা', JSON.stringify(r.map(x => [x.title, x.time_of_day]))]; } });

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/photo_picker.dart';
 import '../state/chat_controller.dart';
 import '../state/chat_state.dart';
 import '../state/voice_controller.dart';
@@ -29,6 +32,8 @@ class ChatComposer extends ConsumerStatefulWidget {
 class _ChatComposerState extends ConsumerState<ChatComposer> {
   final _text = TextEditingController();
   final _focus = FocusNode();
+  String? _attachedPhoto;
+  Uint8List? _attachedBytes;
 
   @override
   void dispose() {
@@ -39,13 +44,60 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
 
   String get _language => Localizations.localeOf(context).languageCode;
 
+  Future<void> _pickPhoto() async {
+    final isBn = _language == 'bn';
+    final source = await showModalBottomSheet<PhotoSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetCtx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(isBn ? 'ক্যামেরা থেকে ছবি তুলুন' : 'Take a photo'),
+              onTap: () => Navigator.pop(sheetCtx, PhotoSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(
+                isBn ? 'গ্যালারি থেকে ছবি বাছাই করুন' : 'Choose from gallery',
+              ),
+              onTap: () => Navigator.pop(sheetCtx, PhotoSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+    final encoded = await ref.read(photoPickerProvider).pick(source);
+    if (encoded == null || encoded.trim().isEmpty || !mounted) return;
+    Uint8List? decoded;
+    try {
+      decoded = base64Decode(encoded);
+    } on FormatException {
+      decoded = null;
+    }
+    setState(() {
+      _attachedPhoto = encoded;
+      _attachedBytes = decoded;
+    });
+  }
+
   Future<void> _send() async {
     final text = _text.text;
-    if (text.trim().isEmpty) return;
+    final photo = _attachedPhoto;
+    if (text.trim().isEmpty && (photo == null || photo.isEmpty)) return;
     final sent = await ref
         .read(chatControllerProvider(widget.scope).notifier)
-        .send(text, languageCode: _language);
-    if (sent) _text.clear();
+        .send(text, languageCode: _language, imageBase64: photo);
+    if (sent && mounted) {
+      _text.clear();
+      setState(() {
+        _attachedPhoto = null;
+        _attachedBytes = null;
+      });
+    }
   }
 
   @override
@@ -93,6 +145,52 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
               if (!keyboardOpen) ...[
                 _HandsFreeSwitch(scope: scope),
                 const SizedBox(height: AppSpacing.xs),
+              ],
+              if (_attachedPhoto != null) ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        child: _attachedBytes != null
+                            ? Image.memory(
+                                _attachedBytes!,
+                                width: AppSizes.minTouchTarget,
+                                height: AppSizes.minTouchTarget,
+                                fit: BoxFit.cover,
+                              )
+                            : Container(
+                                width: AppSizes.minTouchTarget,
+                                height: AppSizes.minTouchTarget,
+                                color: scheme.surfaceContainerHighest,
+                                child: const Icon(Icons.image_outlined),
+                              ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          _language == 'bn'
+                              ? 'ছবি যুক্ত করা হয়েছে (ক্যাপশন লিখে পাঠান)'
+                              : 'Photo attached (add caption & send)',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: _language == 'bn' ? 'ছবি সরান' : 'Remove photo',
+                        onPressed: sending
+                            ? null
+                            : () => setState(() {
+                                _attachedPhoto = null;
+                                _attachedBytes = null;
+                              }),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                ),
               ],
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -142,6 +240,19 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
                             ),
                           ),
                         ),
+                      ),
+                      IconButton(
+                        tooltip: _language == 'bn'
+                            ? 'ছবি যুক্ত করুন'
+                            : 'Attach photo',
+                        onPressed: sending ? null : _pickPhoto,
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size.square(
+                            AppSizes.minTouchTarget,
+                          ),
+                          foregroundColor: scheme.onSurfaceVariant,
+                        ),
+                        icon: const Icon(Icons.add_photo_alternate_outlined),
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       IconButton.filled(

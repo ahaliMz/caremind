@@ -37,10 +37,10 @@ router.post('/sos', auth, async (req, res) => {
       : 'প্রবীণ সদস্য';
     const patientPhone = elderlyUser.length > 0 ? (elderlyUser[0].phone || '') : '';
 
-    const [recipients] = await connection.execute(
+    const [recipients] = await pool.execute(
       `SELECT m.user_id FROM care_space_members m
        JOIN users u ON m.user_id = u.id
-       WHERE m.care_space_id = ? AND u.role IN ('Caregiver', 'Doctor')`,
+       WHERE m.care_space_id = ? AND u.role = 'Caregiver'`,
       [req.user.care_space_id]
     );
 

@@ -54,8 +54,8 @@ void main() {
   });
 
   test('a role without an app home stays on login', () {
-    expect(go('/elderly', role: 'Doctor'), '/login');
-    expect(go('/login', role: 'Doctor'), isNull);
+    expect(go('/elderly', role: 'Unknown'), '/login');
+    expect(go('/login', role: 'Unknown'), isNull);
   });
 
   test('the sign-in tabs and dialogs are open to signed-out people', () {
