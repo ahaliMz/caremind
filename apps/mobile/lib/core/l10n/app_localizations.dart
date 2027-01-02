@@ -524,6 +524,54 @@ abstract class AppLocalizations {
   /// **'This message is no longer in the chat.'**
   String get chatMessageMissing;
 
+  /// No description provided for @chatUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get chatUndo;
+
+  /// No description provided for @chatPromptSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s today\'s summary?'**
+  String get chatPromptSummary;
+
+  /// No description provided for @chatPromptReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Show 7-day adherence report'**
+  String get chatPromptReport;
+
+  /// No description provided for @chatPromptCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start daily check-in'**
+  String get chatPromptCheckIn;
+
+  /// No description provided for @chatCheckInGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello! How are you feeling today? Tap below to confirm a medicine or share your mood.'**
+  String get chatCheckInGreeting;
+
+  /// No description provided for @chatCheckInTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'I took my medicine'**
+  String get chatCheckInTaken;
+
+  /// No description provided for @chatCheckInMoodGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeling good today'**
+  String get chatCheckInMoodGood;
+
+  /// No description provided for @chatCheckInLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Show today\'s medicines'**
+  String get chatCheckInLater;
+
   /// No description provided for @moodQuestion.
   ///
   /// In en, this message translates to:

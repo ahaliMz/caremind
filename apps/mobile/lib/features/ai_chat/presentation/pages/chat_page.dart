@@ -138,9 +138,20 @@ class _AutoStartState extends ConsumerState<_AutoStart> {
         ChatStart.askGlasses => l10n.chatPromptGlasses,
         ChatStart.askMedicines => l10n.chatPromptTodayMedicine,
         ChatStart.askHowAreYou => l10n.chatPromptHowAreYou,
-        ChatStart.listen => null,
+        ChatStart.listen || ChatStart.checkIn => null,
       };
-      if (text == null) {
+      if (widget.start == ChatStart.checkIn) {
+        ref
+            .read(chatControllerProvider(widget.scope).notifier)
+            .showProactivePrompt(
+              text: l10n.chatCheckInGreeting,
+              replies: [
+                l10n.chatCheckInTaken,
+                l10n.chatCheckInMoodGood,
+                l10n.chatCheckInLater,
+              ],
+            );
+      } else if (text == null) {
         ref
             .read(voiceControllerProvider(widget.scope).notifier)
             .startListening(languageCode: languageCode);

@@ -212,6 +212,28 @@ class ChatController extends AutoDisposeFamilyNotifier<ChatState, ChatScope> {
     }
   }
 
+  /// Shows a proactive assistant check-in message locally without a network call.
+  void showProactivePrompt({
+    required String text,
+    List<String> replies = const [],
+  }) {
+    _emit(
+      state.copyWith(
+        messages: [
+          ...state.messages,
+          ChatMessage(
+            id: 'l${++_localIds}',
+            author: ChatAuthor.assistant,
+            text: text,
+            actionTaken: 'chat',
+            suggestedReplies: replies,
+          ),
+        ],
+        history: HistoryStatus.ready,
+      ),
+    );
+  }
+
   /// Deletes the conversation on the server, then on screen. Throws a [Failure].
   Future<void> clearConversation() async {
     await _repository.clearHistory();

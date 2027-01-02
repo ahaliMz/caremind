@@ -519,7 +519,11 @@ class OfflineAiAssistant {
       'show',
       'go to',
     ];
-    if (navVerbs.any((v) => lower.contains(v))) {
+    final isSwitchSpaceIntent =
+        (lower.contains(normalizeBengali('কেয়ার স্পেস')) ||
+            lower.contains('care space')) &&
+        ['বদল', 'পরিবর্তন', 'সুইচ', 'switch', 'change'].any(lower.contains);
+    if (navVerbs.any((v) => lower.contains(v)) || isSwitchSpaceIntent) {
       String? target;
       if (lower.contains('ওষুধ') || lower.contains('medicine')) {
         target = 'medicines';
@@ -541,6 +545,11 @@ class OfflineAiAssistant {
         target = 'timeline';
       } else if (lower.contains('প্রোফাইল') || lower.contains('profile')) {
         target = 'profile';
+      } else if (lower.contains('রিপোর্ট') || lower.contains('report')) {
+        target = 'report';
+      } else if (lower.contains(normalizeBengali('কেয়ার স্পেস')) ||
+          lower.contains('care space')) {
+        target = 'switch_space';
       }
       if (target != null) {
         return {
@@ -827,13 +836,16 @@ class OfflineAiAssistant {
       }
     }
 
-    // 4. Reminders offline Q&A
+    // 4. Reminders offline Q&A (includes both queued offline and synced server cache)
     const remWords = ['রিমাইন্ডার', 'রুটিন', 'reminder', 'routine'];
     if (remWords.any((k) => lower.contains(k))) {
-      final rems = await _store.read(CacheKey.reminders);
+      final rems = [
+        ...(await _store.queued(QueueKey.reminder)),
+        ...(await _store.read(CacheKey.reminders)),
+      ];
       if (rems.isNotEmpty) {
         final listStr = rems
-            .take(4)
+            .take(5)
             .map((r) => '${r['title']} (${r['time_of_day']})')
             .join(', ');
         return {
@@ -845,7 +857,17 @@ class OfflineAiAssistant {
       }
     }
 
-    // 5. Search cached + pending memories locally
+    // 5. Offline basic arithmetic
+    final mathAns = _tryOfflineMath(text, isBn: isBn);
+    if (mathAns != null) {
+      return {
+        'answer': mathAns,
+        'action_taken': 'knowledge_answer',
+        'offline': true,
+      };
+    }
+
+    // 6. Search cached + pending memories locally (with basic synonyms)
     final memories = [
       ...(await _store.queued(QueueKey.memory)),
       ...(await _store.read(CacheKey.memories)),
@@ -866,6 +888,13 @@ class OfflineAiAssistant {
         'is',
         'my',
       };
+      const synonymGroups = [
+        ['চশমা', 'glasses', 'specs'],
+        ['চাবি', 'তালা', 'key', 'keys', 'lock'],
+        ['টাকা', 'মানিব্যাগ', 'পয়সা', 'wallet', 'money', 'cash'],
+        ['ফোন', 'মোবাইল', 'phone', 'mobile'],
+        ['ওষুধ', 'ট্যাবলেট', 'medicine', 'tablet'],
+      ];
       final qTokens = text
           .replaceAll(RegExp(r'[.,/#!$%^&*;:{}=\-_`~()?।]'), ' ')
           .split(RegExp(r'\s+'))
@@ -880,7 +909,15 @@ class OfflineAiAssistant {
         final mLower = raw.toLowerCase();
         int score = 0;
         for (final t in qTokens) {
-          if (mLower.contains(t)) score++;
+          if (mLower.contains(t)) {
+            score++;
+          } else if (synonymGroups.any(
+            (g) =>
+                g.any((s) => s.contains(t) || t.contains(s)) &&
+                g.any((s) => mLower.contains(s)),
+          )) {
+            score++;
+          }
         }
         if (score > bestScore) {
           bestScore = score;
@@ -905,5 +942,51 @@ class OfflineAiAssistant {
       'contacts': contacts,
       'offline': true,
     };
+  }
+
+  static String? _tryOfflineMath(String raw, {required bool isBn}) {
+    var expr = raw
+        .replaceAll('০', '0')
+        .replaceAll('১', '1')
+        .replaceAll('২', '2')
+        .replaceAll('৩', '3')
+        .replaceAll('৪', '4')
+        .replaceAll('৫', '5')
+        .replaceAll('৬', '6')
+        .replaceAll('৭', '7')
+        .replaceAll('৮', '8')
+        .replaceAll('৯', '9')
+        .toLowerCase()
+        .replaceAll('যোগ', '+')
+        .replaceAll('plus', '+')
+        .replaceAll('বিয়োগ', '-')
+        .replaceAll('minus', '-')
+        .replaceAll('গুণ', '*')
+        .replaceAll('times', '*')
+        .replaceAll('ভাগ', '/');
+    final m = RegExp(r'(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)').firstMatch(expr);
+    if (m == null) return null;
+    final a = double.tryParse(m.group(1) ?? '');
+    final op = m.group(2);
+    final b = double.tryParse(m.group(3) ?? '');
+    if (a == null || b == null) return null;
+    double res;
+    switch (op) {
+      case '+':
+        res = a + b;
+      case '-':
+        res = a - b;
+      case '*':
+        res = a * b;
+      case '/':
+        if (b == 0) return null;
+        res = a / b;
+      default:
+        return null;
+    }
+    final out = res == res.roundToDouble()
+        ? res.toInt().toString()
+        : res.toStringAsFixed(2);
+    return isBn ? 'হিসাব অনুযায়ী উত্তর হলো: $out।' : 'The result is $out.';
   }
 }

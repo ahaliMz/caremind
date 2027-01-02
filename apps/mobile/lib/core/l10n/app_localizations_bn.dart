@@ -234,6 +234,31 @@ class AppLocalizationsBn extends AppLocalizations {
   String get chatMessageMissing => 'এই বার্তাটি আর চ্যাটে নেই।';
 
   @override
+  String get chatUndo => 'বাতিল (Undo)';
+
+  @override
+  String get chatPromptSummary => 'আজকের সামারি বলো';
+
+  @override
+  String get chatPromptReport => 'গত ৭ দিনের রিপোর্ট বলো';
+
+  @override
+  String get chatPromptCheckIn => 'স্মার্ট চেক-ইন শুরু করো';
+
+  @override
+  String get chatCheckInGreeting =>
+      'হ্যালো! আজ শরীর ও মন কেমন আছে? কোনো ওষুধ খেয়ে থাকলে বা কিছু সেভ করতে চাইলে নিচে চাপুন।';
+
+  @override
+  String get chatCheckInTaken => 'ওষুধ খেয়েছি';
+
+  @override
+  String get chatCheckInMoodGood => 'আজ মন ভালো';
+
+  @override
+  String get chatCheckInLater => 'আজকের ওষুধ দেখাও';
+
+  @override
   String get moodQuestion => 'আজ মনটা কেমন?';
 
   @override

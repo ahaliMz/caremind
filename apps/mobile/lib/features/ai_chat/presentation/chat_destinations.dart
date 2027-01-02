@@ -16,6 +16,7 @@ String? destinationPath(AssistantDestination destination, ChatScope scope) {
       AssistantDestination.calm => AppPaths.elderlyCalm,
       AssistantDestination.brain => AppPaths.elderlyBrain,
       AssistantDestination.sos => AppPaths.elderlySos,
+      AssistantDestination.switchSpace => AppPaths.elderlyProfileSwitchSpace,
       AssistantDestination.alerts ||
       AssistantDestination.report ||
       AssistantDestination.members ||
@@ -35,7 +36,8 @@ String? destinationPath(AssistantDestination destination, ChatScope scope) {
       AssistantDestination.report => AppPaths.caregiverReport(
         elderlyId: elderlyId,
       ),
-      AssistantDestination.profile => AppPaths.caregiverProfile,
+      AssistantDestination.profile ||
+      AssistantDestination.switchSpace => AppPaths.caregiverProfile,
       AssistantDestination.medicalCard =>
         elderlyId != null
             ? AppPaths.caregiverMedicalCard(elderlyId)

@@ -235,6 +235,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatMessageMissing => 'This message is no longer in the chat.';
 
   @override
+  String get chatUndo => 'Undo';
+
+  @override
+  String get chatPromptSummary => 'What\'s today\'s summary?';
+
+  @override
+  String get chatPromptReport => 'Show 7-day adherence report';
+
+  @override
+  String get chatPromptCheckIn => 'Start daily check-in';
+
+  @override
+  String get chatCheckInGreeting =>
+      'Hello! How are you feeling today? Tap below to confirm a medicine or share your mood.';
+
+  @override
+  String get chatCheckInTaken => 'I took my medicine';
+
+  @override
+  String get chatCheckInMoodGood => 'Feeling good today';
+
+  @override
+  String get chatCheckInLater => 'Show today\'s medicines';
+
+  @override
   String get moodQuestion => 'How are you feeling today?';
 
   @override

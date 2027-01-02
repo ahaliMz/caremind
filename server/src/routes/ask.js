@@ -233,37 +233,38 @@ function normalizeSpokenNumbers(text) {
 // ---------------------------------------------------------------------------
 // English / Banglish words a patient may use for things saved in Bengali (and back).
 const LEXICON = Object.entries({
-  'চশমা': ['glasses', 'spectacles', 'specs', 'chosma', 'chashma', 'choshma'],
-  'চাবি': ['key', 'keys', 'chabi', 'chabhi'],
-  'মানিব্যাগ': ['wallet', 'purse', 'manibag', 'manibag'],
-  'ঘড়ি': ['watch', 'clock', 'ghori', 'ghori'],
+  'চশমা': ['glasses', 'spectacles', 'specs', 'chosma', 'chashma', 'choshma', 'আইগ্লাস'],
+  'চাবি': ['key', 'keys', 'chabi', 'chabhi', 'তালা', 'তালার', 'lock'],
+  'মানিব্যাগ': ['wallet', 'purse', 'manibag', 'টাকা', 'পয়সা', 'নগদ', 'money', 'cash', 'taka', 'poysa'],
+  'ঘড়ি': ['watch', 'clock', 'ghori'],
   'হাতঘড়ি': ['wristwatch'],
-  'ফোন': ['phone', 'mobile', 'cellphone'],
-  'ওষুধ': ['medicine', 'medicines', 'tablet', 'pill', 'pills', 'oshudh', 'oshud'],
-  'পাসপোর্ট': ['passport'],
+  'ফোন': ['phone', 'mobile', 'cellphone', 'মোবাইল', 'হ্যান্ডসেট'],
+  'ওষুধ': ['medicine', 'medicines', 'tablet', 'pill', 'pills', 'oshudh', 'oshud', 'ট্যাবলেট', 'ক্যাপসুল', 'সিরাপ', 'বড়ি'],
+  'পাসপোর্ট': ['passport', 'আইডি', 'nid', 'এনআইডি', 'কাগজপত্র', 'দলিল'],
   'ছাতা': ['umbrella', 'chata'],
   'লাঠি': ['stick', 'cane', 'lathi'],
-  'ছেলে': ['son', 'chele'],
-  'মেয়ে': ['daughter', 'meye'],
-  'নাতি': ['grandson', 'nati'],
+  'ছেলে': ['son', 'chele', 'পুত্র'],
+  'মেয়ে': ['daughter', 'meye', 'কন্যা'],
+  'নাতি': ['grandson', 'nati', 'নাতনি', 'granddaughter', 'natni'],
   'নাতনি': ['granddaughter', 'natni'],
   'স্ত্রী': ['wife', 'stri'],
   'স্বামী': ['husband', 'shami'],
-  'ডাক্তার': ['doctor', 'daktar', 'dr'],
+  'ডাক্তার': ['doctor', 'daktar', 'dr', 'চিকিৎসক', 'হাসপাতাল', 'হসপিটাল', 'ক্লিনিক'],
   'অ্যাপয়েন্টমেন্ট': ['appointment', 'এপয়েন্টমেন্ট', 'অ্যাপোয়েন্টমেন্ট', 'সিরিয়াল'],
   'রিপোর্ট': ['report', 'reports'],
   'ফাইল': ['file', 'folder', 'ফোল্ডার'],
   'চেক': ['cheque', 'check'],
   'বই': ['book', 'boi'],
   'ইনসুলিন': ['insulin'],
-  'আলমারি': ['almirah', 'wardrobe', 'cupboard', 'almari'],
+  'আলমারি': ['almirah', 'wardrobe', 'cupboard', 'almari', 'ড্রয়ার', 'drawer', 'তাক', 'shelf', 'কাবার্ড', 'টেবিল'],
+  'চার্জার': ['charger', 'cable', 'তার', 'কেবল'],
   'নাম': ['name', 'nam'],
   'জন্মদিন': ['birthday'],
-  'টাকা': ['money', 'cash', 'taka'],
+  'টাকা': ['money', 'cash', 'taka', 'পয়সা', 'মানিব্যাগ', 'wallet'],
   'ব্যাগ': ['bag'],
   'জুতা': ['shoes', 'shoe', 'juta'],
   'দাঁত': ['teeth', 'denture', 'dentures'],
-  'বাসা': ['house', 'home', 'basha', 'বাড়ি'],
+  'বাসা': ['house', 'home', 'basha', 'বাড়ি', 'ঘর', 'রুম'],
 }).reduce((map, [canon, alts]) => {
   // Same reduced form as groundTokens() produces for Bengali words ("মেয়ে" -> "মেয়").
   const c = nfc(normalizeBnToken(nfc(canon)));
@@ -285,8 +286,9 @@ const GROUND_STOP = new Set([
   'আসবে', 'আসে', 'আসবেন', 'যাবে', 'যাব', 'খাওয়া', 'খাব', 'খেতে', 'উচিত', 'দরকার', 'টা', 'টি', 'আর', 'ও', 'এবং',
   'যে', 'তো', 'যেন', 'রে', 'গো', 'শোনো', 'শুনুন', 'আচ্ছা', 'একটু', 'খুব', 'আবার', 'এখন', 'সাথে', 'সঙ্গে', 'দেখা', 'করতে', 'হবে',
   'লাগবে', 'পারব', 'পারি', 'দিতে', 'নিতে', 'দিয়ে', 'নিয়ে', 'জন্য', 'থেকে', 'রাখলাম', 'রাখছিলাম', 'খুঁজে', 'পাচ্ছি', 'পাচ্ছিনা', 'হারিয়ে', 'গেছে',
+  'জিনিস', 'জিনিসটা', 'জিনিসপত্র',
   'হয়', 'হয়েছিল', 'থাকে', 'থাকেন', 'করবো', 'দেখতে', 'কাছে',
-  'where', 'what', 'when', 'who', 'whom', 'which', 'how', 'is', 'are', 'was', 'were', 'my', 'me', 'i', 'the', 'a', 'an',
+  'where', 'what', 'when', 'who', 'whom', 'which', 'how', 'is', 'are', 'was', 'were', 'my', 'me', 'i', 'the', 'a', 'an', 'thing', 'stuff',
   'did', 'do', 'does', 'put', 'kept', 'keep', 'left', 'find', 'can', 'cant', 'please', 'tell', 'of', 'in', 'on', 'at', 'to',
   'amar', 'ami', 'kothay', 'kothai', 'koi', 'ki', 'kobe', 'ke', 'ache', 'rekhechi', 'rakhsi', 'rakhchi', 'bolo',
 ].flatMap(w => [nfc(w).toLowerCase(), nfc(normalizeBnToken(nfc(w)))]));
@@ -688,6 +690,13 @@ function parseReminderFallback(raw) {
 
 function detectNavigationTarget(raw) {
   const lower = nfc(raw).toLowerCase();
+  if (['কেয়ার স্পেস বদল', 'কেয়ার স্পেস পরিবর্তন', 'স্পেস সুইচ', 'switch space', 'switch care space', 'change care space'].some(k => lower.includes(nfc(k)))
+    || ((lower.includes('কেয়ার স্পেস') || lower.includes('care space')) && ['বদলাও', 'পরিবর্তন', 'সুইচ', 'switch', 'change'].some(w => lower.includes(w)))) {
+    return 'switch_space';
+  }
+  if (['পিডিএফ', 'pdf', 'রিপোর্ট ডাউনলোড', 'download report', 'adherence pdf'].some(k => lower.includes(nfc(k)))) {
+    return 'report';
+  }
   const showWords = ['দেখাও', 'খোলো', 'খুলুন', 'যাও', 'ওপেন', 'শুরু কর', 'চালু কর', 'নিয়ে যাও', 'নিয়ে যাও', 'open', 'show', 'go to', 'view', 'start'];
   if (!showWords.some(w => lower.includes(w))) return null;
   if (['কাম স্পেস', 'শ্বাসের ব্যায়াম', 'শ্বাসের ব্যায়াম', 'শ্বাস প্রশ্বাস', 'calm space', 'breathing exercise', 'breathing'].some(k => lower.includes(nfc(k)))) return 'calm';
@@ -1135,9 +1144,11 @@ function classifyUtterance(raw) {
   if (hasMedWord && hasDeleteVerb) {
     return 'delete_medicine';
   }
+  const hasExplicitAdd = ['নতুন', 'অ্যাড', 'যোগ', 'সেট', 'সেভ', 'বসাও', 'add', 'save', 'set', 'new'].some(v => hasWord(lower, v));
   const isMedFieldChange = hasMedWord &&
-    (lower.includes('সময়') || lower.includes('সময়') || lower.includes('ডোজ') || lower.includes('নাম') || lower.includes('time') || lower.includes('dose')) &&
-    (lower.includes('করে দাও') || lower.includes('করে দিন') || hasEditVerb);
+    ['সময়', 'ডোজ', 'নাম', 'time', 'dose'].some(k => lower.includes(nfc(k))) &&
+    (['করে দাও', 'করে দিন'].some(k => lower.includes(nfc(k))) || hasEditVerb ||
+      ((hasWord(lower, 'করো') || hasWord(lower, 'করুন') || hasWord(lower, 'কর')) && !hasExplicitAdd));
   if ((hasMedWord && hasEditVerb) || isMedFieldChange) {
     return 'edit_medicine';
   }
@@ -1471,7 +1482,7 @@ const NO_CONFUSION_CHECK = new Set([
   'small_talk_greeting', 'small_talk_thanks', 'small_talk_bye', 'small_talk_ack', 'small_talk_help',
   'small_talk_casual', 'small_talk_comfort', 'small_talk_care', 'small_talk_well', 'small_talk_activity',
   'record_mood', 'log_calm', 'ack_alerts', 'update_profile', 'edit_reminder',
-  'mood_query', 'activity_query', 'alerts_query', 'report_query', 'members_query',
+  'mood_query', 'activity_query', 'alerts_query', 'report_query', 'members_query', 'multi_action', 'switch_space',
 ]);
 // Only answers count; commands that did something (saved, added, deleted…) do not.
 const ANSWER_ACTIONS = new Set([undefined, null, '', 'None', 'chat', 'knowledge_answer', 'ask_memory_details', 'needs_clarification', 'offer_call', 'no_pending_medicine']);
@@ -1572,23 +1583,76 @@ function checkConfusionInBackground({ careSpaceId, userId, rawText, questionId, 
   })();
 }
 
-router.post('/', auth, async (req, res) => {
+const MULTI_ACTIONABLE = new Set([
+  'add_medicine', 'edit_medicine', 'delete_medicine', 'mark_medicine_taken', 'skip_medicine',
+  'create_reminder', 'edit_reminder', 'cancel_reminder', 'save_memory',
+  'record_mood', 'log_calm', 'ack_alerts', 'update_profile', 'navigate_screen',
+]);
+
+function splitCompoundCommands(raw) {
+  const parts = nfc(raw)
+    .split(/\s+(?:এবং|আর|তারপর|এরপর|এছাড়া|and then|then|and)\s+|,\s*(?:এবং|আর|তারপর|and)?\s*/iu)
+    .map(p => p.trim())
+    .filter(p => p.length >= 3);
+  if (parts.length < 2 || parts.length > 4) return null;
+  const classes = parts.map(p => classifyUtterance(normalizeSpokenNumbers(p)));
+  return classes.every(c => MULTI_ACTIONABLE.has(c)) ? parts : null;
+}
+
+const PRONOUN_ENTITY_RE = new RegExp(
+  `${BN_B}(?:ওটা|ওটার|এটা|এটার|এটি|ওটি|সেটা|সেটার|ওইটা|ওইটার|তার|এর|it|that|this|the same)${BN_E}`,
+  'iu'
+);
+
+function resolvePronounReference(raw, lastEntity) {
+  if (!lastEntity || !lastEntity.label || !PRONOUN_ENTITY_RE.test(nfc(raw))) return raw;
+  const lower = nfc(raw).toLowerCase();
+  const labelFirst = nfc(lastEntity.label).toLowerCase().split(/\s+/)[0];
+  if (labelFirst.length >= 2 && lower.includes(labelFirst)) return raw;
+  const isActionOnEntity = DELETE_VERBS.some(v => lower.includes(v))
+    || EDIT_VERBS.some(v => lower.includes(v))
+    || MEDICINE_TAKEN_PHRASES.some(v => hasWord(lower, v))
+    || SKIP_MEDICINE_PHRASES.some(v => hasWord(lower, v))
+    || ['সময়', 'ডোজ', 'বদলে', 'বন্ধ', 'বাদ', 'cancel', 'stop', 'time', 'dose', 'dosage', 'reschedule'].some(v => lower.includes(nfc(v)))
+    || extractTimesFromText(normalizeSpokenNumbers(raw)).length > 0;
+  if (!isActionOnEntity) return raw;
+  const hint = lastEntity.type === 'medicine' ? 'ওষুধ ' : (lastEntity.type === 'reminder' ? 'রিমাইন্ডার ' : 'স্মৃতি ');
+  return `${lastEntity.label} ${hint}${raw}`.trim();
+}
+
+function extractEntityFromPayload(payload) {
+  if (!payload || typeof payload !== 'object') return null;
+  if (payload.created_medicine?.name) return { type: 'medicine', id: payload.created_medicine.id, label: payload.created_medicine.name };
+  if (payload.updated_medicine?.name) return { type: 'medicine', id: payload.updated_medicine.id, label: payload.updated_medicine.name };
+  if (payload.medicine_name) return { type: 'medicine', id: payload.updated_log_id || null, label: payload.medicine_name };
+  if (payload.matched_medicine_name) return { type: 'medicine', id: null, label: payload.matched_medicine_name };
+  if (payload.created_reminder?.title) return { type: 'reminder', id: payload.created_reminder.id, label: payload.created_reminder.title };
+  if (payload.updated_reminder?.title) return { type: 'reminder', id: payload.updated_reminder.id, label: payload.updated_reminder.title };
+  if (payload.saved_memory_id && payload.saved_text) return { type: 'memory', id: payload.saved_memory_id, label: payload.saved_text };
+  if (payload.edited_memory?.raw_text) return { type: 'memory', id: payload.edited_memory.id, label: payload.edited_memory.raw_text };
+  if (Array.isArray(payload.matches) && payload.matches[0]?.raw_text) {
+    return { type: 'memory', id: payload.matches[0].memory_id || null, label: payload.matches[0].raw_text };
+  }
+  return null;
+}
+
+router.post('/', auth, async (req, outerRes) => {
   const { question, lang = 'bn', tz_offset_minutes, image_data } = req.body;
   const attachedImage = typeof image_data === 'string' && image_data.trim().length > 20 ? image_data.trim() : null;
   // Every answer carries the id of its logged turn (question_id), so the app can
   // page through earlier history without duplicating this conversation.
   let turnId = null;
-  const logTurn = async (args) => {
+  const rootLogTurn = async (args) => {
     turnId = await logAiTurn(args);
     return turnId;
   };
-  const sendJson = res.json.bind(res);
+  const sendOuterJson = outerRes.json.bind(outerRes);
   // Every path that answers an elderly person's question passes through here,
   // including the quick answers (date and time, "who am I"), so the confusion
   // check runs once per turn wherever the answer came from.
   let confusionChecked = false;
-  res.json = (payload) => {
-    const sent = sendJson(
+  const finalizeJson = (payload) => {
+    const sent = sendOuterJson(
       payload && typeof payload === 'object' && !Array.isArray(payload) && payload.success !== false && turnId
         ? { ...payload, question_id: turnId }
         : payload
@@ -1606,9 +1670,10 @@ router.post('/', auth, async (req, res) => {
     }
     return sent;
   };
+  outerRes.json = finalizeJson;
   const rawQ = typeof question === 'string' ? question.trim() : '';
   if (!rawQ && !attachedImage) {
-    return res.status(400).json({ error: 'question is required' });
+    return outerRes.status(400).json({ error: 'question is required' });
   }
 
   // Keyboards and speech recognisers send "য়" either as one code point or as য + nukta;
@@ -1629,6 +1694,7 @@ router.post('/', auth, async (req, res) => {
     let pendingQuestion = '';
     let pendingTargetId = null;
     let pendingContext = null;
+    let lastEntity = null;
     try {
       const [lastRows] = await pool.execute(
         `SELECT intent, question_text, target_elderly_id, pending_context FROM ai_questions
@@ -1636,11 +1702,16 @@ router.post('/', auth, async (req, res) => {
          ORDER BY id DESC LIMIT 1`,
         [careSpaceId, userId]
       );
-      if (lastRows.length > 0 && String(lastRows[0].intent || '').startsWith('awaiting_')) {
-        pendingIntent = lastRows[0].intent;
-        pendingQuestion = String(lastRows[0].question_text || '');
-        pendingTargetId = lastRows[0].target_elderly_id ? Number(lastRows[0].target_elderly_id) : null;
-        try { pendingContext = lastRows[0].pending_context ? JSON.parse(lastRows[0].pending_context) : null; } catch (_) { pendingContext = null; }
+      if (lastRows.length > 0) {
+        let parsedCtx = null;
+        try { parsedCtx = lastRows[0].pending_context ? JSON.parse(lastRows[0].pending_context) : null; } catch (_) { parsedCtx = null; }
+        lastEntity = parsedCtx?.last_entity || null;
+        if (String(lastRows[0].intent || '').startsWith('awaiting_')) {
+          pendingIntent = lastRows[0].intent;
+          pendingQuestion = String(lastRows[0].question_text || '');
+          pendingTargetId = lastRows[0].target_elderly_id ? Number(lastRows[0].target_elderly_id) : null;
+          pendingContext = parsedCtx;
+        }
       }
     } catch (_) {}
 
@@ -1650,8 +1721,8 @@ router.post('/', auth, async (req, res) => {
       const answer = pendingIntent.startsWith('awaiting_reminiscence')
         ? reminisce.text('goodbye', isEn)
         : (isEn ? 'Okay, cancelled. Tell me if you need anything else.' : 'ঠিক আছে, বাতিল করলাম। আর কোনো সাহায্য লাগলে বলুন।');
-      await logTurn({ careSpaceId, userId, rawText: userSaid, intent: 'cancelled', answer });
-      return res.json({ success: true, intent: 'cancelled', action_taken: 'chat', answer, is_grounded: true });
+      await rootLogTurn({ careSpaceId, userId, rawText: userSaid, intent: 'cancelled', answer });
+      return outerRes.json({ success: true, intent: 'cancelled', action_taken: 'chat', answer, is_grounded: true });
     }
 
     // WHO a caregiver's turn is about. A caregiver may look after several elderly people,
@@ -1697,7 +1768,11 @@ router.post('/', auth, async (req, res) => {
     if (attachedImage) {
       if (elderlyList.length > 1 && !confirmedTarget) {
         const answer = buildWhoForQuestion(elderlyList, isEn);
-        return res.json({
+        await rootLogTurn({
+          careSpaceId, userId, rawText: userSaid, intent: 'awaiting_target_elderly', answer,
+          pendingContext: { cmd: rawText, intent: pendingIntent, question: pendingQuestion },
+        });
+        return outerRes.json({
           success: true,
           intent: 'awaiting_target_elderly',
           action_taken: 'ask_target_elderly',
@@ -1719,8 +1794,11 @@ router.post('/', auth, async (req, res) => {
       const answer = isEn
         ? `Saved your photo memory${forPatientEn}: "${cleanCaption}".`
         : `${forPatientBn}ছবিসহ স্মৃতি সেভ করা হয়েছে: "${cleanCaption}"।`;
-      await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'save_memory', answer });
-      return res.json({
+      await rootLogTurn({
+        careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'save_memory', answer,
+        pendingContext: { last_entity: { type: 'memory', id: memoryId, label: cleanCaption } },
+      });
+      return outerRes.json({
         success: true,
         intent: 'save_memory',
         action_taken: 'memory_saved',
@@ -1732,6 +1810,17 @@ router.post('/', auth, async (req, res) => {
         is_grounded: true,
       });
     }
+
+    const executeSingleClause = async (clauseRaw, { activeEntity = lastEntity } = {}) => {
+      let rawText = resolvePronounReference(nfc(clauseRaw), activeEntity);
+      let cmdText = normalizeSpokenNumbers(rawText);
+      let loggedArgs = null;
+      const logTurn = async (args) => { loggedArgs = args; return null; };
+      const res = {
+        status() { return this; },
+        setHeader(k, v) { outerRes.setHeader(k, v); },
+        json(p) { return { payload: p, loggedArgs }; },
+      };
 
     let commandType = classifyUtterance(cmdText);
 
@@ -2098,6 +2187,7 @@ router.post('/', auth, async (req, res) => {
         intent: 'mark_medicine_taken',
         action_taken: 'medicine_taken',
         updated_log_id: matchedLog.id,
+        medicine_name: matchedLog.name,
         answer,
         is_grounded: true,
       });
@@ -2295,7 +2385,10 @@ router.post('/', auth, async (req, res) => {
         await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'delete_memory', answer });
         return res.json({ success: true, intent: 'delete_memory', action_taken: 'chat', answer, is_grounded: true });
       }
-      const { item: match } = pickReferencedItem(mems, m => m.raw_text, rawText);
+      const saysLatest = /শেষ|সর্বশেষ|সাম্প্রতিক|last|latest|recent/i.test(nfc(rawText));
+      const { item: match } = saysLatest
+        ? { item: mems[0] }
+        : pickReferencedItem(mems, m => m.raw_text, rawText);
       if (!match) {
         const answer = isEn
           ? `Which memory should I delete? Please mention a word from it, e.g. ${listForPrompt(mems, m => m.raw_text, 3)}.`
@@ -2361,7 +2454,7 @@ router.post('/', auth, async (req, res) => {
         })();
         const answer = isEn ? `Updated your memory to: "${updatedText}".` : `আপনার স্মৃতিটি আপডেট করা হয়েছে: "${updatedText}"।`;
         await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'edit_memory', answer });
-        return res.json({ success: true, intent: 'edit_memory', action_taken: 'memory_updated', answer, is_grounded: true });
+        return res.json({ success: true, intent: 'edit_memory', action_taken: 'memory_updated', edited_memory: { id: targetMem.id, raw_text: updatedText }, answer, is_grounded: true });
       }
     }
 
@@ -2747,6 +2840,7 @@ router.post('/', auth, async (req, res) => {
         members: 'পরিবারের সদস্য ও ফ্যামিলি কোড পাতা খুলে দিচ্ছি।',
         mood: 'মুড ট্র্যাকিং পাতা খুলে দিচ্ছি।',
         sos: 'জরুরি SOS পাতা খুলে দিচ্ছি।',
+        switch_space: 'কেয়ার স্পেস পরিবর্তনের পাতা খুলে দিচ্ছি।',
       };
       const answer = isEn ? `Opening ${target} for you.` : (labelsBn[target] || 'পাতাটি খুলে দিচ্ছি।');
       await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'navigate_screen', answer });
@@ -2863,7 +2957,13 @@ router.post('/', auth, async (req, res) => {
           : `${m.name}${m.dosage ? ` (${m.dosage})` : ''} খাবেন প্রতিদিন ${m.times || '(সময় সেট করা নেই)'}${m.instructions ? ` — ${m.instructions}` : ''}`);
         const answer = isEn ? `Here is your schedule: ${lines.join('; ')}.` : `${lines.join('। ')}।`;
         await logTurn({ careSpaceId, userId, rawText: userSaid, targetElderlyId: confirmedTarget, intent: 'medication', answer });
-        return res.json({ success: true, intent: 'medication', answer, is_grounded: true });
+        return res.json({
+          success: true,
+          intent: 'medication',
+          ...(named.length === 1 ? { matched_medicine_name: named[0].name } : {}),
+          answer,
+          is_grounded: true,
+        });
       }
     }
     const isReportQuestion = ['অ্যাডহেরেন্স', 'রিপোর্ট', 'শতাংশ', 'adherence', 'report'].some(k => hasWord(qLower, k));
@@ -3267,7 +3367,7 @@ router.post('/', auth, async (req, res) => {
     });
 
     // Send response immediately without blocking UX on background confusion analysis
-    res.json({
+    return res.json({
       success: true,
       answer,
       intent,
@@ -3283,12 +3383,71 @@ router.post('/', auth, async (req, res) => {
       is_grounded: isGrounded,
       confusion: { detected: false }
     });
+    };
 
-    // Confusion is checked for every answered question (see res.json above).
-    return;
+    const compoundParts = !pendingIntent ? splitCompoundCommands(rawText) : null;
+    if (compoundParts && !(elderlyList.length > 1 && !confirmedTarget && compoundParts.some(p => MUTATING_COMMANDS.has(classifyUtterance(normalizeSpokenNumbers(p)))))) {
+      let curEntity = lastEntity;
+      const answers = [];
+      const merged = { success: true, intent: 'multi_action', action_taken: 'chat', is_grounded: true };
+      const allContacts = [];
+      const deletedScheds = [];
+      for (const part of compoundParts) {
+        const resObj = await executeSingleClause(part, { activeEntity: curEntity });
+        const resPart = resObj?.payload;
+        if (!resPart) continue;
+        if (resPart.answer) answers.push(resPart.answer);
+        const extracted = extractEntityFromPayload(resPart);
+        if (extracted) curEntity = extracted;
+        if (resPart.created_medicine) { merged.created_medicine = resPart.created_medicine; merged.action_taken = 'medicine_added'; }
+        if (resPart.updated_medicine) { merged.updated_medicine = resPart.updated_medicine; merged.action_taken = resPart.action_taken; }
+        if (resPart.created_reminder) { merged.created_reminder = resPart.created_reminder; merged.action_taken = 'reminder_created'; }
+        if (resPart.updated_reminder) { merged.updated_reminder = resPart.updated_reminder; merged.action_taken = resPart.action_taken; }
+        if (Array.isArray(resPart.deleted_schedule_ids)) deletedScheds.push(...resPart.deleted_schedule_ids);
+        if (resPart.action_taken && merged.action_taken === 'chat') merged.action_taken = resPart.action_taken;
+        if (resPart.navigate_to) { merged.navigate_to = resPart.navigate_to; merged.action_taken = 'navigate'; }
+        if (Array.isArray(resPart.contacts)) allContacts.push(...resPart.contacts);
+      }
+      if (deletedScheds.length > 0) merged.deleted_schedule_ids = deletedScheds;
+      if (allContacts.length > 0) merged.contacts = allContacts;
+      merged.answer = answers.join('\n');
+      await rootLogTurn({
+        careSpaceId,
+        userId,
+        rawText: userSaid,
+        targetElderlyId: confirmedTarget,
+        intent: 'multi_action',
+        answer: merged.answer,
+        pendingContext: curEntity ? { last_entity: curEntity } : null,
+      });
+      return outerRes.json(merged);
+    }
+
+    const singleOut = await executeSingleClause(rawText, { activeEntity: lastEntity });
+    const singlePayload = singleOut?.payload || { success: false, answer: '' };
+    const singleLogged = singleOut?.loggedArgs || {};
+    const finalEntity = extractEntityFromPayload(singlePayload) || lastEntity;
+    const baseCtx = singleLogged.pendingContext && typeof singleLogged.pendingContext === 'object'
+      ? singleLogged.pendingContext
+      : null;
+    const mergedCtx = finalEntity
+      ? { ...(baseCtx || {}), last_entity: finalEntity }
+      : baseCtx;
+    await rootLogTurn({
+      careSpaceId,
+      userId,
+      rawText: singleLogged.rawText || userSaid,
+      targetElderlyId: singleLogged.targetElderlyId ?? confirmedTarget,
+      intent: singleLogged.intent || singlePayload.intent || 'chat',
+      answer: singleLogged.answer || singlePayload.answer || '',
+      isGrounded: singleLogged.isGrounded ?? (singlePayload.is_grounded !== false),
+      matches: singleLogged.matches || singlePayload.matches || [],
+      pendingContext: mergedCtx,
+    });
+    return outerRes.json(singlePayload);
   } catch (err) {
     console.error('[Ask Endpoint Error]:', err);
-    res.status(500).json({ error: 'Failed processing question' });
+    outerRes.status(500).json({ error: 'Failed processing question' });
   }
 });
 

@@ -191,4 +191,28 @@ void main() {
     expect(find.text('নাতির ছবি'), findsOneWidget);
     expect(find.byType(AppMemoryImage), findsOneWidget);
   });
+
+  testWidgets('undo chip sends targeted delete for saved medicine', (
+    tester,
+  ) async {
+    final repo = FakeChatRepository(
+      stored: [
+        const ChatMessage(
+          id: 'a1',
+          author: ChatAuthor.assistant,
+          text: 'ওষুধ সেভ হয়েছে।',
+          actionTaken: 'medicine_added',
+          savedMedicine: SavedMedicine(name: 'নাপা', dosage: '500mg'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      chatTestApp(router: buildChatTestRouter(), repository: repo),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('বাতিল (Undo)'));
+    await tester.pumpAndSettle();
+    expect(repo.sent.single.text, contains('নাপা'));
+  });
 }

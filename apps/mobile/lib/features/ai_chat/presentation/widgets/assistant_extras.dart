@@ -63,23 +63,30 @@ class AssistantExtras extends StatelessWidget {
               path: remindersPath,
             ),
           if (message.savedMemory && memoriesPath != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () => context.push(memoriesPath),
-                icon: const Icon(
-                  Iconsax.gallery,
-                  size: AppSizes.iconSm,
-                ),
-                label: Text(l10n.chatViewMemories),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(
-                    AppSizes.minTouchTarget,
-                    AppSizes.minTouchTarget,
+            Wrap(
+              spacing: AppSpacing.xs,
+              children: [
+                TextButton.icon(
+                  onPressed: () => context.push(memoriesPath),
+                  icon: const Icon(
+                    Iconsax.gallery,
+                    size: AppSizes.iconSm,
+                  ),
+                  label: Text(l10n.chatViewMemories),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(
+                      AppSizes.minTouchTarget,
+                      AppSizes.minTouchTarget,
+                    ),
                   ),
                 ),
-              ),
+                if (!message.answeredOffline) _UndoChip(scope: scope, message: message),
+              ],
             ),
+          if (!message.savedMemory && !message.answeredOffline &&
+              ((message.actionTaken == 'medicine_added' && medicine != null) ||
+                  (message.actionTaken == 'reminder_created' && reminder != null)))
+            _UndoChip(scope: scope, message: message),
           if (photo != null)
             _PhotoPreview(scope: scope, message: message, base64: photo),
           // Fear or "where am I": a way into the calm space (the elderly app only).
@@ -289,6 +296,58 @@ class SuggestedReplies extends ConsumerWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _UndoChip extends ConsumerWidget {
+  const _UndoChip({required this.scope, required this.message});
+
+  final ChatScope scope;
+  final ChatMessage message;
+
+  String? _undoCommand(bool isBn) {
+    final med = message.savedMedicine;
+    if (message.actionTaken == 'medicine_added' && med != null) {
+      return isBn ? '${med.name} ওষুধ মুছে দাও' : 'Delete medicine ${med.name}';
+    }
+    final rem = message.savedReminder;
+    if (message.actionTaken == 'reminder_created' && rem != null) {
+      return isBn
+          ? '${rem.title} রিমাইন্ডার বন্ধ করো'
+          : 'Cancel reminder ${rem.title}';
+    }
+    if (message.actionTaken == 'memory_saved') {
+      return isBn ? 'আমার শেষ স্মৃতিটি মুছে দাও' : 'Delete my last memory';
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sending = ref.watch(
+      chatControllerProvider(scope).select((s) => s.isSending),
+    );
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final cmd = _undoCommand(languageCode == 'bn');
+    if (cmd == null) return const SizedBox.shrink();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: sending
+            ? null
+            : () => ref
+                  .read(chatControllerProvider(scope).notifier)
+                  .send(cmd, languageCode: languageCode),
+        icon: const Icon(Iconsax.rotate_left, size: AppSizes.iconSm),
+        label: Text(context.l10n.chatUndo),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(
+            AppSizes.minTouchTarget,
+            AppSizes.minTouchTarget,
+          ),
+        ),
       ),
     );
   }

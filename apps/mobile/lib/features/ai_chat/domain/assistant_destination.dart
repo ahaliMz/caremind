@@ -11,7 +11,8 @@ enum AssistantDestination {
   brain,
   members,
   mood,
-  sos;
+  sos,
+  switchSpace;
 
   /// The server's `navigate_to` value, or null for anything unknown.
   static AssistantDestination? fromServer(String? value) => switch (value) {
@@ -27,6 +28,7 @@ enum AssistantDestination {
     'members' => members,
     'mood' => mood,
     'sos' => sos,
+    'switch_space' => switchSpace,
     _ => null,
   };
 }

@@ -103,5 +103,19 @@ void main() {
     final queuedMem = await store.queued(QueueKey.memory);
     expect(queuedMem.last['image_data'], 'iVBORw0KGgoAAAANSUhEUg==');
     expect(queuedMem.last['raw_text'], 'বাগানের ছবি');
+
+    await assistant.handleQuery('বিকাল ৫টায় পানি খাওয়ার রিমাইন্ডার দাও', isBn: true);
+    final rems = await assistant.handleQuery('আজ কী কী রিমাইন্ডার আছে?', isBn: true);
+    expect('${rems['answer']}', contains('রিমাইন্ডার'));
+
+    await assistant.handleQuery('চাবি টেবিলে রাখা আছে মনে রাখো', isBn: true);
+    final syn = await assistant.handleQuery('তালা খোলার জিনিস কোথায়?', isBn: true);
+    expect('${syn['answer']}', contains('চাবি টেবিলে'));
+
+    final math = await assistant.handleQuery('২৫ যোগ ১৫ কত?', isBn: true);
+    expect('${math['answer']}', contains('40'));
+
+    final navSpace = await assistant.handleQuery('কেয়ার স্পেস বদলাও', isBn: true);
+    expect(navSpace['navigate_to'], 'switch_space');
   });
 }

@@ -19,6 +19,7 @@ const state = {
   elderlyProfileUpdated: 0,
   todayLogs: null,
   medsList: [{ id: 10, name: 'নাপা', dosage: '500mg' }],
+  memsList: [{ id: 22, raw_text: 'চশমা ড্রয়ারে আছে' }],
   remsList: [{ id: 12, care_space_id: 1, title: 'হাঁটা', time_of_day: '08:00', repeat_type: 'daily', elderly_id: 5 }],
 };
 
@@ -62,7 +63,7 @@ const fakePool = {
     if (sql.includes('DELETE FROM memories')) { state.memDeletes++; return [{}]; }
     if (sql.includes('UPDATE memories SET raw_text')) { state.memUpdates++; return [{}]; }
     if (sql.includes('INSERT INTO memories')) { state.memAdds++; return [{ insertId: 55 }]; }
-    if (sql.includes('FROM memories WHERE care_space_id')) return [[{ id: 22, raw_text: 'চশমা ড্রয়ারে আছে' }]];
+    if (sql.includes('FROM memories')) return [state.memsList];
     if (sql.includes('FROM care_space_reminders')) return [state.remsList];
     if (sql.includes('INSERT INTO elderly_profiles')) { state.elderlyProfileUpdated++; return [{}]; }
     if (sql.includes('INSERT INTO mood_checkins')) return [{ insertId: 33 }];
@@ -267,6 +268,50 @@ function runRoute(router, method, routePath, req) {
   assert.strictEqual(dailySum.out.intent, 'daily_summary');
   assert.ok(dailySum.out.answer.length > 0);
   assert.strictEqual(require('fs').existsSync(path.join(__dirname, '../src/routes/doctor.js')), false);
+
+  // Synonym memory search: "তালা" matches "চাবি", "ড্রয়ার" matches "আলমারি"
+  state.memsList = [{ id: 25, raw_text: 'চাবি আলমারিতে আছে' }];
+  const synRes = await runRoute(askRouter, 'post', '/', {
+    user: { id: 5, care_space_id: 1, role: 'Elderly' },
+    body: { question: 'তালাটা কি ড্রয়ারে?', lang: 'bn', tz_offset_minutes: 360 },
+  });
+  assert.ok(synRes.out.answer.includes('চাবি আলমারিতে আছে'), synRes.out.answer);
+  state.memsList = [{ id: 22, raw_text: 'চশমা ড্রয়ারে আছে' }];
+
+  // Conversational context + pronoun follow-up ("ওটার সময় রাত ১০টা করো")
+  state.medsList = [{ id: 10, name: 'নাপা', dosage: '500mg' }, { id: 11, name: 'Amlodipine', dosage: '5mg' }];
+  await runRoute(askRouter, 'post', '/', {
+    user: { id: 5, care_space_id: 1, role: 'Elderly' },
+    body: { question: 'সকাল ৯টায় নাপা সেট করো', lang: 'bn', tz_offset_minutes: 360 },
+  });
+  const pronEdit = await runRoute(askRouter, 'post', '/', {
+    user: { id: 5, care_space_id: 1, role: 'Elderly' },
+    body: { question: 'ওটার সময় রাত ১০টা করো', lang: 'bn', tz_offset_minutes: 360 },
+  });
+  assert.strictEqual(pronEdit.out.action_taken, 'medicine_updated');
+  assert.ok(pronEdit.out.answer.includes('নাপা'), pronEdit.out.answer);
+  state.medsList = [{ id: 10, name: 'নাপা', dosage: '500mg' }];
+
+  // Multi-action in one message + delete latest memory + switch_space nav
+  const multiRes = await runRoute(askRouter, 'post', '/', {
+    user: { id: 5, care_space_id: 1, role: 'Elderly' },
+    body: { question: 'আজ আমার মুড ভালো সেভ করো আর বিকাল ৫টায় হাঁটার রিমাইন্ডার দাও', lang: 'bn', tz_offset_minutes: 360 },
+  });
+  assert.strictEqual(multiRes.out.intent, 'multi_action');
+  assert.ok(multiRes.out.created_reminder, 'Expected created_reminder from multi-action');
+
+  const delLastMem = await runRoute(askRouter, 'post', '/', {
+    user: { id: 5, care_space_id: 1, role: 'Elderly' },
+    body: { question: 'আমার শেষ স্মৃতিটি মুছে দাও', lang: 'bn', tz_offset_minutes: 360 },
+  });
+  assert.strictEqual(delLastMem.out.action_taken, 'memory_deleted');
+
+  const navSpace = await runRoute(askRouter, 'post', '/', {
+    user: { id: 5, care_space_id: 1, role: 'Elderly' },
+    body: { question: 'কেয়ার স্পেস বদলাও', lang: 'bn', tz_offset_minutes: 360 },
+  });
+  assert.strictEqual(navSpace.out.action_taken, 'navigate');
+  assert.strictEqual(navSpace.out.navigate_to, 'switch_space');
 
   console.log('SERVER_TEST_SUITE_PASSED');
 })();

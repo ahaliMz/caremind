@@ -27,12 +27,15 @@ class ChatWelcome extends ConsumerWidget {
             l10n.chatPromptTodayMedicine,
             l10n.chatPromptSaveMemory,
             l10n.chatPromptReminisce,
+            l10n.chatPromptSummary,
             l10n.chatPromptHowAreYou,
           ]
         : [
             l10n.chatPromptSetMedicine,
             l10n.chatPromptMedicineStatus,
             l10n.chatPromptWalkReminder,
+            l10n.chatPromptSummary,
+            l10n.chatPromptReport,
             l10n.chatPromptHowAreYou,
           ];
     return ListView(
@@ -72,6 +75,8 @@ class ChatWelcome extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xl),
         for (final prompt in prompts) _PromptCard(scope: scope, prompt: prompt),
+        if (scope.owner == ChatOwner.elderly)
+          _CheckInPromptCard(scope: scope, label: l10n.chatPromptCheckIn),
       ]),
     );
   }
@@ -139,6 +144,40 @@ class _PromptCard extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CheckInPromptCard extends ConsumerWidget {
+  const _CheckInPromptCard({required this.scope, required this.label});
+
+  final ChatScope scope;
+  final String label;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: OutlinedButton.icon(
+        icon: const Icon(Iconsax.heart_tick, size: AppSizes.iconSm),
+        label: Text(label),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),
+          foregroundColor: scheme.primary,
+        ),
+        onPressed: () => ref
+            .read(chatControllerProvider(scope).notifier)
+            .showProactivePrompt(
+              text: l10n.chatCheckInGreeting,
+              replies: [
+                l10n.chatCheckInTaken,
+                l10n.chatCheckInMoodGood,
+                l10n.chatCheckInLater,
+              ],
+            ),
       ),
     );
   }

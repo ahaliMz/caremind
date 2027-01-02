@@ -27,7 +27,10 @@ enum ChatStart {
   /// The home's quick questions.
   askGlasses('glasses'),
   askMedicines('medicines'),
-  askHowAreYou('how-are-you');
+  askHowAreYou('how-are-you'),
+
+  /// Proactive daily check-in (asks about doses and mood with quick replies).
+  checkIn('check-in');
 
   const ChatStart(this.wire);
   final String wire;
