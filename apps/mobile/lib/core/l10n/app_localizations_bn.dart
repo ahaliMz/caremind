@@ -206,6 +206,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get chatPhotoMissing => 'ছবিটি আর পাওয়া যাচ্ছে না।';
 
   @override
+  String get chatAttachPhoto => 'ছবি যুক্ত করুন';
+
+  @override
+  String get chatTakePhoto => 'ক্যামেরা থেকে ছবি তুলুন';
+
+  @override
+  String get chatChooseGallery => 'গ্যালারি থেকে ছবি বাছাই করুন';
+
+  @override
+  String get chatPhotoAttachedHint =>
+      'ছবি যুক্ত করা হয়েছে (ক্যাপশন লিখে পাঠান)';
+
+  @override
+  String get chatRemovePhoto => 'ছবি সরান';
+
+  @override
   String get chatMessageCopy => 'লেখাটা কপি করুন';
 
   @override

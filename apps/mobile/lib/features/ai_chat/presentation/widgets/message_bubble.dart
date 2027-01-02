@@ -7,6 +7,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/local_digits.dart';
+import '../../../../core/widgets/app_memory_image.dart';
 import '../../domain/chat_message.dart';
 import '../state/chat_controller.dart';
 import '../state/chat_state.dart';
@@ -41,14 +42,36 @@ class UserBubble extends ConsumerWidget {
                   message: message,
                   color: failed ? scheme.errorContainer : scheme.secondary,
                   isUser: true,
-                  child: Text(
-                    message.text,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: failed
-                          ? scheme.onErrorContainer
-                          : scheme.onSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (message.photoBase64 != null &&
+                          message.photoBase64!.isNotEmpty) ...[
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: 220,
+                            maxHeight: 160,
+                          ),
+                          child: AppMemoryImage(
+                            base64Data: message.photoBase64!,
+                          ),
+                        ),
+                        if (message.text.isNotEmpty)
+                          const SizedBox(height: AppSpacing.xs),
+                      ],
+                      if (message.text.isNotEmpty)
+                        Text(
+                          message.text,
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                color: failed
+                                    ? scheme.onErrorContainer
+                                    : scheme.onSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                    ],
                   ),
                 ),
               ),

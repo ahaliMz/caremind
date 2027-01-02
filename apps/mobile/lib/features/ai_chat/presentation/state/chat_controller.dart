@@ -110,7 +110,8 @@ class ChatController extends AutoDisposeFamilyNotifier<ChatState, ChatScope> {
       author: ChatAuthor.user,
       text: clean.isNotEmpty
           ? clean
-          : (languageCode == 'bn' ? '📷 ছবিসহ স্মৃতি' : '📷 Photo memory'),
+          : (languageCode == 'bn' ? 'ছবিসহ স্মৃতি' : 'Photo memory'),
+      photoBase64: hasPhoto ? imageBase64 : null,
       status: MessageStatus.sending,
     );
     _emit(
@@ -148,7 +149,16 @@ class ChatController extends AutoDisposeFamilyNotifier<ChatState, ChatScope> {
         isSending: true,
       ),
     );
-    await _deliver(retry, languageCode);
+    final hasPhoto =
+        failed.photoBase64 != null && failed.photoBase64!.isNotEmpty;
+    final defaultCaption =
+        failed.text == 'ছবিসহ স্মৃতি' || failed.text == 'Photo memory';
+    await _deliver(
+      retry,
+      languageCode,
+      requestText: hasPhoto && defaultCaption ? '' : failed.text,
+      imageBase64: hasPhoto ? failed.photoBase64 : null,
+    );
   }
 
   Future<void> _deliver(

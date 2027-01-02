@@ -208,6 +208,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatPhotoMissing => 'This photo is no longer available.';
 
   @override
+  String get chatAttachPhoto => 'Attach photo';
+
+  @override
+  String get chatTakePhoto => 'Take a photo';
+
+  @override
+  String get chatChooseGallery => 'Choose from gallery';
+
+  @override
+  String get chatPhotoAttachedHint => 'Photo attached (add caption & send)';
+
+  @override
+  String get chatRemovePhoto => 'Remove photo';
+
+  @override
   String get chatMessageCopy => 'Copy text';
 
   @override

@@ -470,6 +470,36 @@ abstract class AppLocalizations {
   /// **'This photo is no longer available.'**
   String get chatPhotoMissing;
 
+  /// No description provided for @chatAttachPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach photo'**
+  String get chatAttachPhoto;
+
+  /// No description provided for @chatTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get chatTakePhoto;
+
+  /// No description provided for @chatChooseGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chatChooseGallery;
+
+  /// No description provided for @chatPhotoAttachedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo attached (add caption & send)'**
+  String get chatPhotoAttachedHint;
+
+  /// No description provided for @chatRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get chatRemovePhoto;
+
   /// No description provided for @chatMessageCopy.
   ///
   /// In en, this message translates to:

@@ -1,3 +1,4 @@
+import 'package:caremind/core/widgets/app_memory_image.dart';
 import 'package:caremind/features/ai_chat/domain/chat_message.dart';
 import 'package:caremind/features/ai_chat/presentation/pages/chat_page.dart';
 import 'package:caremind/features/ai_chat/presentation/widgets/chat_welcome.dart';
@@ -167,5 +168,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(mic.starts, 0);
     expect(find.byIcon(Iconsax.gallery_add), findsOneWidget);
+  });
+
+  testWidgets('user bubble renders attached photo thumbnail cleanly', (
+    tester,
+  ) async {
+    final repo = FakeChatRepository(
+      stored: [
+        const ChatMessage(
+          id: 'u1',
+          author: ChatAuthor.user,
+          text: 'নাতির ছবি',
+          photoBase64: 'iVBORw0KGgo=',
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      chatTestApp(router: buildChatTestRouter(), repository: repo),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('নাতির ছবি'), findsOneWidget);
+    expect(find.byType(AppMemoryImage), findsOneWidget);
   });
 }

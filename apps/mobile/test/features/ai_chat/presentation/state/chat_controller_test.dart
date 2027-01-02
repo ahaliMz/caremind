@@ -183,4 +183,23 @@ void main() {
       expect(stateOf(elderly).hasMoreHistory, isFalse);
     },
   );
+
+  test(
+    'sending a photo keeps photoBase64 on user message and retries with it',
+    () async {
+      final controller = await open(elderly);
+      repo.sendFailure = const OfflineFailure();
+      await controller.send('', languageCode: 'bn', imageBase64: 'iVBORw0KGgo=');
+
+      final failedUser = stateOf(elderly).messages.last;
+      expect(failedUser.photoBase64, 'iVBORw0KGgo=');
+      expect(failedUser.status, MessageStatus.failed);
+      expect(repo.sent.last.imageBase64, 'iVBORw0KGgo=');
+
+      repo.sendFailure = null;
+      await controller.retrySend(failedUser.id, languageCode: 'bn');
+      expect(repo.sent.last.imageBase64, 'iVBORw0KGgo=');
+      expect(repo.sent.last.text, isEmpty);
+    },
+  );
 }

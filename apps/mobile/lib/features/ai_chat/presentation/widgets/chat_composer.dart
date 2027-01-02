@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +7,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/photo_picker.dart';
+import '../../../../core/widgets/app_memory_image.dart';
 import '../state/chat_controller.dart';
 import '../state/chat_state.dart';
 import '../state/voice_controller.dart';
@@ -34,7 +33,6 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
   final _text = TextEditingController();
   final _focus = FocusNode();
   String? _attachedPhoto;
-  Uint8List? _attachedBytes;
 
   @override
   void dispose() {
@@ -46,7 +44,7 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
   String get _language => Localizations.localeOf(context).languageCode;
 
   Future<void> _pickPhoto() async {
-    final isBn = _language == 'bn';
+    final l10n = context.l10n;
     final source = await showModalBottomSheet<PhotoSource>(
       context: context,
       showDragHandle: true,
@@ -56,14 +54,12 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
           children: [
             ListTile(
               leading: const Icon(Iconsax.camera),
-              title: Text(isBn ? 'ক্যামেরা থেকে ছবি তুলুন' : 'Take a photo'),
+              title: Text(l10n.chatTakePhoto),
               onTap: () => Navigator.pop(sheetCtx, PhotoSource.camera),
             ),
             ListTile(
               leading: const Icon(Iconsax.gallery),
-              title: Text(
-                isBn ? 'গ্যালারি থেকে ছবি বাছাই করুন' : 'Choose from gallery',
-              ),
+              title: Text(l10n.chatChooseGallery),
               onTap: () => Navigator.pop(sheetCtx, PhotoSource.gallery),
             ),
           ],
@@ -73,16 +69,7 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
     if (source == null || !mounted) return;
     final encoded = await ref.read(photoPickerProvider).pick(source);
     if (encoded == null || encoded.trim().isEmpty || !mounted) return;
-    Uint8List? decoded;
-    try {
-      decoded = base64Decode(encoded);
-    } on FormatException {
-      decoded = null;
-    }
-    setState(() {
-      _attachedPhoto = encoded;
-      _attachedBytes = decoded;
-    });
+    setState(() => _attachedPhoto = encoded);
   }
 
   Future<void> _send() async {
@@ -94,10 +81,7 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
         .send(text, languageCode: _language, imageBase64: photo);
     if (sent && mounted) {
       _text.clear();
-      setState(() {
-        _attachedPhoto = null;
-        _attachedBytes = null;
-      });
+      setState(() => _attachedPhoto = null);
     }
   }
 
@@ -152,41 +136,24 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        child: _attachedBytes != null
-                            ? Image.memory(
-                                _attachedBytes!,
-                                width: AppSizes.minTouchTarget,
-                                height: AppSizes.minTouchTarget,
-                                fit: BoxFit.cover,
-                              )
-                            : Container(
-                                width: AppSizes.minTouchTarget,
-                                height: AppSizes.minTouchTarget,
-                                color: scheme.surfaceContainerHighest,
-                                child: const Icon(Iconsax.image),
-                              ),
+                      SizedBox.square(
+                        dimension: AppSizes.minTouchTarget,
+                        child: AppMemoryImage(base64Data: _attachedPhoto!),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
-                          _language == 'bn'
-                              ? 'ছবি যুক্ত করা হয়েছে (ক্যাপশন লিখে পাঠান)'
-                              : 'Photo attached (add caption & send)',
+                          l10n.chatPhotoAttachedHint,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall,
                         ),
                       ),
                       IconButton(
-                        tooltip: _language == 'bn' ? 'ছবি সরান' : 'Remove photo',
+                        tooltip: l10n.chatRemovePhoto,
                         onPressed: sending
                             ? null
-                            : () => setState(() {
-                                _attachedPhoto = null;
-                                _attachedBytes = null;
-                              }),
+                            : () => setState(() => _attachedPhoto = null),
                         icon: const Icon(Iconsax.close_circle),
                       ),
                     ],
@@ -243,9 +210,7 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
                         ),
                       ),
                       IconButton(
-                        tooltip: _language == 'bn'
-                            ? 'ছবি যুক্ত করুন'
-                            : 'Attach photo',
+                        tooltip: l10n.chatAttachPhoto,
                         onPressed: sending ? null : _pickPhoto,
                         style: IconButton.styleFrom(
                           minimumSize: const Size.square(
